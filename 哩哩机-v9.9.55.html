@@ -48470,9 +48470,9 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     await (async()=>{try{const A=await idb('zl_album_v1');((A&&A.items)||[]).filter(i=>i&&i.url&&!(A.del&&A.del[i.id])).slice(0,30).forEach(i=>add('相册',i.id,{title:i.name||(i.src==='gen'?'生成的照片':'照片'),body:clip(i.prompt||'',80),img:i.url,by:'me',ts:i.ts||0}));}catch(e){}})();
     await (async()=>{try{let F=await idb('zx_fanfic_v1');if(!F)F=ls('zx_fanfic_v1');((F&&F.works)||[]).forEach(w=>add('同人文',w.id,{title:w.title||'未命名同人',body:w.summary||((w.chapters&&w.chapters[0]&&w.chapters[0].text)||''),by:'me',ts:w.ts||0}));}catch(e){}})();
     await (async()=>{try{let R=await idb('zhili_read_v1');if(!R)R=ls('zhili_read_v1');((R&&R.my)||[]).concat(window.ZL_BOOKS||[]).forEach(b=>add('共读',b.id||b.title,{title:'《'+(b.title||'')+'》'+(b.author?' '+b.author:''),body:b.intro||b.desc||''}));}catch(e){}})();
-    T(()=>{const P=ls('zhili_couple_v1');const sp=P&&P.spaces&&(P.spaces[chat&&chat.cid]||P.spaces[chat&&chat.id]);if(!sp)return;
+    T(()=>{const P=ls('zhili_couple_v1');const sps=P&&P.spaces?(chat?[P.spaces[chat.cid]||P.spaces[chat.id]]:Object.values(P.spaces)):[];sps.filter(Boolean).forEach(sp=>{
       (sp.diaries||[]).forEach(d=>add('情侣空间',d.id,{title:d.title||'空间日记',body:d.text||'',by:d.author==='char'?'char':'me',ts:d.ts||0}));
-      (sp.notes||[]).forEach(n=>add('情侣空间',n.id,{title:'留言板',body:n.text||'',by:n.author==='char'?'char':'me',ts:n.ts||0}));},'cp');
+      (sp.notes||[]).forEach(n=>add('情侣空间',n.id,{title:'留言板',body:n.text||'',by:n.author==='char'?'char':'me',ts:n.ts||0}));});},'cp');
     L.forEach(x=>{if(x.by==='char'&&!x.cid)x.cid='';});
     return L;
   }
@@ -48485,7 +48485,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     return out;
   }
   function invText(groups){
-    return groups.map(([a,arr])=>'【'+a+'】'+arr.map(x=>x.code+'「'+clip(x.title,18)+'」'+(x.body&&x.body!==x.title?clip(x.body,20):'')+(x.by==='char'?'（你自己的）':x.by==='me'?'（用户的）':'')).join('；')).join('\n');
+    return groups.map(([a,arr])=>'【'+a+'】'+arr.map(x=>x.code+'「'+clip(x.title,22)+'」'+(x.body&&x.body!==x.title?clip(x.body,28):'')+(x.by==='char'?'（你自己的）':x.by==='me'?'（用户的）':'')).join('；')).join('\n');
   }
 
   /* ---------- 解析 [分享:编号] ---------- */
@@ -48501,7 +48501,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     return x||null;
   }
   function msgOf(x,base){
-    return Object.assign(base,{type:'zshare',app:x.app,ab:APPS[x.app].ab,ref:x.id,title:x.title,body:clip(x.body,600),img:'',_img:x.img||'',au:x.au||'',
+    return Object.assign(base,{type:'zshare',app:x.app,ab:APPS[x.app].ab,ref:x.id,title:x.title,body:clip(x.body,3000),img:'',_img:x.img||'',au:x.au||'',
       text:'[分享了'+x.app+'] '+x.title+(x.body&&x.body!==x.title?'：'+clip(x.body,300):'')});
   }
   async function thumb(u){
@@ -48526,7 +48526,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
       TOK.lastIndex=0;if(!TOK.test(m.text))continue;TOK.lastIndex=0;
       const adds=[];let mt;
       while((mt=TOK.exec(m.text))){const x=findItem(L,mt[1]);if(x)adds.push(msgOf(x,{in:true,ts:m.ts||Date.now(),sender:m.sender,senderName:m.senderName}));}
-      const rest=m.text.replace(TOK,' ').replace(/\s{2,}/g,' ').trim();
+      const rest=m.text.replace(TOK,'').trim();
       if(rest){m.text=rest;chat.msgs.splice(i+1,0,...adds);i+=adds.length;}
       else if(adds.length){chat.msgs.splice(i,1,...adds);i+=adds.length-1;}
       else{chat.msgs.splice(i,1);i--;}
@@ -48589,6 +48589,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     bg.onclick=async e=>{
       if(e.target===bg||e.target.closest('[data-x]')){bg.remove();return;}
       const sw=e.target.closest('[data-sw]');if(sw){c.on=sw.checked;setCfg({on:c.on});toast(c.on?'TA 会在合适的时候分享':'TA 不会主动分享了');return;}
+      const fs=e.target.closest('[data-fsw]');if(fs){c.fabOn=fs.checked;setCfg({fabOn:c.fabOn});return;}
       const t=e.target.closest('[data-tab]');if(t){cur=t.dataset.tab;draw();return;}
       const p=e.target.closest('[data-pick]');if(p){const x=L.find(i=>i.code===p.dataset.pick);if(!x)return;bg.remove();
         const m=msgOf(x,{in:false,ts:Date.now()});m.img=await thumb(m._img);delete m._img;
@@ -48618,10 +48619,90 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zt56=1;w._zx=o._zx;
     window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
   }
-  const _msgX=()=>{if(!window.ZX||!ZX.msgX||ZX.msgX._zt56)return;const o=ZX.msgX;ZX.msgX=function(m){if(m&&m.type==='zshare')return (m.in?'[我分享给你的'+m.app+'内容] ':'[用户分享给你的'+m.app+'内容] ')+m.title+(m.body&&m.body!==m.title?'：'+clip(m.body,400):'');return o.apply(this,arguments);};ZX.msgX._zt56=1;};
-  function install(){wrapRender();wrapReply();_msgX();}
+  const _msgX=()=>{if(!window.ZX||!ZX.msgX||ZX.msgX._zt56)return;const o=ZX.msgX;ZX.msgX=function(m){if(m&&m.type==='zshare')return (m.in?'[我分享给你的'+m.app+'内容] ':'[用户分享给你的'+m.app+'内容] ')+m.title+(m.body&&m.body!==m.title?'：'+clip(m.body,1500):'');return o.apply(this,arguments);};ZX.msgX._zt56=1;};
+
+  /* ---------- v9.9.57 每个软件里都能分享：右下角分享键 → 选内容 → 选微信好友 ---------- */
+  const NAME2APP={'音乐':'音乐','备忘录':'备忘录','日记':'日记','抖音':'抖音','小红书':'小红书','推特':'推特','社区':'社区','日历':'日历','外卖':'外卖','商店':'商店','闲鱼':'闲鱼','相册':'相册','同人文':'同人文','共读':'共读','情侣空间':'情侣空间'};
+  let curApp='';
+  const sheetEl=()=>document.getElementById('sheet');
+  function appNow(){const sh=sheetEl();if(!sh||!sh.classList.contains('on')||sh.classList.contains('wx-mode'))return '';
+    const n=curApp||(window.ZX&&ZX.curApp)||document.body.dataset.zxApp||'';return NAME2APP[n]||'';}
+  function wrapOpen(){const o=window.openApp;if(typeof o!=='function'||o._zt57)return;
+    const w=function(n){curApp=n||'';const r=o.apply(this,arguments);setTimeout(syncFab,60);return r;};
+    Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zt57=1;window.openApp=w;try{openApp=w;}catch(e){}}
+  let fab=null;
+  function makeFab(){
+    if(fab)return fab;fab=document.createElement('button');fab.type='button';fab.id='z57fab';fab.title='分享到微信';
+    fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>';
+    const p=cfg().fab;if(p){fab.style.right='auto';fab.style.bottom='auto';fab.style.left=p.x+'px';fab.style.top=p.y+'px';}
+    let sx=0,sy=0,ox=0,oy=0,mv=false,dn=false;
+    fab.addEventListener('pointerdown',e=>{dn=true;mv=false;sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;try{fab.setPointerCapture(e.pointerId);}catch(er){}});
+    fab.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<8)return;mv=true;
+      const x=Math.max(4,Math.min(innerWidth-48,ox+dx)),y=Math.max(30,Math.min(innerHeight-60,oy+dy));fab.style.right='auto';fab.style.bottom='auto';fab.style.left=x+'px';fab.style.top=y+'px';});
+    fab.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(mv){const r=fab.getBoundingClientRect();setCfg({fab:{x:Math.round(r.left),y:Math.round(r.top)}});return;}const a=appNow();if(a)appShare(a);});
+    document.body.appendChild(fab);return fab;
+  }
+  function syncFab(){const a=appNow();if(!a&&!fab)return;makeFab().style.display=a&&cfg().fabOn!==false?'flex':'none';}
+  function visibleScore(x,txt){
+    const t=String(x.song||x.title||'').replace(/[《》「」]/g,'').replace(/^订单：/,'').trim();let s=0;
+    if(t.length>=2&&txt.indexOf(t.slice(0,18))>=0)s+=2;
+    const b=String(x.body||'').replace(/\s+/g,' ').trim().slice(0,16);if(b.length>=6&&txt.indexOf(b)>=0)s+=1;return s;}
+  function friends(){try{return (wxData.chats||[]).filter(c=>c&&!c.isGroup&&c.name);}catch(e){return [];}}
+  function avHtml(c){let av='',g='';try{const i=getChatPartnerInfo(c);av=i.av;g=i.glyph;}catch(e){g=(c.name||'T')[0];}
+    return av&&/^(data:|https?:|blob:|\.|\/)/.test(av)?'<img class="z57-av" src="'+E(av)+'" alt="">':'<i class="z57-av z57-g">'+E(g||(c.name||'T')[0])+'</i>';}
+  async function sendTo(chat,x,note){
+    const m=msgOf(x,{in:false,ts:Date.now()});m.img=await thumb(m._img);delete m._img;
+    const d=new Date();chat.time=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+    chat.msgs.push(m);if(note)chat.msgs.push({in:false,text:note});chat.last=Date.now();
+    try{const k=wxData.chats.indexOf(chat);if(k>0&&!chat.pin){wxData.chats.splice(k,1);wxData.chats.unshift(chat);}}catch(e){}
+    save();
+    const pr='[用户从「'+x.app+'」分享给你一条内容：'+x.title+(x.body&&x.body!==x.title?'——'+clip(x.body,900):'')+']'+(note?' '+note:'')+'（看看内容，自然地回应TA）';
+    setTimeout(()=>{try{triggerCharacterReply(chat,pr);}catch(e){console.warn('zt57',e);}},700);
+  }
+  async function appShare(app,pre){
+    const bg=document.createElement('div');bg.className='z56-v z57-bot';
+    bg.innerHTML='<div class="z56-vc z56-pk"><div class="z56-pkh"><b>分享「'+E(app)+'」的内容</b><button type="button" data-x>×</button></div><div class="z56-load">正在读取…</div></div>';
+    document.body.appendChild(bg);
+    const L=(await collect(null)).filter(x=>x.app===app);
+    const sh=sheetEl();const txt=sh?String(sh.innerText||'').replace(/\s+/g,' '):'';
+    L.forEach(x=>{x._v=visibleScore(x,txt);});
+    L.sort((p,q)=>(q._v-p._v)||(rank(q)-rank(p)));
+    let sel=pre?L.find(x=>x.code===pre)||null:null;let step=sel?2:1;
+    const box=bg.querySelector('.z56-pk');
+    const draw=()=>{
+      if(step===1){
+        box.innerHTML='<div class="z56-pkh"><b>分享「'+E(app)+'」的内容</b><button type="button" data-x>×</button></div>'+
+        (L.length?'<div class="z56-list">'+L.slice(0,80).map(x=>'<button type="button" data-pick="'+E(x.code)+'">'+(x.img?'<img src="'+E(x.img)+'" alt="">':badge(x.app))+'<div><b>'+(x._v?'<em class="z57-now">当前</em>':'')+E(clip(x.title,26))+'</b><span>'+E(clip(x.body,40))+(x.by==='char'?' · TA 的':x.by==='me'?' · 我的':'')+'</span></div></button>').join('')+'</div>'
+        :'<div class="z56-load">这个 App 里还没有能分享的内容</div>');
+      }else{
+        const F=friends();
+        box.innerHTML='<div class="z56-pkh"><b>发送给</b><button type="button" data-x>×</button></div>'+
+        '<div class="z57-prev">'+cardHtml({app:sel.app,title:sel.title,body:sel.body,img:sel.img},-1)+'</div>'+
+        '<input class="z57-note" placeholder="说点什么（可不填）" maxlength="200">'+
+        (F.length?'<div class="z57-fr">'+F.map(c=>'<button type="button" data-to="'+E(c.id)+'">'+avHtml(c)+'<span>'+E(c.remark||c.name)+'</span></button>').join('')+'</div>':'<div class="z56-load">微信里还没有好友</div>')+
+        (pre?'':'<button type="button" class="z57-back" data-back>‹ 换一条</button>');
+      }
+    };
+    draw();
+    bg.onclick=async e=>{
+      if(e.target===bg||e.target.closest('[data-x]')){bg.remove();return;}
+      if(e.target.closest('[data-back]')){step=1;draw();return;}
+      const p=e.target.closest('[data-pick]');if(p){sel=L.find(i=>i.code===p.dataset.pick);if(sel){step=2;draw();}return;}
+      const t=e.target.closest('[data-to]');if(t&&sel){const chat=chatById(t.dataset.to);if(!chat)return;const nt=(box.querySelector('.z57-note')||{}).value||'';
+        bg.remove();await sendTo(chat,sel,nt.trim());done(chat);}
+    };
+  }
+  function done(chat){
+    const d=document.createElement('div');d.className='z57-ok';
+    d.innerHTML='<span>已分享给 '+E(chat.remark||chat.name)+'</span><button type="button">去聊天</button>';
+    document.body.appendChild(d);const tm=setTimeout(()=>d.remove(),4200);
+    d.querySelector('button').onclick=()=>{clearTimeout(tm);d.remove();try{openApp('微信');openWxChat(chat.id);}catch(e){toast('打不开微信');}};
+  }
+  (function watch(){const sh=sheetEl();if(!sh){setTimeout(watch,400);return;}
+    new MutationObserver(()=>{if(!sh.classList.contains('on'))curApp='';syncFab();}).observe(sh,{attributes:true,attributeFilter:['class']});})();
+  function install(){wrapRender();wrapReply();_msgX();wrapOpen();}
   install();setTimeout(install,2000);setTimeout(install,5000);
-  window.__zt56s={collect,process,LAST};
+  window.__zt56s={collect,process,LAST,appShare,sendTo};
 })();
 </script>
 <style id="zt956css">
@@ -48659,6 +48740,23 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
 .z56-list div{min-width:0;flex:1}.z56-list b{display:block;font-size:14px;font-weight:500;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .z56-list span{display:block;font-size:12px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .z56-load{padding:30px 0;text-align:center;color:#999;font-size:13px}
+
+#z57fab{position:fixed;right:14px;bottom:calc(var(--llj-sab,0px) + 96px);z-index:9500;width:42px;height:42px;border-radius:50%;border:0;background:rgba(7,193,96,.92);color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.22);touch-action:none;padding:0}
+#z57fab svg{width:20px;height:20px}
+.z57-bot{align-items:flex-end;padding:0}
+.z57-bot .z56-vc{max-width:none;border-radius:16px 16px 0 0;max-height:78vh;padding-bottom:calc(14px + var(--llj-sab,0px))}
+.z57-now{font-style:normal;font-size:10.5px;background:#07c160;color:#fff;border-radius:4px;padding:1px 4px;margin-right:4px;vertical-align:1px}
+.z57-prev{display:flex;justify-content:center;background:#f2f2f2;border-radius:10px;padding:12px;margin-bottom:10px}
+.z57-prev .z56-card{cursor:default}
+.z57-note{width:100%;box-sizing:border-box;height:38px;border:0;background:#f4f4f4;border-radius:8px;padding:0 10px;font-size:14px;margin-bottom:10px;outline:none}
+.z57-fr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.z57-fr button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px;min-width:0}
+.z57-fr span{font-size:12px;color:#333;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z57-av{width:48px;height:48px;border-radius:6px;object-fit:cover;display:block}
+.z57-g{display:flex;align-items:center;justify-content:center;background:#d8d8d8;color:#fff;font-style:normal;font-size:20px}
+.z57-back{border:0;background:none;color:#576b95;font-size:13px;margin-top:12px;padding:4px 0}
+.z57-ok{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--llj-sab,0px) + 150px);z-index:99995;background:rgba(30,30,30,.92);color:#fff;border-radius:22px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;white-space:nowrap}
+.z57-ok button{border:0;background:#07c160;color:#fff;border-radius:16px;padding:6px 12px;font-size:13px}
 </style>
 
 </body>
