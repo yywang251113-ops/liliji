@@ -48880,5 +48880,117 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
 const w=function(u,o){try{if(typeof u==='string'&&typeof ncmState!=='undefined'&&ncmState.apiBase){const b=ncmState.apiBase.replace(/\/+$/,'');if(b&&u.indexOf(b)===0&&!/[?&](realIP|randomCNIP)=/.test(u))u+=(u.indexOf('?')>=0?'&':'?')+'realIP=116.25.146.177';}}catch(e){}return of.call(this,u,o);};
 w._zt57n=1;window.fetch=w;})();
 </script>
+<style id="zt960css">
+#z60btn{position:absolute;z-index:60;left:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 54px);height:28px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:inherit}
+#douyinApp.z4d-light #z60btn{background:rgba(0,0,0,.06);color:#222}
+.z60-ov{position:absolute;inset:0;z-index:200;background:#111;color:#fff;display:flex;flex-direction:column;font-family:-apple-system,"PingFang SC",sans-serif;animation:z60in .22s ease}
+@keyframes z60in{from{opacity:.3;transform:translateY(16px)}to{opacity:1;transform:none}}
+.z60-top{display:flex;align-items:center;gap:8px;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 10px) 14px 10px}
+.z60-top b{font-size:16px;flex:1}
+.z60-top button{border:0;background:none;color:#fff;font-size:20px;padding:2px 8px}
+.z60-box{padding:4px 14px 10px}
+.z60-box textarea{width:100%;box-sizing:border-box;height:76px;border:0;border-radius:14px;padding:10px 12px;background:#222;color:#fff;font-size:13px;font-family:inherit;resize:none;outline:none}
+.z60-row{display:flex;gap:8px;margin-top:8px}
+.z60-row button{flex:1;border:0;border-radius:12px;padding:10px;font-size:14px;font-weight:600;font-family:inherit}
+.z60-go{background:#fe2c55;color:#fff}.z60-ps{background:#2a2a2e;color:#ddd}
+.z60-msg{font-size:12px;color:#aaa;margin-top:8px;min-height:16px;line-height:1.5}
+.z60-list{flex:1;overflow:auto;padding:6px 14px 30px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.z60-it{position:relative;border-radius:12px;overflow:hidden;background:#222;aspect-ratio:3/4}
+.z60-it img{width:100%;height:100%;object-fit:cover;display:block}
+.z60-it span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:11.5px;line-height:1.35;background:linear-gradient(transparent,rgba(0,0,0,.75));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.z60-it i{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.45);font-style:normal;font-size:12px;display:grid;place-items:center}
+.z60-empty{grid-column:1/-1;text-align:center;color:#777;font-size:12.5px;padding:30px 10px;line-height:1.7}
+.z60-pl{position:absolute;inset:0;z-index:210;background:#000;display:flex;flex-direction:column}
+.z60-pl video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.z60-imgs{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.z60-imgs img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.z60-cap{position:absolute;left:0;right:70px;bottom:0;padding:14px 14px calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+.z60-cap b{font-size:15px}.z60-cap p{margin:6px 0 0;font-size:13px;line-height:1.5;max-height:5.6em;overflow:hidden}
+.z60-side{position:absolute;right:10px;bottom:calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 190px);display:flex;flex-direction:column;gap:16px;align-items:center;font-size:11px}
+.z60-side div{text-align:center}.z60-side em{display:block;font-style:normal;font-size:24px;line-height:1.1}
+.z60-side img{width:44px;height:44px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.z60-back{position:absolute;left:10px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px);z-index:3;border:0;background:rgba(0,0,0,.35);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+</style>
+<script id="zt960dy">
+/* zt960 抖音真视频：粘贴分享链接 → 解析 → 播放（需要 APK 2.0.9 的 LLJ.http） */
+(function(){
+const KEY='zl_dyreal_v1';
+const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+let LIST=[];try{LIST=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LIST.slice(0,200)))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>{n=+n||0;return n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'万':String(n)};
+const cbs={};let seq=0;
+const prevCb=window.__lljHttpCb;
+window.__lljHttpCb=function(id,ok,fin,body){const f=cbs[id];if(f){delete cbs[id];f({ok,fin,body})}else if(prevCb)prevCb.apply(this,arguments)};
+const hasNative=()=>{try{return !!(window.LLJ&&LLJ.httpVer&&LLJ.httpVer()>=1)}catch(e){return false}};
+function nget(url){return new Promise((res,rej)=>{const id='h'+(++seq)+'_'+Date.now();const t=setTimeout(()=>{delete cbs[id];rej(new Error('请求超时'))},40000);cbs[id]=r=>{clearTimeout(t);r.ok?res(r):rej(new Error(r.body||'请求失败'))};LLJ.http(id,url,UA)})}
+function pickUrl(t){const m=String(t||'').match(/https?:\/\/[^\s，。！!"'<>]+/);return m?m[0]:''}
+function idFrom(u){const m=String(u).match(/\/(?:video|note|slides)\/(\d{8,})/)||String(u).match(/(?:modal_id|aweme_id|item_ids?)=(\d{8,})/);return m?m[1]:''}
+function findItem(obj){let hit=null;const walk=(o,d)=>{if(hit||!o||typeof o!=='object'||d>8)return;if(o.videoInfoRes&&o.videoInfoRes.item_list&&o.videoInfoRes.item_list[0]){hit=o.videoInfoRes.item_list[0];return}if(Array.isArray(o.item_list)&&o.item_list[0]&&o.item_list[0].aweme_id){hit=o.item_list[0];return}for(const k in o)walk(o[k],d+1)};walk(obj,0);return hit}
+function parsePage(html){
+  let m=html.match(/window\._ROUTER_DATA\s*=\s*(\{[\s\S]*?\})\s*<\/script>/);
+  if(!m)m=html.match(/_ROUTER_DATA\s*=\s*(\{[\s\S]*?\})\s*<\/script>/);
+  if(!m)return null;
+  let j;try{j=JSON.parse(m[1])}catch(e){return null}
+  return findItem(j);
+}
+const fu=x=>(x&&x.url_list&&x.url_list[0])||'';
+function toRec(it,id){
+  const v=it.video||{};const a=it.author||{};const st=it.statistics||{};
+  let play=fu(v.play_addr)||fu(v.download_addr)||'';
+  if(!play&&v.play_addr&&v.play_addr.uri)play='https://aweme.snssdk.com/aweme/v1/play/?video_id='+v.play_addr.uri+'&ratio=720p&line=0';
+  play=play.replace('/playwm/','/play/');
+  const imgs=(it.images||[]).map(fu).filter(Boolean);
+  return {id:String(it.aweme_id||id),desc:it.desc||'',author:a.nickname||'',av:fu(a.avatar_thumb)||fu(a.avatar_medium),cover:fu(v.origin_cover)||fu(v.cover)||imgs[0]||'',play:imgs.length?'':play,imgs,music:(it.music&&it.music.title)||'',digg:st.digg_count||0,cmt:st.comment_count||0,share:st.share_count||0,ts:Date.now()};
+}
+async function resolve(text){
+  if(!hasNative())throw new Error('要先装新版 APK（2.0.9）才能解析抖音链接');
+  const u=pickUrl(text)||(/^\d{8,}$/.test(String(text).trim())?'https://www.douyin.com/video/'+String(text).trim():'');
+  if(!u)throw new Error('没找到链接，在抖音里点「分享 › 复制链接」再粘贴');
+  let id=idFrom(u);
+  if(!id){const r=await nget(u);id=idFrom(r.fin)||idFrom(r.body.slice(0,3000))}
+  if(!id)throw new Error('没认出视频编号，换一个链接试试');
+  const r2=await nget('https://www.iesdouyin.com/share/video/'+id+'/');
+  let it=parsePage(r2.body);
+  if(!it){const r3=await nget('https://www.iesdouyin.com/share/note/'+id+'/');it=parsePage(r3.body)}
+  if(!it)throw new Error('抖音没返回视频内容。可能是视频私密/已删，或者当前网络在国外（开了 VPN 先关掉再试）');
+  const rec=toRec(it,id);
+  if(!rec.play&&!rec.imgs.length)throw new Error('解析到了但没有播放地址');
+  return rec;
+}
+async function refreshPlay(rec){try{const r=await nget('https://www.iesdouyin.com/share/video/'+rec.id+'/');const it=parsePage(r.body);if(it){const n=toRec(it,rec.id);Object.assign(rec,{play:n.play||rec.play,imgs:n.imgs.length?n.imgs:rec.imgs,cover:n.cover||rec.cover,digg:n.digg,cmt:n.cmt});save();return true}}catch(e){}return false}
+function app(){return document.getElementById('douyinApp')}
+function listHTML(){return LIST.length?LIST.map((r,i)=>'<div class="z60-it" data-z60i="'+i+'">'+(r.cover?'<img src="'+esc(r.cover)+'" referrerpolicy="no-referrer" alt="">':'')+'<i data-z60del="'+i+'">✕</i><span>'+esc(r.desc||r.author||'抖音视频')+'</span></div>').join(''):'<div class="z60-empty">在抖音里点「分享 › 复制链接」<br>回来粘贴，就能在这里看真视频<br>解析过的视频都会存在这里</div>'}
+function openPanel(prefill){
+  const a=app();if(!a)return;a.querySelectorAll('.z60-ov').forEach(x=>x.remove());
+  const ov=document.createElement('div');ov.className='z60-ov';
+  ov.innerHTML='<div class="z60-top"><button type="button" data-z60x>←</button><b>真实抖音</b></div><div class="z60-box"><textarea id="z60in" placeholder="粘贴抖音分享口令或链接"></textarea><div class="z60-row"><button type="button" class="z60-ps" id="z60paste">粘贴</button><button type="button" class="z60-go" id="z60go">解析并播放</button></div><div class="z60-msg" id="z60msg">'+(hasNative()?'':'提示：要装 2.0.9 版 APK 才能用')+'</div></div><div class="z60-list" id="z60list">'+listHTML()+'</div>';
+  a.appendChild(ov);
+  const inp=ov.querySelector('#z60in'),msg=ov.querySelector('#z60msg');if(prefill)inp.value=prefill;
+  ov.querySelector('[data-z60x]').onclick=()=>ov.remove();
+  ov.querySelector('#z60paste').onclick=async()=>{let t='';try{t=window.LLJ&&LLJ.paste?LLJ.paste():''}catch(e){}if(!t){try{t=await navigator.clipboard.readText()}catch(e){}}if(t)inp.value=t;else msg.textContent='读不到剪贴板，长按输入框手动粘贴'};
+  ov.querySelector('#z60go').onclick=async e=>{const b=e.currentTarget;b.disabled=true;msg.textContent='正在解析…';
+    try{const rec=await resolve(inp.value);LIST=LIST.filter(x=>x.id!==rec.id);LIST.unshift(rec);save();ov.querySelector('#z60list').innerHTML=listHTML();msg.textContent='解析成功';inp.value='';play(rec)}
+    catch(err){msg.textContent=err.message||String(err)}b.disabled=false};
+  ov.querySelector('#z60list').onclick=e=>{const d=e.target.closest('[data-z60del]');if(d){e.stopPropagation();LIST.splice(+d.dataset.z60del,1);save();ov.querySelector('#z60list').innerHTML=listHTML();return}const it=e.target.closest('[data-z60i]');if(it)play(LIST[+it.dataset.z60i])};
+}
+function play(rec){
+  const a=app();if(!a||!rec)return;a.querySelectorAll('.z60-pl').forEach(x=>x.remove());
+  const pl=document.createElement('div');pl.className='z60-pl';
+  const media=rec.imgs&&rec.imgs.length?'<div class="z60-imgs">'+rec.imgs.map(u=>'<img src="'+esc(u)+'" referrerpolicy="no-referrer" alt="">').join('')+'</div>':'<video id="z60v" src="'+esc(rec.play)+'" poster="'+esc(rec.cover)+'" playsinline webkit-playsinline autoplay loop preload="auto"></video>';
+  pl.innerHTML='<button type="button" class="z60-back">←</button>'+media+'<div class="z60-side">'+(rec.av?'<img src="'+esc(rec.av)+'" referrerpolicy="no-referrer" alt="">':'')+'<div><em>♥</em>'+num(rec.digg)+'</div><div><em>💬</em>'+num(rec.cmt)+'</div><div><em>↗</em>'+num(rec.share)+'</div></div><div class="z60-cap"><b>@'+esc(rec.author)+'</b><p>'+esc(rec.desc)+'</p>'+(rec.music?'<p style="font-size:12px;opacity:.8">♪ '+esc(rec.music)+'</p>':'')+'</div>';
+  a.appendChild(pl);
+  pl.querySelector('.z60-back').onclick=()=>{const v=pl.querySelector('video');if(v)v.pause();pl.remove()};
+  const v=pl.querySelector('video');
+  if(v){let tried=0;v.onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};v.onerror=async()=>{if(tried++)return;if(await refreshPlay(rec)){v.src=rec.play;v.play().catch(()=>{})}else{try{(window.mToast||window.toast||alert)('视频地址失效了，重新粘贴链接试试')}catch(e){}}};v.play().catch(()=>{})}
+}
+function ensureBtn(){const a=app();if(!a||!a.querySelector('.dyv-top')){const b=a&&a.querySelector('#z60btn');if(b&&!a.querySelector('.dyv-top'))b.remove();return}
+  if(a.querySelector('#z60btn'))return;const b=document.createElement('button');b.type='button';b.id='z60btn';b.textContent='🔗 真视频';b.onclick=e=>{e.stopPropagation();openPanel()};a.appendChild(b)}
+setInterval(ensureBtn,800);
+window.ZL_DYREAL={resolve,play,openPanel,list:()=>LIST,parsePage,toRec};
+})();
+</script>
+
 </body>
 </html>
