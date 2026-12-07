@@ -5309,7 +5309,7 @@ function openNcmLoginSub(toast){
         clearInterval(ncmQrTimer);
         ncmQrTimer=setInterval(async()=>{
           try{
-            const ck=await fetch(ncmState.apiBase+'/login/qr/check?key='+key+'&timestamp='+Date.now());
+            const ck=await fetch(ncmState.apiBase+'/login/qr/check?key='+key+'&noCookie=true&timestamp='+Date.now());
             const ckd=await ck.json();
             if(ckd.code===803){
               clearInterval(ncmQrTimer);
@@ -5327,8 +5327,7 @@ function openNcmLoginSub(toast){
       const ph=sub.querySelector('#ncmPhone').value.trim();
       if(!ncmState.apiBase||!ph){toast('请填写 API 地址与手机号');return;}
       try{
-        await fetch(ncmState.apiBase+'/captcha/sent?phone='+encodeURIComponent(ph));
-        toast('验证码已发送');
+        const sr=await fetch(ncmState.apiBase.replace(/\/+$/,'')+'/captcha/sent?phone='+encodeURIComponent(ph)+'&timestamp='+Date.now());let sd={};try{sd=await sr.json();}catch(_){}if(sd.code&&sd.code!==200){toast('发送失败：'+(sd.message||sd.msg||('错误码 '+sd.code)));return;}toast('验证码已发送');
       }catch(e){toast('发送失败：'+e.message);}
     };
     sub.querySelector('#ncmPhoneLogin').onclick=async()=>{
@@ -5339,7 +5338,7 @@ function openNcmLoginSub(toast){
       try{
         const r=await fetch(ncmState.apiBase+'/login/cellphone?phone='+encodeURIComponent(ph)+'&captcha='+encodeURIComponent(cd));
         const d=await r.json();
-        if(d.code!==200)throw new Error(d.msg||'登录失败');
+        if(d.code!==200)throw new Error((d.message||d.msg||'登录失败')+'（错误码 '+d.code+'）');
         finishLogin(d.cookie,d.profile?.nickname,d.profile?.avatarUrl,d.account?.id);
       }catch(e){toast('登录失败：'+e.message);}
     };
@@ -26333,6 +26332,44 @@ const PLS=[
   {id:'pl8',n:'海边公路 | 开窗兜风',cnt:'73.8万',g:7,ids:[12,3,7,15,2],d:'车窗外是海，副驾是你。'}
 ].map(p=>Object.assign(p,{ids:p.ids.map(i=>'z40_'+i)}));
 const CHARTS=[['飙升榜','#e7d8cf,#c9b2a3',3],['新歌榜','#d9e3ec,#aebfd2',7],['热歌榜','#ecd9df,#cfaebb',11],['原创榜','#dde4d6,#b4c1a6',17],['欧美榜','#e2ddec,#bbb2d3',23]];
+
+/* zt958 网易云首页真实数据 */
+const NH_KEY='zl_ncmhome_v1';
+const NH=window.ZL_NCMHOME={daily:[],pls:[],charts:[],day:'',uid:'',tracks:[],loading:false};
+function nhAdd(t){if(!t||!t.id)return;const o=musTracks.find(x=>x.id===t.id);if(o){if(!o.cover&&t.cover)o.cover=t.cover;if(t.reason)o.reason=t.reason}else musTracks.push(t)}
+function nhCv(u){u=String(u||'').replace(/^http:/,'https:');return u&&u.indexOf('?')<0?u+'?param=300y300':u}
+function nhSg(sg){const al=sg.al||sg.album||{},ar=sg.ar||sg.artists||[];return {id:'ncm_'+sg.id,ncmId:sg.id,title:sg.name||'未知歌曲',artist:ar.map(a=>a.name).join('/'),cover:nhCv(al.picUrl),dur:Math.round((sg.dt||sg.duration||200000)/1000),genre:'网易云',lyrics:['点击播放加载歌词'],reason:sg.reason||''}}
+function nhCnt(n){n=+n||0;return n>=1e8?(n/1e8).toFixed(1)+'亿':n>=1e4?(n/1e4).toFixed(1)+'万':String(n)}
+function nhOn(){return typeof ncmState!=='undefined'&&!!ncmState.apiBase&&!!ncmState.loggedIn}
+async function nhApi(p){const b=ncmState.apiBase.replace(/\/+$/,'');const u=b+p+(p.indexOf('?')<0?'?':'&')+'timestamp='+Date.now()+(ncmState.cookie?'&cookie='+encodeURIComponent(ncmState.cookie):'');const r=await fetch(u,{credentials:'omit'});return r.json()}
+function nhSave(){try{const keep={};NH.tracks=[];const ids=new Set(NH.daily);NH.pls.concat(NH.charts).forEach(p=>(p.ids||[]).forEach(x=>ids.add(x)));ids.forEach(id=>{const t=T(id);if(t)NH.tracks.push({id:t.id,ncmId:t.ncmId,title:t.title,artist:t.artist,cover:t.cover,dur:t.dur,genre:t.genre,lyrics:['点击播放加载歌词'],reason:t.reason||''})});localStorage.setItem(NH_KEY,JSON.stringify({daily:NH.daily,pls:NH.pls,charts:NH.charts,day:NH.day,uid:NH.uid,tracks:NH.tracks}))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem(NH_KEY)||'null');if(c){Object.assign(NH,c,{loading:false});(c.tracks||[]).forEach(nhAdd)}}catch(e){}
+function nhRefresh(){try{const a=document.querySelector('#musApp');if(a&&a.offsetParent!==null&&typeof renderMusicApp==='function'){const sc=a.querySelector('.z4m-pb,.soda-scroll,.soda-main');renderMusicApp()}}catch(e){}}
+async function nhLoad(force){
+  if(!nhOn()||NH.loading)return;
+  if(!force&&NH.day===today()&&NH.uid===String(ncmState.uid||'')&&NH.pls.length)return;
+  NH.loading=true;
+  try{
+    const [ds,rs,tl]=await Promise.allSettled([nhApi('/recommend/songs'),nhApi('/recommend/resource'),nhApi('/toplist/detail')]);
+    let changed=false;
+    try{const d=ds.value&&ds.value.data;const songs=(d&&d.dailySongs)||[];const rr={};((d&&d.recommendReasons)||[]).forEach(x=>rr[x.songId]=x.reason);
+      if(songs.length){NH.daily=songs.slice(0,30).map(sg=>{const t=nhSg(sg);t.reason=rr[sg.id]||'';nhAdd(t);return t.id});changed=true}}catch(e){}
+    try{let arr=(rs.value&&rs.value.recommend)||[];let pls=arr.map(x=>({id:'npl_'+x.id,ncm:x.id,n:x.name||'',cnt:nhCnt(x.playcount||x.playCount),cover:nhCv(x.picUrl),d:x.copywriter||'',g:x.id%8,ids:[]}));
+      if(pls.length<6){const pz=await nhApi('/personalized?limit=12');pls=pls.concat(((pz&&pz.result)||[]).map(x=>({id:'npl_'+x.id,ncm:x.id,n:x.name||'',cnt:nhCnt(x.playCount),cover:nhCv(x.picUrl),d:x.copywriter||'',g:x.id%8,ids:[]})))}
+      const seen={};pls=pls.filter(p=>!seen[p.id]&&(seen[p.id]=1));
+      if(pls.length){const old={};NH.pls.forEach(p=>old[p.id]=p);NH.pls=pls.map(p=>old[p.id]&&old[p.id].ids.length?Object.assign(p,{ids:old[p.id].ids}):p);changed=true}}catch(e){}
+    try{const l=(tl.value&&tl.value.list)||[];if(l.length){NH.charts=l.slice(0,12).map(x=>({id:'nch_'+x.id,ncm:x.id,n:x.name||'',cover:nhCv(x.coverImgUrl),upd:x.updateFrequency||'',top:(x.tracks||[]).slice(0,3).map(t=>({title:t.first||'',artist:t.second||''})),g:x.id%8,ids:[]}));changed=true}}catch(e){}
+    if(changed){NH.day=today();NH.uid=String(ncmState.uid||'');nhSave();nhRefresh()}
+  }finally{NH.loading=false}
+}
+async function nhLoadPl(pl){
+  if(!pl||pl.loading)return;pl.loading=true;
+  try{const d=await nhApi('/playlist/track/all?id='+pl.ncm+'&limit=60');const songs=(d&&d.songs)||[];pl.ids=songs.map(sg=>{const t=nhSg(sg);nhAdd(t);return t.id});pl.err=songs.length?'':'没读到歌曲';nhSave()}catch(e){pl.err='加载失败：'+e.message}
+  pl.loading=false;if(z4m.page&&z4m.page.id===pl.id)nhRefresh();
+}
+function curPls(){return NH.pls.length?NH.pls:PLS}
+function findPl(id){return NH.pls.find(x=>x.id===id)||PLS.find(x=>x.id===id)}
+window.ZL_NCMHOME_RELOAD=()=>nhLoad(true);
 const GENRES=['华语','情歌','经典','欧美','探乐'];
 const T=id=>musTracks.find(t=>t.id===id);
 const cover=(t,cls)=>{const g=GRAD[hash(t&&t.id)%GRAD.length];return '<span class="'+(cls||'z4m-cov')+'" style="background:linear-gradient(135deg,'+g+')">'+(t&&t.cover?'<img src="'+esc(t.cover)+'" alt="">':'<i>'+esc(((t&&t.title)||'♪').slice(0,1))+'</i>')+'</span>'};
@@ -26360,7 +26397,7 @@ function trRow(t,i,opt){
     '<button type="button" class="z4m-heart'+(musState.liked[t.id]?' on':'')+'" data-z4like="'+esc(t.id)+'">'+(musState.liked[t.id]?'♥':'♡')+'</button>'+
   '</div>';
 }
-function plCard(p){return '<div class="z4m-pl" data-z4pl="'+p.id+'"><div class="z4m-pl-c" style="background:linear-gradient(140deg,'+GRAD[p.g%GRAD.length]+')"><span>▶ '+esc(p.cnt||'')+'</span><i>'+esc(p.n.slice(0,1))+'</i></div><b>'+esc(p.n)+'</b></div>'}
+function plCard(p){return '<div class="z4m-pl" data-z4pl="'+p.id+'"><div class="z4m-pl-c" style="background:linear-gradient(140deg,'+GRAD[p.g%GRAD.length]+')">'+(p.cover?'<img src="'+esc(p.cover)+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'<i>'+esc(p.n.slice(0,1))+'</i>')+'<span style="z-index:1">▶ '+esc(p.cnt||'')+'</span></div><b>'+esc(p.n)+'</b></div>'}
 function charNow(){
   const d=new Date().getDate();
   return castList().map(c=>({c,t:musTracks[(hash(c.name)+d)%musTracks.length]}));
@@ -26369,7 +26406,8 @@ function secHd(t,more){return '<div class="z4m-sec"><b>'+t+'</b>'+(more?'<button
 /* ---- 各页面 ---- */
 function pgRec(){
   const d=new Date(),wd='日一二三四五六'[d.getDay()];
-  const daily=chartList(today()).slice(0,6);
+  nhLoad();
+  const daily=NH.daily.length?NH.daily.map(T).filter(Boolean).slice(0,6):chartList(today()).slice(0,6);
   const cn=charNow();
   return '<div class="z4m-hello"><small>'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wd+'</small><b>'+(d.getHours()<11?'早安':d.getHours()<18?'午后好':'晚上好')+'，'+esc(me().name)+'</b></div>'+
     '<div class="z4m-quick">'+
@@ -26377,15 +26415,15 @@ function pgRec(){
       '<div class="z4m-q2"><div class="z4m-qc" data-z4fm="1"><b>私人FM</b><small>随心漫游</small><span class="z4m-wave"><i></i><i></i><i></i><i></i></span></div><div class="z4m-qc b" data-mus-pick2="1"><b>心动模式</b><small>红心与相似推荐</small></div></div>'+
     '</div>'+
     (cn.length?secHd('他们正在听')+'<div class="z4m-hscroll">'+cn.map(x=>'<div class="z4m-who"><div class="z4m-who-av">'+avHtml(x.c.av,x.c.glyph)+'<i class="z4m-ring"></i></div><b>'+esc(x.c.name)+'</b><small>♪ '+esc(x.t.title)+'</small><button type="button" data-z4lt="'+esc(x.c.id)+'" data-tid="'+esc(x.t.id)+'">一起听</button></div>').join('')+'</div>':'')+
-    secHd('推荐歌单','pls')+'<div class="z4m-hscroll">'+PLS.slice(0,6).map(plCard).join('')+'</div>'+
-    secHd('排行榜','charts')+'<div class="z4m-hscroll">'+CHARTS.map(c=>'<div class="z4m-chartc" data-z4chart="'+c[0]+'" style="background:linear-gradient(150deg,'+c[1]+')"><b>'+c[0]+'</b>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p><em>'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join('')+'</div>').join('')+'</div>'+
+    secHd('推荐歌单','pls')+'<div class="z4m-hscroll">'+curPls().slice(0,6).map(plCard).join('')+'</div>'+
+    secHd('排行榜','charts')+'<div class="z4m-hscroll">'+(NH.charts.length?NH.charts.slice(0,8).map(c=>'<div class="z4m-chartc" data-z4chart="'+esc(c.id)+'" style="background:linear-gradient(150deg,'+GRAD[c.g%GRAD.length]+');position:relative;overflow:hidden">'+(c.cover?'<img src="'+esc(c.cover)+'" alt="" loading="lazy" style="position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:10px;object-fit:cover">':'')+'<b>'+esc(c.n)+'</b>'+(c.top.length?c.top.map((t,i)=>'<p><em>'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join(''):'<p><small>'+esc(c.upd||'点击查看')+'</small></p>')+'</div>').join(''):CHARTS.map(c=>'<div class="z4m-chartc" data-z4chart="'+c[0]+'" style="background:linear-gradient(150deg,'+c[1]+')"><b>'+c[0]+'</b>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p><em>'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join('')+'</div>').join(''))+'</div>'+
     secHd('根据你喜爱的歌曲推荐')+'<div class="z4m-list">'+musTracks.map((t,i)=>trRow(t,i)).join('')+'</div>';
 }
 function pgMusic(){
   const banners=[['新碟首发','《晚风信箱》林间小满全新单曲上线','z40_1',0],['独家企划','雨天书店 · 安静读书背景乐','pl2',1],['今日推荐','深夜电台：睡不着的时候听','pl5',4]];
   return '<div class="z4m-banner"><div class="z4m-bn-track">'+banners.map(b=>'<div class="z4m-bn" style="background:linear-gradient(120deg,'+GRAD[b[3]]+')" data-z4bn="'+b[2]+'"><small>'+b[0]+'</small><b>'+esc(b[1])+'</b></div>').join('')+'</div><div class="z4m-dots">'+banners.map((b,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div></div>'+
     '<div class="z4m-cats">'+[['排行榜','charts','☰'],['歌单','pls','▦'],['电台','radio','◉'],['华语','g:华语','华'],['情歌','g:情歌','♡'],['探乐','g:探乐','✦'],['经典','g:经典','◎'],['欧美','g:欧美','E'],['VIP','vip','♛'],['每日','daily','日']].map(c=>'<button type="button" class="soda-cat-btn" data-soda-cat="'+c[0]+'" data-z4go="'+c[1]+'"><i>'+c[2]+'</i>'+c[0]+'</button>').join('')+'</div>'+
-    secHd('甄选歌单','pls')+'<div class="z4m-grid3">'+PLS.slice(0,6).map(plCard).join('')+'</div>'+
+    secHd('甄选歌单','pls')+'<div class="z4m-grid3">'+(nhLoad(),curPls()).slice(0,6).map(plCard).join('')+'</div>'+
     secHd('新歌速递','g:全部')+'<div class="z4m-list">'+musTracks.slice(-6).reverse().map((t,i)=>trRow(t,i)).join('')+'</div>'+
     secHd('热门电台','radio')+'<div class="z4m-hscroll">'+radios().slice(0,5).map(r=>'<div class="z4m-rad" data-z4rad="'+esc(r.id)+'">'+(r.av!==undefined?avHtml(r.av,r.glyph,'z4m-rad-av'):'<span class="z4m-rad-av">◉</span>')+'<b>'+esc(r.n)+'</b><small>'+esc(r.d)+'</small></div>').join('')+'</div>';
 }
@@ -26455,7 +26493,7 @@ function pgMine(){
     '<div class="z4m-sec"><b>创建的歌单</b><button type="button" data-z4newpl="1">＋ 新建</button></div>'+
     (MZ.myPls.length?MZ.myPls.map((p,i)=>'<div class="z4m-plrow" data-z4mypl="'+i+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[i%GRAD.length]+')"><i>'+esc(p.n.slice(0,1))+'</i></span><div><b>'+esc(p.n)+'</b><small>'+p.ids.length+' 首</small></div><i class="z4m-x" data-z4delpl="'+i+'">×</i></div>').join(''):'<div class="z4m-empty sm">还没有歌单，点「新建」创建一个；在歌曲列表长按或点 ＋ 加入</div>')+
     '<div class="z4m-sec"><b>收藏的歌单</b></div>'+
-    (Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).length?Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).map(k=>{const p=PLS.find(x=>x.id===k);return p?'<div class="z4m-plrow" data-z4pl="'+p.id+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[p.g]+')"><i>'+esc(p.n.slice(0,1))+'</i></span><div><b>'+esc(p.n)+'</b><small>'+p.ids.length+' 首 · '+p.cnt+'播放</small></div></div>':''}).join(''):'<div class="z4m-empty sm">去「音乐」里收藏喜欢的歌单</div>')+
+    (Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).length?Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).map(k=>{const p=findPl(k);return p?'<div class="z4m-plrow" data-z4pl="'+p.id+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[p.g]+')"><i>'+esc(p.n.slice(0,1))+'</i></span><div><b>'+esc(p.n)+'</b><small>'+p.ids.length+' 首 · '+p.cnt+'播放</small></div></div>':''}).join(''):'<div class="z4m-empty sm">去「音乐」里收藏喜欢的歌单</div>')+
     '<div class="z4m-card z4m-set">'+
       '<div data-z4me="ncm"><span>网易云账号</span><small>'+esc((typeof ncmState!=='undefined'&&ncmState.nickname)||'')+' ›</small></div>'+
       '<div data-z4me="import"><span>导入本地音频文件</span><small>＋ 导入 ›</small></div>'+
@@ -26470,23 +26508,27 @@ function subPage(){
   const back='<button type="button" class="z4m-back" data-z4back="1">‹</button>';
   if(p.t==='pl'||p.t==='mypl'||p.t==='liked'||p.t==='recent'||p.t==='chart'||p.t==='daily'||p.t==='genre'){
     let ids=[],name='',desc='',g=0,cnt='',fav=null,rank=false,reasons=null;
-    if(p.t==='pl'){const pl=PLS.find(x=>x.id===p.id);if(!pl)return '';ids=pl.ids;name=pl.n;desc=pl.d;g=pl.g;cnt=pl.cnt;fav=pl.id}
+    let heroCv='',nload='';
+    if(p.t==='pl'){const pl=findPl(p.id);if(!pl)return '';ids=pl.ids;name=pl.n;desc=pl.d;g=pl.g;cnt=pl.cnt;fav=pl.id;if(pl.cover)heroCv=pl.cover;if(pl.ncm&&!pl.ids.length){if(!pl.err)nhLoadPl(pl);nload=pl.err||'正在加载歌单…'}}
     if(p.t==='mypl'){const pl=MZ.myPls[p.i];if(!pl)return '';ids=pl.ids;name=pl.n;desc='我创建的歌单';g=p.i}
     if(p.t==='liked'){ids=musTracks.filter(t=>musState.liked[t.id]).map(t=>t.id);name='我喜欢的音乐';desc='红心过的每一首';g=2}
     if(p.t==='recent'){ids=MZ.recent.slice();name='最近播放';desc='最近 '+ids.length+' 首';g=1}
-    if(p.t==='chart'){const c=CHARTS.find(x=>x[0]===p.id)||CHARTS[0];ids=chartList(c[2]).map(t=>t.id);name=c[0];desc='每日更新 · 根据播放与收藏综合计算';g=hash(c[0])%8;rank=true}
-    if(p.t==='daily'){ids=chartList(today()).slice(0,10).map(t=>t.id);name='每日推荐';desc=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日 · 根据你的口味生成';g=5;reasons=['你最近常听的风格','和你红心的歌很像','雨天适合','根据你的收藏推荐','好友也在听','今日飙升','深夜好歌','你可能会喜欢','相似歌手','新歌推荐']}
+    const nch=p.t==='chart'&&NH.charts.find(x=>x.id===p.id);
+    if(nch){ids=nch.ids;name=nch.n;desc=nch.upd||'网易云官方榜单';g=nch.g;rank=true;if(nch.cover)heroCv=nch.cover;if(!nch.ids.length){if(!nch.err)nhLoadPl(nch);nload=nch.err||'正在加载榜单…'}}
+    else if(p.t==='chart'){const c=CHARTS.find(x=>x[0]===p.id)||CHARTS[0];ids=chartList(c[2]).map(t=>t.id);name=c[0];desc='每日更新 · 根据播放与收藏综合计算';g=hash(c[0])%8;rank=true}
+    if(p.t==='daily'&&NH.daily.length){ids=NH.daily.slice();name='每日推荐';desc=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日 · 网易云根据你的口味生成';g=5;reasons=ids.map(id=>((T(id)||{}).reason)||'每日推荐')}
+    else if(p.t==='daily'){ids=chartList(today()).slice(0,10).map(t=>t.id);name='每日推荐';desc=(new Date().getMonth()+1)+'月'+new Date().getDate()+'日 · 根据你的口味生成';g=5;reasons=['你最近常听的风格','和你红心的歌很像','雨天适合','根据你的收藏推荐','好友也在听','今日飙升','深夜好歌','你可能会喜欢','相似歌手','新歌推荐']}
     if(p.t==='genre'){ids=musTracks.filter(t=>p.id==='全部'||t.genre===p.id).map(t=>t.id);name=p.id==='全部'?'新歌速递':p.id;desc=p.id==='全部'?'所有曲库歌曲':p.id+' · 精选曲目';g=hash(p.id)%8}
     const list=ids.map(T).filter(Boolean);
     title=name;
-    hero='<div class="z4m-hero" style="background:linear-gradient(150deg,'+GRAD[g%GRAD.length]+')"><div class="z4m-hero-cv">'+(list[0]?cover(list[0],'z4m-cov xl'):'<span class="z4m-cov xl"><i>♪</i></span>')+'</div><div><b>'+esc(name)+'</b><small>'+esc(desc)+'</small>'+(cnt?'<small>▶ '+cnt+' 次播放</small>':'')+'</div></div>'+
+    hero='<div class="z4m-hero" style="background:linear-gradient(150deg,'+GRAD[g%GRAD.length]+')"><div class="z4m-hero-cv">'+(heroCv?'<span class="z4m-cov xl"><img src="'+esc(heroCv)+'" alt=""></span>':list[0]?cover(list[0],'z4m-cov xl'):'<span class="z4m-cov xl"><i>♪</i></span>')+'</div><div><b>'+esc(name)+'</b><small>'+esc(desc)+'</small>'+(cnt?'<small>▶ '+cnt+' 次播放</small>':'')+'</div></div>'+
       '<div class="z4m-plbar"><button type="button" class="z4m-btn" data-z4playall="1">▶ 播放全部 <small>'+list.length+'</small></button>'+(fav?'<button type="button" class="z4m-btn ghost'+(MZ.favPls[fav]?' on':'')+'" data-z4favpl="'+fav+'">'+(MZ.favPls[fav]?'已收藏':'＋ 收藏')+'</button>':'')+(p.t==='pl'||p.t==='chart'||p.t==='daily'||p.t==='genre'?'<button type="button" class="z4m-btn ghost" data-z4addto="1">加到我的歌单</button>':'')+'</div>';
-    body=list.length?'<div class="z4m-list">'+list.map((t,i)=>trRow(t,i,{rank,reason:reasons?reasons[i%reasons.length]+' · '+t.artist:''})).join('')+'</div>':'<div class="z4m-empty">这里还空空的</div>';
+    body=list.length?'<div class="z4m-list">'+list.map((t,i)=>trRow(t,i,{rank,reason:reasons?reasons[i%reasons.length]+' · '+t.artist:''})).join('')+'</div>':'<div class="z4m-empty">'+esc(nload||'这里还空空的')+'</div>';
     z4m.curIds=ids;
   }else if(p.t==='pls'){
-    title='歌单广场';body='<div class="z4m-chips">'+['推荐','华语','情歌','学习','睡前','欧美'].map((c,i)=>'<button type="button" class="'+(i?'':'on')+'">'+c+'</button>').join('')+'</div><div class="z4m-grid3">'+PLS.map(plCard).join('')+'</div>';
+    title='歌单广场';body='<div class="z4m-chips">'+['推荐','华语','情歌','学习','睡前','欧美'].map((c,i)=>'<button type="button" class="'+(i?'':'on')+'">'+c+'</button>').join('')+'</div><div class="z4m-grid3">'+curPls().map(plCard).join('')+'</div>';
   }else if(p.t==='charts'){
-    title='排行榜';body=CHARTS.map(c=>'<div class="z4m-chartrow" data-z4chart="'+c[0]+'"><span class="z4m-cov big" style="background:linear-gradient(135deg,'+c[1]+')"><i>'+c[0].slice(0,1)+'</i></span><div>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p>'+(i+1)+'. '+esc(t.title)+' <small>- '+esc(t.artist)+'</small></p>').join('')+'</div></div>').join('');
+    title='排行榜';body=NH.charts.length?NH.charts.map(c=>'<div class="z4m-chartrow" data-z4chart="'+esc(c.id)+'">'+(c.cover?'<span class="z4m-cov big"><img src="'+esc(c.cover)+'" alt="" loading="lazy"></span>':'<span class="z4m-cov big" style="background:linear-gradient(135deg,'+GRAD[c.g%GRAD.length]+')"><i>'+esc(c.n.slice(0,1))+'</i></span>')+'<div><p><b>'+esc(c.n)+'</b></p>'+(c.top.length?c.top.map((t,i)=>'<p>'+(i+1)+'. '+esc(t.title)+' <small>- '+esc(t.artist)+'</small></p>').join(''):'<p><small>'+esc(c.upd)+'</small></p>')+'</div></div>').join(''):CHARTS.map(c=>'<div class="z4m-chartrow" data-z4chart="'+c[0]+'"><span class="z4m-cov big" style="background:linear-gradient(135deg,'+c[1]+')"><i>'+c[0].slice(0,1)+'</i></span><div>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p>'+(i+1)+'. '+esc(t.title)+' <small>- '+esc(t.artist)+'</small></p>').join('')+'</div></div>').join('');
   }else if(p.t==='radio'){
     title='电台';
     const r=z4m.rad;
@@ -26558,7 +26600,9 @@ function bindMusic(app,key){
   on('[data-z4go]',b=>{const g=b.dataset.z4go;if(g.startsWith('g:'))goPage({t:'genre',id:g.slice(2)});else goPage({t:g})});
   on('[data-z4bn]',b=>{const k=b.dataset.z4bn;if(k.startsWith('pl'))goPage({t:'pl',id:k});else playId(k)});
   on('[data-z4back]',()=>{z4m.page=z4m.stack.pop()||null;z4m.pscroll=0;renderMusicApp()});
-  on('[data-z4fm]',()=>{musState.mode='shuffle';const t=musTracks[rnd(musTracks.length)];mToast('私人FM · 随心漫游');playId(t.id)});
+  on('[data-z4fm]',async()=>{
+    if(nhOn()){try{mToast('私人FM · 正在为你找歌…');const d=await nhApi('/personal_fm');const arr=((d&&d.data)||[]).map(nhSg);if(arr.length){arr.forEach(nhAdd);musState.mode='loop';mToast('私人FM · '+arr[0].title);playId(arr[0].id);return}}catch(e){}}
+    musState.mode='shuffle';const t=musTracks[rnd(musTracks.length)];mToast('私人FM · 随心漫游');playId(t.id)});
   on('[data-mus-pick2]',()=>{const liked=musTracks.filter(t=>musState.liked[t.id]);playId((liked[0]||musTracks[1]||musTracks[0]).id)});
   on('[data-z4lt]',b=>{const t=T(b.dataset.tid);if(t){musState.idx=musTracks.indexOf(t);musState.sec=0}try{listenTogether.charId=b.dataset.z4lt;openListenTogether(t||curTr(),mToast)}catch(e){mToast('一起听暂不可用')}});
   on('[data-z4playall]',()=>{const ids=(z4m.curIds||[]).filter(T);if(!ids.length)return;musState.mode=musState.mode==='shuffle'?'loop':musState.mode;playId(ids[0],true);mToast('开始播放 '+ids.length+' 首')});
