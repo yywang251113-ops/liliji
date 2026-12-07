@@ -35095,6 +35095,7 @@ function layerOf(btn){
   }
   return sh&&sh.classList.contains('on')?sh:null;
 }
+try{ZX.findBack=findBack;ZX.layerOf=layerOf;}catch(e){}
 function installSwipeBack(){
   if(window._zxSB)return;window._zxSB=1;
   let g=null;
@@ -48636,10 +48637,10 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>';
     const p=cfg().fab;if(p){fab.style.right='auto';fab.style.bottom='auto';fab.style.left=p.x+'px';fab.style.top=p.y+'px';}
     let sx=0,sy=0,ox=0,oy=0,mv=false,dn=false;
-    fab.addEventListener('pointerdown',e=>{dn=true;mv=false;sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;try{fab.setPointerCapture(e.pointerId);}catch(er){}});
+    let lp=0;fab.addEventListener('pointerdown',e=>{clearTimeout(lp);lp=setTimeout(()=>{if(dn&&!mv){dn=false;if(confirm('隐藏分享键？\n以后想要回来：微信聊天 → ＋ → 分享 → 勾上「各个 App 里显示分享键」')){setCfg({fabOn:false});syncFab();}}},650);dn=true;mv=false;sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;try{fab.setPointerCapture(e.pointerId);}catch(er){}});
     fab.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<8)return;mv=true;
-      const x=Math.max(4,Math.min(innerWidth-48,ox+dx)),y=Math.max(30,Math.min(innerHeight-60,oy+dy));fab.style.right='auto';fab.style.bottom='auto';fab.style.left=x+'px';fab.style.top=y+'px';});
-    fab.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(mv){const r=fab.getBoundingClientRect();setCfg({fab:{x:Math.round(r.left),y:Math.round(r.top)}});return;}const a=appNow();if(a)appShare(a);});
+      clearTimeout(lp);const x=Math.max(4,Math.min(innerWidth-48,ox+dx)),y=Math.max(30,Math.min(innerHeight-60,oy+dy));fab.style.right='auto';fab.style.bottom='auto';fab.style.left=x+'px';fab.style.top=y+'px';});
+    fab.addEventListener('pointerup',e=>{clearTimeout(lp);if(!dn)return;dn=false;if(mv){const r=fab.getBoundingClientRect();setCfg({fab:{x:Math.round(r.left),y:Math.round(r.top)}});return;}const a=appNow();if(a)appShare(a);});
     document.body.appendChild(fab);return fab;
   }
   function syncFab(){const a=appNow();if(!a&&!fab)return;makeFab().style.display=a&&cfg().fabOn!==false?'flex':'none';}
@@ -48759,5 +48760,47 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
 .z57-ok button{border:0;background:#07c160;color:#fff;border-radius:16px;padding:6px 12px;font-size:13px}
 </style>
 
+<script id="zt957back">
+/* v9.9.57 安卓系统返回手势 / 返回键 → 小手机里返回上一层（APK 2.0.7 起调用） */
+(function(){
+  function vis(el){if(!el||!el.isConnected)return false;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>2&&r.right>2&&r.top<innerHeight-2&&r.left<innerWidth-2;}
+  function zi(el){let z=0;while(el&&el!==document.body){const v=parseInt(getComputedStyle(el).zIndex);if(!isNaN(v))z=Math.max(z,v);el=el.parentElement;}return z;}
+  function topModal(){
+    const sh=document.getElementById('sheet');
+    const cands=[...document.querySelectorAll('body *')].filter(el=>{if(el===sh||el.id==='z57fab'||el.id==='zlLock'||el.id==='zxGate')return false;const cs=getComputedStyle(el);if(cs.position!=='fixed')return false;if(!vis(el))return false;const r=el.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.5&&cs.pointerEvents!=='none';});
+    cands.sort((a,b)=>zi(b)-zi(a));
+    for(const m of cands){
+      if(sh&&sh.contains(m)&&!sh.classList.contains('on'))continue;
+      const cs=getComputedStyle(m);const bg=cs.backgroundColor;
+      /* 只认半透明遮罩一类的弹层 */
+      const isMask=/rgba\(\s*0,\s*0,\s*0,\s*0?\.\d+\)/.test(bg)||/(mask|modal|ov|pop|dialog|sheet|z56-v|bg)/i.test(m.className+' '+m.id);
+      if(!isMask)continue;
+      return m;
+    }
+    return null;
+  }
+  function closeModal(m){
+    const btn=[...m.querySelectorAll('button,[role=button],.close,[data-x],[data-close]')].find(b=>vis(b)&&(/^(×|✕|✖|关闭|取消|返回|完成|‹|<)$/.test((b.textContent||'').trim())||b.hasAttribute('data-x')||b.hasAttribute('data-close')||/close|cancel/i.test(b.className)));
+    if(btn){btn.click();return true;}
+    /* 点遮罩空白处 */
+    try{const ev=new MouseEvent('click',{bubbles:true});m.dispatchEvent(ev);}catch(e){}
+    if(!m.isConnected||!vis(m))return true;
+    if(m.classList.contains('on')){m.classList.remove('on');return true;}
+    return false;
+  }
+  window.LLJ_back=function(){
+    try{
+      const lock=document.getElementById('zlLock');if(lock&&vis(lock))return true;
+      const m=topModal();if(m&&closeModal(m))return true;
+      const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');
+      const btn=window.ZX&&ZX.findBack?ZX.findBack():null;
+      if(btn){btn.click();return true;}
+      if(open){sh.classList.remove('on');return true;}
+      return false;
+    }catch(e){console.warn('LLJ_back',e);return false;}
+  };
+})();
+</script>
+<style id="zt957wt">.wt-cm-top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}</style>
 </body>
 </html>
