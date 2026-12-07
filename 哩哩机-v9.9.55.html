@@ -50617,7 +50617,18 @@ function meHtml(){
     '<div class="zwk-grp">'+cell(ICO.set,'设置','data-zwk-set')+'</div>';
 }
 function hideOrig(root,h){root.querySelectorAll(':scope > .wx-nav-wrap, :scope > .wx-top, :scope > .wx-menu').forEach(x=>{if(h)x.style.setProperty('display','none','important');else x.style.removeProperty('display');});}
+function addEntry(root){
+  if(!root||root.querySelector('#zwkEntry'))return;
+  const ref=root.querySelector('#wxMeDecorBtn')||root.querySelector('#wxMeItemProfile');if(!ref)return;
+  const n=ref.cloneNode(true);n.id='zwkEntry';n.classList.remove('on');
+  const leaves=[...n.querySelectorAll('*')].filter(x=>!x.children.length&&x.textContent.trim()&&!x.closest('svg'));
+  if(leaves[0])leaves[0].textContent='聊天主页美化';else n.appendChild(document.createTextNode('聊天主页美化'));
+  if(leaves.length>1)leaves[leaves.length-1].textContent='微信经典 · 原来的样式';
+  n.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();skinSheet();},true);
+  ref.parentNode.insertBefore(n,ref.nextSibling);
+}
 function paint(root){
+  if(!on()||root.dataset.zwkPeek==='1')setTimeout(()=>addEntry(root),0);
   let L=root.querySelector(':scope > .zwk');
   const t=wxData.tab;
   if(!on()||wxActiveChatId&&false||t==='moments'||root.dataset.zwkPeek==='1'){if(L)L.remove();root.classList.remove('zwk-cov');hideOrig(root,false);if(t==='moments'&&on()){const n=root.querySelector(':scope > .wx-nav-wrap');if(n)n.style.setProperty('display','none','important');}root.classList.toggle('zwk-on',on());return;}
@@ -50666,7 +50677,7 @@ document.addEventListener('click',e=>{
     if((b=g('[data-zwk-app]'))){try{openApp(b.dataset.zwkApp);}catch(_){try{showWxToast('没有找到'+b.dataset.zwkApp);}catch(__){}}return;}
     if(g('[data-zwk-only]')){const cs=(wxData.contacts||[]).filter(c=>!/^群/.test(c.name||''));if(!cs.length){try{showWxToast('暂无朋友');}catch(_){}return;}sheet(cs.map(c=>[dn(c),()=>{try{openOrCreateChatForContact(c.id);}catch(_){}}]));return;}
     if(g('[data-zwk-tags]')){const m={};(wxData.contacts||[]).forEach(c=>{const t=c.tag||c.tags;(Array.isArray(t)?t:t?String(t).split(/[·,，\s]+/):[]).filter(Boolean).forEach(x=>{(m[x]=m[x]||[]).push(c);});});const ks=Object.keys(m);if(!ks.length){try{showWxToast('还没有标签');}catch(_){}return;}sheet(ks.map(k=>[k+'（'+m[k].length+'）',()=>sheet(m[k].map(c=>[dn(c),()=>{if(window.ZX_openContactProfile)ZX_openContactProfile(c.id);}]))]));return;}
-    if(g('[data-zwk-set]')){const P=id=>()=>{const o=root.querySelector('#'+id);if(o)o.click();};sheet([['我的资料',P('wxMeItemProfile')],['我的人设',P('wxMeItemPersona')],['我的小号',P('wxOpenAlt')],['装扮',P('wxMeDecorBtn')],['聊天主页美化',skinSheet],['原来的「我」页面',()=>{root.dataset.zwkPeek='1';paint(root);}]]);return;}
+    if(g('[data-zwk-set]')){const P=id=>()=>{const o=root.querySelector('#'+id);if(o)o.click();};sheet([['我的资料',P('wxMeItemProfile')],['我的人设',()=>{const o=root.querySelector('#wxMeItemPersona')||root.querySelector('#zhPersona');if(o)o.click();}],['我的小号',P('wxOpenAlt')],['装扮',P('wxMeDecorBtn')],['聊天主页美化',skinSheet],['原来的「我」页面',()=>{root.dataset.zwkPeek='1';paint(root);}]]);return;}
     if(g('[data-zwk-q]')){showQ=!showQ;if(!showQ)q='';paint(root);return;}
     if(g('[data-zwk-plus]')){pop=!pop;paint(root);return;}
     if(g('[data-zwk-mask]')){pop=false;paint(root);return;}
