@@ -49616,5 +49616,378 @@ function firstSpot(){
 })();
 </script>
 
+<style id="wkCss">
+.w-card.wk-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;width:100%!important;position:relative;overflow:visible;box-sizing:border-box}
+.w-card.wk-card.sz-sm,.w-card.wk-card.sz-md{height:94px;min-height:94px}
+.w-card.wk-card.sz-sq,.w-card.wk-card.sz-lg{height:200px;min-height:200px}
+.wk-fit{position:absolute;left:50%;top:50%;transform-origin:center center;pointer-events:auto}
+.wk{--wk-bg:#f4f4f4;--wk-ink:#3f3f3f;--wk-acc:#a9a9a9;--wk-soft:#d9d9d9;--wk-dk:#8d8d8d;position:relative;width:100%;height:100%;color:var(--wk-ink);
+  font-family:"Quicksand","Nunito","Varela Round","PingFang SC","HarmonyOS Sans SC",system-ui,-apple-system,sans-serif;font-weight:700;letter-spacing:-.1px;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.22)) drop-shadow(0 1px 1px rgba(0,0,0,.08));-webkit-font-smoothing:antialiased}
+.wk *{box-sizing:border-box}
+.wk-body{position:absolute;background:var(--wk-bg);background-image:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%,rgba(0,0,0,.035));}
+.wk-body.s-round{border-radius:22px}.wk-body.s-soft{border-radius:12px}.wk-body.s-sq{border-radius:4px}
+.wk-body.s-pill{border-radius:999px}.wk-body.s-circle{border-radius:50%}
+.wk-body.s-bubL,.wk-body.s-bubR{border-radius:30px}
+.wk-body.s-bubL::after,.wk-body.s-bubR::after{content:"";position:absolute;bottom:-13px;width:26px;height:20px;background:inherit;background-color:var(--wk-bg);clip-path:path('M3 0H24C20 7 13 15 1 19C6 12 7 6 3 0Z')}
+.wk-body.s-bubL::after{left:16%}
+.wk-body.s-bubR::after{right:16%;transform:scaleX(-1)}
+.wk-body.s-wavy{border-radius:0;-webkit-mask:var(--wk-wavy) center/100% 100% no-repeat;mask:var(--wk-wavy) center/100% 100% no-repeat}
+.wk-body.s-flower{border-radius:0;-webkit-mask:var(--wk-flower) center/100% 100% no-repeat;mask:var(--wk-flower) center/100% 100% no-repeat}
+.wk-h{display:inline-block;fill:var(--wk-acc);vertical-align:middle;flex:none}
+.wk-h.dk{fill:var(--wk-dk)}.wk-h.ink{fill:#3a3a3a}
+.wk [data-wk-like]{cursor:pointer;transition:transform .15s}
+.wk [data-wk-like].on .wk-h,.wk .wk-h[data-wk-like].on{fill:#2b2b2b}
+.wk [data-wk-like]:active{transform:scale(.86)}
+.wk-plus{position:absolute;width:30px;height:30px;border-radius:50%;background:#efefef;box-shadow:0 3px 8px rgba(0,0,0,.22),inset 0 1px 0 #fff}
+.wk-plus::before,.wk-plus::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:3px;border-radius:2px;background:#9c9c9c;transform:translate(-50%,-50%)}
+.wk-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.wk-badge{position:absolute;border-radius:50%;background:#efefef;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.22),inset 0 1px 0 #fff}
+.wk-ph{position:absolute;background:#1b1b1b center/cover no-repeat;overflow:hidden}
+.wk-ph.empty::after{content:"+ 照片";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.28);font-size:11px;font-weight:600;letter-spacing:1px}
+.wk-ph.av{background-color:#c9c9c9;border-radius:50%}
+.wk-ph.av.empty::after{content:"";}
+.wk-ln{position:absolute;height:5px;border-radius:3px;background:var(--wk-soft)}
+.wk-tape{position:absolute;width:62px;height:20px;background:rgba(205,205,205,.95);box-shadow:0 1px 2px rgba(0,0,0,.08);clip-path:polygon(3% 8%,10% 0,22% 10%,35% 0,50% 8%,64% 0,78% 9%,90% 0,100% 8%,97% 92%,88% 100%,75% 90%,60% 100%,46% 92%,32% 100%,18% 91%,6% 100%,0 90%)}
+.wk-t{position:absolute;line-height:1.15;white-space:pre-line;overflow:hidden}
+.wk-dots{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;background:#9a9a9a;border-radius:999px}
+.wk-dots i{width:8px;height:8px;border-radius:50%;background:#f2f2f2}
+.wk-dots.s-bubL::after{content:"";position:absolute;bottom:-8px;left:14px;width:16px;height:13px;background:#9a9a9a;clip-path:path('M2 0H15C12 5 8 9 1 12C4 8 4 4 2 0Z')}
+.wk-dots.s-bubR::after{content:"";position:absolute;bottom:-8px;right:14px;width:16px;height:13px;background:#9a9a9a;clip-path:path('M2 0H15C12 5 8 9 1 12C4 8 4 4 2 0Z');transform:scaleX(-1)}
+.wk-ico{position:absolute;fill:none;stroke:var(--wk-acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wk-flip{display:flex;gap:4px}
+.wk-flip b{width:30px;height:40px;border-radius:5px;background:#151515;color:#fff;display:grid;place-items:center;font-size:27px;font-weight:700;position:relative}
+.wk-flip b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.25)}
+.wk-btn{position:absolute;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:700}
+/* 选组件 */
+.wk-pk-prev{height:118px;position:relative;overflow:hidden;border-radius:14px;background:#1a1a1a linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/16px 16px}
+.wk-pk-prev .wk-fit{pointer-events:none}
+.wk-pk-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.wk-pk-chips::-webkit-scrollbar{display:none}
+/* 编辑 */
+.wk-ed-sec{font-size:12px;color:#888;margin:4px 2px 6px;font-weight:600}
+.wk-ed-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wk-ed-row .set-chip{padding:6px 11px;font-size:12px}
+.wk-ed-imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.wk-ed-imgs button{display:flex;align-items:center;gap:8px;justify-content:flex-start}
+.wk-ed-imgs button i{width:28px;height:28px;border-radius:8px;background:#ddd center/cover no-repeat;flex:none}
+.wk-ed-col{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.wk-ed-col input[type=color]{width:38px;height:30px;border:0;padding:0;background:none;border-radius:8px}
+#wEditDlg{max-height:86vh;overflow-y:auto}
+</style>
+<script id="wkKit">
+/* 桌面组件套装：36 个可换照片 / 改文案 / 换形状的组件，按分类挑选 */
+(function(){
+'use strict';
+if(window.__wkKit)return;window.__wkKit=1;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HP='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+const H=(sz,cls,st)=>'<svg class="wk-h '+(cls||'')+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="'+(st||'')+'"><path d="'+HP+'"/></svg>';
+const HL=(sz,st,cls)=>'<span data-wk-like style="position:absolute;line-height:0;'+st+'">'+H(sz,cls)+'</span>';
+const HO=(sz)=>'<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:2.4"><path d="'+HP+'"/></svg>';
+const PL=st=>'<i class="wk-plus" style="'+st+'"></i>';
+const LN=st=>'<i class="wk-ln" style="'+st+'"></i>';
+const TP=st=>'<i class="wk-tape" style="'+st+'"></i>';
+const DOTS=(st,s)=>'<div class="wk-dots '+(s||'s-bubL')+'" style="'+st+'"><i></i><i></i><i></i></div>';
+
+/* 花边形状 */
+function scallop(n,r1,r2){let d='';for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2;const r=r1+(r2-r1)*(0.5+0.5*Math.cos(a*n));const x=50+r*Math.cos(a),y=50+r*Math.sin(a);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);}return d+'Z';}
+const svgMask=d=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'"/></svg>')+'")';
+document.documentElement.style.setProperty('--wk-wavy',svgMask(scallop(12,46,50)));
+document.documentElement.style.setProperty('--wk-flower',svgMask(scallop(7,40,50)));
+
+const CATS=[['bub','对话气泡'],['ntf','通知消息'],['pho','相框拍立得'],['pro','资料卡'],['stk','贴纸徽章'],['act','互动计数']];
+const SHAPES=[['def','原样'],['round','圆角'],['soft','小圆角'],['sq','直角'],['pill','胶囊'],['bubL','气泡·左'],['bubR','气泡·右'],['wavy','花边'],['flower','云朵'],['circle','圆形']];
+const SZN={sm:[168,86],md:[340,86],sq:[168,188],lg:[340,188]};
+
+/* ---------- 36 个组件 ---------- */
+/* f:[键,标签,默认]  img:[键,标签]  sh:默认形状  sz:默认尺寸  r(T,P,S): 返回 html；S=形状类 */
+const K={};
+function def(id,o){K[id]=o;}
+/* ===== 图一 ===== */
+def('a01',{n:'you are my person',c:'bub',sz:'md',sh:'bubL',f:[['t1','文字','you are my person']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:6px;top:8px;right:6px;bottom:16px;display:flex;align-items:center;gap:14px;padding:0 24px">'+HL(28,'position:relative','')+'<span style="font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+T('t1')+'</span></div>'});
+def('a02',{n:'new match!',c:'stk',sz:'sq',sh:'wavy',f:[['t1','文字','new\nmatch!']],img:[['av','小头像']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:10px;top:20px;width:148px;height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span style="font-size:25px;text-align:center;line-height:1.02;white-space:pre-line">'+T('t1')+'</span>'+HL(22,'position:relative','')+'</div>'+
+ P('av','left:116px;top:10px;width:42px;height:42px;border-radius:50%;border:3px solid #f0f0f0;box-shadow:0 3px 8px rgba(0,0,0,.2)','av',true)});
+def('a03',{n:'love note',c:'ntf',sz:'md',sh:'soft',f:[['t1','标题','love note'],['t2','时间','now'],['t3','内容','just a reminder that you\'re amazing']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px 6px"><span style="position:absolute;left:14px;top:10px;display:flex;align-items:center;gap:7px;font-size:12.5px">'+H(16,'')+T('t1')+'</span><span class="wk-t" style="right:14px;top:11px;font-size:11px;color:#9a9a9a;font-weight:600">'+T('t2')+'</span>'+
+ '<span class="wk-t" style="left:14px;right:40px;top:33px;font-size:13px;color:#8a8a8a;font-weight:600;white-space:nowrap;text-overflow:ellipsis">'+T('t3')+'</span>'+HL(14,'right:16px;top:34px','')+LN('left:34%;right:34%;bottom:8px;height:4px')+'</div>'});
+def('a04',{n:'new notification',c:'ntf',sz:'md',sh:'soft',f:[['t1','文字','new notification']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:34px;right:6px;top:8px;bottom:4px"><span class="wk-t" style="left:40px;top:12px;font-size:15px;white-space:nowrap">'+T('t1')+'</span>'+LN('left:40px;width:46%;top:40px')+LN('left:40px;width:32%;top:52px')+HL(18,'right:14px;bottom:10px','dk')+'</div>'+
+ '<div class="wk-badge" style="left:4px;top:8px;width:58px;height:58px"><svg width="30" height="30" viewBox="0 0 24 24" fill="#a3a3a3"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div>'});
+def('a05',{n:'appreciation post',c:'act',sz:'sq',sh:'soft',f:[['t1','文字','appreciation\npost']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:8px;right:12px;top:22px;height:78px"><span class="wk-t" style="left:12px;top:14px;right:50px;font-size:12.5px">'+T('t1')+'</span>'+HL(40,'right:10px;top:22px','')+'</div>'+
+ '<div class="wk-badge" style="right:2px;top:10px;width:30px;height:30px">'+H(16,'dk')+'</div>'+
+ '<div class="wk-body s-bubL" style="left:8px;right:12px;top:118px;height:46px;background:#9d9d9d;display:flex;align-items:center;justify-content:space-around;padding:0 10px">'+
+ '<span data-wk-like style="line-height:0">'+H(26,'','fill:#f3f3f3')+'</span><svg width="24" height="24" viewBox="0 0 24 24" fill="#f3f3f3"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.3-2.4c1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="#f3f3f3"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></div>'});
+def('a06',{n:'you + me',c:'bub',sz:'sq',sh:'bubR',f:[['t1','文字','you + me']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:8px;right:8px;top:30px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><span style="font-size:22px">'+T('t1')+'</span><i class="wk-ln" style="position:relative;width:64%;height:5px"></i>'+HL(22,'position:relative','')+'</div>'+TP('left:4px;top:22px;transform:rotate(-16deg)')});
+def('a07',{n:'deep talks & late nights',c:'pho',sz:'lg',sh:'sq',f:[['t1','文字','deep talks\n& late nights']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:10px 12px 14px 8px"><div style="position:absolute;left:0;right:0;top:0;height:20px;background:#e4e4e4;display:flex;align-items:center;gap:5px;padding:0 9px"><i style="width:7px;height:7px;border-radius:50%;background:#9a9a9a"></i><i style="width:7px;height:7px;border-radius:50%;background:#9a9a9a"></i><i style="width:7px;height:7px;border-radius:50%;background:#9a9a9a"></i></div>'+HL(14,'right:8px;top:3px','','')+
+ P('img','left:10px;top:30px;width:52%;bottom:12px;border-radius:3px')+'<span class="wk-t" style="left:60%;right:10px;top:42%;font-size:12.5px">'+T('t1')+'</span>'+LN('left:60%;right:14px;bottom:30px;height:4px')+LN('left:60%;right:34px;bottom:20px;height:4px')+'</div>'+PL('left:calc(52% - 4px);bottom:6px')});
+def('a08',{n:'just us',c:'pho',sz:'lg',sh:'sq',f:[['t1','文字','just us']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:14px 10px 8px 14px">'+[0,1,2,3,4].map(i=>'<i style="position:absolute;left:-7px;top:'+(16+i*30)+'px;width:14px;height:14px;border-radius:50%;background:#1b1b1b"></i>').join('')+
+ P('img','left:18px;top:14px;width:46%;bottom:14px;border-radius:2px')+'<span class="wk-t" style="left:58%;top:18%;font-size:16px;display:flex;align-items:center;gap:6px">'+T('t1')+' <span style="color:#9a9a9a">'+HO(12)+'</span></span>'+LN('left:58%;right:14px;top:48%;height:4px')+LN('left:58%;right:14px;top:60%;height:4px')+LN('left:58%;right:14px;top:72%;height:4px')+'</div>'+TP('left:44%;top:4px;width:76px;transform:rotate(-4deg)')});
+def('a09',{n:'can\'t stop thinking of you',c:'bub',sz:'md',sh:'bubR',f:[['t1','文字','can\'t stop\nthinking of you']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:12px;right:8px;top:6px;bottom:16px"><span class="wk-t" style="left:26px;top:50%;transform:translateY(-50%);font-size:16.5px">'+T('t1')+'</span>'+HL(26,'right:24px;top:50%;margin-top:-13px','dk')+'</div>'+PL('left:0;top:0')});
+def('a10',{n:'soft heart big dreams',c:'stk',sz:'md',sh:'round',f:[['t1','文字','soft heart\nbig dreams']],img:[['img','替换爱心的图']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:8px;right:16px;top:8px;bottom:4px">'+(P.has('img')?P('img','left:12px;top:10px;width:70px;bottom:10px;border-radius:14px'):HL(60,'left:14px;top:50%;margin-top:-30px',''))+
+ '<span class="wk-t" style="left:100px;top:15px;font-size:15px">'+T('t1')+'</span>'+LN('left:100px;width:38%;bottom:16px;height:4px')+'</div>'+PL('right:2px;top:0')});
+def('a11',{n:'like bar',c:'act',sz:'md',sh:'pill',f:[['t1','气泡小字','like']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:10px;right:10px;top:30px;bottom:6px;display:flex;align-items:center;justify-content:space-around;padding:0 10px">'+
+ '<span class="wk-badge" style="position:relative;width:38px;height:38px;color:#9a9a9a;font-size:20px">✕</span><span class="wk-badge" style="position:relative;width:38px;height:38px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>'+
+ '<span class="wk-badge" data-wk-like style="position:relative;width:46px;height:46px">'+H(24,'dk')+'</span><span class="wk-badge" style="position:relative;width:38px;height:38px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span></div>'+
+ '<span class="wk-btn" style="left:50%;top:2px;transform:translateX(-50%);background:#9d9d9d;color:#f3f3f3;padding:4px 11px">'+T('t1')+'</span>'});
+def('a12',{n:'wildflower 资料卡',c:'pro',sz:'sq',sh:'soft',f:[['t1','名字','wildflower'],['t2','简介','digital nomad'],['n1','数字1','128'],['n2','数字2','3.2k'],['n3','数字3','512'],['b1','按钮1','follow'],['b2','按钮2','message']],img:[['av','头像']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px 10px 10px 4px">'+P('av','left:12px;top:12px;width:42px;height:42px','av')+'<span class="wk-t" style="left:62px;top:16px;right:34px;font-size:12px;white-space:nowrap;text-overflow:ellipsis">'+T('t1')+'</span><span class="wk-t" style="left:62px;top:33px;font-size:9.5px;color:#a0a0a0">'+T('t2')+'</span>'+
+ '<span style="position:absolute;right:10px;top:8px;color:#aaa;font-size:12px;letter-spacing:1px">•••</span>'+
+ '<div style="position:absolute;left:8px;right:8px;top:70px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px">'+['n1','n2','n3'].map((k,i)=>'<div>'+T(k)+'<div style="font-size:8.5px;color:#a0a0a0;font-weight:600">'+['posts','followers','following'][i]+'</div></div>').join('')+'</div>'+
+ '<i class="wk-ln" style="left:10px;right:10px;top:108px;height:2px"></i><span class="wk-btn" style="left:12px;bottom:14px;width:56px;height:22px;background:#9d9d9d;color:#f5f5f5">'+T('b1')+'</span><span class="wk-btn" style="left:74px;bottom:14px;width:60px;height:22px;background:#dedede;color:#777">'+T('b2')+'</span></div>'+PL('right:0;bottom:0')});
+/* ===== 图二 ===== */
+def('b01',{n:'love your energy',c:'bub',sz:'sq',sh:'bubR',f:[['t1','文字','love your\nenergy']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:6px;right:18px;top:24px;height:88px"><span class="wk-t" style="left:18px;top:50%;transform:translateY(-50%);font-size:19px">'+T('t1')+'</span></div><div class="wk-badge" data-wk-like style="right:4px;top:6px;width:40px;height:40px">'+H(20,'')+'</div>'+DOTS('left:10px;top:136px;width:88px;height:36px')});
+def('b02',{n:'you have a new like',c:'ntf',sz:'md',sh:'soft',f:[['t1','标题','you have a new like'],['t2','小字','open to see who!'],['t3','时间','2m']],img:[['img','缩略图']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:12px 6px">'+(P.has('img')?P('img','left:10px;top:9px;bottom:9px;width:50px;border-radius:6px'):'<div style="position:absolute;left:10px;top:9px;bottom:9px;width:50px;border-radius:6px;background:#a9a9a9;display:grid;place-items:center">'+H(24,'','fill:#f3f3f3')+'</div>')+
+ '<span class="wk-t" style="left:72px;top:14px;right:36px;font-size:12.5px;white-space:nowrap;text-overflow:ellipsis">'+T('t1')+'</span><span class="wk-t" style="left:72px;top:34px;font-size:11px;color:#a3a3a3;font-weight:600">'+T('t2')+'</span><span class="wk-t" style="right:10px;top:13px;font-size:10px;color:#a3a3a3">'+T('t3')+'</span><i style="position:absolute;right:12px;bottom:14px;width:7px;height:7px;border-radius:50%;background:#9a9a9a"></i></div>'});
+def('b03',{n:'thinking of you',c:'bub',sz:'md',sh:'bubR',f:[['t1','文字','thinking\nof you']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:8px;right:14px;top:6px;bottom:16px"><span class="wk-t" style="left:28px;top:50%;transform:translateY(-50%);font-size:18px">'+T('t1')+'</span>'+HL(36,'right:30px;top:50%;margin-top:-18px','')+'</div>'+PL('right:0;top:0')});
+def('b04',{n:'my favorite person 吊牌',c:'pro',sz:'md',sh:'pill',f:[['t1','文字','my\nfavorite\nperson']],img:[['av','圆形照片']],
+ r:(T,P,S)=>'<svg style="position:absolute;left:4px;top:0" width="36" height="40" viewBox="0 0 36 40" fill="none" stroke="#d8d8d8" stroke-width="2"><path d="M30 38C14 30 2 22 6 10s14-6 12 4c-1 6-6 10-8 10"/></svg><div class="wk-body '+S+'" style="left:26px;right:14px;top:6px;bottom:4px;border-radius:44px 22px 22px 44px">'+
+ '<i style="position:absolute;left:12px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:#1b1b1b"></i>'+P('av','left:30px;top:9px;bottom:9px;width:58px','av')+'<span class="wk-t" style="left:100px;top:50%;transform:translateY(-50%);font-size:14.5px;line-height:1.05;color:#555">'+T('t1')+'</span>'+HL(16,'right:12px;bottom:8px','dk')+'</div>'+PL('right:0;top:0')});
+def('b05',{n:'us against the world 天数',c:'act',sz:'sq',sh:'soft',f:[['t1','标题','us against\nthe world'],['t2','底部','days together'],['d','开始日期(YYYY-MM-DD)','']],
+ r:(T,P,S,V)=>{let n=0;try{const d=V.d?new Date(V.d+'T00:00:00'):null;n=d&&!isNaN(d)?Math.max(0,Math.floor((Date.now()-d.getTime())/864e5)):24;}catch(e){n=24;}
+  const s=String(n).padStart(3,'0');
+  return '<div class="wk-body '+S+'" style="inset:12px 12px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><span style="font-size:13px;text-align:center;line-height:1.15;white-space:pre-line">'+T('t1')+'</span><div class="wk-flip">'+s.split('').map(c=>'<b>'+c+'</b>').join('')+'</div><span style="font-size:10.5px;color:#8f8f8f;display:flex;align-items:center;gap:4px">'+T('t2')+' '+HO(10)+'</span></div>'+PL('right:0;top:0');}});
+def('b06',{n:'in a relationship with you',c:'pro',sz:'sq',sh:'soft',f:[['t1','文字','in a relationship\nwith you'],['t2','按钮','forever & always']],img:[['av','中间圆图']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:10px 12px 6px 6px"><span style="position:absolute;left:10px;top:8px;color:#aaa;font-size:12px;letter-spacing:1px">•••</span>'+
+ (P.has('av')?P('av','left:50%;top:16px;width:46px;height:46px;margin-left:-23px','av'):'<div data-wk-like style="position:absolute;left:50%;top:16px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#9d9d9d;display:grid;place-items:center">'+H(24,'','fill:#f4f4f4')+'</div>')+
+ '<span class="wk-t" style="left:6px;right:6px;top:72px;text-align:center;font-size:12px">'+T('t1')+'</span><i class="wk-ln" style="left:12px;right:12px;top:110px;height:3px"></i><span class="wk-btn" style="left:14px;right:14px;bottom:12px;height:24px;background:#dedede;color:#777;font-size:10.5px">'+T('t2')+'</span></div>'+PL('right:0;top:0')});
+def('b07',{n:'sunnyday 评论',c:'ntf',sz:'lg',sh:'soft',f:[['t1','名字','sunnyday'],['t2','时间','just now'],['t3','内容','you have the\nbest playlists'],['b1','按钮','reply']],img:[['av','头像']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:14px 26px 20px 8px">'+P('av','left:16px;top:16px;width:44px;height:44px','av')+'<span class="wk-t" style="left:72px;top:18px;font-size:13px">'+T('t1')+' <small style="font-size:10px;color:#aaa;font-weight:600;margin-left:6px">'+T('t2')+'</small></span>'+
+ '<span class="wk-t" style="left:72px;top:42px;font-size:14px;color:#777;font-weight:600">'+T('t3')+'</span>'+HL(16,'right:22px;top:72px','dk')+'<span class="wk-btn" style="left:14px;bottom:14px;width:58px;height:24px;background:#9d9d9d;color:#f5f5f5">'+T('b1')+'</span></div>'+
+ '<div class="wk-badge" data-wk-like style="right:8px;bottom:4px;width:44px;height:44px">'+H(22,'')+'</div>'});
+def('b08',{n:'new vibe 拍立得',c:'pho',sz:'sq',sh:'sq',f:[['t1','文字','new vibe']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:16px;right:16px;top:14px;bottom:6px">'+P('img','left:9px;right:9px;top:9px;bottom:36px')+'<span class="wk-t" style="left:0;right:0;bottom:9px;text-align:center;font-size:15px;font-style:italic;font-weight:600;color:#999;font-family:\'Comic Sans MS\',\'Segoe Print\',cursive">'+T('t1')+' '+HO(10)+'</span></div>'+TP('left:50%;top:4px;margin-left:-32px;transform:rotate(3deg)')+
+ '<div class="wk-badge" data-wk-like style="right:4px;bottom:28px;width:36px;height:36px">'+H(18,'')+'</div>'});
+def('b09',{n:'new match / tap to chat',c:'ntf',sz:'md',sh:'soft',f:[['t1','标题','new match'],['t2','小字','tap to chat']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:30px;right:6px;top:12px;bottom:12px"><span class="wk-t" style="left:60px;top:14px;font-size:15px">'+T('t1')+'</span><span class="wk-t" style="left:60px;top:36px;font-size:10.5px;color:#a3a3a3;font-weight:600">'+T('t2')+'</span><svg style="position:absolute;right:14px;top:50%;margin-top:-10px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>'+
+ '<div class="wk-body s-flower" data-wk-like style="left:2px;top:6px;width:72px;height:72px;background-color:#a9a9a9;display:grid;place-items:center">'+H(30,'','fill:#f4f4f4')+'</div>'});
+def('b10',{n:'our story 拍立得',c:'pho',sz:'sq',sh:'sq',f:[['t1','文字','our story']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:18px;right:14px;top:14px;bottom:4px">'+P('img','left:9px;right:9px;top:9px;bottom:36px')+'<span class="wk-t" style="left:0;right:0;bottom:9px;text-align:center;font-size:15px;font-style:italic;font-weight:600;color:#999;font-family:\'Comic Sans MS\',\'Segoe Print\',cursive">'+T('t1')+' '+HO(10)+'</span></div>'+TP('left:50%;top:6px;margin-left:-30px')+
+ '<div class="wk-badge" data-wk-like style="left:4px;top:44px;width:34px;height:34px">'+H(17,'')+'</div>'});
+def('b11',{n:'soft days 动态',c:'pho',sz:'sq',sh:'soft',f:[['t1','名字','soft days'],['t2','时间','2h'],['t3','输入框','send love...']],img:[['av','头像'],['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:22px;right:22px;top:2px;bottom:2px">'+P('av','left:8px;top:7px;width:20px;height:20px','av')+'<span class="wk-t" style="left:33px;top:7px;font-size:9.5px">'+T('t1')+'</span><span class="wk-t" style="left:33px;top:18px;font-size:7.5px;color:#aaa">'+T('t2')+'</span>'+
+ '<i class="wk-plus" style="right:6px;top:7px;width:18px;height:18px;transform:scale(.8)"></i>'+P('img','left:7px;right:7px;top:33px;bottom:30px;border-radius:3px')+
+ '<span style="position:absolute;left:7px;right:7px;bottom:7px;height:18px;border-radius:9px;border:1px solid #ddd;font-size:8px;color:#aaa;display:flex;align-items:center;padding:0 7px;font-weight:600">'+T('t3')+'<span data-wk-like style="margin-left:auto;line-height:0">'+H(10,'')+'</span></span></div>'});
+def('b12',{n:'never get tired',c:'bub',sz:'md',sh:'bubR',f:[['t1','文字','i never get tired\nof talking to you']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:10px;right:8px;top:8px;bottom:16px"><span class="wk-t" style="left:26px;top:50%;transform:translateY(-50%);font-size:14px;color:#555">'+T('t1')+' <span style="color:#999">'+HO(11)+'</span></span><i style="position:absolute;right:66px;top:14px;bottom:14px;width:2px;background:#d6d6d6"></i><span style="position:absolute;right:22px;top:50%;margin-top:-8px;color:#aaa;font-size:14px;letter-spacing:2px">•••</span></div>'});
+/* ===== 图三 ===== */
+def('c01',{n:'hey there!',c:'stk',sz:'sq',sh:'wavy',f:[['t1','文字','hey there!']],img:[['av','圆形照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:4px;top:16px;width:150px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">'+P('av','position:relative;width:52px;height:52px','av')+'<span style="font-size:17px">'+T('t1')+'</span>'+HL(18,'position:relative','dk')+'</div>'+PL('right:4px;top:12px')});
+def('c02',{n:'our song',c:'pho',sz:'sq',sh:'soft',f:[['t1','文字','our song']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:12px;right:16px;top:12px;bottom:6px"><div style="position:absolute;left:0;right:0;top:0;height:18px;background:#e4e4e4;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;display:flex;align-items:center;gap:4px;padding:0 8px"><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i></div>'+
+ P('img','left:8px;right:8px;top:26px;bottom:40px;border-radius:2px')+'<span class="wk-t" style="left:10px;bottom:13px;font-size:12px">'+T('t1')+'</span><span data-wk-open="音乐" style="position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:#9d9d9d;display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="#f4f4f4"><path d="M6 4l14 8-14 8z"/></svg></span></div>'+
+ '<div class="wk-badge" data-wk-like style="right:4px;top:2px;width:32px;height:32px">'+H(16,'')+'</div>'});
+def('c03',{n:'perfect match',c:'stk',sz:'sq',sh:'wavy',f:[['t1','文字','perfect\nmatch']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:12px;top:22px;width:144px;height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span style="font-size:20px;text-align:center;line-height:1.05;white-space:pre-line">'+T('t1')+'</span>'+HL(24,'position:relative','')+'</div>'+
+ '<svg style="position:absolute;right:6px;top:4px" width="32" height="32" viewBox="0 0 32 32" stroke="#cfcfcf" stroke-width="3" stroke-linecap="round"><path d="M6 4l2 8M16 2v9M27 9l-7 6"/></svg>'});
+def('c04',{n:'cloudy 资料卡',c:'pro',sz:'lg',sh:'round',f:[['t1','名字','cloudy'],['t2','状态','online'],['n1','数字1','42'],['n2','数字2','128'],['n3','数字3','76'],['l1','标签1','posts'],['l2','标签2','likes'],['l3','标签3','following']],img:[['av','头像']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:14px 22px 6px 6px">'+P('av','left:18px;top:16px;width:58px;height:58px','av')+'<i style="position:absolute;left:64px;top:60px;width:14px;height:14px;border-radius:50%;background:#8f8f8f;border:2px solid #f4f4f4"></i><span class="wk-t" style="left:90px;top:22px;font-size:16px">'+T('t1')+'</span><span class="wk-t" style="left:90px;top:46px;font-size:11px;color:#a3a3a3;font-weight:600">'+T('t2')+'</span>'+
+ '<div style="position:absolute;left:8px;right:8px;bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:16px">'+[1,2,3].map(i=>'<div style="'+(i>1?'border-left:2px solid #dcdcdc':'')+'">'+T('n'+i)+'<div style="font-size:10.5px;color:#a3a3a3;font-weight:600;margin-top:3px">'+T('l'+i)+'</div></div>').join('')+'</div></div>'+PL('right:4px;top:0;width:38px;height:38px')});
+def('c05',{n:'always & forever',c:'stk',sz:'md',sh:'pill',f:[['t1','文字','always & forever']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:6px;right:6px;top:10px;bottom:8px"><div class="wk-badge" data-wk-like style="left:12px;top:50%;margin-top:-22px;width:44px;height:44px">'+H(22,'dk')+'</div><span class="wk-t" style="left:72px;top:22px;right:16px;font-size:15px;color:#666;white-space:nowrap;text-overflow:ellipsis">'+T('t1')+'</span>'+LN('left:72px;width:46%;bottom:18px;height:4px')+'</div>'});
+def('c06',{n:'our little world',c:'pho',sz:'sq',sh:'soft',f:[['t1','文字','our little\nworld']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:14px;right:14px;top:8px;bottom:12px"><div style="position:absolute;left:0;right:0;top:0;height:18px;background:#e4e4e4;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;display:flex;align-items:center;gap:4px;padding:0 8px"><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i><i style="width:6px;height:6px;border-radius:50%;background:#9a9a9a"></i></div>'+
+ '<span class="wk-t" style="left:10px;top:28px;font-size:12px">'+T('t1')+' <span style="color:#999">'+HO(9)+'</span></span><svg class="wk-ico" style="right:10px;top:26px" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18"/></svg>'+P('img','left:8px;right:8px;top:62px;bottom:8px;border-radius:2px')+'</div>'+PL('right:2px;bottom:0')});
+def('c07',{n:'i choose you 拍立得',c:'pho',sz:'sq',sh:'sq',f:[['t1','文字','i choose you']],img:[['img','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:14px;right:18px;top:14px;bottom:8px;transform:rotate(-2deg)">'+P('img','left:9px;right:9px;top:9px;bottom:36px')+'<span class="wk-t" style="left:10px;right:0;bottom:9px;font-size:13px;font-style:italic;font-weight:600;color:#999;font-family:\'Comic Sans MS\',\'Segoe Print\',cursive">'+T('t1')+' '+HO(10)+'</span></div>'+TP('left:30px;top:6px;transform:rotate(-14deg)')+
+ '<div class="wk-badge" data-wk-like style="right:6px;bottom:34px;width:36px;height:36px">'+H(18,'')+'</div>'});
+def('c08',{n:'note to self',c:'stk',sz:'md',sh:'soft',f:[['t1','标题','note to self:'],['t2','内容','progress, not perfection']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:22px;right:24px;top:6px;bottom:4px;border-bottom-right-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)"><span class="wk-t" style="left:34px;top:18px;font-size:14px">'+T('t1')+'</span><span class="wk-t" style="left:34px;top:40px;right:30px;font-size:10.5px;color:#9a9a9a;font-weight:600;white-space:nowrap;text-overflow:ellipsis">'+T('t2')+'</span>'+HL(16,'right:36px;bottom:10px','dk')+'</div>'+
+ '<i style="position:absolute;right:24px;bottom:4px;width:22px;height:22px;background:linear-gradient(135deg,#d0d0d0 50%,transparent 50%);border-radius:0 0 0 4px"></i><svg style="position:absolute;left:18px;top:0" width="20" height="44" viewBox="0 0 20 44" fill="none" stroke="#bdbdbd" stroke-width="2.2" stroke-linecap="round"><path d="M14 16V7a4 4 0 0 0-8 0v26a6 6 0 0 0 12 0V12"/></svg>'});
+def('c09',{n:'thinking of you ♡',c:'bub',sz:'md',sh:'bubL',f:[['t1','文字','thinking\nof you']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:10px;right:56px;top:4px;bottom:16px"><span class="wk-t" style="left:24px;top:50%;transform:translateY(-50%);font-size:18px;color:#555">'+T('t1')+' <span style="color:#666">'+HO(13)+'</span></span></div>'+DOTS('right:6px;bottom:4px;width:64px;height:30px','s-bubR')});
+def('c10',{n:'reply to you',c:'ntf',sz:'lg',sh:'soft',f:[['t1','标题','reply to you'],['t2','时间','now'],['t3','输入框','you + me']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:10px 24px 10px 24px"><span class="wk-t" style="left:16px;top:16px;font-size:14px">'+T('t1')+'</span><span class="wk-t" style="right:16px;top:17px;font-size:10px;color:#aaa">'+T('t2')+'</span>'+LN('left:16px;right:16px;top:50px;height:4px')+LN('left:16px;right:16px;top:66px;height:4px')+LN('left:16px;right:40%;top:82px;height:4px')+
+ '<span style="position:absolute;left:12px;right:12px;bottom:14px;height:28px;border-radius:14px;border:1.5px solid #dcdcdc;font-size:10.5px;color:#999;display:flex;align-items:center;padding:0 12px;font-weight:600">'+T('t3')+'<span data-wk-like style="margin-left:auto;line-height:0;color:#999">'+HO(12)+'</span></span></div>'});
+def('c11',{n:'you are my person (左心)',c:'bub',sz:'md',sh:'bubL',f:[['t1','文字','you are my person']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:8px;right:8px;top:10px;bottom:16px;display:flex;align-items:center;gap:16px;padding:0 26px">'+HL(26,'position:relative','')+'<span style="font-size:18px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+T('t1')+'</span></div>'});
+def('c12',{n:'here & now',c:'ntf',sz:'md',sh:'soft',f:[['t1','标题','here & now'],['t2','小字','living in the moment']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="left:30px;right:10px;top:12px;bottom:4px"><span class="wk-t" style="left:60px;top:12px;font-size:15px">'+T('t1')+'</span><span class="wk-t" style="left:60px;top:34px;right:30px;font-size:11px;color:#9a9a9a;font-weight:600">'+T('t2')+'</span></div>'+
+ '<div class="wk-badge" style="left:4px;top:2px;width:58px;height:58px;background:#e9e9e9"><svg width="28" height="28" viewBox="0 0 24 24" fill="#9d9d9d"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>'+PL('right:0;bottom:0')});
+
+const ORDER=Object.keys(K);
+const isKit=id=>typeof id==='string'&&id.indexOf('w_k')===0&&!!K[id.slice(3)];
+const tplOf=id=>K[id.slice(3)];
+
+/* ---------- 数据 ---------- */
+function ws(){return typeof wState!=='undefined'?wState:null;}
+function data(id){const W=ws();if(!W)return {};W.kit=W.kit||{};return W.kit[id]||(W.kit[id]={});}
+const IMG={};
+const imgKey=(id,k)=>'wk_img_'+id+'_'+k;
+async function loadImgs(){
+  const W=ws();if(!W||!W.kit||!window.ZX||!ZX.idb)return;
+  const jobs=[];
+  Object.keys(W.kit).forEach(id=>{const t=K[id.slice(3)];if(!t||!t.img)return;t.img.forEach(([k])=>{if(W.kit[id]['i_'+k])jobs.push(ZX.idb.get(imgKey(id,k)).then(v=>{if(v)IMG[id+':'+k]=v;}));});});
+  if(jobs.length){await Promise.all(jobs);refresh();}
+}
+function refresh(){document.querySelectorAll('.wk-card[data-wid]').forEach(el=>{const id=el.dataset.wid;try{fill(el,id);}catch(e){}});}
+function compress(src,max){return new Promise(res=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);try{res(c.toDataURL('image/jpeg',.85));}catch(e){res(src);}};im.onerror=()=>res(src);im.src=src;});}
+function pickImg(cb){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.cssText='position:fixed;left:-9999px;opacity:0';
+  document.body.appendChild(inp);
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;const r=new FileReader();r.onload=async ev=>{const u=await compress(ev.target.result,1000);cb(u);};r.readAsDataURL(f);};
+  inp.click();
+}
+async function setImg(id,k,url){
+  IMG[id+':'+k]=url;const d=data(id);d['i_'+k]=url?1:0;
+  try{if(url)await ZX.idb.set(imgKey(id,k),url);else await ZX.idb.del(imgKey(id,k));}catch(e){}
+  try{saveWidgets();}catch(e){}
+  refresh();
+}
+
+/* ---------- 画 ---------- */
+function html(id,forPick){
+  const t=tplOf(id),d=forPick?{}:data(id);
+  const V={};(t.f||[]).forEach(([k,,dv])=>{V[k]=d[k]!=null&&d[k]!==''?d[k]:dv;});
+  const T=k=>E(V[k]);
+  const P=function(k,st,cls){const u=IMG[id+':'+k];return '<div class="wk-ph '+(cls||'')+(u?'':' empty')+'" data-wk-img="'+k+'" style="'+st+(u?';background-image:url(\''+u+'\')':'')+'"></div>';};
+  P.has=k=>!!IMG[id+':'+k];
+  const sh=(d.shape&&d.shape!=='def')?d.shape:t.sh;
+  const st=d.bg?'--wk-bg:'+d.bg+';':'';
+  const ink=d.ink?'--wk-ink:'+d.ink+';':'';
+  return '<div class="wk" style="'+st+ink+'">'+t.r(T,P,'s-'+sh,V)+'</div>';
+}
+function fit(el,w,h){
+  const f=el.querySelector('.wk-fit');if(!f)return;
+  const W=el.clientWidth,Hh=el.clientHeight;if(!W||!Hh)return;
+  const s=Math.min(W/w,Hh/h,1.6);
+  f.style.width=w+'px';f.style.height=h+'px';f.style.transform='translate(-50%,-50%) scale('+s.toFixed(4)+')';
+}
+const RO=('ResizeObserver' in window)?new ResizeObserver(es=>es.forEach(e=>{const el=e.target;const n=SZN[el.dataset.nat]||SZN.md;fit(el,n[0],n[1]);})):null;
+function fill(wrap,id){
+  const t=tplOf(id);const W=ws();
+  const sz=(W&&W.size&&W.size[id])||t.sz;
+  wrap.className='w-card wk-card zt-bare sz-'+sz;
+  wrap.dataset.nat=t.sz;
+  wrap.innerHTML='<div class="wk-fit">'+html(id)+'</div>';
+  const n=SZN[t.sz];
+  requestAnimationFrame(()=>fit(wrap,n[0],n[1]));
+  if(RO&&!wrap._wkRo){wrap._wkRo=1;RO.observe(wrap);}
+  wrap.querySelectorAll('[data-wk-like]').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(document.body.classList.contains('w-editing'))return;b.classList.toggle('on');};});
+  wrap.querySelectorAll('[data-wk-open]').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(document.body.classList.contains('w-editing'))return;try{openApp(b.dataset.wkOpen);}catch(x){}};});
+  wrap.querySelectorAll('.wk-ph.empty[data-wk-img]').forEach(p=>{p.onclick=e=>{if(document.body.classList.contains('w-editing'))return;e.stopPropagation();pickImg(u=>setImg(id,p.dataset.wkImg,u));};});
+}
+function build(id){
+  const wrap=document.createElement('div');wrap.dataset.wid=id;
+  fill(wrap,id);
+  try{setupWidgetGridDrag(wrap,id);}catch(e){}
+  return wrap;
+}
+
+/* ---------- 挂到桌面 ---------- */
+function hookMake(){
+  if(typeof makeWidgetCardEl!=='function'||makeWidgetCardEl._wk)return;
+  const _m=makeWidgetCardEl;
+  const w=function(id){if(isKit(id))return build(id);return _m.apply(this,arguments);};
+  Object.keys(_m).forEach(k=>{try{w[k]=_m[k];}catch(e){}});w._wk=1;
+  makeWidgetCardEl=w;window.makeWidgetCardEl=w;
+}
+
+/* ---------- 编辑（顺带修好旧组件的换照片） ---------- */
+function hookEdit(){
+  if(typeof openWidgetEditDlg!=='function'||openWidgetEditDlg._wk)return;
+  const _o=openWidgetEditDlg;
+  const w=function(id){
+    const r=_o.apply(this,arguments);
+    const dlg=document.getElementById('wEditDlg');if(!dlg)return r;
+    /* 旧组件：换照片按钮原来没接上 */
+    const pick=fn=>pickImg(u=>{fn(u);try{saveWidgets();renderAll();}catch(e){}try{toast('照片已更换');}catch(e){}});
+    const b1=dlg.querySelector('#weW1Img');if(b1)b1.onclick=()=>pick(u=>{wState.w1.img=u;});
+    dlg.querySelectorAll('[data-we-w2img]').forEach(b=>b.onclick=()=>{const i=+b.dataset.weW2img;pick(u=>{wState.w2.imgs[i]=u;});});
+    const b3=dlg.querySelector('#weW3Av');if(b3)b3.onclick=()=>pick(u=>{wState.w3.av=u;});
+    dlg.querySelectorAll('[data-we-pw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wePw;pick(u=>{wState.photos[i]=u;});});
+    if(!isKit(id))return r;
+    const t=tplOf(id),d=data(id);
+    const row=dlg.querySelector('[data-we-sz]')&&dlg.querySelector('[data-we-sz]').parentNode;
+    const box=document.createElement('div');
+    let h='';
+    (t.f||[]).forEach(([k,lab,dv])=>{const v=d[k]!=null?d[k]:dv;const multi=String(dv).indexOf('\n')>=0;
+      h+=multi?'<textarea data-wk-f="'+k+'" rows="2" placeholder="'+E(lab)+'">'+E(v)+'</textarea>':'<input data-wk-f="'+k+'" value="'+E(v)+'" placeholder="'+E(lab)+'"'+(k==='d'?' type="date"':'')+'>';});
+    if(t.img&&t.img.length){h+='<div class="wk-ed-imgs">'+t.img.map(([k,lab])=>{const u=IMG[id+':'+k];return '<button type="button" class="wx-btn-ghost" data-wk-pi="'+k+'"><i style="'+(u?'background-image:url(\''+u+'\')':'')+'"></i>换'+E(lab)+'</button>';}).join('')+'</div>';
+      if(t.img.some(([k])=>IMG[id+':'+k]))h+='<div class="wk-ed-row">'+t.img.filter(([k])=>IMG[id+':'+k]).map(([k,lab])=>'<button type="button" class="set-chip" data-wk-ri="'+k+'">清除'+E(lab)+'</button>').join('')+'</div>';}
+    h+='<div class="wk-ed-sec">形状</div><div class="wk-ed-row">'+SHAPES.map(([k,l])=>'<button type="button" class="set-chip'+((d.shape||'def')===k?' on':'')+'" data-wk-sh="'+k+'">'+l+'</button>').join('')+'</div>';
+    h+='<div class="wk-ed-col"><span style="white-space:nowrap">卡片色</span><input type="color" data-wk-bg value="'+(d.bg||'#f4f4f4')+'"><span style="white-space:nowrap">文字色</span><input type="color" data-wk-ink value="'+(d.ink||'#3f3f3f')+'"><button type="button" class="set-chip" data-wk-rc style="white-space:nowrap">恢复默认</button></div>';
+    h+='<div class="wk-ed-sec">尺寸</div>';
+    box.innerHTML=h;
+    if(row)row.parentNode.insertBefore(box,row);else dlg.insertBefore(box,dlg.querySelector('.wx-dialog-acts'));
+    const tmp={shape:d.shape||'def',bg:d.bg||'',ink:d.ink||''};
+    box.querySelectorAll('[data-wk-pi]').forEach(b=>b.onclick=()=>pickImg(u=>{setImg(id,b.dataset.wkPi,u);const i=b.querySelector('i');if(i)i.style.backgroundImage="url('"+u+"')";try{toast('照片已更换');}catch(e){}}));
+    box.querySelectorAll('[data-wk-ri]').forEach(b=>b.onclick=()=>{setImg(id,b.dataset.wkRi,'');b.remove();});
+    box.querySelectorAll('[data-wk-sh]').forEach(b=>b.onclick=()=>{tmp.shape=b.dataset.wkSh;box.querySelectorAll('[data-wk-sh]').forEach(x=>x.classList.toggle('on',x===b));});
+    const cb=box.querySelector('[data-wk-bg]'),ci=box.querySelector('[data-wk-ink]');
+    cb.oninput=()=>{tmp.bg=cb.value;};ci.oninput=()=>{tmp.ink=ci.value;};
+    box.querySelector('[data-wk-rc]').onclick=()=>{tmp.bg='';tmp.ink='';cb.value='#f4f4f4';ci.value='#3f3f3f';};
+    const sv=dlg.querySelector('#weSave');
+    if(sv){const _s=sv.onclick;sv.onclick=function(){
+      box.querySelectorAll('[data-wk-f]').forEach(i=>{d[i.dataset.wkF]=i.value;});
+      d.shape=tmp.shape;d.bg=tmp.bg;d.ink=tmp.ink;
+      return _s&&_s.apply(this,arguments);
+    };}
+    return r;
+  };
+  Object.keys(_o).forEach(k=>{try{w[k]=_o[k];}catch(e){}});w._wk=1;w._zt=1;
+  openWidgetEditDlg=w;window.openWidgetEditDlg=w;
+}
+
+/* ---------- 选组件：加分类 ---------- */
+let kitCat=null;
+function hookPicker(){
+  if(typeof renderWidgetPicker!=='function'||renderWidgetPicker._wk)return;
+  const _r=renderWidgetPicker;
+  const w=function(){
+    const tabs=document.getElementById('wgPkTabs'),sc=document.getElementById('wgPkScroll');
+    if(!kitCat){_r.apply(this,arguments);}
+    if(!tabs||!sc)return;
+    const all=[['__base','基础',null]].concat(CATS.map(([k,l])=>[k,l,ORDER.filter(x=>K[x].c===k).length]));
+    tabs.innerHTML=all.map(([k,l,c])=>'<button type="button" class="wg-pk-tab'+((kitCat||'__base')===k?' on':'')+'" data-wk-cat="'+k+'">'+l+(c!=null?'<span>'+c+'</span>':'')+'</button>').join('');
+    tabs.style.overflowX='auto';tabs.style.flexWrap='nowrap';
+    tabs.querySelectorAll('[data-wk-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.wkCat;kitCat=k==='__base'?null:k;try{if(!kitCat)wgPkCat='all';}catch(e){}w();sc.scrollTop=0;});
+    if(!kitCat)return;
+    const items=ORDER.filter(x=>K[x].c===kitCat);
+    const lab={sm:'2×1',md:'4×1',sq:'2×2',lg:'4×2'};
+    sc.innerHTML='<div class="wg-pk-sec">'+E(CATS.find(c=>c[0]===kitCat)[1])+' · 点 + 加到桌面，长按组件可改照片、文案、形状</div><div class="wg-pk-grid">'+items.map(k=>{
+      const id='w_k'+k,added=!!(wState.show&&wState.show[id]);
+      return '<div class="wg-pk-card"><div class="wg-pk-prev wk-pk-prev" data-wk-prev="'+id+'"></div><div class="wg-pk-ft"><div><b>'+E(K[k].n)+'</b><small>'+lab[K[k].sz]+'</small></div><button type="button" class="wg-pk-add'+(added?' added':'')+'" data-wk-add="'+id+'">'+(added?'✓':'+')+'</button></div></div>';}).join('')+'</div>';
+    sc.querySelectorAll('[data-wk-prev]').forEach(p=>{const id=p.dataset.wkPrev;const n=SZN[tplOf(id).sz];
+      p.innerHTML='<div class="wk-fit">'+html(id,true)+'</div>';p.dataset.nat=tplOf(id).sz;
+      requestAnimationFrame(()=>{const f=p.querySelector('.wk-fit');const s=Math.min((p.clientWidth-14)/n[0],(p.clientHeight-14)/n[1]);f.style.width=n[0]+'px';f.style.height=n[1]+'px';f.style.transform='translate(-50%,-50%) scale('+s+')';});});
+    sc.querySelectorAll('[data-wk-add]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.wkAdd;const next=!wState.show[id];
+      wState.show[id]=next;wState.size=wState.size||{};if(!wState.size[id])wState.size[id]=tplOf(id).sz;
+      const exists=state.pages.some(pg=>pg.includes(id));
+      if(next&&!exists){const dest=findOrCreatePageFor(id);state.pages[dest.pageIdx][dest.slotIdx]=id;try{currentPage=dest.pageIdx;}catch(e){}}
+      else if(!next){state.pages.forEach(pg=>{for(let i=0;i<pg.length;i++){if(pg[i]===id)pg[i]=null;}});}
+      try{saveWidgets();saveLayout();renderAll();}catch(e){}
+      w();
+      try{toast(next?'已加到桌面':'已从桌面移除');}catch(e){}
+    });
+  };
+  Object.keys(_r).forEach(k=>{try{w[k]=_r[k];}catch(e){}});w._wk=1;
+  renderWidgetPicker=w;window.renderWidgetPicker=w;
+}
+
+/* 尺寸默认值：没设过尺寸就用模板的 */
+function fixSizes(){const W=ws();if(!W)return;W.size=W.size||{};(state.pages||[]).forEach(pg=>Array.isArray(pg)&&pg.forEach(id=>{if(isKit(id)&&!W.size[id])W.size[id]=tplOf(id).sz;}));}
+
+function install(){hookMake();hookEdit();hookPicker();fixSizes();}
+install();
+window.WK={K,build,refresh,install};
+let n=0;(function tick(){try{install();}catch(e){}if(++n<30)setTimeout(tick,400);})();
+(function w(){if(document.documentElement.classList.contains('zx-ready')||n>20){install();loadImgs();try{renderAll();}catch(e){}return;}setTimeout(w,400);})();
+})();
+</script>
+
 </body>
 </html>
