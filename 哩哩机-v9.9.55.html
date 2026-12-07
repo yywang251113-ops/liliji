@@ -11277,6 +11277,7 @@ function renderWxRoom(chatId){
       {const zw=chat._zxWin||60;const cut=chat.msgs.length-zw;if(mi<cut)return mi===0?'<div class="wx-sys-msg zx-older" data-zx-older="1" style="cursor:pointer;text-decoration:underline">查看更早的消息（还有 '+cut+' 条）</div>':'';}
       if(m.sys)return '<div class="wx-sys-msg">'+escHtml(m.text)+(m.recalled?'<span class="zl-rcv" data-rcv="'+mi+'">'+(m.rcvOpen?'收起':'查看')+'</span>'+(m.rcvOpen?'<div class="zl-rcv-t">'+escHtml(m.recalled)+'</div>':''):'')+'</div>';
       if(m.type==='theater'&&m.theater)return renderTheaterCard(m.theater,mi,true);
+      const bStyle=getBubbleInlineStyle(m.in,cb);
       if(m.type==='revcheck'){
         const locked=Array.isArray(m.revLocked)?m.revLocked:[];
         const status=m.revStatus||'pending';
@@ -11302,7 +11303,6 @@ function renderWxRoom(chatId){
         }
         return '<div class="wx-msg-row in">'+pAvHtml+'<div class="wx-msg-col"><div class="wx-msg in" style="'+bStyle+'"><div>'+escHtml(m.text)+'</div>'+actHtml+'</div></div></div>';
       }
-      const bStyle=getBubbleInlineStyle(m.in,cb);
       let bubble='';
       if(m.ltInvite){
         const acc=m.ltInvite.status==='accepted';
