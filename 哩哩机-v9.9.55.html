@@ -5230,25 +5230,31 @@ function renderMusicApp(){
           '</div>'+
           '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;position:relative;z-index:2"><span class="lt-dur" id="ltDurTxt" style="margin:0;font-size:12px">一起听了 '+fmtLtDur()+'</span><button type="button" id="sodaLtChatBtn" style="border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer">聊天</button><button type="button" id="sodaLtEndBtn" style="border:0;background:rgba(255,255,255,.1);color:rgba(255,255,255,.72);border-radius:999px;padding:2px 8px;font-size:11px;cursor:pointer">退出</button></div>'+
         '</div>':'';
+      const hdN=n=>{n=+n||0;return n>=1e4?(n>=999e4?'999w+':Math.floor(n/1e4)+'w+'):(n>0?String(n):'')};
+      const hdHash=(()=>{let h=0;const t=String(tr.title||'')+String(tr.artist||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h)})();
+      const hdLike=hdN(tr.likeCnt||(hdHash%3?9990000:(hdHash%900+100)*1e4));
+      const hdCmtCnt=hdN((typeof NCM_CT!=='undefined'&&NCM_CT[tr.id])||(cmts.length>20?cmts.length*120:cmts.length)||((hdHash%60+3)*1e4));
+      const hdHeart=isLiked?'<svg width="30" height="30" viewBox="0 0 24 24"><path fill="#ff3a3a" d="M12 20.6 10.7 19.4C5.9 15.1 2.8 12.3 2.8 8.8 2.8 6 5 3.8 7.8 3.8c1.6 0 3.1.7 4.2 1.9 1.1-1.2 2.6-1.9 4.2-1.9 2.8 0 5 2.2 5 5 0 3.5-3.1 6.3-7.9 10.6L12 20.6z"/></svg>':'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="1.5" stroke-linejoin="round"><path d="M12 20.6 10.7 19.4C5.9 15.1 2.8 12.3 2.8 8.8 2.8 6 5 3.8 7.8 3.8c1.6 0 3.1.7 4.2 1.9 1.1-1.2 2.6-1.9 4.2-1.9 2.8 0 5 2.2 5 5 0 3.5-3.1 6.3-7.9 10.6L12 20.6z"/></svg>';
+      const hdBubble='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c4.9 0 8.6 3.4 8.6 7.7s-3.7 7.7-8.6 7.7c-1 0-2-.1-2.9-.4L5 20.4l.9-3.6C4.3 15.4 3.4 13.5 3.4 11.3 3.4 7 7.1 3.6 12 3.6z"/><path d="M8.6 10.2h6.2M8.6 13.4h4.2"/></svg>';
       centerHtml=
-        '<div class="soda-stage" style="justify-content:space-between;padding-top:6px">'+
+        '<div class="soda-stage ncm-hd">'+
           ltHeaderHtml+
-          '<div class="soda-moon-art" id="sodaToggleLyrics" style="position:relative;inset:auto;flex:1;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer">'+(!tr.cover?dreamMoonSvg:'')+'</div>'+
-          '<div>'+
-          '<div style="display:flex;gap:8px;margin-bottom:10px"><div class="soda-listeners" style="margin:0"><i></i><span>35人</span></div>'+(!listenTogether.active?'<button type="button" class="soda-lt-bar" id="sodaLtBtn">♫ 一起听歌</button>':'')+'<div class="soda-listeners" style="margin:0;cursor:pointer" id="sodaTapRec">推荐</div></div>'+
-          '<div class="soda-info-row">'+
-            '<div style="min-width:0">'+
-              '<div class="soda-title">'+escHtml(tr.title)+'</div>'+
-              '<div class="soda-artist-row"><span>'+escHtml(tr.artist)+'</span><button type="button" class="soda-follow" id="sodaFollowBtn">'+(isFol?'已关注':'关注')+'</button></div>'+
+          '<div class="ncm-hd-cover" id="sodaToggleLyrics">'+(tr.cover?'<img src="'+tr.cover+'" alt="">':'<div class="ncm-hd-ph">'+dreamMoonSvg+'</div>')+'</div>'+
+          (!listenTogether.active?'<button type="button" id="sodaLtBtn" style="display:none"></button>':'')+
+          '<div class="ncm-hd-low">'+
+          '<div class="soda-info-row ncm-hd-info">'+
+            '<div class="ncm-hd-meta">'+
+              '<div class="soda-title ncm-hd-title">'+escHtml(tr.title)+'</div>'+
+              '<div class="soda-artist-row ncm-hd-artist"><span>'+escHtml(tr.artist)+'</span><button type="button" class="soda-follow ncm-hd-follow" id="sodaFollowBtn">'+(isFol?'已关注':'关注')+'</button></div>'+
             '</div>'+
-            '<div class="soda-actions">'+
-              '<button type="button" class="soda-act-btn" id="musLikeBtn">'+svgHeart+'<span class="soda-badge">'+(isLiked?'100w+':'')+'</span></button>'+
-              '<button type="button" class="soda-act-btn" id="sodaCmtBtn"><div class="soda-cmt-av">评<span class="soda-cmt-tag">歌手评论</span></div></button>'+
-              '<button type="button" class="soda-act-btn" id="sodaMoreBtn" style="font-size:20px;padding:0 2px">⋮</button>'+
+            '<div class="ncm-hd-acts">'+
+              '<button type="button" class="ncm-hd-act" id="musLikeBtn">'+hdHeart+'<sup>'+hdLike+'</sup></button>'+
+              '<button type="button" class="ncm-hd-act" id="sodaCmtBtn">'+hdBubble+'<sup>'+hdCmtCnt+'</sup></button>'+
+              '<button type="button" class="ncm-hd-act ncm-hd-more" id="sodaMoreBtn"><i></i><i></i><i></i></button>'+
             '</div>'+
           '</div>'+
-          '<div class="soda-prog"><input id="musProg" type="range" min="0" max="'+tr.dur+'" value="'+musState.sec+'"><div class="soda-prog-meta"><span id="musCurTime">'+fmtSec(musState.sec)+'</span><span>极高音质</span><span>'+fmtSec(tr.dur)+'</span></div></div>'+
-          '<div class="soda-ctrls"><button type="button" class="soda-cbtn" id="musPrevBtn">'+svgPrev+'</button><button type="button" class="soda-cbtn play" id="musPlayBtn">'+(musState.playing?svgPause:svgPlay)+'</button><button type="button" class="soda-cbtn" id="musNextBtn">'+svgNext+'</button></div>'+
+          '<div class="soda-prog ncm-hd-prog"><input id="musProg" type="range" min="0" max="'+tr.dur+'" value="'+musState.sec+'"><div class="soda-prog-meta"><span id="musCurTime">'+fmtSec(musState.sec)+'</span><span>极高音质</span><span>'+fmtSec(tr.dur)+'</span></div></div>'+
+          '<div class="soda-ctrls ncm-hd-ctrls"><button type="button" class="soda-cbtn" id="musPrevBtn">'+svgPrev+'</button><button type="button" class="soda-cbtn play" id="musPlayBtn">'+(musState.playing?svgPause:svgPlay)+'</button><button type="button" class="soda-cbtn" id="musNextBtn">'+svgNext+'</button></div>'+
           '</div>'+
         '</div>';
     }
@@ -5292,6 +5298,7 @@ function renderMusicApp(){
     '<div class="set-sub" id="musSub"></div>'+
     '<div class="set-toast" id="musToast"></div>';
 
+  try{if(window.ncmHdAfter)window.ncmHdAfter(root,tr);}catch(e){}
   const showMusToast=msg=>{
     const t=document.getElementById('musToast');
     if(!t)return;
@@ -5347,7 +5354,7 @@ function renderMusicApp(){
   const cmtBtn=root.querySelector('#sodaCmtBtn');if(cmtBtn)cmtBtn.onclick=openCmtFn;
   const cmtBtn2=root.querySelector('#sodaOpenCmt2');if(cmtBtn2)cmtBtn2.onclick=openCmtFn;
   const cmtBg=root.querySelector('#sodaCmtBg');if(cmtBg)cmtBg.onclick=()=>{sodaCmtOpen=false;renderMusicApp();};
-  const moreBtn=root.querySelector('#sodaMoreBtn');if(moreBtn)moreBtn.onclick=()=>fInp.click();
+  const moreBtn=root.querySelector('#sodaMoreBtn');if(moreBtn)moreBtn.onclick=()=>{if(root.querySelector('.ncm-hd')&&window.ncmHdMenu)return window.ncmHdMenu(root,()=>fInp.click());fInp.click()};
   const prog=root.querySelector('#musProg');
   if(prog)prog.oninput=e=>{
     musState.sec=Number(e.target.value);
@@ -5461,7 +5468,7 @@ var NCM_CT={};try{NCM_CT=JSON.parse(localStorage.getItem('zl_ncmct')||'{}')}catc
 function ncmCmtOk(tr){return !!(tr&&tr.ncmId&&typeof ncmState!=='undefined'&&ncmState&&ncmState.apiBase)}
 function ncmCmtTime(c){if(c.timeStr&&!/^\d{2}:\d{2}$/.test(c.timeStr))return c.timeStr;const t=c.time||Date.now(),d=Date.now()-t;if(d<3600e3)return Math.max(1,Math.round(d/60e3))+'分钟前';if(d<86400e3)return Math.round(d/3600e3)+'小时前';const x=new Date(t),y=new Date();return (x.getFullYear()===y.getFullYear()?'':x.getFullYear()+'年')+(x.getMonth()+1)+'月'+x.getDate()+'日'}
 function ncmCmtMap(c,hot){const u=c.user||{};const n=u.nickname||'网易云用户';const br=(c.beReplied||[]).filter(r=>r&&r.content);
-  return {id:'nc_'+c.commentId,real:1,hot:hot?1:0,author:n,glyph:n[0],bg:'#eceef2',av:String(u.avatarUrl||'').replace(/^http:/,'https:')+(u.avatarUrl?'?param=80y80':''),tag:hot?'热评':(u.vipRights&&u.vipRights.associator?'黑胶VIP':''),time:ncmCmtTime(c),loc:(c.ipLocation&&c.ipLocation.location)||'',text:c.content||'',likes:c.likedCount||0,liked:!!c.liked,replies:br.map(r=>({author:'回复 @'+((r.user&&r.user.nickname)||''),text:r.content}))}}
+  return {id:'nc_'+c.commentId,real:1,hot:hot?1:0,author:n,glyph:n[0],bg:'#eceef2',av:String(u.avatarUrl||'').replace(/^http:/,'https:')+(u.avatarUrl?'?param=80y80':''),tag:hot?'热评':(u.vipRights&&u.vipRights.associator?'黑胶VIP':''),vipLv:(u.vipRights&&(u.vipRights.redVipLevel||(u.vipRights.associator?1:0)))||0,replyCount:(c.showFloorComment&&c.showFloorComment.replyCount)||0,time:ncmCmtTime(c),loc:(c.ipLocation&&c.ipLocation.location)||'',text:c.content||'',likes:c.likedCount||0,liked:!!c.liked,replies:br.map(r=>({author:'回复 @'+((r.user&&r.user.nickname)||''),text:r.content}))}}
 async function ncmCmtFetch(tr,offset){const b=ncmState.apiBase.replace(/\/+$/,'');
   const u=b+'/comment/music?id='+tr.ncmId+'&limit=30&offset='+(offset||0)+'&timestamp='+Date.now()+(ncmState.cookie?'&cookie='+encodeURIComponent(ncmState.cookie):'');
   const r=await fetch(u,{credentials:'omit'});const d=await r.json();if(!d||d.code!==200)throw new Error((d&&d.msg)||'评论加载失败');
@@ -5558,48 +5565,62 @@ function renderMusicComments(tr,toast){
   const topics=['# 耳机常驻歌曲','# 一听前奏就红心','# 深夜单曲循环','# 歌词写进心里'];
   const thumbSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:3px"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
 
+  const NUMZ=['','壹','贰','叁','肆','伍','陆','柒','捌','玖','拾'];
+  const cmtH=t=>{let h=7;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return Math.abs(h)};
+  const isArt=c=>{const a=String(tr.artist||'').split(/[\/、&,，]/).map(x=>x.trim()).filter(x=>x.length>1);return !!(c.isArtist||a.some(x=>String(c.author||'').indexOf(x)>=0))};
+  const vipOf=c=>{if(c.vipLv!=null)return c.vipLv;if(c.real)return c.tag==='黑胶VIP'?((cmtH(c.author)%7)+1):0;const h=cmtH(c.author);return h%10<6?(h%7)+1:0};
+  const fanOf=c=>{if(c.fanLv!=null)return c.fanLv;if(c.real)return 0;const h=cmtH(c.author+'f');return h%10<4?(h%5)+1:0};
+  const vipBadge=lv=>lv?'<span class="ncmv-vip"><i class="ncmv-disc"></i><b>VIP·'+NUMZ[lv]+'</b></span>':'';
+  const fanBadge=lv=>lv?'<span class="ncmv-fan"><svg width="30" height="26" viewBox="0 0 30 26"><defs><linearGradient id="ncmfg'+lv+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8f0ff"/><stop offset="1" stop-color="#3cc4ec"/></linearGradient></defs><path d="M3 6.5c1.5-1.2 3-1.2 4.2-.6M27 6.5c-1.5-1.2-3-1.2-4.2-.6" stroke="#9fe6f7" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M15 23.2l-1.4-1.3C8.6 17.4 5.6 14.6 5.6 11.1c0-2.8 2.2-5 5-5 1.6 0 3.2.8 4.4 2 1.2-1.2 2.8-2 4.4-2 2.8 0 5 2.2 5 5 0 3.5-3 6.3-8 10.8L15 23.2z" fill="url(#ncmfg'+lv+')" stroke="#2aa9d4" stroke-width=".8"/><path d="M10 10.2c.5-1.3 1.6-2 2.8-2" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".8"/></svg><em>'+lv+'</em></span>':'';
+  const thumbBig='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 10.5 11 3.6c1.3 0 2.3 1.1 2.2 2.4l-.4 3.4h5.6c1.3 0 2.2 1.2 2 2.4l-1.2 7c-.2 1-1 1.6-2 1.6H7.5V10.5z"/><path d="M7.5 10.5H4.2c-.4 0-.7.3-.7.7v8.6c0 .4.3.7.7.7h3.3"/></svg>';
+  const camSvg='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 8.2c0-1 .8-1.8 1.8-1.8h1.9l1.3-2h4.6"/><path d="M19.5 11v6.8c0 1-.8 1.8-1.8 1.8H6.3c-1 0-1.8-.8-1.8-1.8V8.2"/><circle cx="12" cy="13.3" r="3.3"/><path d="M18.6 3.2l-1.6 2.9h2.6l-1.7 3" stroke-width="1.5"/></svg>';
+  const emoSvg='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="#222"/><circle cx="15" cy="10" r=".9" fill="#222"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/></svg>';
+  const micSvg='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.8 11.5c0 3.4 2.8 6.2 6.2 6.2s6.2-2.8 6.2-6.2M12 17.7v3"/></svg>';
   box.innerHTML=
-    '<div class="ncm-cmt-top">'+
-      '<button type="button" id="cmtCloseBtn" style="border:0;background:none;font-size:20px;cursor:pointer;color:#111;padding:2px 6px">←</button>'+
-      '<div class="ncm-cmt-tabs">'+
+    '<div class="ncm-cmt-top ncmv-top">'+
+      '<button type="button" id="cmtCloseBtn" class="ncmv-back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4.5M10.5 5.5 4 12l6.5 6.5"/></svg></button>'+
+      '<div class="ncm-cmt-tabs ncmv-tabs">'+
         '<button type="button" class="ncm-cmt-tab'+(sodaCmtPageTab==='评论'?' on':'')+'" data-cp-tab="评论">评论</button>'+
-        '<button type="button" class="ncm-cmt-tab'+(sodaCmtPageTab==='笔记'?' on':'')+'" data-cp-tab="笔记">笔记 <small style="font-size:11px;font-weight:400">'+totalDisplay+'</small></button>'+
+        '<button type="button" class="ncm-cmt-tab'+(sodaCmtPageTab==='笔记'?' on':'')+'" data-cp-tab="笔记">笔记<sup>'+totalDisplay+'</sup></button>'+
       '</div>'+
-      '<button type="button" id="cmtGenBtn" style="border:1px solid #e5e5e7;background:#f7f7f9;color:#111;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12px;cursor:pointer">生成更多</button>'+
+      '<div class="ncmv-tr"><button type="button" class="ncmv-ic" data-cp-tab="笔记">'+camSvg+'</button><button type="button" id="cmtGenBtn" class="ncmv-ic ncmv-dots" title="生成更多评论"><i></i><i></i><i></i></button></div>'+
     '</div>'+
-    '<div class="ncm-cmt-song">'+
-      '<div class="soda-mini-cov">'+(tr.cover?'<img src="'+tr.cover+'" style="width:100%;height:100%;object-fit:cover">':'♫')+'</div>'+
-      '<div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>'+escHtml(tr.title)+'</b> <span style="color:#888">- '+escHtml(tr.artist)+'</span></div>'+
+    '<div class="ncm-cmt-song ncmv-song">'+
+      '<div class="ncmv-disc-cov">'+(tr.cover?'<img src="'+tr.cover+'">':'♫')+'</div>'+
+      '<div class="ncmv-song-t"><span>'+escHtml(tr.title)+'</span> - '+escHtml(tr.artist)+'</div>'+
     '</div>'+
-    '<div class="ncm-cmt-sort">'+
-      '<b style="font-size:14px">评论('+totalDisplay+')</b>'+
-      '<div class="ncm-sort-btns">'+['推荐','最热','最新'].map(st=>'<button type="button" class="'+(sodaCmtSort===st?'on':'')+'" data-cmt-sort="'+st+'">'+st+'</button>').join('')+'</div>'+
+    '<div class="ncmv-gap"></div>'+
+    '<div class="ncm-cmt-sort ncmv-sort">'+
+      '<b>评论('+totalDisplay+')</b>'+
+      '<div class="ncm-sort-btns ncmv-sorts">'+['推荐','最热','最新'].map(st=>'<button type="button" class="'+(sodaCmtSort===st?'on':'')+'" data-cmt-sort="'+st+'">'+st+'</button>').join('<i></i>')+'</div>'+
     '</div>'+
-    '<div class="soda-cmt-list" id="cmtScrollList">'+
+    '<div class="soda-cmt-list ncmv-list" id="cmtScrollList">'+
       sorted.map(c=>{
         const realIdx=cmts.indexOf(c);
         const reps=c.replies||[];
         const exp=Boolean(sodaExpandedCmts[c.id]);
-        return '<div class="soda-cmt-item">'+
-          '<div class="wx-av sm" data-cmt-user="'+realIdx+'" style="width:36px;height:36px;font-size:14px;cursor:pointer;background:'+(c.bg||'#eceef2')+'"><img src="'+(c.av||BUILTIN_AVATARS[(realIdx+3)%BUILTIN_AVATARS.length].url)+'" style="width:100%;height:100%;object-fit:cover"></div>'+
-          '<div style="flex:1;min-width:0">'+
-            '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
-              '<div data-cmt-user="'+realIdx+'" style="cursor:pointer"><b style="font-size:13px;color:#444">'+escHtml(c.author)+'</b>'+(c.tag?'<span class="ncm-vip-tag">'+escHtml(c.tag)+'</span>':'')+'<div style="font-size:11px;color:#999;margin-top:1px">'+escHtml(c.time)+' '+escHtml(c.loc||'北京')+'</div></div>'+
-              '<button type="button" data-cmt-like="'+realIdx+'" style="border:0;background:none;color:'+(c.liked?'#ef4444':'#888')+';font-size:12px;cursor:pointer">'+(c.likes?c.likes:'点个赞吧')+thumbSvg+'</button>'+
+        const art=isArt(c);
+        const repN=c.replyCount||reps.length;
+        return '<div class="soda-cmt-item ncmv-item">'+
+          '<div class="ncmv-av" data-cmt-user="'+realIdx+'"><img src="'+(c.av||BUILTIN_AVATARS[(realIdx+3)%BUILTIN_AVATARS.length].url)+'">'+(art?'<span class="ncmv-v">V</span><span class="ncmv-fol">关注</span>':'')+'</div>'+
+          '<div class="ncmv-main">'+
+            '<div class="ncmv-head">'+
+              '<div data-cmt-user="'+realIdx+'" class="ncmv-who"><div class="ncmv-name"><span class="ncmv-nm">'+escHtml(c.author)+'</span>'+(art?'<span class="ncmv-zc">主创说›</span>':'')+(c.hot&&!art?'<span class="ncmv-hot">热评</span>':'')+vipBadge(vipOf(c))+fanBadge(fanOf(c))+'</div><div class="ncmv-time">'+escHtml(c.time)+' '+escHtml(c.loc||'北京')+'</div></div>'+
+              '<button type="button" data-cmt-like="'+realIdx+'" class="ncmv-like'+(c.liked?' on':'')+(art?' dim':'')+'"><span>'+(c.likes?c.likes:'')+'</span>'+thumbBig+'</button>'+
             '</div>'+
-            '<p style="font-size:14px;margin-top:6px;line-height:1.55;color:#111">'+escHtml(c.text)+'</p>'+
-            (reps.length?'<button type="button" class="ncm-reply-link" data-cmt-exp="'+c.id+'">'+(exp?'收起回复 ⌃':'—— 展开'+reps.length+'条回复 ⌄')+'</button>':'')+
-            (exp&&reps.length?'<div style="margin-top:6px;padding:6px 10px;background:#f7f7f9;border-radius:10px;font-size:12.5px;line-height:1.6">'+reps.map(r=>'<div><b style="color:#555">'+escHtml(r.author)+'：</b>'+escHtml(r.text)+'</div>').join('')+'</div>':'')+
+            '<p class="ncmv-txt">'+escHtml(c.text)+'</p>'+
+            (reps.length?'<button type="button" class="ncm-reply-link ncmv-rep" data-cmt-exp="'+c.id+'"><i></i>'+(exp?'收起回复':'展开'+repN+'条回复')+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(exp?180:0)+'deg)"><path d="m6 9 6 6 6-6"/></svg></button>':'')+
+            (exp&&reps.length?'<div class="ncmv-reps">'+reps.map(r=>'<div><b>'+escHtml(r.author)+'：</b>'+escHtml(r.text)+'</div>').join('')+'</div>':'')+
           '</div>'+
         '</div>';
       }).join('')+
-      '<button type="button" id="cmtLoadMoreBtn" style="width:100%;margin:12px 0;padding:10px;border:1px solid #ececee;border-radius:12px;background:#f7f7f9;color:#555;font-family:inherit;font-size:12.5px;cursor:pointer">继续加载更多评论（已加载 '+cmts.length+' / '+totalDisplay+' 条）</button>'+
+      '<button type="button" id="cmtLoadMoreBtn" class="ncmv-more">'+(cmts.length<totalDisplay?'加载更多评论':'— 已经到底啦 —')+'</button>'+
     '</div>'+
-    '<div class="soda-cmt-bar">'+
-      '<div class="soda-cmt-chars"><span class="ncm-topic-chip" style="font-weight:600"># 话题 ›</span>'+topics.map(tp=>'<button type="button" class="ncm-topic-chip" data-cmt-topic="'+tp+'">'+tp+'</button>').join('')+'</div>'+
-      '<form id="cmtForm" style="display:flex;gap:8px"><input id="cmtInp" placeholder="每条评论都是给Ta的底气..." style="flex:1;border:0;border-radius:999px;padding:9px 14px;background:#f4f4f6;color:#111;font-family:inherit;font-size:13px;outline:none"><button type="submit" style="border:0;background:#111;color:#fff;border-radius:999px;padding:0 16px;font-family:inherit;font-size:13px;cursor:pointer">发送</button></form>'+
+    '<div class="soda-cmt-bar ncmv-bar">'+
+      '<div class="soda-cmt-chars ncmv-chips"><span class="ncm-topic-chip ncmv-chip0"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#333" d="M12 2.8c5.4 0 9.6 3.9 9.6 8.8s-4.2 8.8-9.6 8.8c-1.2 0-2.4-.2-3.5-.6L4 21l1.1-3.8C3.4 15.6 2.4 13.7 2.4 11.6c0-4.9 4.2-8.8 9.6-8.8z"/><path d="M9.6 8 8.8 15.6M14.2 8l-.8 7.6M7.6 10.3h8.6M7.2 13.3h8.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>话题<em>›</em></span>'+topics.map(tp=>'<button type="button" class="ncm-topic-chip" data-cmt-topic="'+tp+'">'+tp+'</button>').join('')+'</div>'+
+      '<form id="cmtForm" class="ncmv-form"><input id="cmtInp" placeholder="每条评论都是给Ta的底气" autocomplete="off"><span class="ncmv-emo">'+emoSvg+'</span><span class="ncmv-mic">'+micSvg+'<em>NEW</em></span><button type="submit" class="ncmv-send">发送</button></form>'+
     '</div>';
-
+  setTimeout(()=>{const inp=box.querySelector('#cmtInp'),f=box.querySelector('#cmtForm');if(inp&&f){const upd=()=>f.classList.toggle('typing',!!inp.value.trim());inp.addEventListener('input',upd);upd();}},0);
   box.querySelector('#cmtCloseBtn').onclick=()=>{ncmActiveCommenter=null;sodaCmtOpen=false;bg.classList.remove('on');box.classList.remove('on');};
   box.querySelectorAll('[data-cmt-user]').forEach(el=>el.onclick=()=>{
     const rIdx=Number(el.dataset.cmtUser);
@@ -31928,9 +31949,9 @@ function stripQuotes(s){
   var m=s.match(/^[“"「](.*)[”"」]$/);return m?m[1].trim():s;
 }
 function splitLong(s){
-  var parts=s.match(/[^。！？!?…~～\n]+[。！？!?…~～]*/g)||[s];
+  var parts=s.match(/[^。！？!?…~～\n\s]+[。！？!?…~～]*/g)||[s];
   var out=[],buf='';
-  parts.forEach(function(p){p=p.trim();if(!p)return;if(buf&&(buf+p).length>22){out.push(buf);buf=p;}else buf+=p;});
+  parts.forEach(function(p){p=p.trim();if(!p)return;if(buf&&(buf+p).length>20){out.push(buf);buf=p;}else buf+=(buf&&!/[。！？!?…~～，,、]$/.test(buf)?' ':'')+p;});
   if(buf)out.push(buf);
   return out;
 }
@@ -31945,6 +31966,7 @@ function parseReply(content,ctx){
   var thought='';
   var tm=t.match(/\[心声\]\s*([\s\S]*)$/);
   if(tm){thought=tm[1].trim();t=t.slice(0,tm.index);}
+  t=t.replace(/[ \t]*(\[(?:表情包|表情)[:：][^\]\n]+\])[ \t]*/g,'\n$1\n');
   var essayTxt=null;
   var em=t.match(/\[小作文\]([\s\S]*?)(?:\[\/小作文\]|$)/);
   if(em){essayTxt=stripNarr(em[1]).trim();t=t.slice(0,em.index)+'\n\u0001\n'+t.slice(em.index+em[0].length);}
@@ -54116,6 +54138,140 @@ function purge(){try{const cs=(typeof wxData!=='undefined'&&wxData&&wxData.chats
 setTimeout(purge,2500);setTimeout(purge,8000);
 hook();setTimeout(hook,4000);setTimeout(hook,15000);
 window.ZSRCH={search,decide,cfg:CFG,set(on){CFG.on=!!on;saveCfg()},hasNative};
+})();
+</script>
+<style>
+/* ===== 网易云还原：心动封面页 ===== */
+.soda-app.ncm-hd-on .soda-bg-art{display:none}
+.soda-app.ncm-hd-on{background:var(--ncm-hd-bg,#3b3532)!important;transition:background .5s}
+.soda-stage.ncm-hd{padding:0!important;justify-content:flex-start!important;display:flex;flex-direction:column}
+.ncm-hd-cover{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;overflow:hidden}
+.ncm-hd-cover img{width:100%;aspect-ratio:1/1;max-height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 72%,transparent 100%)}
+.ncm-hd-ph{width:100%;height:100%;display:grid;place-items:center}
+.ncm-hd-low{padding:0 22px 4px;flex-shrink:0}
+.ncm-hd-info{align-items:center!important;margin-bottom:22px!important;gap:10px}
+.ncm-hd-meta{min-width:0;flex:1}
+.ncm-hd-title{font-size:21px!important;font-weight:700!important;color:rgba(255,255,255,.92);white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent);margin-bottom:8px!important}
+.ncm-hd-artist{font-size:15px!important;color:rgba(255,255,255,.62)!important;gap:10px!important}
+.ncm-hd-artist>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ncm-hd-follow{background:rgba(255,255,255,.12)!important;color:rgba(255,255,255,.8)!important;font-size:13px!important;padding:3px 10px!important;border-radius:999px!important;flex-shrink:0}
+.ncm-hd-acts{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.ncm-hd-act{position:relative;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;width:34px;height:34px}
+.ncm-hd-act sup{position:absolute;left:24px;top:-4px;font-size:10px;font-weight:600;color:rgba(255,255,255,.88);white-space:nowrap;letter-spacing:.2px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ncm-hd-more{width:20px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;margin-left:8px}
+.ncm-hd-more i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.88);display:block}
+.ncm-hd-prog input[type="range"]{height:2px!important;background:rgba(255,255,255,.22)!important}
+.ncm-hd-prog input[type="range"]::-webkit-slider-thumb{width:9px!important;height:9px!important;box-shadow:none!important}
+.ncm-hd-prog .soda-prog-meta{font-size:12px!important;color:rgba(255,255,255,.5)!important;margin-top:12px!important;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ncm-hd-prog .soda-prog-meta span:nth-child(2){color:rgba(255,255,255,.62)}
+.ncm-hd-ctrls{gap:64px!important;padding:26px 0 14px!important}
+.ncm-hd-ctrls .soda-cbtn svg{fill:rgba(255,255,255,.62)!important;width:34px;height:34px}
+.ncm-hd-ctrls .soda-cbtn.play svg{fill:rgba(255,255,255,.88)!important;width:52px;height:52px}
+.ncm-hd-menu{position:absolute;right:16px;bottom:210px;z-index:40;background:rgba(40,40,44,.96);border-radius:14px;padding:6px 0;min-width:150px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ncm-hd-menu button{display:block;width:100%;border:0;background:none;color:#fff;text-align:left;padding:11px 18px;font-size:14px;font-family:inherit;cursor:pointer}
+.ncm-hd-menu button+button{border-top:1px solid rgba(255,255,255,.08)}
+/* ===== 网易云还原：评论区 ===== */
+.ncmv-top{border-bottom:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:8px!important}
+.ncmv-back{border:0;background:none;padding:4px;cursor:pointer;display:grid;place-items:center}
+.ncmv-tabs{gap:34px!important;margin-left:36px}
+.ncmv-tabs .ncm-cmt-tab{font-size:20px!important;color:#999!important;padding-bottom:8px!important}
+.ncmv-tabs .ncm-cmt-tab.on{color:#111!important;font-weight:700!important}
+.ncmv-tabs .ncm-cmt-tab.on::after{left:32%!important;right:32%!important;height:3px!important;background:#fe3b5c!important}
+.ncmv-tabs sup{font-size:11px;font-weight:400;margin-left:2px;vertical-align:10px}
+.ncmv-tr{display:flex;align-items:center;gap:16px}
+.ncmv-ic{border:0;background:none;padding:2px;cursor:pointer;display:grid;place-items:center}
+.ncmv-dots{display:flex;flex-direction:column;gap:4px;width:18px;align-items:center}
+.ncmv-dots i{width:4.5px;height:4.5px;border-radius:50%;background:#111;display:block}
+.ncmv-song{border-bottom:0!important;padding:12px 20px 16px!important;gap:14px!important}
+.ncmv-disc-cov{width:54px;height:54px;border-radius:50%;background:#111;padding:7px;box-sizing:border-box;flex-shrink:0;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px #333}
+.ncmv-disc-cov img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ncmv-song-t{font-size:16px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncmv-song-t span{color:#222}
+.ncmv-gap{height:10px;background:#f5f5f7}
+.ncmv-sort{padding:18px 20px 6px!important}
+.ncmv-sort>b{font-size:18px;font-weight:700;color:#111}
+.ncmv-sorts{display:flex;align-items:center;gap:0!important}
+.ncmv-sorts button{font-size:15px!important;color:#999!important;padding:0 12px!important}
+.ncmv-sorts button:last-child{padding-right:0!important}
+.ncmv-sorts button.on{color:#222!important;font-weight:600!important}
+.ncmv-sorts i{width:1px;height:12px;background:#e3e3e6;display:block}
+.ncmv-list{padding:0 20px!important}
+.ncmv-item{gap:12px!important;padding:16px 0 14px!important;border-bottom:0!important}
+.ncmv-av{position:relative;width:44px;height:44px;flex-shrink:0;cursor:pointer}
+.ncmv-av img{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;background:#eee}
+.ncmv-v{position:absolute;right:-3px;top:24px;width:15px;height:15px;border-radius:50%;background:#fe3b5c;color:#fff;font-size:10px;font-weight:700;font-style:italic;display:grid;place-items:center;border:1.5px solid #fff;box-sizing:border-box;line-height:1}
+.ncmv-fol{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#fe3b5c;color:#fff;font-size:11px;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid #fff}
+.ncmv-main{flex:1;min-width:0}
+.ncmv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ncmv-who{min-width:0;cursor:pointer}
+.ncmv-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:24px}
+.ncmv-nm{font-size:16px;color:#444;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncmv-time{font-size:12.5px;color:#aaa;margin-top:2px}
+.ncmv-zc{font-size:10.5px;color:#fe3b5c;border:1px solid #fe3b5c;border-radius:3px;padding:0 3px;line-height:15px}
+.ncmv-hot{font-size:10.5px;color:#999;border:1px solid #ddd;border-radius:4px;padding:0 4px;line-height:15px}
+.ncmv-vip{display:inline-flex;align-items:center;height:18px;background:linear-gradient(90deg,#3a3a3e,#232326);border-radius:9px;padding:0 7px 0 0;position:relative;margin-left:2px}
+.ncmv-disc{width:20px;height:20px;border-radius:50%;margin-left:-3px;margin-right:3px;background:radial-gradient(circle,#e33 0 22%,#2a2a2a 24% 44%,#3d3d3d 46% 58%,#222 60% 100%);box-shadow:0 0 0 1px #4a4a4a;flex-shrink:0}
+.ncmv-vip b{font-size:10px;color:#fff;font-weight:600;letter-spacing:.3px;font-family:-apple-system,"PingFang SC",sans-serif}
+.ncmv-fan{position:relative;display:inline-block;width:30px;height:24px}
+.ncmv-fan svg{display:block}
+.ncmv-fan em{position:absolute;right:4px;bottom:1px;font-style:normal;font-size:9.5px;font-weight:800;color:#0e6f8f;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.ncmv-like{border:0;background:none;display:flex;align-items:center;gap:5px;color:#999;font-size:15px;cursor:pointer;padding:2px 0;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ncmv-like svg{color:#555}
+.ncmv-like.dim span{color:#ddd}
+.ncmv-like.on,.ncmv-like.on svg{color:#fe3b5c}
+.ncmv-txt{font-size:16.5px!important;line-height:1.6!important;color:#111!important;margin:10px 0 0!important;word-break:break-word}
+.ncmv-rep{display:flex!important;align-items:center;gap:4px;font-size:15px!important;color:#4a6fae!important;margin-top:12px!important}
+.ncmv-rep i{width:58px;height:1px;background:#d8d8dc;display:block;margin-right:12px}
+.ncmv-reps{margin-top:8px;padding:8px 12px;background:#f6f6f8;border-radius:10px;font-size:14px;line-height:1.65;color:#333}
+.ncmv-reps b{color:#4a6fae;font-weight:500}
+.ncmv-more{width:100%;margin:14px 0 20px;padding:8px;border:0;background:none;color:#aaa;font-family:inherit;font-size:13px;cursor:pointer}
+.ncmv-bar{border-top:1px solid #f2f2f4!important;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px)!important;gap:12px!important}
+.ncmv-chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.ncmv-chips::-webkit-scrollbar{display:none}
+.ncmv-bar .ncm-topic-chip{background:#fff!important;border:1px solid #e6e6ea!important;color:#333!important;font-size:15px!important;padding:6px 14px!important;border-radius:999px!important;flex-shrink:0}
+.ncmv-chip0{display:inline-flex;align-items:center;gap:4px;font-weight:600!important}
+.ncmv-chip0 em{font-style:normal;color:#999;margin-left:2px}
+.ncmv-form{display:flex;align-items:center;gap:8px;background:#f4f4f6;border-radius:999px;padding:0 12px 0 18px;height:48px}
+.ncmv-form input{flex:1;min-width:0;border:0;background:none;outline:none;font-family:inherit;font-size:16px;color:#111}
+.ncmv-form input::placeholder{color:#999}
+.ncmv-emo,.ncmv-mic{display:grid;place-items:center;position:relative;flex-shrink:0;padding:0 4px}
+.ncmv-mic em{position:absolute;top:-12px;left:12px;background:#fe3b5c;color:#fff;font-style:normal;font-size:9px;font-weight:700;padding:1px 4px;border-radius:7px 7px 7px 2px;border:1.5px solid #fff}
+.ncmv-send{display:none;border:0;background:#fe3b5c;color:#fff;border-radius:999px;padding:6px 14px;font-family:inherit;font-size:14px;cursor:pointer;flex-shrink:0}
+.ncmv-form.typing .ncmv-send{display:block}
+.ncmv-form.typing .ncmv-mic{display:none}
+</style>
+<script>
+(function(){
+const CACHE={};
+function domColor(src,cb){
+  if(!src){cb(null);return}
+  if(CACHE[src]){cb(CACHE[src]);return}
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(img,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}r/=n;g/=n;b/=n;
+    const mx=Math.max(r,g,b),k=mx>0?Math.min(1,95/mx):1;const col='rgb('+Math.round(r*k*.92)+','+Math.round(g*k*.9)+','+Math.round(b*k*.92)+')';CACHE[src]=col;cb(col)}catch(e){cb(null)}};
+  img.onerror=()=>cb(null);img.src=src;
+}
+window.ncmHdAfter=function(root,tr){
+  const app=root.querySelector('.soda-app');if(!app)return;
+  const on=!!root.querySelector('.ncm-hd');
+  app.classList.toggle('ncm-hd-on',on);
+  if(!on)return;
+  domColor(tr&&tr.cover,col=>{if(col)app.style.setProperty('--ncm-hd-bg',col)});
+};
+window.ncmHdMenu=function(root,importFn){
+  const app=root.querySelector('.soda-app');if(!app)return;
+  const old=app.querySelector('.ncm-hd-menu');if(old){old.remove();return}
+  const m=document.createElement('div');m.className='ncm-hd-menu';
+  m.innerHTML='<button type="button" data-k="lt">♫ 一起听歌</button><button type="button" data-k="imp">导入本地音乐</button><button type="button" data-k="lrc">看歌词</button>';
+  app.appendChild(m);
+  const close=()=>{m.remove();document.removeEventListener('click',out,true)};
+  const out=e=>{if(!m.contains(e.target)&&!e.target.closest('#sodaMoreBtn'))close()};
+  setTimeout(()=>document.addEventListener('click',out,true),0);
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;close();
+    if(k==='lt'){const lb=root.querySelector('#sodaLtBtn')||root.querySelector('#sodaLtChatBtn');if(lb)lb.click()}
+    else if(k==='imp')importFn&&importFn();
+    else if(k==='lrc'){const t=root.querySelector('#sodaToggleLyrics');if(t)t.click()}};
+};
 })();
 </script>
 </body>
