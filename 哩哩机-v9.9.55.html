@@ -51969,7 +51969,7 @@ const ZL=window.__zt40Live=window.__zt40Live||new Map(); /* AbortController → 
 
 /* ---- 2. 翻上去看旧消息时，新消息不再把你拽回底部 ---- */
 const css=document.createElement('style');
-css.textContent='#zmcNew{position:absolute;right:14px;bottom:calc(var(--zmc-b,70px) + 10px);z-index:40;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#111;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none}#zmcNew.on{display:block}';
+css.textContent='#zmcNew{position:absolute;right:14px;bottom:calc(var(--zmc-b,70px) + 10px);z-index:40;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#111;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none}#zmcNew.on{display:block}#wxRoomMsgs .wx-msg-row.zmc-old,#wxRoomMsgs .zmc-old .wx-msg-row{animation:none!important}';
 document.head.appendChild(css);
 let hold=null; /* {id,top,until} */
 const box=()=>document.getElementById('wxRoomMsgs');
@@ -51987,10 +51987,15 @@ function wrapRender(){
   const r=window.renderWxRoom;if(typeof r!=='function'||r._zmc)return;
   const w=function(chatId){
     const b=box();let keep=null;
+    /* 重画时只让新消息有弹出动画，旧消息不再从透明闪一下 */
+    let maxIdx=-1;if(b&&b.dataset.zmcId===String(chatId)){b.querySelectorAll('[data-msg-idx]').forEach(r=>{const k=+r.dataset.msgIdx;if(k>maxIdx)maxIdx=k;});}
+    const fresh=!b||b.dataset.zmcId!==String(chatId);
     if(b&&wxActiveChatId===chatId&&b.dataset.zmcId===String(chatId)&&farFromBottom(b))keep={top:b.scrollTop,n:lastMine(chatId)};
     const out=r.apply(this,arguments);
     const nb=box();
-    if(nb){nb.dataset.zmcId=String(chatId);
+    if(nb){
+      nb.querySelectorAll('.wx-msg-row,[data-msg-idx]').forEach(r=>{const k=r.dataset.msgIdx;if(fresh||k==null||+k<=maxIdx)r.classList.add('zmc-old');});
+      nb.dataset.zmcId=String(chatId);
       if(keep&&!(lastMine(chatId)&&lastMine(chatId)!==keep.n)){
         hold={id:chatId,top:keep.top,until:Date.now()+1200};nb.scrollTop=keep.top;pill(true);
         requestAnimationFrame(()=>{const x=box();if(x&&hold&&hold.id===chatId)x.scrollTop=hold.top;});
