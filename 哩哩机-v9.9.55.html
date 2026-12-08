@@ -49824,7 +49824,7 @@ function capHtml(){
     '<label><span>每天最多花（'+E(cur)+'）<small>要先填下面的单价才能算</small></span><input class="zcs-in" inputmode="decimal" data-num="capMoney" value="'+E(cfg('capMoney',''))+'" placeholder="不限"></label>'+
     '<div style="padding:4px 2px 8px"><div style="font-size:12px;opacity:.55;margin:4px 0">今天已用</div>'+
     row('调用',c.n,L.n,' 次')+row('生图',c.img,L.img,' 张')+row('token',c.tok,L.tok,'')+
-    ((cfg('pIn','')!==''||cfg('pOut','')!=='')?row('估算花费',cur+c.mon.toFixed(3),L.mon?cur+L.mon:0,''):'')+
+    ((cfg('pIn','')!==''||cfg('pOut','')!=='')?row('估算花费',(c.mon>0&&c.mon<0.001?'&lt;'+cur+'0.001（约'+cur+c.mon.toFixed(5)+'）':cur+c.mon.toFixed(3)),L.mon?cur+L.mon:0,''):'')+
     (c.blk?'<div style="font-size:12px;opacity:.6;margin-top:6px">今天已拦下 '+c.blk+' 次调用</div>':'')+'</div></div>';
 }
 function setHtml(){
