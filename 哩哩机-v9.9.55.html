@@ -54539,5 +54539,156 @@ window.ncmHdMenu=function(root,importFn){
   setTimeout(wrap,6000);setInterval(wrap,3000);
 })();
 </script>
+<style id="zllCss">
+/* ===== 名册 · LOVE LOOP 黑胶播放器风 ===== */
+#rosterApp.zll{--zk:#111;background:#fff!important;color:#111;font-family:inherit}
+#rosterApp.zll .zll-band{height:30px;background-color:#111;background-image:radial-gradient(circle,#fff 1.3px,transparent 1.7px);background-size:13px 13px;background-position:3px 3px;flex-shrink:0;animation:zllDots 6s linear infinite}
+@keyframes zllDots{to{background-position:16px 3px}}
+#rosterApp.zll .set-top{background:#fff!important;border-bottom:0!important;box-shadow:none!important;padding-top:10px}
+#rosterApp.zll .set-title{font-family:"Times New Roman","Songti SC","STSong",serif!important;font-weight:700;letter-spacing:.06em;font-size:24px!important;line-height:1.05}
+#rosterApp.zll .set-title .zll-sub{display:block;max-width:150px;white-space:normal!important;line-height:1.25;font-size:8.5px;letter-spacing:.12em;font-weight:400;color:#111;margin-top:3px;font-family:"Times New Roman",serif}
+#rosterApp.zll .set-back{width:40px!important;height:40px!important;min-width:40px;flex-shrink:0;padding:0!important}
+#rosterApp.zll .set-title>span:not(.zll-sub){font-size:13px!important}
+#rosterApp.zll .set-top button{white-space:nowrap!important;writing-mode:horizontal-tb!important}
+#rosterApp.zll .set-top>div:last-child{flex-wrap:nowrap;align-items:center}
+#rosterApp.zll .wb-search{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#rosterApp.zll .wb-search input{width:100%;box-sizing:border-box;padding:9px 12px!important}
+#rosterApp.zll .set-back{background:#fff!important;border:1.5px solid #111!important;box-shadow:none!important;color:#111!important}
+#rosterApp.zll .set-chip,#rosterApp.zll .zxe-fab{border:1.5px solid #111!important;background:#fff!important;color:#111!important;box-shadow:none!important;border-radius:4px!important;font-family:"Times New Roman","Songti SC",serif!important;opacity:1!important}
+#rosterApp.zll .set-chip.on,#rosterApp.zll .zxe-fab{background:#111!important;color:#fff!important}
+#rosterApp.zll .zxe-fab *{color:#fff!important;opacity:1!important}
+#rosterApp.zll .wb-search input{border:1.5px solid #111!important;border-radius:4px!important;background:#fff!important;box-shadow:none!important}
+#rosterApp.zll .set-chips{background:transparent!important;box-shadow:none!important}
+#rosterApp.zll .ros-card{position:relative;background:#fff!important;border:2px solid #111!important;border-radius:6px!important;box-shadow:4px 4px 0 #111!important;padding:14px 14px 10px!important;margin:0 4px 18px 0!important;overflow:hidden;transition:transform .18s,box-shadow .18s}
+#rosterApp.zll .ros-card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111!important}
+#rosterApp.zll .ros-card:before{content:'';position:absolute;left:-14px;top:9px;width:54px;height:14px;transform:rotate(-32deg);background-color:#8a8a8a;background-image:radial-gradient(circle,#fff .9px,transparent 1.3px);background-size:6px 6px;opacity:.85;z-index:3}
+#rosterApp.zll .ros-card-top{gap:14px!important;padding-right:24px!important}
+#rosterApp.zll .ros-card-top:after{border-color:#111!important;opacity:.8!important}
+#rosterApp.zll .ros-name-row b{font-family:"Times New Roman","Songti SC","STSong",serif!important;font-size:18px!important;letter-spacing:.04em}
+#rosterApp.zll .ros-badge{background:#111!important;color:#fff!important;border-radius:3px!important;font-family:"Times New Roman",serif}
+/* 黑胶 */
+#rosterApp.zll .ros-av.zll-vinyl{position:relative;width:66px!important;height:66px!important;min-width:66px;border-radius:50%!important;background:radial-gradient(circle,#2b2b2b 0 31%,#0c0c0c 32%,#1d1d1d 36%,#0b0b0b 40%,#1f1f1f 46%,#0a0a0a 52%,#1c1c1c 60%,#090909 68%,#1a1a1a 76%,#080808 86%,#141414 100%)!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.35)!important;overflow:visible!important;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px}
+#rosterApp.zll .zll-disc{position:absolute;inset:0;border-radius:50%;animation:zllSpin 4.2s linear infinite;animation-play-state:paused}
+#rosterApp.zll .zll-disc:after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.18) 14%,transparent 20% 60%,rgba(255,255,255,.12) 64%,transparent 70%)}
+#rosterApp.zll .zll-lbl{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#111;font-weight:700}
+#rosterApp.zll .zll-lbl img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+#rosterApp.zll .zll-lbl:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#111}
+#rosterApp.zll .zll-arm{position:absolute;right:-8px;top:-8px;width:6px;height:40px;z-index:2;transform-origin:3px 3px;transform:rotate(4deg);transition:transform .55s cubic-bezier(.4,1.6,.5,1)}
+#rosterApp.zll .zll-arm:before{content:'';position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#111;box-shadow:0 0 0 2px #fff,0 0 0 3px #111}
+#rosterApp.zll .zll-arm:after{content:'';position:absolute;left:2px;top:4px;width:2px;height:32px;background:#111;border-radius:2px;box-shadow:1px 30px 0 2px #111}
+#rosterApp.zll .ros-card.zll-play .zll-disc{animation-play-state:running}
+#rosterApp.zll .ros-card.zll-play .zll-arm{transform:rotate(28deg)}
+/* 飘出来的音符 */
+#rosterApp.zll .zll-notes{position:absolute;left:60px;top:2px;width:30px;height:40px;pointer-events:none;z-index:4}
+#rosterApp.zll .zll-notes i{position:absolute;left:0;bottom:0;font-style:normal;font-size:14px;color:#111;opacity:0}
+#rosterApp.zll .ros-card.zll-play .zll-notes i{animation:zllNote 2.4s ease-out infinite}
+#rosterApp.zll .ros-card.zll-play .zll-notes i:nth-child(2){animation-delay:.8s;left:10px;font-size:12px}
+#rosterApp.zll .ros-card.zll-play .zll-notes i:nth-child(3){animation-delay:1.6s;left:-4px;font-size:11px}
+@keyframes zllNote{0%{opacity:0;transform:translate(0,10px) scale(.6) rotate(-10deg)}20%{opacity:1}100%{opacity:0;transform:translate(14px,-34px) scale(1.1) rotate(14deg)}}
+@keyframes zllSpin{to{transform:rotate(360deg)}}
+/* 进度条 = 好感 */
+#rosterApp.zll .zxe-aff{display:block!important;margin:14px 2px 0!important;height:auto}
+#rosterApp.zll .zxe-aff i{position:relative;display:block;max-width:none!important;height:3px!important;border-radius:2px;background:#111!important;overflow:visible}
+#rosterApp.zll .zxe-aff:before{content:'';display:block;height:3px;background:#e4e4e4;border-radius:2px;margin-bottom:-3px}
+#rosterApp.zll .zxe-aff i:after{content:'';position:absolute;right:-6px;top:50%;width:9px;height:9px;margin-top:-6.5px;border-radius:50%;background:#fff;border:2px solid #111}
+#rosterApp.zll .ros-card.zll-play .zxe-aff i:after{animation:zllPulse 1.2s ease-in-out infinite}
+@keyframes zllPulse{50%{box-shadow:0 0 0 4px rgba(0,0,0,.12)}}
+#rosterApp.zll .zxe-aff span{display:flex!important;align-items:center;gap:3px;margin-top:6px;font-family:"Times New Roman",serif;font-size:10.5px!important;color:#111!important}
+#rosterApp.zll .zxe-aff span:after{content:'-100-';margin-left:auto}
+/* 控制键 */
+#rosterApp.zll .zll-ctl{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 2px}
+#rosterApp.zll .zll-ctl button{border:0;background:none;padding:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#rosterApp.zll .zll-ctl button:active{transform:scale(.82)}
+#rosterApp.zll .zll-ctl svg{width:22px;height:22px}
+#rosterApp.zll .zll-ctl .zll-pp{width:40px;height:40px;border:2px solid #111;border-radius:50%}
+#rosterApp.zll .zll-ctl .zll-more svg{width:26px}
+#rosterApp.zll .zll-ctl .zll-heart.pop{animation:zllPop .45s}
+@keyframes zllPop{40%{transform:scale(1.35)}}
+#rosterApp.zll .zll-cap{text-align:center;font-family:"Times New Roman",serif;font-size:10px;letter-spacing:.08em;margin-top:2px;opacity:0;max-height:0;transition:opacity .3s,max-height .3s}
+#rosterApp.zll .ros-card.zll-play .zll-cap{opacity:1;max-height:20px}
+#rosterApp.zll .zl-drw .ros-id-pill{border:1px solid #111!important;border-radius:3px!important;background:#fff!important}
+#rosterApp.zll .zl-drw .ros-mini-btn.pri{background:#111!important;color:#fff!important;border-radius:4px!important}
+#rosterApp.zll .zl-drw .zl-edit,#rosterApp.zll .zl-drw .ros-mini-btn{border:1.5px solid #111!important;border-radius:4px!important;color:#111}
+/* 底部 */
+#rosterApp.zll .zll-foot{text-align:center;padding:10px 0 0}
+#rosterApp.zll .zll-foot b{display:block;font-family:"Times New Roman",serif;font-weight:400;font-size:11px;letter-spacing:.1em}
+#rosterApp.zll .zll-foot .h{display:flex;justify-content:center;gap:4px;margin:8px 0 14px;font-size:22px;line-height:1}
+#rosterApp.zll .zll-foot .h i{font-style:normal;animation:zllBeat 1.6s ease-in-out infinite}
+#rosterApp.zll .zll-foot .h i:nth-child(2){color:#666;animation-delay:.2s}#rosterApp.zll .zll-foot .h i:nth-child(3){color:#aaa;animation-delay:.4s}
+@keyframes zllBeat{30%{transform:scale(1.18)}}
+#rosterApp.zll .zll-foot .zll-band{margin:0 -16px}
+@media (prefers-reduced-motion:reduce){#rosterApp.zll *{animation:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+const SV={
+ heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-9.4-9C1.2 8.2 3.2 4.8 6.7 4.6c2.1-.1 3.7 1 5.3 2.8 1.6-1.8 3.2-2.9 5.3-2.8 3.5.2 5.5 3.6 4.1 6.9-1.9 4.4-9.4 9-9.4 9z"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="2.6" height="14"/><path d="M19.5 5v14L8 12z"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="17.4" y="5" width="2.6" height="14"/><path d="M4.5 5v14L16 12z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6v12l10-6z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7.5" y="6" width="3" height="12" rx=".6"/><rect x="13.5" y="6" width="3" height="12" rx=".6"/></svg>',
+ more:'<svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="29" height="17" rx="8.5"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><circle cx="22" cy="10" r="1.3" fill="currentColor"/></svg>'
+};
+function deco(){
+  const app=document.getElementById('rosterApp');if(!app)return;
+  app.classList.add('zll');
+  const top=app.querySelector('.set-top');
+  if(top&&!app.querySelector(':scope>.zll-band')){const b=document.createElement('div');b.className='zll-band';app.insertBefore(b,top);}
+  const tt=app.querySelector('.set-title');
+  if(tt&&!tt.querySelector('.zll-sub')){const s=document.createElement('span');s.className='zll-sub';s.textContent='YOU ARE MY PERMANENT TRACK';tt.appendChild(s);}
+  app.querySelectorAll('.ros-card[data-ros-open]').forEach(card=>{
+    const av=card.querySelector('.ros-av');
+    if(av&&!av.classList.contains('zll-vinyl')){
+      const kids=[...av.childNodes];av.textContent='';av.classList.add('zll-vinyl');
+      const disc=document.createElement('span');disc.className='zll-disc';
+      const lbl=document.createElement('span');lbl.className='zll-lbl';kids.forEach(k=>lbl.appendChild(k));
+      disc.appendChild(lbl);av.appendChild(disc);
+      const arm=document.createElement('i');arm.className='zll-arm';av.appendChild(arm);
+      const n=document.createElement('span');n.className='zll-notes';n.innerHTML='<i>♪</i><i>♫</i><i>♬</i>';card.appendChild(n);
+    }
+    let ctl=card.querySelector(':scope>.zll-ctl');
+    if(!ctl){ctl=document.createElement('div');ctl.className='zll-ctl';
+      ctl.innerHTML='<button type="button" class="zll-heart" data-zll="heart" aria-label="聊天">'+SV.heart+'</button><button type="button" data-zll="prev" aria-label="上一个">'+SV.prev+'</button><button type="button" class="zll-pp" data-zll="pp" aria-label="展开">'+SV.play+'</button><button type="button" data-zll="next" aria-label="下一个">'+SV.next+'</button><button type="button" class="zll-more" data-zll="more" aria-label="编辑">'+SV.more+'</button>';
+      const cap=document.createElement('div');cap.className='zll-cap';cap.textContent='THIS MELODY BELONGS TO US';
+      card.appendChild(ctl);card.appendChild(cap);}
+    const cap=card.querySelector(':scope>.zll-cap');
+    if(card.lastElementChild!==cap){card.appendChild(ctl);card.appendChild(cap);}
+    sync(card);
+  });
+  const list=app.querySelector('.set-scroll');
+  if(list&&!list.querySelector(':scope>.zll-foot')){const f=document.createElement('div');f.className='zll-foot';f.innerHTML='<b>LOVE LOOP · What is love ?</b><div class="h"><i>♥</i><i>♥</i><i>♥</i></div><div class="zll-band"></div>';list.appendChild(f);}
+  else if(list&&list.lastElementChild&&!list.lastElementChild.classList.contains('zll-foot')){list.appendChild(list.querySelector(':scope>.zll-foot'));}
+}
+function sync(card){
+  const on=card.classList.contains('zl-open');
+  card.classList.toggle('zll-play',on);
+  const pp=card.querySelector('.zll-pp');if(pp){const want=on?'pause':'play';if(pp.dataset.st!==want){pp.dataset.st=want;pp.innerHTML=SV[want];}}
+}
+function openCard(card){
+  if(!card)return;const app=document.getElementById('rosterApp');
+  app.querySelectorAll('.ros-card.zl-open').forEach(c=>{if(c!==card){c.classList.remove('zl-open');sync(c);}});
+  card.classList.add('zl-open');sync(card);
+  try{card.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+}
+window.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('#rosterApp.zll .zll-ctl button[data-zll]');if(!b)return;
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  const card=b.closest('.ros-card');const k=b.dataset.zll;
+  const cards=[...document.querySelectorAll('#rosterApp .ros-card[data-ros-open]')];const i=cards.indexOf(card);
+  if(k==='pp'){if(card.classList.contains('zl-open')){card.classList.remove('zl-open');sync(card);}else openCard(card);}
+  else if(k==='prev')openCard(cards[(i-1+cards.length)%cards.length]);
+  else if(k==='next')openCard(cards[(i+1)%cards.length]);
+  else if(k==='heart'){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+    const t=card.querySelector('[data-ros-chat]')||card.querySelector('[data-ros-addnow]');if(t)setTimeout(()=>t.click(),260);}
+  else if(k==='more'){const ed=card.querySelector('.zl-edit');if(ed)ed.click();}
+},true);
+/* 卡片本身被点开/收起时同步唱片状态 */
+window.addEventListener('click',e=>{const c=e.target&&e.target.closest&&e.target.closest('#rosterApp .ros-card');if(c)setTimeout(()=>{document.querySelectorAll('#rosterApp .ros-card').forEach(sync)},30);},true);
+let t=0;
+(function w(){const sh=document.getElementById('sheet');if(!sh){setTimeout(w,500);return;}
+  new MutationObserver(()=>{if(!document.getElementById('rosterApp'))return;clearTimeout(t);t=setTimeout(deco,260);}).observe(sh,{childList:true,subtree:true});})();
+})();
+</script>
 </body>
 </html>
