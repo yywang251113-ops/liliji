@@ -50836,11 +50836,16 @@ function isBack(b){
   if(/back|返回/.test(idc)&&t.length<=4)return true;
   return /^(←|‹|〈|<|＜|‹ 返回|← 返回|返回)$/.test(t);
 }
+function isClose(b){if(!b||b===btn)return false;if(b.hasAttribute&&b.hasAttribute('data-x'))return true;const t=(b.textContent||'').trim();const l=(b.getAttribute('aria-label')||'');return /^(✕|×|✖|╳|X|x|关闭)$/.test(t)||/关闭|close/i.test(l);}
 function visible(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;const cs=getComputedStyle(el);return cs.visibility!=='hidden'&&cs.opacity!=='0';}
 function findBack(){
   const W=innerWidth,H=innerHeight;
   let el=document.elementFromPoint(W/2,H*0.55);
   while(el&&el!==document.body&&el!==document.documentElement){
+    let ov=false;try{const cs=getComputedStyle(el);if(cs.position==='fixed'||cs.position==='absolute'){const r=el.getBoundingClientRect();ov=r.width>=W*0.9&&r.height>=H*0.9&&r.top<=H*0.06;}}catch(e){}
+    if(ov&&el.querySelectorAll){const cl=[...el.querySelectorAll('button,[data-x],[role="button"]')].filter(x=>(isBack(x)||isClose(x))&&getComputedStyle(x).display!=='none');
+      if(cl.length){cl.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);return cl[0];}
+      if(!el.classList.contains('sheet')&&el.id!=='wxRoom'&&!/(^|\s)(app|page|screen)/.test(typeof el.className==='string'?el.className:''))return null;}
     if(el.querySelectorAll){const bs=[...el.querySelectorAll(SEL)].filter(isBack);
       if(bs.length){
         const disp=bs.filter(b=>{let x=b;while(x&&x!==el){if(getComputedStyle(x).display==='none')return false;x=x.parentElement;}return getComputedStyle(b).display!=='none';});
