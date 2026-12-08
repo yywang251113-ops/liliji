@@ -50843,8 +50843,9 @@ function findBack(){
   let el=document.elementFromPoint(W/2,H*0.55);
   while(el&&el!==document.body&&el!==document.documentElement){
     let ov=false;try{const cs=getComputedStyle(el);if(cs.position==='fixed'||cs.position==='absolute'){const r=el.getBoundingClientRect();ov=r.width>=W*0.9&&r.height>=H*0.9&&r.top<=H*0.06;}}catch(e){}
-    if(ov&&el.querySelectorAll){const cl=[...el.querySelectorAll('button,[data-x],[role="button"]')].filter(x=>(isBack(x)||isClose(x))&&getComputedStyle(x).display!=='none');
-      if(cl.length){cl.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);return cl[0];}
+    if(ov&&el.querySelectorAll){const shown=x=>{const r=x.getBoundingClientRect();if(!r.width||!r.height)return false;let y=x;while(y&&y!==el){const c=getComputedStyle(y);if(c.display==='none'||c.visibility==='hidden')return false;y=y.parentElement;}return true;};
+      const cl=[...el.querySelectorAll('button,[data-x],[role="button"],[class*="back"]')].filter(x=>(isBack(x)||isClose(x))&&shown(x));
+      if(cl.length){cl.sort((a,b)=>(isBack(b)-isBack(a))||(a.getBoundingClientRect().top-b.getBoundingClientRect().top));return cl[0];}
       if(!el.classList.contains('sheet')&&el.id!=='wxRoom'&&!/(^|\s)(app|page|screen)/.test(typeof el.className==='string'?el.className:''))return null;}
     if(el.querySelectorAll){const bs=[...el.querySelectorAll(SEL)].filter(isBack);
       if(bs.length){
@@ -50861,8 +50862,10 @@ function tick(){
   const b=findBack();target=b;
   let show=false;
   if(b&&b.isConnected){const r=b.getBoundingClientRect();const off=r.bottom<=SAT+4||r.top>=innerHeight||!visible(b);show=off;}
-  btn.classList.toggle('on',show);
+  /* 连续两次判断都需要才出现，避免一闪一闪 */
+  if(show){if(++tick.n>=2)btn.classList.add('on');}else{tick.n=0;btn.classList.remove('on');}
 }
+tick.n=0;
 function init(){document.body.appendChild(btn);setInterval(tick,500);document.addEventListener('scroll',()=>requestAnimationFrame(tick),true);}
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
 /* 看图层：只允许点图片时打开；关掉时把所有残留的一起清掉 */
@@ -50879,7 +50882,18 @@ if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
 })();
 
 })();
+/* 表情联想条：左右滑动不算点（以前滑一下就把表情发出去了） */
+(function(){let sx=0,sy=0;
+  document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;sx=t.clientX;sy=t.clientY;window.__zlNoTE=false;},{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(!t)return;if(Math.abs(t.clientX-sx)>8||Math.abs(t.clientY-sy)>8)window.__zlNoTE=true;},{capture:true,passive:true});
+  /* 失效的表情图：联想条里直接藏掉，聊天里不显示裂图 */
+  document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.closest)return;
+    const sug=im.closest('.wx-stk-sug-item');if(sug){sug.style.display='none';return;}
+    if(im.closest('#wxRoom .wx-msg,#wxRoom .wx-sticker-grid,#wxRoom .wx-stk-thumb')){im.style.display='none';im.dataset.zdead='1';}
+  },true);
+})();
 </script>
+
 
 <script>
 /* 聊天时间显示（微信式间隔时间 / 头像下方 / 气泡左下角 / 气泡右下角）+ 微信式状态 */
@@ -51528,6 +51542,49 @@ function place(){
 }
 let k=0;(function tk(){try{hookGlyph();routes();}catch(e){}if(++k<40)setTimeout(tk,500);})();
 (function w(){if(document.documentElement.classList.contains('zx-ready')&&typeof state!=='undefined'){try{if(ZX.installApps)ZX.installApps();}catch(e){}hookGlyph();}else setTimeout(w,300);})();
+})();
+</script>
+
+<script>
+/* 语音消息可以打字：按住/轻点「说话」后弹出输入框，写这条语音说了什么，发出去就是带文字的语音 */
+(function(){
+if(window.__zvc)return;window.__zvc=1;
+const css=document.createElement('style');
+css.textContent='.zvc-bg{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.28);display:flex;align-items:flex-end;justify-content:center}'+
+'.zvc{width:100%;max-width:520px;margin:0 10px calc(var(--llj-sab,0px) + 10px);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:14px;color:#111;font-family:-apple-system,"PingFang SC",sans-serif}'+
+'.zvc h4{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}.zvc small{display:block;font-size:12px;color:#777;margin-bottom:10px}'+
+'.zvc textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid rgba(0,0,0,.1);border-radius:14px;background:rgba(255,255,255,.9);padding:10px 12px;font-size:15px;line-height:1.5;outline:none;resize:none;color:#111}'+
+'.zvc .r{display:flex;gap:8px;margin-top:10px;align-items:center}.zvc .r span{flex:1;font-size:12px;color:#888}'+
+'.zvc button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:rgba(0,0,0,.06);color:#111}.zvc button.p{background:#111;color:#fff}';
+document.head.appendChild(css);
+const now=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+function chat(){try{return wxData.chats.find(c=>c.id===wxActiveChatId);}catch(e){return null;}}
+function open(held){
+  const c=chat();if(!c)return;
+  const bg=document.createElement('div');bg.className='zvc-bg';
+  bg.innerHTML='<div class="zvc"><h4>🎙 这条语音说了什么</h4><small>写下你想说的话，TA 会“听”到这段内容；不写就发一条普通语音</small><textarea placeholder="比如：我好累啊，今天不想动了…"></textarea><div class="r"><span data-d></span><button type="button" data-c>取消</button><button type="button" class="p" data-s>发送语音</button></div></div>';
+  document.body.appendChild(bg);
+  const ta=bg.querySelector('textarea'),dl=bg.querySelector('[data-d]');
+  const dur=()=>{const n=ta.value.trim().length;return n?Math.max(2,Math.min(60,Math.ceil(n/4))):Math.max(2,Math.min(60,held||2));};
+  const upd=()=>{dl.textContent='时长约 '+dur()+'″';};upd();ta.oninput=upd;
+  setTimeout(()=>{try{ta.focus();}catch(e){}},60);
+  const close=()=>bg.remove();
+  bg.onclick=e=>{if(e.target===bg)close();};
+  bg.querySelector('[data-c]').onclick=close;
+  bg.querySelector('[data-s]').onclick=()=>{
+    const t=ta.value.trim();const d=dur();close();
+    c.time=now();
+    c.msgs.push(t?{in:false,type:'voice',dur:d,text:t,showTxt:true}:{in:false,type:'voice',dur:d,text:'[语音消息 '+d+'"]',showTxt:false});
+    try{saveWx();renderWxRoom(c.id);}catch(e){}
+    setTimeout(()=>{try{triggerCharacterReply(c,t?'[发来一条'+d+'秒语音，内容是：“'+t+'”]':'[发来一条'+d+'秒语音]');}catch(e){}},600);
+  };
+}
+let t0=0,el=null,txt='';
+const hit=e=>e.target&&e.target.closest&&e.target.closest('#wxRoom #wxHoldTalk');
+document.addEventListener('pointerdown',e=>{const b=hit(e);if(!b)return;e.stopPropagation();e.preventDefault();t0=Date.now();el=b;txt=b.textContent;b.classList.add('rec');b.textContent='松开 写语音内容…';},true);
+const end=e=>{if(!t0)return;if(e)e.stopPropagation();const held=Math.round((Date.now()-t0)/1000);t0=0;if(el){el.classList.remove('rec');el.textContent=txt;}el=null;if(e&&e.type==='pointercancel')return;open(held);};
+document.addEventListener('pointerup',end,true);
+document.addEventListener('pointercancel',end,true);
 })();
 </script>
 
