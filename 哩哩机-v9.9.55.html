@@ -31966,7 +31966,10 @@ function parseReply(content,ctx){
   var thought='';
   var tm=t.match(/\[心声\]\s*([\s\S]*)$/);
   if(tm){thought=tm[1].trim();t=t.slice(0,tm.index);}
+  var __zq=[];t=t.replace(/\[引用[:：]?(?:\[[^\]\n]*\]|[^\]\n])*\]/g,function(m){__zq.push(m);return '\u0002'+(__zq.length-1)+'\u0003';});
   t=t.replace(/[ \t]*(\[(?:表情包|表情)[:：][^\]\n]+\])[ \t]*/g,'\n$1\n');
+  t=t.replace(/\u0002(\d+)\u0003\s*\n?/g,function(m,i){return __zq[+i]||'';});
+  t=t.replace(/^[ \t]*[\]】][ \t]*$/gm,'');
   var essayTxt=null;
   var em=t.match(/\[小作文\]([\s\S]*?)(?:\[\/小作文\]|$)/);
   if(em){essayTxt=stripNarr(em[1]).trim();t=t.slice(0,em.index)+'\n\u0001\n'+t.slice(em.index+em[0].length);}
@@ -52591,7 +52594,7 @@ setInterval(()=>{
   const chat=curChat();if(!chat||!document.querySelector('#wxRoom .z9-music'))return;
   let p='';try{p=musState.playing+'|'+musState.idx;}catch(e){}
   if(p!==lastP){lastP=p;const need=(chat.msgs||[]).some(x=>x&&x.type==='zmusic'&&!!x._playing!==isCur(x));if(need)sync(chat);}
-  (chat.msgs||[]).slice(-30).forEach(x=>{if(x&&x.type==='zmusic'&&!x.cover&&!x.tid&&!x._res){resolve(x).then(()=>{if(x.cover&&wxActiveChatId===chat.id)renderWxRoom(chat.id);});}});
+  (chat.msgs||[]).slice(-30).forEach(x=>{const __k=x&&(x.song+'|'+x.artist);if(x&&x.type==='zmusic'&&!x.cover&&!x.tid&&!x._res&&!(window.__zmTried=window.__zmTried||new Set()).has(__k)){window.__zmTried.add(__k);resolve(x).then(()=>{if(x.cover&&wxActiveChatId===chat.id)renderWxRoom(chat.id);});}});
 },1200);
 
 /* ===== 一起听 = 分享音乐（合并） ===== */
@@ -54241,10 +54244,12 @@ function splitText(t){
     const L=ln.trim();
     if(!L){continue}
     if(/^\[/.test(L)||L.length<=32){out.push(L);continue}
-    const parts=L.replace(/(\[表情包[:：][^\]]+\])/g,'\n$1\n').split('\n').map(x=>x.trim()).filter(Boolean);
+    const zq=[];const L2=L.replace(/\[引用[:：]?(?:\[[^\]\n]*\]|[^\]\n])*\]/g,m=>{zq.push(m);return '\u0002'+(zq.length-1)+'\u0003'});
+    const parts=L2.replace(/(\[表情包[:：][^\]]+\])/g,'\n$1\n').replace(/\u0002(\d+)\u0003\s*\n?/g,(m,i)=>zq[+i]||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^[\]】]$/.test(x));
     for(const p of parts){
       if(/^\[/.test(p)||p.length<=32){out.push(p);continue}
-      const toks=p.split(/(?<=[。！？!?～~…])|\s+/).map(x=>x.trim()).filter(Boolean);
+      const qm=p.match(/^(\[引用[:：]?(?:\[[^\]\n]*\]|[^\]\n])*\])\s*/);const pre=qm?qm[1]:'';const body=qm?p.slice(qm[0].length):p;
+      const toks=body.split(/(?<=[。！？!?～~…])|\s+/).map(x=>x.trim()).filter(Boolean);if(pre){if(toks.length)toks[0]=pre+toks[0];else toks.push(pre)}
       let cur='';
       for(const tk of toks){
         if(!cur){cur=tk;continue}
@@ -54489,7 +54494,9 @@ window.ncmHdMenu=function(root,importFn){
 /* 防跳动：点输入框/键盘弹起时聊天列表会先往上跳一下再弹回来。原来在底部的就钉在底部，在绘制前纠正 */
 (function(){
   if(window.__zPin)return;window.__zPin=1;
-  let el=null,ro=null,atBottom=true,pinUntil=0,lastH=0;
+  let el=null,ro=null,atBottom=true,pinUntil=0,lastH=0,userUntil=0;
+  ['touchstart','touchmove','wheel'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest('#wxRoomMsgs')){userUntil=Date.now()+(t==='touchstart'?4000:800);pinUntil=0}},{capture:true,passive:true}));
+  document.addEventListener('touchend',()=>{if(userUntil>Date.now())userUntil=Date.now()+700},{capture:true,passive:true});
   const isB=l=>l.scrollHeight-l.scrollTop-l.clientHeight<48;
   const toB=l=>{l.scrollTop=l.scrollHeight};
   function attach(){
@@ -54502,7 +54509,7 @@ window.ncmHdMenu=function(root,importFn){
   }
   document.addEventListener('scroll',e=>{
     if(!el||e.target!==el)return;
-    if(Date.now()<pinUntil&&atBottom){if(!isB(el))toB(el);return}
+    if(Date.now()<pinUntil&&atBottom&&Date.now()>userUntil){if(!isB(el))toB(el);return}
     atBottom=isB(el);
   },true);
   const pin=()=>{attach();if(el&&(atBottom||isB(el))){atBottom=true;pinUntil=Date.now()+900;toB(el)}};
@@ -54511,6 +54518,25 @@ window.ncmHdMenu=function(root,importFn){
   document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='wxMsgInput')pin()},true);
   if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{attach();if(el&&atBottom)toB(el)});
   setInterval(attach,400);
+  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='wxRoomMsgs'&&t!==el)attach()},true);
+  /* 重新渲染时图片还没解码会先塌成 0 高，列表就往上跳一下：记住每张图的尺寸，重绘时先把位置占好 */
+  const SZ=new Map();const key=src=>{src=String(src||'');return src.length>200?src.length+':'+src.slice(30,90)+src.slice(-60):src};
+  document.addEventListener('load',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.closest||!im.closest('#wxRoomMsgs'))return;
+    if(im.naturalWidth&&im.offsetWidth)SZ.set(key(im.currentSrc||im.src),[im.offsetWidth,im.offsetHeight]);
+    const l=im.closest('#wxRoomMsgs');if(l&&(atBottom||Date.now()<pinUntil)&&l===el)toB(l);},true);
+  function reserve(l){if(!l)return;l.querySelectorAll('img').forEach(im=>{if(im.complete&&im.naturalWidth)return;const z=SZ.get(key(im.getAttribute('src')));if(z&&!im.style.height){im.style.width=z[0]+'px';im.style.height=z[1]+'px';im.dataset.zrs='1';im.addEventListener('load',()=>{if(im.dataset.zrs){im.style.width='';im.style.height='';delete im.dataset.zrs}},{once:true})}})}
+  function wrap(){
+    const o=window.renderWxRoom;if(typeof o!=='function'||o._zPinW)return;
+    const w=function(){
+      const l0=document.querySelector('#wxRoom #wxRoomMsgs');const wasB=l0?isB(l0):true;const st0=l0?l0.scrollTop:0;
+      const r=o.apply(this,arguments);
+      try{const l=document.querySelector('#wxRoom #wxRoomMsgs');if(l){reserve(l);if(l!==el)attach();
+        if(wasB){atBottom=true;pinUntil=Math.max(pinUntil,Date.now()+1500);toB(l)}else if(l!==l0)l.scrollTop=st0;}}catch(e){}
+      return r;};
+    Object.keys(o).forEach(k=>{try{w[k]=o[k]}catch(e){}});w._zPinW=1;
+    window.renderWxRoom=w;try{renderWxRoom=w}catch(e){}
+  }
+  setTimeout(wrap,6000);setInterval(wrap,3000);
 })();
 </script>
 </body>
