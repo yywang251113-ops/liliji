@@ -123,7 +123,7 @@
       var url='';try{url=String(input&&input.url||input);}catch(e){}
       if(/^data:|^blob:/.test(url))return nf.apply(this,arguments);
       var isLLM=/\/chat\/completions|\/v1\/messages|:generateContent|\/v1\/responses/.test(url);
-      var call=null,t0=Date.now();
+      var call=null,t0=Date.now(),newArgs=null;
       if(isLLM){
         var body=null;try{body=init&&typeof init.body==='string'?JSON.parse(init.body):null;}catch(e){}
         var msgs=(body&&body.messages)||[];
@@ -131,12 +131,22 @@
         var lastU='';for(var i=msgs.length-1;i>=0;i--){if(msgs[i]&&msgs[i].role==='user'){lastU=msgText(msgs[i].content);break;}}
         var all=msgs.map(function(m){return msgText(m&&m.content);}).join('\n');
         var g=guessApp(sys,body);
+        var inj=false;
+        try{if(body&&D('roleThink',true)&&g.kind==='chat'&&/\/chat\/completions/.test(url)&&Array.isArray(body.messages)&&body.messages.length&&!/<think>/.test(sys)){
+          var TH='\n\n【回复前的内心活动】每次回复前，先用 <think> 和 </think> 包住一段「'+g.name+'」第一人称的内心活动（80~200字）：怎么理解对方这句话、此刻的心情、想到了什么、犹豫过哪几种回法、最后决定怎么回。这段只是内心，对方看不到，回复正文里不要提到它。</think> 之后再完全按原来的格式和要求正常回复。';
+          var m0=body.messages[0];
+          if(m0&&m0.role==='system'&&typeof m0.content==='string')m0.content+=TH;
+          else if(m0&&m0.role==='system'&&Array.isArray(m0.content))m0.content.push({type:'text',text:TH});
+          else body.messages.unshift({role:'system',content:TH.trim()});
+          var ni={};for(var k in init)ni[k]=init[k];ni.body=JSON.stringify(body);
+          newArgs=[input,ni];inj=true;
+        }}catch(e){inj=false;}
         call={id:'c'+t0.toString(36)+(++Z.seq),t:t0,url:maskUrl(url.replace(/^(https?:\/\/[^\/]+).*$/,'$1')),model:(body&&body.model)||'',stream:!!(body&&body.stream),
-          app:g.label,role:g.name||'',nmsg:msgs.length,sysLen:sys.length,ask:S(lastU,300),estP:est(all),status:0};
+          app:g.label,role:g.name||'',nmsg:msgs.length,sysLen:sys.length,ask:S(lastU,300),estP:est(all),status:0,inj:inj};
         Z.calls.push(call);if(Z.calls.length>240)Z.calls.splice(0,Z.calls.length-200);
         emit('callStart',call);persist();
       }
-      var self=this,args=arguments;
+      var self=this,args=newArgs||arguments;
       var p=nf.apply(self,args);
       return p.then(function(res){
         try{
@@ -152,7 +162,7 @@
               return res;
             }
             if(/event-stream/.test(ct)&&res.body){
-              readStream(res.clone(),call);return res;
+              readStream(res.clone(),call);return call.inj?stripStream(res):res;
             }
             return res.clone().json().then(function(j){
               var changed=fill(call,j);
@@ -185,7 +195,7 @@
         if(typeof m.content==='string'){
           content=m.content;
           var tm=content.match(/^\s*<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>\s*/i);
-          if(tm){if(!reason)reason=tm[1];m.content=content.slice(tm[0].length);content=m.content;changed=true;}
+          if(tm){if(!reason||call.inj)reason=tm[1];m.content=content.slice(tm[0].length);content=m.content;changed=true;}
         }else if(Array.isArray(m.content)){content=m.content.map(function(p){return p&&p.text||'';}).join('');}
       }else if(j&&Array.isArray(j.content)){ /* anthropic */
         j.content.forEach(function(b){if(b.type==='thinking')reason+=b.thinking||'';else if(b.type==='text')content+=b.text||'';});
@@ -201,11 +211,39 @@
       if(u)call.u=u;else{var c=est(content),r=est(reason);call.u={p:call.estP,c:c+r,r:r,h:0,t:call.estP+c+r,est:1};}
       if(reason){reason=String(reason).trim();call.rLen=reason.length;if(!call.u.r&&!call.u.est)call.u.rEst=est(reason);Z.rset(call.id,reason.slice(0,20000));call.rPrev=S(reason,140);}
     }
+    /* 流式：把开头 <think>…</think> 从给 App 的流里去掉（控制台那份照常记录） */
+    function stripStream(res){
+      try{
+        var rd=res.body.getReader(),dec=new TextDecoder(),enc=new TextEncoder(),buf='',st='pre',acc='';
+        var out=new ReadableStream({pull:function(ctl){return rd.read().then(function(r){
+          if(r.done){var tail=buf;if(st==='in'||st==='pre'){var rest=acc.replace(/^\s*<think(ing)?>/i,'');if(rest)tail='data: '+JSON.stringify({choices:[{index:0,delta:{content:rest}}]})+'\n\n'+tail;}if(tail)ctl.enqueue(enc.encode(tail));ctl.close();return;}
+          buf+=dec.decode(r.value,{stream:true});var i,o='';
+          while((i=buf.indexOf('\n'))>=0){var line=buf.slice(0,i+1);buf=buf.slice(i+1);
+            var t=line.trim();
+            if(st!=='out'&&t.indexOf('data:')===0){var d=t.slice(5).trim();
+              if(d&&d!=='[DONE]'){try{var j=JSON.parse(d);var c=j.choices&&j.choices[0];var dl=c&&c.delta;
+                if(dl&&typeof dl.content==='string'&&dl.content){
+                  acc+=dl.content;var keep='';
+                  if(st==='pre'){var a=acc.replace(/^\s+/,'');
+                    if(/^<think(ing)?>/i.test(a))st='in';
+                    else if(('<think>'.indexOf(a)===0||'<thinking>'.indexOf(a)===0)&&a.length<10){keep=null;}
+                    else{st='out';keep=acc;}}
+                  if(st==='in'){var e=acc.search(/<\/think(ing)?>/i);if(e>=0){st='out';keep=acc.slice(e).replace(/^<\/think(ing)?>\s*/i,'');}else keep=null;}
+                  if(keep===null){dl.content='';}else dl.content=keep;
+                  line='data: '+JSON.stringify(j)+'\n';
+                }}catch(e){}}}
+            o+=line;
+          }
+          if(o)ctl.enqueue(enc.encode(o));
+        });},cancel:function(){try{rd.cancel();}catch(e){}}});
+        return new Response(out,{status:res.status,statusText:res.statusText,headers:res.headers});
+      }catch(e){return res;}
+    }
     function readStream(res,call){
       var rd=res.body.getReader(),dec=new TextDecoder(),buf='',content='',reason='',usage=null;
       (function pump(){rd.read().then(function(r){
         if(r.done){
-          var tm=content.match(/^\s*<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>\s*/i);if(tm){if(!reason)reason=tm[1];content=content.slice(tm[0].length);}
+          var tm=content.match(/^\s*<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>\s*/i);if(tm){if(!reason||call.inj)reason=tm[1];content=content.slice(tm[0].length);}
           call.ms=Date.now()-call.t;finish(call,content,reason,uniUsage(usage));persist();emit('callEnd',call);return;}
         buf+=dec.decode(r.value,{stream:true});var i;
         while((i=buf.indexOf('\n'))>=0){var line=buf.slice(0,i).trim();buf=buf.slice(i+1);
@@ -49402,12 +49440,11 @@ function metaHtml(m,mi){
   const z=m.zcs,u=z.u||{};
   const showT=cfg('think',true)&&z.rLen>0,showK=cfg('tok',true);
   if(!showT&&!showK)return '';
-  const tOpen=OPEN[z.id+'t']!==undefined?OPEN[z.id+'t']:cfg('thinkOpen',false);
-  const kOpen=!!OPEN[z.id+'k'];
-  let h='<div class="chips">';
-  if(showT)h+='<button type="button" class="c'+(tOpen?' on':'')+'" data-zcs-t="'+mi+'">'+IC.spark+'已深度思考'+(z.ms?' · '+(z.ms/1000).toFixed(1)+'s':'')+IC.cv+'</button>';
-  if(showK)h+='<button type="button" class="c'+(kOpen?' on':'')+'" data-zcs-k="'+mi+'">'+(u.est?'≈':'')+K(u.t)+' tokens'+IC.cv+'</button>';
-  h+='</div>';
+  /* 思考和 token 合成一颗：点开先看思考，下面是用量 */
+  const tOpen=OPEN[z.id+'t']!==undefined?OPEN[z.id+'t']:(showT&&cfg('thinkOpen',false));
+  const kOpen=tOpen;
+  let lbl=(showT?'已深度思考'+(z.ms?' · '+(z.ms/1000).toFixed(1)+'s':''):'')+(showT&&showK?' · ':'')+(showK?(u.est?'≈':'')+K(u.t)+' tokens':'');
+  let h='<div class="chips"><button type="button" class="c'+(tOpen?' on':'')+'" data-zcs-t="'+mi+'">'+(showT?IC.spark:'')+lbl+IC.cv+'</button></div>';
   if(showT&&tOpen)h+='<div class="tb" data-zcs-tb="'+E(z.id)+'">加载中…</div>';
   if(showK&&kOpen){
     const cs=cost(u);
@@ -49422,7 +49459,10 @@ function decorate(){
   const room=document.getElementById('wxRoom');if(!room)return;
   const c=chats().find(x=>x.id===activeId());if(!c)return;
   room.querySelectorAll('.wx-msg-row[data-msg-idx]').forEach(row=>{
-    const mi=+row.dataset.msgIdx;const m=c.msgs[mi];
+    const mi=+row.dataset.msgIdx;const m0=c.msgs[mi];let m=null;
+    /* token 只放在一轮回复的第一句上方 */
+    if(m0&&m0.in&&!m0.sys){let pj=mi-1;while(pj>=0&&(!c.msgs[pj]||c.msgs[pj].sys))pj--;const pm=pj>=0?c.msgs[pj]:null;
+      if(!pm||!pm.in){for(let j=mi;j<c.msgs.length;j++){const x=c.msgs[j];if(!x||x.sys)continue;if(!x.in)break;if(x.zcs){m=x;break;}}}}
     let ex=row.previousElementSibling;if(!(ex&&ex.classList.contains('zcs-meta')&&ex.dataset.for===String(mi)))ex=null;
     if(!m||!m.zcs||!m.in){if(ex)ex.remove();return;}
     const sig=m.zcs.id+'|'+cfg('think',true)+cfg('tok',true)+'|'+OPEN[m.zcs.id+'t']+OPEN[m.zcs.id+'k'];
@@ -49436,7 +49476,7 @@ function decorate(){
     if(tb)Z.rget(m.zcs.id).then(r=>{tb.textContent=r||'（思维链没存下来）';});
     ex.querySelectorAll('[data-zcs-t],[data-zcs-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();
       const isT=b.hasAttribute('data-zcs-t');const key=m.zcs.id+(isT?'t':'k');
-      const cur=OPEN[key]!==undefined?OPEN[key]:(isT?cfg('thinkOpen',false):false);OPEN[key]=!cur;decorate();});
+      const cur=OPEN[key]!==undefined?OPEN[key]:(isT?(m.zcs.rLen>0&&cfg('thinkOpen',false)):false);OPEN[key]=!cur;decorate();});
   });
 }
 let decT=0;
@@ -49514,6 +49554,7 @@ function apiList(){
 function sw(k,d,t,sub){return '<label><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" class="zcs-sw" data-cfg="'+k+'"'+(cfg(k,d)?' checked':'')+'></label>';}
 function setHtml(){
   return '<div class="zcs-sec">聊天里</div><div class="zcs-set zcs-g">'+
+    sw('roleThink',true,'角色内心思考','回复前让 TA 先想一段：怎么理解你的话、什么心情、最后决定怎么回。和 token 放在一起，点开看。每条会多花约 100~300 输出 token')+
     sw('think',true,'显示思维链','模型返回了思考过程时，回复上方出现「已深度思考」')+
     sw('thinkOpen',false,'思维链默认展开')+
     sw('tok',true,'显示 token 明细','每条回复上方显示用量，点开看输入/输出/思考')+'</div>'+
@@ -50724,7 +50765,7 @@ function wrapDrawer(){
       body.insertBefore(d,body.firstChild);
       d.querySelectorAll('[data-zwk-dd]').forEach(b=>b.onclick=()=>{setSkin(b.dataset.zwkDd);renderDeskDrawer();});
     }}}catch(e){}return r;};
-  w.__zwk=true;w.__zwt=o.__zwt;try{renderDeskDrawer=w;}catch(e){}window.renderDeskDrawer=w;
+  w.__zwk=true;w.__zwt=o.__zwt;w.__zbc=o.__zbc;try{renderDeskDrawer=w;}catch(e){}window.renderDeskDrawer=w;
 }
 wrapDrawer();window.addEventListener('load',()=>setTimeout(wrapDrawer,60));setInterval(wrapDrawer,2500);
 })();
@@ -50807,6 +50848,9 @@ css.textContent=[
 'body.zwt-st #wxRoom .wx-top-status:has(.busy){--zwt-ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M3 6h18v12H3zm2 2v8h14V8zm2 1h4v2H7z%27/%3E%3C/svg%3E")}',
 'body.zwt-st #wxRoom .wx-top-status:has(.chill){--zwt-ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M14.5 2.5A9.5 9.5 0 1 0 21.5 15a7.5 7.5 0 0 1-7-12.5z%27/%3E%3C/svg%3E")}',
 'body.zwt-st #wxRoom .wx-top-status:has(.typing){display:none!important}',
+'.zm-vtop{padding-top:calc(max(var(--llj-sat,0px),env(safe-area-inset-top,0px)) + 10px)!important;position:relative;z-index:3}',
+'.zm-vtop button{width:40px!important;height:40px!important;font-size:18px!important}',
+'body.zwt-st #wxRoom .zk-mid .zwt-pill{margin-top:0;height:20px;font-size:11.5px!important}',
 'body.zwt-st #wxRoom .wx-title-wrap{display:flex;flex-direction:column;align-items:center}'
 ].join('\n');
 document.head.appendChild(css);
@@ -50840,13 +50884,17 @@ function apply(){
       let prev=0;
       for(let i=0;i<chat.msgs.length&&false;i++){}
       rows.forEach(r=>{
-        const idx=+r.dataset.msgIdx;const t=tsOf(r);
-        let before=0;for(let j=idx-1;j>=0;j--){const m=chat.msgs[j];if(m&&m.ts){before=m.ts;break;}}
-        const need=t&&(!before||t-before>5*60000);
-        let s=r.previousElementSibling;const has=s&&s.classList&&s.classList.contains('zwt-sep')?s:null;
-        if(need){const txt=fmt(t);if(has){if(has.textContent!==txt)has.firstChild.textContent=txt;}else{const d=document.createElement('div');d.className='zwt-sep';d.innerHTML='<span></span>';d.firstChild.textContent=txt;r.parentNode.insertBefore(d,r);}}
+        const idx=+r.dataset.msgIdx;const m=chat.msgs[idx];const t=tsOf(r);
+        let pm=null;for(let j=idx-1;j>=0;j--){const x=chat.msgs[j];if(x&&!x.sys){pm=x;break;}}
+        /* 和微信一样：第一条，或和上一条隔了 5 分钟以上 */
+        const need=!!t&&(!pm||!pm.ts||t-pm.ts>5*60000);
+        let a=r;while(a.previousElementSibling&&a.previousElementSibling.classList.contains('zcs-meta'))a=a.previousElementSibling;
+        const s=a.previousElementSibling;const has=s&&s.classList&&s.classList.contains('zwt-sep')?s:null;
+        if(need){const txt=fmt(t);if(has){if(has.textContent!==txt)has.firstChild.textContent=txt;}else{const d=document.createElement('div');d.className='zwt-sep';d.innerHTML='<span></span>';d.firstChild.textContent=txt;r.parentNode.insertBefore(d,a);}}
         else if(has)has.remove();
       });
+      /* 清掉多余的（和别的插件抢位置时留下的） */
+      room.querySelectorAll('.zwt-sep').forEach(x=>{let n=x.nextElementSibling;while(n&&n.classList.contains('zcs-meta'))n=n.nextElementSibling;if(!n||!n.matches('.wx-msg-row[data-msg-idx]'))x.remove();});
     }else room.querySelectorAll('.zwt-sep').forEach(x=>x.remove());
     /* 头像下方 */
     if(p==='av'&&on){
@@ -50860,10 +50908,29 @@ function apply(){
         const need=Math.max(0,ar.bottom-rr.top+16-rr.height);r.style.paddingBottom=need?need+'px':'';
       });
     }else room.querySelectorAll('.zwt-av').forEach(x=>{const r=x.parentNode;x.remove();if(r)r.style.paddingBottom='';});
+    /* 皮肤顶栏（微信/QQ 等 1:1 顶栏）里补上状态胶囊 */
+    const mid=room.querySelector('.zk-top .zk-mid');
+    if(mid){let pl=mid.querySelector('.zwt-pill');const src=room.querySelector('#wxTopStatusBtn');
+      const nm=mid.querySelector('.zk-name');const typing=!!(nm&&/正在输入/.test(nm.textContent));
+      if(stOn()&&src&&chat&&!chat.isGroup&&!typing){
+        const sp=src.querySelectorAll('span');const dot=src.querySelector('.wx-status-dot');const txt=(sp[1]&&sp[1].textContent)||'';
+        if(!/正在输入/.test(txt)&&txt){
+          if(!pl){pl=document.createElement('span');pl.className='zwt-pill wx-top-status';pl.innerHTML='<span class="wx-status-dot"></span><span></span>';pl.onclick=e=>{e.stopPropagation();src.click();};mid.appendChild(pl);}
+          const tone=(dot&&dot.className.replace('wx-status-dot','').trim())||'online';
+          if(pl.firstChild.className!=='wx-status-dot '+tone)pl.firstChild.className='wx-status-dot '+tone;
+          if(pl.lastChild.textContent!==txt)pl.lastChild.textContent=txt;
+        }else if(pl)pl.remove();
+      }else if(pl)pl.remove();
+    }
   }catch(e){}
   setTimeout(()=>{busy=false;},0);
 }
 window.ZX_wxTimeApply=apply;
+/* 全屏看图：点图片/空白处也能退出（像微信一样） */
+document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.zm-view');if(!v)return;
+  if(e.target.closest('.zm-vbar,.zm-vtop button,video,.zm-vdesc'))return;v.remove();},true);
+/* 手机返回键：先关看图 */
+window.addEventListener('popstate',()=>{const v=document.querySelector('.zm-view');if(v)v.remove();});
 let tm=0;const kick=()=>{clearTimeout(tm);tm=setTimeout(apply,60);};
 function init(){
   apply();setInterval(apply,1500);
@@ -50887,9 +50954,255 @@ function wrapDrawer(){
       const ref=body.querySelector('#zwkDd');if(ref&&ref.nextSibling)body.insertBefore(d,ref.nextSibling);else body.insertBefore(d,body.firstChild);
       d.querySelectorAll('[data-zwt-k]').forEach(b=>b.onclick=()=>{const s=ST();if(b.dataset.zwtK==='pos')s.zxTimePos=b.dataset.zwtV;else s.zxStatusSkin=b.dataset.zwtV;save();apply();renderDeskDrawer();});
     }}}catch(e){}return r;};
-  w.__zwt=true;w.__zwk=o.__zwk;try{renderDeskDrawer=w;}catch(e){}window.renderDeskDrawer=w;
+  w.__zwt=true;w.__zwk=o.__zwk;w.__zbc=o.__zbc;try{renderDeskDrawer=w;}catch(e){}window.renderDeskDrawer=w;
 }
 wrapDrawer();window.addEventListener('load',()=>setTimeout(wrapDrawer,80));setInterval(wrapDrawer,2500);
+})();
+</script>
+
+<script>
+/* 聊天美化抽屉：分类（聊天美化 / 聊天列表美化 / 心声美化）+ 搜索；心声面板风格 */
+(function(){
+if(window.__zbc)return;window.__zbc=1;
+const ST=()=>{try{return setState;}catch(e){return window.setState||{};}};
+const save=()=>{try{saveSettings();}catch(e){}};
+let cat='chat',q='',qOpen=false;
+const CATS=[['chat','聊天美化'],['list','聊天列表美化'],['thought','心声美化']];
+const css=document.createElement('style');css.textContent=`
+#zbcBar{position:sticky;top:-1px;z-index:5;display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 0;background:rgba(242,242,242,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 10px -8px rgba(0,0,0,.15)}
+#zbcBar .zbc-seg{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#zbcBar .zbc-seg::-webkit-scrollbar{display:none}
+#zbcBar .zbc-seg button{flex:0 0 auto;height:32px;padding:0 13px;border-radius:16px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.65);color:#111;font-size:13px;font-weight:600}
+#zbcBar .zbc-seg button.on{background:#111;color:#fff;border-color:#111}
+#zbcBar .zbc-q{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.65);display:grid;place-items:center;color:#111}
+#zbcBar .zbc-q.on{background:#111;color:#fff}
+#zbcSearch{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;margin:-4px 0 12px;border-radius:19px;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.1)}
+#zbcSearch input{flex:1;border:0;outline:0;background:transparent;font-size:14px;color:#111;min-width:0}
+#zbcSearch button{border:0;background:transparent;color:#888;font-size:13px}
+#zthDd input[type=range]{accent-color:#111;width:100%}
+.zbc-how{font-size:12px;color:#777;line-height:1.6;margin:-2px 0 8px}
+.zbc-code{margin:0;max-height:240px;overflow:auto;background:#111;color:#e8e8e8;border-radius:14px;padding:12px;font:11.5px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
+.zbc-acts{display:flex;gap:8px;margin:10px 0}
+.zbc-acts button{flex:1;height:36px;border-radius:18px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.75);font-size:13px;font-weight:600;color:#111}
+.zbc-acts button:first-child{background:#111;color:#fff;border-color:#111}
+.zbc-tips{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#444;line-height:1.55}
+.zbc-tips b{font-size:13px;color:#111}
+.zbc-tips div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.65)}
+.zbc-tips code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#111;font-weight:700}
+#ddBody .zbc-hide{display:none!important}
+#ddBody mark.zbc-hl{background:#111;color:#fff;border-radius:3px;padding:0 2px}
+.zbc-empty{text-align:center;color:#999;font-size:13px;padding:24px 0}
+.zbc-opts{display:flex;flex-wrap:wrap;gap:8px}
+.zbc-opts button{flex:1 1 40%;min-width:0;height:54px;border-radius:14px;border:1px solid rgba(0,0,0,.12);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.zbc-opts button i{width:46px;height:12px;border-radius:6px;display:block}
+.zbc-opts button.on{outline:2px solid #111;outline-offset:1px}
+/* 心声面板风格 */
+body.zth-glass .zx-ths-panel{background:rgba(250,250,250,.55)!important;-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
+body.zth-glass .zx-thd-think{background:rgba(255,255,255,.62)!important}
+body.zth-white .zx-ths-panel{background:#fff!important}
+body.zth-white .zx-th--neu,body.zth-white .zx-thd-mood,body.zth-white .zx-thd-bar{box-shadow:none!important}
+body.zth-white .zx-th--neu{background:#f6f6f6!important}body.zth-white .zx-thd-think{background:#f6f6f6!important}
+body.zth-white .zx-thd-mood{background:#f1f1f1!important}
+body.zth-dark .zx-ths-panel{background:#141414!important;color:#eee}
+body.zth-dark .zx-ths-panel *{border-color:rgba(255,255,255,.08)}
+body.zth-dark .zx-ths-hd b,body.zth-dark .zx-thd-favn b,body.zth-dark .zx-ths-panel h3{color:#fff!important}
+body.zth-dark .zx-th--neu{background:#1d1d1d!important;box-shadow:none!important}
+body.zth-dark .zx-thd-think{background:#222!important;color:#e8e8e8!important}
+body.zth-dark .zx-thd-mood{background:#262626!important;color:#fff!important;box-shadow:none!important}
+body.zth-dark .zx-thd-bar{background:#333!important;box-shadow:none!important}
+body.zth-dark .zx-thd-bar i{background:#fff!important}body.zth-dark .zx-thd-bar b{border-color:#fff!important;background:#141414!important}
+body.zth-dark .zx-th-pill{background:#fff!important;color:#111!important}
+body.zth-fs .zx-thd-think,body.zth-fs .zx-th-txt{font-size:var(--zth-fs)!important}
+`;document.head.appendChild(css);
+function applyTh(){const s=ST();const b=document.body;if(!b)return;
+  ['glass','white','dark'].forEach(k=>b.classList.toggle('zth-'+k,s.zxThStyle===k));
+  const fs=+s.zxThFs||0;b.classList.toggle('zth-fs',!!fs);if(fs)b.style.setProperty('--zth-fs',fs+'px');}
+window.ZX_applyThStyle=applyTh;
+function catOf(el){
+  const t=(el.querySelector('label')||el).textContent||'';
+  if(el.dataset.zbc)return el.dataset.zbc;
+  if(/心声/.test(t))return 'thought';
+  if(/主页|消息列表|消息页|列表/.test(t))return 'list';
+  return 'chat';
+}
+function thSection(){
+  const s=ST();const cur=s.zxThStyle||'neu';const fs=+s.zxThFs||0;
+  const o=(v,t,sw)=>'<button type="button" data-zth="'+v+'" class="'+(cur===v?'on':'')+'" style="background:'+(v==='dark'?'#1a1a1a;color:#fff':'rgba(255,255,255,.7);color:#111')+'"><i style="background:'+sw+'"></i>'+t+'</button>';
+  const d=document.createElement('div');d.id='zthDd';d.dataset.zbc='thought';
+  d.innerHTML='<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>心声面板风格</label><div class="zbc-opts">'+
+    o('neu','新拟态（默认）','#f2f2f2;box-shadow:inset 2px 2px 4px rgba(0,0,0,.12),inset -2px -2px 4px #fff')+o('glass','磨砂玻璃','linear-gradient(135deg,rgba(255,255,255,.9),rgba(200,200,200,.5))')+o('white','纯白简约','#fff;border:1px solid #ddd')+o('dark','深色','#333')+'</div></div>'+
+    '<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>心声字号：<b id="zthFsV">'+(fs?fs+'px':'默认')+'</b></label><input id="zthFs" type="range" min="12" max="18" step="1" value="'+(fs||14)+'"><div style="display:flex;justify-content:flex-end"><button type="button" id="zthFsR" style="border:0;background:transparent;color:#888;font-size:12px;margin-top:4px">恢复默认</button></div></div>'+
+    '<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>每个聊天的心声开关</label><div style="font-size:12px;color:#888;line-height:1.6">在聊天里点右上角 → 聊天信息 → 聊天美化 →「显示角色心声」。</div></div>';
+  d.querySelectorAll('[data-zth]').forEach(b=>b.onclick=()=>{ST().zxThStyle=b.dataset.zth==='neu'?'':b.dataset.zth;save();applyTh();renderDeskDrawer();});
+  const r=d.querySelector('#zthFs');r.oninput=()=>{ST().zxThFs=+r.value;d.querySelector('#zthFsV').textContent=r.value+'px';applyTh();};r.onchange=save;
+  d.querySelector('#zthFsR').onclick=()=>{ST().zxThFs=0;save();applyTh();renderDeskDrawer();};
+  return d;
+}
+
+const FW={
+chat:{t:'聊天界面',code:`/* ===== 聊天界面 基础框架 ===== */
+#wxRoom { }  /* 整个聊天室 */
+#wxRoom .wx-room-bg { }  /* 聊天背景图层 */
+#wxRoom .wx-room-dim { }  /* 背景上的暗色遮罩 */
+
+/* 顶栏 */
+#wxRoom .wx-top { }  /* 顶栏整体 */
+#wxRoom .wx-title { }  /* 对方名字 */
+#wxRoom .wx-top-status { }  /* 名字下的状态 */
+#wxRoom .wx-circle-btn { }  /* 返回 / 右上角按钮 */
+
+/* 消息区 */
+#wxRoom .wx-room-msgs { }  /* 消息滚动区 */
+#wxRoom .wx-msg-row.in { }  /* 对方那一行 */
+#wxRoom .wx-msg-row.out { }  /* 我这一行 */
+#wxRoom .wx-msg-av { }  /* 头像 */
+#wxRoom .wx-msg.in { }  /* 对方气泡 */
+#wxRoom .wx-msg.out { }  /* 我的气泡 */
+#wxRoom .wx-sys-msg { }  /* 系统提示（撤回等） */
+#wxRoom .zwt-sep { }  /* 中间的时间 */
+#wxRoom .zx-msg-time { }  /* 每条消息旁的时间 */
+#wxRoom .wx-stk-img { }  /* 表情包 */
+#wxRoom .wx-voice-msg { }  /* 语音条 */
+#wxRoom .zcs-meta { }  /* 已深度思考 · token 标签 */
+
+/* 输入栏 */
+#wxRoom .wx-room-foot { }  /* 底部整体 */
+#wxRoom .wx-bar-inp { }  /* 输入框 */
+#wxRoom .wx-send-btn { }  /* 发送按钮 */
+#wxRoom .wx-fn-item { }  /* + 号面板里的功能 */`,
+tip:[['.wx-msg.in / .out','气泡：background 底色、color 字色、border-radius 圆角、font-size 字号'],['.wx-msg-av','头像：border-radius:50% 变圆，width/height 改大小'],['.wx-room-bg','背景：filter:blur(6px) 模糊，opacity 透明度'],['.wx-top','顶栏：background、backdrop-filter:blur(20px) 毛玻璃'],['.zwt-sep','时间：color、font-size、background 做成小胶囊']]},
+list:{t:'聊天列表',code:`/* ===== 聊天列表 基础框架 ===== */
+#wxApp { }  /* 微信整体 */
+#wxApp .wx-top { }  /* 顶部标题栏 */
+#wxApp .wx-title { }  /* 「微信」标题 */
+#wxApp .wx-scroll { }  /* 列表滚动区 */
+
+/* 每一行（极简消息主题） */
+#wxApp .wx-clean-row { }  /* 一个聊天行 */
+#wxApp .wx-clean-av { }  /* 行头像 */
+#wxApp .wx-clean-name { }  /* 名字 */
+#wxApp .wx-clean-prev { }  /* 最后一条消息预览 */
+#wxApp .wx-clean-time { }  /* 右侧时间 */
+#wxApp .wx-clean-badge { }  /* 未读红点 / 数字 */
+#wxApp .wx-clean-pin { }  /* 置顶标记 */
+
+/* 底部导航 */
+#wxApp .wx-nav { }  /* 底栏 */
+#wxApp .wx-nav-btn { }  /* 底栏按钮 */
+#wxApp .wx-nav-btn.on { }  /* 当前选中的按钮 */
+
+/* 微信经典皮肤（聊天主页美化 = 微信经典 时） */
+.zwk .zwk-hd { }  /* 顶栏 */
+.zwk .zwk-row { }  /* 聊天行 */
+.zwk .zwk-av { }  /* 头像 */
+.zwk .zwk-l1 { }  /* 名字 + 时间那行 */
+.zwk .zwk-l2 { }  /* 消息预览那行 */
+.zwk .zwk-tb { }  /* 底栏`,
+tip:[['.wx-clean-row','行：background、border-radius、margin 间距、box-shadow 阴影'],['.wx-clean-av','头像：border-radius 改圆角或方形'],['.wx-clean-badge','未读：background 改颜色'],['.wx-nav','底栏：background、backdrop-filter 毛玻璃'],['.zwk-*','只在「微信经典」样式下生效']]},
+thought:{t:'心声面板',code:`/* ===== 心声面板 基础框架 ===== */
+.zx-ths { }  /* 面板背后的遮罩 */
+.zx-ths-panel { }  /* 弹出的面板本体 */
+.zx-ths-hd { }  /* 面板标题 */
+.zx-ths-list { }  /* 心声列表 */
+
+/* 每一轮心声卡片 */
+.zx-th--neu { }  /* 心声卡片 */
+.zx-th-pill { }  /* 黑色小标签 */
+.zx-th-no { }  /* 第几轮 */
+.zx-thd-mood { }  /* 心情 */
+.zx-thd-favn { }  /* 好感度数字 */
+.zx-thd-bar { }  /* 好感度进度条底 */
+.zx-thd-bar i { }  /* 进度条填充 */
+.zx-thd-bar b { }  /* 进度条圆点 */
+.zx-thd-think { }  /* 内心独白正文 */
+.zx-thd-row { }  /* 穿着 / 在做什么 / 位置 等小项 */
+
+/* 聊天里气泡下方的心声 */
+#wxRoom .wx-thought-card { }  /* 心声卡 */
+#wxRoom .wx-thought-pill { }  /* 心声小胶囊 */`,
+tip:[['.zx-ths-panel','面板：background、border-radius 顶部圆角'],['.zx-thd-think','独白：font-size、line-height 行距、background'],['.zx-thd-bar i','好感条颜色：background'],['.zx-th--neu','卡片：box-shadow 阴影、background']]}
+};
+function fwSection(k){
+  const f=FW[k];const d=document.createElement('div');d.className='set-field zbc-fw';d.dataset.zbc=k;d.style.marginBottom='12px';
+  d.innerHTML='<label>基础框架 · '+f.t+'</label>'+
+    '<div class="zbc-how">在 { } 里写样式，复制整段粘到「UI 工坊」里的自定义 CSS 就能生效。用不到的行可以删掉。</div>'+
+    '<pre class="zbc-code">'+f.code.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>'+
+    '<div class="zbc-acts"><button type="button" data-fw-copy>复制框架</button><button type="button" data-fw-st>打开 UI 工坊</button></div>'+
+    '<div class="zbc-tips"><b>说明</b>'+f.tip.map(([a,b])=>'<div><code>'+a+'</code><span>'+b+'</span></div>').join('')+
+    '<div><code>例子</code><span>#wxRoom .wx-msg.out { background:#111; color:#fff; border-radius:18px; }</span></div></div>';
+  d.querySelector('[data-fw-copy]').onclick=()=>{let ok=false;try{if(window.LLJ&&LLJ.copy){LLJ.copy(f.code);ok=true;}}catch(e){}
+    if(!ok)try{navigator.clipboard.writeText(f.code).catch(()=>{});}catch(e){}try{toast('已复制'+f.t+'框架');}catch(e){}};
+  d.querySelector('[data-fw-st]').onclick=()=>{try{if(window.ZX&&ZX.studio&&ZX.studio.open){ZX.studio.open();return;}}catch(e){}
+    const b=[...document.querySelectorAll('#deskDrawer button')].find(x=>/UI 工坊/.test(x.textContent));b&&b.click();};
+  return d;
+}
+function units(body){
+  /* 每个可筛选的块：抽屉顶层块；里面有多个 set-field 且自己没标题的，就拆开 */
+  const out=[];
+  [...body.children].forEach(ch=>{
+    if(ch.id==='zbcBar'||ch.id==='zbcSearch'||ch.classList.contains('zbc-empty'))return;
+    const inner=[...ch.querySelectorAll(':scope > .set-field')];
+    if(!ch.classList.contains('set-field')&&inner.length>1)inner.forEach(x=>out.push(x));else out.push(ch);
+  });
+  return out;
+}
+function clearHl(el){el.querySelectorAll('mark.zbc-hl').forEach(m=>{m.replaceWith(document.createTextNode(m.textContent));});}
+function hl(el,k){
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.toLowerCase().includes(k)&&!n.parentNode.closest('button.dd-wx-card,input,textarea,style,script')?1:2});
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.slice(0,30).forEach(n=>{const i=n.nodeValue.toLowerCase().indexOf(k);if(i<0)return;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+k.length);const m=document.createElement('mark');m.className='zbc-hl';try{r.surroundContents(m);}catch(e){}});
+}
+function filter(body){
+  const k=q.trim().toLowerCase();let shown=0;
+  units(body).forEach(u=>{clearHl(u);
+    const ok=k?(u.textContent||'').toLowerCase().includes(k):catOf(u)===cat;
+    u.classList.toggle('zbc-hide',!ok);if(ok){shown++;if(k)hl(u,k);}
+    /* 容器本身：子块全藏就藏 */
+  });
+  [...body.children].forEach(ch=>{if(ch.id==='zbcBar'||ch.id==='zbcSearch'||ch.classList.contains('set-field'))return;const inner=ch.querySelectorAll(':scope > .set-field');if(inner.length>1)ch.classList.toggle('zbc-hide',[...inner].every(x=>x.classList.contains('zbc-hide')));});
+  let em=body.querySelector('.zbc-empty');
+  if(!shown){if(!em){em=document.createElement('div');em.className='zbc-empty';body.appendChild(em);}em.textContent=k?'没有找到「'+q.trim()+'」相关的设置':'这里还没有设置';}else if(em)em.remove();
+}
+function decorate(){
+  if(typeof ddTab==='undefined'||ddTab!=='wx')return;
+  const body=document.getElementById('ddBody');if(!body)return;
+  if(!body.querySelector('#zthDd'))body.appendChild(thSection());
+  ['chat','list','thought'].forEach(k=>{if(!body.querySelector('.zbc-fw[data-zbc="'+k+'"]'))body.appendChild(fwSection(k));});
+  let bar=body.querySelector('#zbcBar');
+  if(!bar){
+    bar=document.createElement('div');bar.id='zbcBar';
+    bar.innerHTML='<div class="zbc-seg">'+CATS.map(([k,t])=>'<button type="button" data-zbc-c="'+k+'">'+t+'</button>').join('')+'</div>'+
+      '<button type="button" class="zbc-q" aria-label="搜索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>';
+    body.insertBefore(bar,body.firstChild);
+    bar.querySelectorAll('[data-zbc-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.zbcC;q='';qOpen=false;sync(body);});
+    bar.querySelector('.zbc-q').onclick=()=>{qOpen=!qOpen;if(!qOpen)q='';sync(body);if(qOpen){const i=body.querySelector('#zbcSearch input');i&&i.focus();}};
+  }
+  if(body.firstElementChild!==bar)body.insertBefore(bar,body.firstChild);
+  const sb0=body.querySelector('#zbcSearch');if(sb0&&bar.nextElementSibling!==sb0)bar.after(sb0);
+  sync(body);
+}
+function sync(body){
+  const bar=body.querySelector('#zbcBar');
+  bar.querySelectorAll('[data-zbc-c]').forEach(b=>b.classList.toggle('on',!q.trim()&&b.dataset.zbcC===cat));
+  bar.querySelector('.zbc-q').classList.toggle('on',qOpen);
+  let sb=body.querySelector('#zbcSearch');
+  if(qOpen&&!sb){sb=document.createElement('div');sb.id='zbcSearch';sb.innerHTML='<input placeholder="搜设置，如 气泡、时间、头像、心声" value=""><button type="button">取消</button>';bar.after(sb);
+    const i=sb.querySelector('input');i.value=q;i.oninput=()=>{q=i.value;filter(body);bar.querySelectorAll('[data-zbc-c]').forEach(b=>b.classList.toggle('on',!q.trim()&&b.dataset.zbcC===cat));};
+    sb.querySelector('button').onclick=()=>{qOpen=false;q='';sync(body);};}
+  if(!qOpen&&sb)sb.remove();
+  filter(body);
+}
+window.ZX_bcatDecorate=decorate;
+function wrap(){
+  if(typeof renderDeskDrawer!=='function'||renderDeskDrawer.__zbc)return;
+  const o=renderDeskDrawer;
+  const w=function(){const r=o.apply(this,arguments);try{decorate();}catch(e){console.warn('zbc',e);}setTimeout(()=>{try{decorate();}catch(e){}},0);setTimeout(()=>{try{decorate();}catch(e){}},350);return r;};
+  w.__zbc=true;w.__zwk=o.__zwk;w.__zwt=o.__zwt;Object.keys(o).forEach(k=>{if(!(k in w))try{w[k]=o[k];}catch(e){}});
+  try{renderDeskDrawer=w;}catch(e){}window.renderDeskDrawer=w;
+}
+function init(){applyTh();wrap();}
+if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+window.addEventListener('load',()=>setTimeout(()=>{applyTh();wrap();},120));setInterval(wrap,2500);
 })();
 </script>
 
