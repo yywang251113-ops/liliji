@@ -38932,10 +38932,13 @@ async function tick(){
     if(ch._isTyping){if(now-p.nextAt<180000)continue;ch._isTyping=false;}
     if(inQuiet(p,now)){p.nextAt=quietEnd(p,now)+rand(0,40)*60000;save();continue;}
     if(!hasAI()){continue;}
+    {let um=0;const ms=ch.msgs||[];for(let i=ms.length-1;i>=0;i--){const m=ms[i];if(!m||m.sys)continue;if(!m.in)break;um++;}
+     if(um===0)p._unans=0;const LIM=+p.maxUnans||5;
+     if(um>0&&(p._unans||0)>=LIM){p.nextAt=now+30*60000;p.why='你一直没回，先不打扰你（已经连着找了你 '+LIM+' 次）';save();refreshCard(ch);continue;}}
     busy=true;
     try{
       p.lastAt=now;p.nextAt=0;
-      ZX._proFiring=true;var _n0=(ch.msgs||[]).length;
+      ZX._proFiring=true;var _n0=(ch.msgs||[]).length;p._unans=(p._unans||0)+1;
       await Promise.race([triggerCharacterReply(ch,'',true),new Promise(r=>setTimeout(r,150000))]);
     }catch(e){console.warn('pro fire',e);}
     finally{ZX._proFiring=false;busy=false;}
@@ -38960,7 +38963,7 @@ function install(){
         const out=await _t.apply(this,arguments);
         try{
           if(chat&&!isProactive&&!ZX._proFiring&&chat.proactive&&chat.proactive.enabled){
-            const p=norm(chat);
+            const p=norm(chat);p._unans=0;
             if(p.mode==='fixed'&&p.fromLast){schedule(chat);}
             else if(p.mode==='auto'){clearTimeout(chat._zprT);chat._zprT=setTimeout(()=>schedule(chat),20000);}
           }
@@ -44682,8 +44685,7 @@ function hookReply(){
       return Promise.resolve();
     }
     if(isProactive&&chat){
-      if(sinceMine(chat)>=6)return Promise.resolve();      /* 你一直没回，TA 不再继续刷 */
-      if(document.hidden&&sinceMine(chat)>=3)return Promise.resolve();
+      if(sinceMine(chat)>=60)return Promise.resolve();      /* 兜底；按「轮」限制在主动消息调度器里 */
     }
     const r=_t.apply(this,arguments);
     if(chat)Promise.resolve(r).finally(()=>{setTimeout(()=>{if(dedupe(chat)){save();try{if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}}},400);});
