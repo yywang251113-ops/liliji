@@ -71,7 +71,7 @@ try{
 /* 控制台 · 早期采集（必须是第一个脚本：最内层 fetch 钩子 + 全局报错捕获） */
 (function(){
   if(window.__ZCS)return;
-  var Z=window.__ZCS={logs:[],calls:[],seq:0,listeners:[],cfg:{}};
+  var Z=window.__ZCS={logs:[],calls:[],seq:0,listeners:[],cfg:{}};var NErr=window.Error;
   var LK='zcs_log_v1',CK='zcs_api_v1',SK='zcs_cfg_v1';
   try{Z.cfg=JSON.parse(localStorage.getItem(SK)||'{}')||{};}catch(e){Z.cfg={};}
   var D=function(k,d){return Z.cfg[k]===undefined?d:Z.cfg[k];};
@@ -183,6 +183,26 @@ try{
   Z.rclear=function(){return db().then(function(d){if(!d)return;var t=d.transaction('r','readwrite');t.objectStore('r').clear();});};
 
 
+  /* ---- 费用：按次 + 按 token + 生图（v2） ---- */
+  function pnum(k){var v=parseFloat(D(k,''));return isNaN(v)||v<0?0:v;}
+  Z.priced=function(){return ['pCall','pImg','pIn','pOut'].some(function(k){var v=D(k,'');return v!==''&&v!=null&&!isNaN(parseFloat(v));});};
+  Z.costOf=function(u,img){if(!Z.priced())return null;
+    if(img)return pnum('pImg');
+    var v=pnum('pCall');if(u)v+=((u.p||0)*pnum('pIn')+(u.c||0)*pnum('pOut'))/1e6;return v;};
+  /* ---- 调用来源：根据调用栈认出是哪个功能 ---- */
+  var SITES=[[4125,"triggerCommAiInteract","社区 · 角色评论"],[4157,"triggerCommCharNewPost","社区 · 角色发动态"],[5649,"onclick","音乐 · 生成乐评"],[5791,"onsubmit","音乐 · 一起听回复"],[7636,"onclick","设置 · 测试连接"],[7657,"onclick","设置 · 测试识图"],[7712,"onclick","设置 · 试生图"],[7743,"onclick","设置 · 试生图"],[8775,"onclick","人设 · AI 细节分析"],[10090,"drawTheaterCard","剧场 · 生成剧场卡片"],[10117,"drawTheaterCard","剧场 · 生成剧场卡片"],[10435,"onclick","剧场 · 生成剧场模板"],[11049,"generateAiMomentComments","朋友圈 · 好友评论"],[11558,"triggerGroupReply","微信 · 群聊回复"],[11635,"triggerCharacterReply","微信 · 角色回复"],[11813,"translateWxText","微信 · 翻译"],[13075,"onclick","微信 · 生成群成员"],[13952,"onclick","人设 · AI 细节分析"],[14841,"aiGenerateRosterProfile","名册 · AI 生成人设"],[15617,"onclick","游戏 · 海龟汤出题"],[15624,"go","游戏 · 海龟汤主持"],[15630,"onclick","游戏 · 海龟汤提示"],[15735,"genEntry","日记 · 角色写日记"],[15748,"genReply","日记 · 角色留言"],[16063,"generateTurn","线下 · 剧情演绎"],[16831,"aiGenSchedules","日程 · AI 规划日程"],[17110,"meName","备忘录 · 角色写备忘"],[17134,"aiPolishMemo","备忘录 · AI 润色"],[17429,"aiGenVideo","抖音 · 角色发作品"],[17447,"aiSparkReply","抖音 · 回复"],[18410,"extractFromChat","记忆 · 从聊天提炼记忆"],[18744,"zlJoin","生图 · 生成图片"],[18787,"onload","生图 · 生成图片"],[21546,"generateCharText","情侣空间 · 角色回复"],[23573,"onkeydown","游戏 · 谁是卧底发言"],[23606,"collectVotes","游戏 · 谁是卧底投票"],[23628,"onclick","游戏 · 谁是卧底猜词"],[23686,"onclick","游戏 · 海龟汤出题"],[23719,"ask","游戏 · 海龟汤主持"],[23732,"onclick","游戏 · 海龟汤提示"],[23737,"onclick","游戏 · 海龟汤评判"],[23871,"aiQ","游戏 · 真心话出题"],[23880,"aiAns","游戏 · 真心话角色作答"],[24127,"aiAnswer","问卷 · 角色作答"],[24823,"onclick","情侣空间 · 签到"],[24836,"onclick","情侣空间 · 恋爱清单"],[24855,"onclick","情侣空间 · 心情"],[24865,"onclick","情侣空间 · 一起听歌"],[24873,"answer","情侣空间 · 问答"],[24887,"send","情侣空间 · 悄悄话"],[25500,"next","微信 · 语音/视频通话"],[26527,"aiScript","剧场 · 互动剧本"],[26682,"sendCompose","剧场 · 弹幕/批注回应"],[27151,"radioSay","音乐 · 深夜电台"],[27249,"doSearch","音乐 · 写乐评笔记"],[27411,"say","抖音 · 直播"],[27423,"send","抖音 · 直播回弹幕"],[27603,"aiComments","抖音 · 生成热评"],[27606,"aiComments","抖音 · 角色评论"],[29780,"genTweets","推特 · 角色发推"],[29920,"genReplies","推特 · 评论区"],[29978,"onclick","推特 · 评论区"],[30231,"showTyping","推特 · 私信"],[30948,"generate","查手机 · 生成应用内容"],[31589,"replyAsContact","查手机 · 冒充发消息"],[31620,"discover","查手机 · 角色发现"],[31755,"builderAct","查手机 · 私人小应用"],[34671,"reply","短信 · 角色回复"],[34983,"charSay","电话 · 通话"],[35029,"missedFollow","电话 · 未接回短信"],[35034,"voicemail","电话 · 语音信箱"],[35175,"scan","监控 · 角色状态"],[35198,"eavesdrop","监控 · 窃听"],[35210,"maybeNoticed","监控 · 角色察觉"],[36594,"onclick","线下 · 剧情配图"],[36648,"onclick","线下 · 剧情总结"],[36715,"oninput","日记 · AI 写作"],[36723,"onclick","日记 · 想题目"],[36802,"onclick","购物 · AI 选品"],[36834,"askGift","购物 · 角色送礼"],[36943,"onclick","名册 · 补全人设"],[37150,"charLine","群聊 · 角色发言"],[37501,"genNotes","小红书 · 生成笔记"],[37517,"genComments","小红书 · 生成评论"],[37531,"reactToMine","小红书 · 角色评论我"],[37539,"replyMyComment","小红书 · 回复评论"],[37647,"onclick","小红书 · 润色草稿"],[38997,"pick","同人文 · 写章节"],[39037,"genComments","同人文 · 读者评论"],[39151,"aiDecide","微信 · 规划主动消息时间"],[41101,"begin","查你手机 · TA 翻手机"],[41154,"send","查你手机 · 解释回应"],[41894,"ask","哩哩 · 聊天"],[43051,"onclick","关系网 · 角色看法"],[43096,"onclick","关系网 · 推测关系"],[43389,"send","宠物 · 回应"],[44119,"extractLook","生图 · 提取外貌"],[44988,"top","微信 · 顶号剧情"],[45610,"aiJSON","闲鱼 · 聊天"],[45868,"charReplyBought","闲鱼 · 买下回应"],[45886,"reply","闲鱼 · 砍价"],[45948,"comment","闲鱼 · 留言回复"],[46689,"react","小说 · 一起看书聊天"],[46702,"genNotes","小说 · 角色批注"],[46732,"send","小说 · 角色发言"],[48615,"smsFromChar","短信 · 角色主动短信"],[48771,"askAccept","微信 · 好友申请"],[52015,"aiPrep","生图 · 提示词翻译"],[52115,"zlJoin","生图 · 生成图片"],[52128,"gen","生图 · 生成图片"],[52137,"gen","生图 · 生成图片"],[52784,"plan","朋友圈 · 角色发朋友圈"],[52883,"__zmoReply","朋友圈 · 回复评论"]];
+  var GEN={onclick:1,onsubmit:1,oninput:1,onkeydown:1,onload:1,ai:1,ask:1,askAI:1,callApi:1,callAI:1,aiStream:1,send:1,reply:1,next:1,gen:1,go:1,top:1,pick:1,say:1,begin:1,generate:1,fetch:1,w:1,anonymous:1,'<anonymous>':1,zlJoin:1};
+  function feat(){
+    var st='';try{var o=NErr.stackTraceLimit;NErr.stackTraceLimit=50;st=String(new NErr().stack||'');NErr.stackTraceLimit=o;}catch(e){}
+    var fr=[];st.split('\n').forEach(function(l){var m=l.match(/at (?:async )?(?:(.*?) \()?\S*?:(\d+):\d+\)?\s*$/);if(m)fr.push({n:String(m[1]||'').replace(/^async /,'').split('.').pop(),l:+m[2]});});
+    var i,j;
+    for(i=0;i<fr.length;i++)for(j=0;j<SITES.length;j++)if(SITES[j][0]===fr[i].l)return SITES[j][2];
+    for(i=0;i<fr.length;i++){var n=fr[i].n;if(!n||n.length<3||GEN[n])continue;var best=null,bd=1e9;
+      for(j=0;j<SITES.length;j++)if(SITES[j][1]===n){var d=Math.abs(SITES[j][0]-fr[i].l);if(d<bd){bd=d;best=SITES[j];}}
+      if(best&&bd<3000)return best[2];}
+    return '';
+  }
+  Z.feat=feat;
   /* ---- 每日消费上限 ---- */
   var CAPK='zcs_cap_v1',lastAct=0;
   ['pointerdown','touchstart','keydown'].forEach(function(ev){try{window.addEventListener(ev,function(){lastAct=Date.now();},true);}catch(e){}});
@@ -202,8 +222,11 @@ try{
   function capNear(){var L=Z.capLim(),c=capGet();if(!L.on||c.warn)return;
     var r=Math.max(L.n?c.n/L.n:0,L.tok?c.tok/L.tok:0,L.mon?c.mon/L.mon:0);
     if(r>=0.8){c.warn=1;capSave();log('warn','额度','今日 AI 用量已到上限的 80%，到顶后自动功能（主动消息、朋友圈、自动评论等）会暂停');}}
-  Z.capAdd=function(u){var c=capGet();if(!u)return;c.tok+=(u.t||0);var pi=parseFloat(D('pIn','')),po=parseFloat(D('pOut',''));
-    if(!isNaN(pi)||!isNaN(po))c.mon+=((u.p||0)*(isNaN(pi)?0:pi)+(u.c||0)*(isNaN(po)?0:po))/1e6;capSave();capNear();};
+  Z.capAdd=function(u,img){var c=capGet();if(!u&&!img)return;if(u)c.tok+=(u.t||0);var v=Z.costOf(u,img);if(v)c.mon+=v;capSave();capNear();};
+  /* 改了单价后，把今天已有的调用按新单价重算一遍 */
+  Z.recalcMon=function(){var c=capGet(),s=0,td=new Date().toDateString();
+    Z.calls.forEach(function(x){if(!x.t||new Date(x.t).toDateString()!==td)return;if(!(x.status>=200&&x.status<400))return;var v=Z.costOf(x.u,x.img);if(v)s+=v;});
+    c.mon=s;c.warn=0;capSave();return s;};
   var blkLogT=0;
   /* ---- 最内层 fetch：记录每次 API 调用、usage、思维链、网络报错 ---- */
   var nf=window.fetch;
@@ -223,7 +246,16 @@ try{
         }
         var c2=capGet();c2.n++;if(isIMG)c2.img++;capSave();capNear();
       }catch(e){}}
-      var call=null,t0=Date.now(),newArgs=null;
+      var call=null,t0=Date.now(),newArgs=null,ft='',isAuto=false;
+      if(isLLM||isIMG){try{ft=feat();}catch(e){ft='';}isAuto=Date.now()-lastAct>=20000;}
+      if(isIMG){try{
+        var ib=null;try{ib=init&&typeof init.body==='string'?JSON.parse(init.body):null;}catch(e){}
+        var ip=ib&&(ib.prompt||ib.input||(ib.parameters&&ib.parameters.prompt))||'';
+        call={id:'c'+t0.toString(36)+(++Z.seq),t:t0,url:maskUrl(url.replace(/^(https?:\/\/[^\/]+).*$/,'$1')),model:(ib&&ib.model)||'生图',img:1,
+          app:ft||'生图 · 生成图片',f:ft||'生图 · 生成图片',role:'',auto:isAuto,nmsg:0,sysLen:0,ask:S(typeof ip==='string'?ip:'',300),status:0};
+        Z.calls.push(call);if(Z.calls.length>240)Z.calls.splice(0,Z.calls.length-200);
+        emit('callStart',call);persist();
+      }catch(e){call=null;}}
       if(isLLM){
         var body=null;try{body=init&&typeof init.body==='string'?JSON.parse(init.body):null;}catch(e){}
         var msgs=(body&&body.messages)||[];
@@ -231,6 +263,8 @@ try{
         var lastU='';for(var i=msgs.length-1;i>=0;i--){if(msgs[i]&&msgs[i].role==='user'){lastU=msgText(msgs[i].content);break;}}
         var all=msgs.map(function(m){return msgText(m&&m.content);}).join('\n');
         var g=guessApp(sys,body);
+        var fl=ft||(g.kind==='chat'?'微信 · 角色回复':g.label);
+        if(fl==='微信 · 角色回复'&&/主动给用户发一条消息/.test(all))fl='微信 · 主动消息';
         var inj=false;
         var zph=false;
         try{if(body&&g.kind==='chat'&&/\/chat\/completions/.test(url)&&Array.isArray(body.messages)&&body.messages.length){
@@ -246,7 +280,7 @@ try{
           newArgs=[input,ni];inj=doTh;
         }}}catch(e){inj=false;zph=false;}
         call={id:'c'+t0.toString(36)+(++Z.seq),t:t0,url:maskUrl(url.replace(/^(https?:\/\/[^\/]+).*$/,'$1')),model:(body&&body.model)||'',stream:!!(body&&body.stream),
-          app:g.label,role:g.name||'',nmsg:msgs.length,sysLen:sys.length,ask:S(lastU,300),estP:est(all),status:0,inj:inj,zph:zph};
+          app:fl,f:fl,auto:isAuto,role:g.name||'',nmsg:msgs.length,sysLen:sys.length,ask:S(lastU,300),estP:est(all),status:0,inj:inj,zph:zph};
         Z.calls.push(call);if(Z.calls.length>240)Z.calls.splice(0,Z.calls.length-200);
         emit('callStart',call);persist();
       }
@@ -254,6 +288,13 @@ try{
       var p=nf.apply(self,args);
       return p.then(function(res){
         try{
+          if(call&&call.img){
+            call.status=res.status;call.ms=Date.now()-t0;
+            if(res.ok){call.reply='（图片已返回）';try{Z.capAdd(null,true);}catch(e){}persist();emit('callEnd',call);}
+            else res.clone().text().then(function(tx){var em='';try{var j=JSON.parse(tx);em=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){}
+              call.err=S(em||tx,400);persist();emit('callEnd',call);log('net','API','生图接口报错 HTTP '+res.status+(em?'：'+S(String(em),200):''),{url:call.url,body:S(tx,800)});}).catch(function(){persist();emit('callEnd',call);});
+            return res;
+          }
           if(call){
             call.status=res.status;call.ms=Date.now()-t0;
             var ct=(res.headers&&res.headers.get('content-type'))||'';
@@ -49611,8 +49652,10 @@ const when=t=>{const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateSt
 const isToday=t=>new Date(t).toDateString()===new Date().toDateString();
 const sec=ms=>ms==null?'':(ms<1000?ms+'ms':(ms/1000).toFixed(1)+'s');
 const toast=m=>{try{(window.toast||window.showWxToast||function(){})(m);}catch(e){}};
-const cost=u=>{const pi=+cfg('pIn',0),po=+cfg('pOut',0);if(!u||(!pi&&!po))return null;return ((u.p||0)*pi+(u.c||0)*po)/1e6;};
-const money=v=>v==null?'':(cfg('cur','¥')+(v<0.01?v.toFixed(4):v.toFixed(3)));
+const cost=(u,img)=>Z.costOf?Z.costOf(u,img):null;
+const okSt=c=>c.status>=200&&c.status<400;
+const featOf=c=>c.f||(c.img?'生图 · 生成图片':(c.role&&/^微信 · /.test(c.app||'')?'微信 · 角色回复':(c.app||'其他')));
+const money=v=>v==null?'':(cfg('cur','¥')+(v===0?'0':v<0.01?v.toFixed(4):v.toFixed(3)));
 const SRC_LV={error:'错误',net:'网络',warn:'警告',thrown:'抛出',res:'资源',native:'原生'};
 const IC={
   back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -49753,11 +49796,11 @@ function watchRoom(){
 }
 
 /* ================= 控制台 App ================= */
-const V={open:false,tab:'err',lv:'all',ex:{}};
+const V={open:false,tab:'err',lv:'all',ex:{},fx:{}};
 function stats(){
   const calls=Z.calls.filter(c=>isToday(c.t));
   let p=0,cc=0,t=0,r=0,cs=0,hasCost=false;
-  calls.forEach(c=>{const u=c.u;if(!u)return;p+=u.p||0;cc+=u.c||0;t+=u.t||0;r+=u.r||u.rEst||0;const v=cost(u);if(v!=null){cs+=v;hasCost=true;}});
+  calls.forEach(c=>{const u=c.u;if(okSt(c)){const v=cost(u,c.img);if(v!=null){cs+=v;hasCost=true;}}if(!u)return;p+=u.p||0;cc+=u.c||0;t+=u.t||0;r+=u.r||u.rEst||0;});
   const errs=Z.logs.filter(l=>isToday(l.t)&&(l.level==='error'||l.level==='net')).length;
   const unread=Z.logs.filter(l=>!l.read&&(l.level==='error'||l.level==='net'||l.level==='thrown'||l.level==='native')).length;
   return {calls:calls.length,p,c:cc,t,r,cost:hasCost?cs:null,errs,unread};
@@ -49783,7 +49826,7 @@ function errList(){
   return h;
 }
 function byApp(calls){
-  const m={};calls.forEach(c=>{const k=c.app||'其他';m[k]=(m[k]||0)+((c.u&&c.u.t)||0);});
+  const m={};calls.forEach(c=>{const k=featOf(c);m[k]=(m[k]||0)+((c.u&&c.u.t)||0);});
   const arr=Object.keys(m).map(k=>[k,m[k]]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const max=arr.length?arr[0][1]||1:1;
   return arr.map(a=>'<div class="zcs-bar"><span>'+E(a[0])+'</span><div class="bt"><i style="width:'+Math.max(3,a[1]/max*100)+'%"></i></div><b>'+K(a[1])+'</b></div>').join('');
@@ -49798,11 +49841,11 @@ function apiList(){
   h+=L.map(c=>{
     const op=!!V.ex[c.id],u=c.u||{};
     const st=!c.status?'进行中':c.status===-2?'已中止':c.status<0||c.status>=400?'失败':'';
-    const cs=cost(u);
-    return '<div class="zcs-it zcs-g'+(op?' open':'')+'" data-id="'+c.id+'"><div class="h"><i class="'+(st==='失败'?'error':st?'warn':'res')+'" style="'+(!st?'background:#151515':'')+'"></i><span class="tag">'+E(c.app||'其他')+'</span><span>'+when(c.t)+'</span>'+(c.ms?'<span>· '+sec(c.ms)+'</span>':'')+'<span class="n">'+(st||(u.est?'≈':'')+K(u.t))+'</span></div>'+
+    const cs=okSt(c)?cost(u,c.img):null;
+    return '<div class="zcs-it zcs-g'+(op?' open':'')+'" data-id="'+c.id+'"><div class="h"><i class="'+(st==='失败'?'error':st?'warn':'res')+'" style="'+(!st?'background:#151515':'')+'"></i><span class="tag">'+E(featOf(c))+'</span>'+(c.role?'<span>'+E(c.role)+'</span>':'')+(c.auto?'<span>· 自动</span>':'')+'<span>'+when(c.t)+'</span>'+(c.ms?'<span>· '+sec(c.ms)+'</span>':'')+'<span class="n">'+(st||(u.est?'≈':'')+K(u.t))+'</span></div>'+
       '<div class="m">'+E(c.err?('⚠ '+c.err):(c.reply||c.ask||''))+'</div>'+
-      (u.t?'<div class="zcs-tokrow"><span>输入 <b>'+N(u.p)+'</b></span>'+(u.h?'<span>缓存 <b>'+N(u.h)+'</b></span>':'')+'<span>输出 <b>'+N(u.c)+'</b></span>'+((u.r||u.rEst)?'<span>思考 <b>'+(u.rEst?'≈':'')+N(u.r||u.rEst)+'</b></span>':'')+(cs!=null?'<span>'+money(cs)+'</span>':'')+'</div>':'')+
-      (op?('<pre>模型：'+E(c.model||'-')+'\n接口：'+E(c.url)+'\n状态：'+E(c.status)+(c.fin?'　结束原因：'+E(c.fin):'')+'\n消息数：'+c.nmsg+'　系统提示：'+N(c.sysLen)+' 字</pre>'+
+      (u.t?'<div class="zcs-tokrow"><span>输入 <b>'+N(u.p)+'</b></span>'+(u.h?'<span>缓存 <b>'+N(u.h)+'</b></span>':'')+'<span>输出 <b>'+N(u.c)+'</b></span>'+((u.r||u.rEst)?'<span>思考 <b>'+(u.rEst?'≈':'')+N(u.r||u.rEst)+'</b></span>':'')+(cs!=null?'<span>'+money(cs)+'</span>':'')+'</div>':(c.img&&cs!=null?'<div class="zcs-tokrow"><span>生图 1 张</span><span>'+money(cs)+'</span></div>':''))+
+      (op?('<pre>功能：'+E(featOf(c))+(c.role?'（'+E(c.role)+'）':'')+'　'+(c.auto?'自动触发':'你操作触发')+'\n模型：'+E(c.model||'-')+'\n接口：'+E(c.url)+'\n状态：'+E(c.status)+(c.fin?'　结束原因：'+E(c.fin):'')+'\n消息数：'+c.nmsg+'　系统提示：'+N(c.sysLen)+' 字</pre>'+
         (c.ask?'<pre>用户最后一句：\n'+E(c.ask)+'</pre>':'')+
         (c.rLen?'<pre data-rz="'+c.id+'">思维链加载中…</pre>':'')+
         (c.reply?'<pre>回复：\n'+E(c.reply)+'</pre>':'')+'<div class="acts"><button type="button" data-cp="'+c.id+'">复制</button></div>'):'')+'</div>';
@@ -49821,11 +49864,46 @@ function capHtml(){
     '<label><span>每天最多调用（次）<small>留空 = 不限</small></span><input class="zcs-in" inputmode="numeric" data-num="capCalls" value="'+E(Z.cfg.capCalls===undefined?150:cfg('capCalls',''))+'" placeholder="不限"></label>'+
     '<label><span>每天最多生图（张）<small>生图通常最贵</small></span><input class="zcs-in" inputmode="numeric" data-num="capImg" value="'+E(Z.cfg.capImg===undefined?10:cfg('capImg',''))+'" placeholder="不限"></label>'+
     '<label><span>每天最多 token<small>留空 = 不限</small></span><input class="zcs-in" inputmode="numeric" data-num="capTok" value="'+E(cfg('capTok',''))+'" placeholder="不限"></label>'+
-    '<label><span>每天最多花（'+E(cur)+'）<small>要先填下面的单价才能算</small></span><input class="zcs-in" inputmode="decimal" data-num="capMoney" value="'+E(cfg('capMoney',''))+'" placeholder="不限"></label>'+
+    '<label><span>每天最多花（'+E(cur)+'）<small>'+(Z.priced()?'按下面「费用估算」的单价算':'要先填下面的单价才能算')+'</small></span><input class="zcs-in" inputmode="decimal" data-num="capMoney" value="'+E(cfg('capMoney',''))+'" placeholder="不限"></label>'+
     '<div style="padding:4px 2px 8px"><div style="font-size:12px;opacity:.55;margin:4px 0">今天已用</div>'+
     row('调用',c.n,L.n,' 次')+row('生图',c.img,L.img,' 张')+row('token',c.tok,L.tok,'')+
-    ((cfg('pIn','')!==''||cfg('pOut','')!=='')?row('估算花费',(c.mon>0&&c.mon<0.001?'&lt;'+cur+'0.001（约'+cur+c.mon.toFixed(5)+'）':cur+c.mon.toFixed(3)),L.mon?cur+L.mon:0,''):'')+
+    (Z.priced()?row('估算花费',(c.mon>0&&c.mon<0.001?'&lt;'+cur+'0.001（约'+cur+c.mon.toFixed(5)+'）':cur+c.mon.toFixed(3)),L.mon?cur+L.mon:0,''):'')+
     (c.blk?'<div style="font-size:12px;opacity:.6;margin-top:6px">今天已拦下 '+c.blk+' 次调用</div>':'')+'</div></div>';
+}
+function featHtml(){
+  const today=Z.calls.filter(c=>isToday(c.t));
+  let h='<div class="zcs-sec">今日调用明细（按功能）</div>';
+  if(!today.length)return h+'<div class="zcs-set zcs-g"><div style="padding:14px 2px;font-size:12.5px;color:#888">今天还没有调用 AI</div></div>';
+  const G={};let tot=0,au=0,fl=0,tc=0,has=false;
+  today.forEach(c=>{const k=featOf(c);const g=G[k]||(G[k]={k,n:0,auto:0,fail:0,tok:0,cost:0,list:[]});
+    g.n++;tot++;if(c.auto){g.auto++;au++;}
+    const st=c.status;if(st&&(st<0||st>=400)){g.fail++;fl++;}
+    g.tok+=(c.u&&c.u.t)||0;
+    if(okSt(c)){const v=cost(c.u,c.img);if(v!=null){g.cost+=v;tc+=v;has=true;}}
+    g.list.push(c);});
+  const arr=Object.values(G).sort((a,b)=>b.n-a.n||b.tok-a.tok);
+  const max=arr[0].n||1;
+  h+='<div class="zcs-set zcs-g" style="padding:6px 14px 8px">'+
+    '<div style="font-size:12px;color:#666;padding:8px 2px 6px">共 <b style="color:#111">'+tot+'</b> 次 · 自动 <b style="color:#111">'+au+'</b> 次 · 你操作 <b style="color:#111">'+(tot-au)+'</b> 次'+(fl?' · 失败 <b style="color:#e5484d">'+fl+'</b> 次':'')+(has?' · 约 <b style="color:#111">'+money(tc)+'</b>':'')+'</div>'+
+    '<div style="font-size:11px;color:#999;padding:0 2px 6px">「自动」= 你没在点屏幕时后台发起的，比如主动消息、角色发朋友圈、自动评论。点一行看每一次的明细</div>';
+  arr.forEach(g=>{
+    const op=!!V.fx[g.k];
+    h+='<div data-feat="'+E(g.k)+'" style="padding:9px 2px;border-top:1px solid rgba(0,0,0,.06);cursor:pointer">'+
+      '<div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(g.k)+'</span><b>'+g.n+' 次</b>'+(has?'<span style="width:64px;text-align:right;font-size:12px;color:#555">'+money(g.cost)+'</span>':'')+'</div>'+
+      '<i style="display:block;height:4px;border-radius:4px;background:rgba(0,0,0,.07);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(3,g.n/max*100).toFixed(0)+'%;background:#151515"></i></i>'+
+      '<div style="font-size:11px;color:#888;margin-top:5px">'+(g.auto?'自动 '+g.auto+' 次 · ':'')+'你操作 '+(g.n-g.auto)+' 次'+(g.tok?' · '+K(g.tok)+' tokens':'')+(g.fail?' · <span style="color:#e5484d">失败 '+g.fail+'</span>':'')+'</div>';
+    if(op){
+      h+='<div style="margin-top:8px;border-radius:12px;background:rgba(0,0,0,.04);padding:4px 10px">'+g.list.slice().reverse().slice(0,30).map(c=>{
+        const st=!c.status?'进行中':c.status===-2?'已中止':(c.status<0||c.status>=400)?'失败':'';
+        const v=okSt(c)?cost(c.u,c.img):null;
+        return '<div style="display:flex;gap:8px;align-items:center;font-size:11.5px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05)"><span style="width:58px;color:#555">'+hm(c.t)+'</span>'+
+          '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(c.auto?'自动':'你操作')+(c.role?' · '+E(c.role):'')+(c.model?' · '+E(String(c.model).slice(0,22)):'')+'</span>'+
+          '<span style="color:'+(st==='失败'?'#e5484d':'#555')+'">'+(st||(c.img?'1 张':((c.u&&c.u.est?'≈':'')+K((c.u&&c.u.t)||0))))+'</span>'+(v!=null?'<span style="width:56px;text-align:right;color:#111">'+money(v)+'</span>':'')+'</div>';
+      }).join('')+(g.list.length>30?'<div style="font-size:11px;color:#999;padding:6px 0">只显示最近 30 次</div>':'')+'</div>';
+    }
+    h+='</div>';
+  });
+  return h+'</div>';
 }
 function setHtml(){
   return '<div class="zcs-sec">聊天里</div><div class="zcs-set zcs-g">'+
@@ -49833,14 +49911,16 @@ function setHtml(){
     sw('think',true,'显示思维链','模型返回了思考过程时，回复上方出现「已深度思考」')+
     sw('thinkOpen',false,'思维链默认展开')+
     sw('tok',true,'显示 token 明细','每条回复上方显示用量，点开看输入/输出/思考')+'</div>'+
-    capHtml()+
+    capHtml()+featHtml()+
     '<div class="zcs-sec">报错</div><div class="zcs-set zcs-g">'+
     sw('pop',true,'出错时弹出提示','顶部弹一条，点一下直接打开控制台')+
     sw('thrown',true,'收集各 App 的提示类错误','比如「抖音没返回视频内容」，重启后生效')+
     sw('res',true,'收集图片/视频加载失败')+'</div>'+
-    '<div class="zcs-sec">费用估算（每百万 tokens）</div><div class="zcs-set zcs-g">'+
-    '<label><span>输入单价</span><input class="zcs-in" inputmode="decimal" data-num="pIn" value="'+E(cfg('pIn',''))+'" placeholder="如 2"></label>'+
-    '<label><span>输出单价</span><input class="zcs-in" inputmode="decimal" data-num="pOut" value="'+E(cfg('pOut',''))+'" placeholder="如 8"></label>'+
+    '<div class="zcs-sec">费用估算</div><div class="zcs-set zcs-g">'+
+    '<label><span>每次调用（元/次）<small>中转按次收费填这里，比如日志写「每次调用 ¥0.01/请求」就填 0.01</small></span><input class="zcs-in" inputmode="decimal" data-num="pCall" value="'+E(cfg('pCall',''))+'" placeholder="如 0.01"></label>'+
+    '<label><span>每张生图（元/张）<small>生图接口按张收费时填，不填不算</small></span><input class="zcs-in" inputmode="decimal" data-num="pImg" value="'+E(cfg('pImg',''))+'" placeholder="不算"></label>'+
+    '<label><span>输入单价<small>每百万 token，按 token 收费才填；按次收费留空</small></span><input class="zcs-in" inputmode="decimal" data-num="pIn" value="'+E(cfg('pIn',''))+'" placeholder="留空"></label>'+
+    '<label><span>输出单价<small>每百万 token，按 token 收费才填；按次收费留空</small></span><input class="zcs-in" inputmode="decimal" data-num="pOut" value="'+E(cfg('pOut',''))+'" placeholder="留空"></label>'+
     '<label><span>货币符号</span><input class="zcs-in" data-str="cur" value="'+E(cfg('cur','¥'))+'"></label></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="zcs-btn dk" data-act="copy">复制全部报错</button><button type="button" class="zcs-btn" data-act="export">导出日志</button><button type="button" class="zcs-btn" data-act="clrErr">清空报错</button><button type="button" class="zcs-btn" data-act="clrApi">清空调用记录</button></div>'+
     '<div class="zcs-empty" style="padding:18px 6px">思维链要模型本身会返回才有（如 DeepSeek-R1、带思考的 Claude / Gemini 中转）。<br>接口没返回用量时，token 按字数估算，前面带 ≈</div>';
@@ -49865,7 +49945,7 @@ function textAll(){
   const L=Z.logs.slice(-80);
   return '【哩哩机 控制台】'+(document.title||'')+'\n'+navigator.userAgent+'\n导出时间：'+new Date().toLocaleString()+'\n\n'+
     (L.length?L.map(l=>'['+when(l.t)+'] ['+(SRC_LV[l.level]||l.level)+'/'+l.src+']'+(l.app?' @'+l.app:'')+(l.n>1?' ×'+l.n:'')+'\n'+l.msg+(l.where?'\n位置：'+l.where:'')+(l.url?'\n'+l.url:'')+(l.body?'\n'+l.body:'')+(l.stack?'\n'+l.stack:'')).join('\n\n'):'（没有报错）')+
-    '\n\n—— 最近调用 ——\n'+Z.calls.slice(-15).map(c=>'['+when(c.t)+'] '+(c.app||'')+' '+c.model+' 状态'+c.status+' '+sec(c.ms)+(c.u?' 输入'+c.u.p+' 输出'+c.u.c+(c.u.est?'(估)':''):'')+(c.err?' 错误：'+c.err:'')).join('\n');
+    '\n\n—— 最近调用 ——\n'+Z.calls.slice(-15).map(c=>'['+when(c.t)+'] '+featOf(c)+(c.role?'('+c.role+')':'')+(c.auto?' [自动]':'')+' '+c.model+' 状态'+c.status+' '+sec(c.ms)+(c.u?' 输入'+c.u.p+' 输出'+c.u.c+(c.u.est?'(估)':''):'')+(c.err?' 错误：'+c.err:'')).join('\n');
 }
 function copy(t){
   try{if(window.LLJ&&LLJ.copy){LLJ.copy(t);toast('已复制');return;}}catch(e){}
@@ -49887,7 +49967,9 @@ function bind(r){
     const l=Z.logs.find(x=>x.id===id);if(l){copy('['+when(l.t)+'] '+l.src+'：'+l.msg+(l.where?'\n'+l.where:'')+(l.url?'\n'+l.url:'')+(l.body?'\n'+l.body:'')+(l.stack?'\n'+l.stack:''));return;}
     const c=Z.calls.find(x=>x.id===id);if(c)Z.rget(c.id).then(t=>copy(JSON.stringify(Object.assign({},c,{reasoning:t||undefined}),null,2)));});
   r.querySelectorAll('[data-cfg]').forEach(i=>i.onchange=()=>{setCfg(i.dataset.cfg,i.checked);decorateSoon();});
-  r.querySelectorAll('[data-num]').forEach(i=>i.onchange=()=>{const v=parseFloat(i.value);setCfg(i.dataset.num,isNaN(v)?'':v);});
+  r.querySelectorAll('[data-num]').forEach(i=>i.onchange=()=>{const v=parseFloat(i.value);setCfg(i.dataset.num,isNaN(v)?'':v);
+    if(['pCall','pImg','pIn','pOut'].includes(i.dataset.num)){try{Z.recalcMon();}catch(e){}draw();toast('已按新单价重算今天的花费');}});
+  r.querySelectorAll('[data-feat]').forEach(d=>d.onclick=e=>{if(e.target.closest('input,button'))return;const k=d.dataset.feat;V.fx[k]=!V.fx[k];draw();});
   r.querySelectorAll('[data-str]').forEach(i=>i.onchange=()=>setCfg(i.dataset.str,i.value.trim().slice(0,3)||'¥'));
 }
 function openConsole(tab){
