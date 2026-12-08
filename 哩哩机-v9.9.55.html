@@ -18473,7 +18473,7 @@ window.openPayAuthSheet=function(opts){
 
 
 <script>
-window.generateZhiliImage=async function(customPrompt,gopt){
+window.generateZhiliImage=async function(customPrompt,gopt){if(window.__zimgGen)return window.__zimgGen.apply(this,arguments);
   const cur=(typeof setState!=='undefined'&&setState.imgApi)?setState.imgApi:null;
   if(!cur||!cur.key||!cur.base)throw new Error('请先在「设置 → 生图 API」配置 Key 与接口');
   gopt=gopt||window.__zlGenOpt||{};window.__zlGenOpt=null;
@@ -31820,7 +31820,7 @@ function addTypingRow(){
 }
 function removeTypingRow(){var x=document.getElementById('rcTypingRow');if(x)x.remove();}
 function setTyping(chat,on){
-  RC.typing=on?chat.id:null;chat._isTyping=!!on;
+  RC.typing=on?chat.id:(RC.typing===chat.id?null:RC.typing);chat._isTyping=!!on;
   try{refreshWxRoomStatusDOM(chat);}catch(e){}
   if(on&&activeId()===chat.id)addTypingRow();else removeTypingRow();
 }
@@ -43859,7 +43859,7 @@ async function extractLook(c,force){
   if(!hasAI)return k.look||'';
   busyLook[c.id]=(async()=>{
     try{
-      const txt=await ZX.ai('你是生图提示词助手。从角色设定中只提取外貌，翻译成英文生图标签。只输出 JSON：{"gender":"male或female","look":"英文逗号分隔标签：年龄段、发型发色、眼睛、脸型五官气质、身材身高、常穿的衣服风格、配饰"}。设定里没写的外貌不要编，look 不超过 45 个英文单词。',String(c.name||'')+'：'+per.slice(0,1600),260,0.3);
+      const txt=await ZX.ai('你是生图提示词助手。从角色设定中只提取外貌，翻译成英文生图标签。只输出 JSON：{"gender":"male或female","look":"英文逗号分隔标签：年龄段、发型发色、眼睛、脸型五官气质、身材身高、配饰（不要写衣服、鞋子）"}。设定里没写的外貌不要编，look 不超过 45 个英文单词。',String(c.name||'')+'：'+per.slice(0,1600),260,0.3);
       const j=ZX.parseJSON(txt)||{};
       if(j.gender)k.aiG=/^f/i.test(j.gender)?'f':'m';
       if(j.look&&!k.lookManual){k.look=String(j.look).replace(/[\r\n]+/g,' ').slice(0,400);k.lookFrom=sig;}
@@ -47863,21 +47863,21 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
   const inpEl=()=>document.querySelector('#wxRoom #wxMsgInput');
   let enterT=0,tapT=0;
   /* 自己记一份进行中的请求，暂停时只掐掉它们 */
-  const live=new Set();
+  const live=new Set();const liveFor=c=>{for(const a of live)if(c&&a.__cid===c.id)return true;return false;};
   const _f=window.fetch;
-  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
+  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;ac.__cid=window.__zrChat;live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
   /* 让旧逻辑把这一下当成「让 TA 回复」 */
   let tok=null;
   const markAsk=()=>{if(!tok){tok=document.createElement('span');tok.className='zm-reply';tok.style.display='none';document.body.appendChild(tok);}tok.click();};
   function stop(chat){
-    live.forEach(ac=>{try{ac.abort();}catch(e){}});live.clear();
+    [...live].forEach(ac=>{if(ac.__cid===chat.id){try{ac.abort();}catch(e){}live.delete(ac);}});
     const base=chat.msgs.length,t0=Date.now();chat._zt40Stop=t0;
     clearInterval(chat._zt40T);
     chat._zt40T=setInterval(()=>{
       const c=(wxData.chats||[]).find(x=>x.id===chat.id)||chat;
       let cut=false;for(let i=c.msgs.length-1;i>=base;i--){const m=c.msgs[i];if(m&&m.in&&!m.sys){c.msgs.splice(i,1);cut=true;}}
       if(cut){try{saveWx();}catch(e){}try{if(wxActiveChatId===c.id)renderWxRoom(c.id);}catch(e){}}
-      if(c._isTyping||live.size)c._zt41Q=Date.now();
+      if(c._isTyping||liveFor(c))c._zt41Q=Date.now();
       if((Date.now()-(c._zt41Q||t0)>4000&&Date.now()-t0>2500)||Date.now()-t0>90000){clearInterval(c._zt40T);c._zt40Stop=0;sync();}
     },250);
     chat._isTyping=false;
@@ -47886,7 +47886,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     try{toast('已暂停这次回复');}catch(e){}
     sync();
   }
-  const busy=c=>!!(c&&!c._zt40Stop&&(c._isTyping||live.size||(c._zt41Grace&&Date.now()<c._zt41Grace)));
+  const busy=c=>!!(c&&!c._zt40Stop&&(c._isTyping||liveFor(c)||(c._zt41Grace&&Date.now()<c._zt41Grace)));
   /* 回复中：按钮变成「暂停」 */
   function syncTitle(on){
     const room=document.getElementById('wxRoom');if(!room)return;
@@ -51575,7 +51575,7 @@ function open(held){
     const t=ta.value.trim();const d=dur();close();
     c.time=now();
     c.msgs.push(t?{in:false,type:'voice',dur:d,text:t,showTxt:true}:{in:false,type:'voice',dur:d,text:'[语音消息 '+d+'"]',showTxt:false});
-    try{saveWx();renderWxRoom(c.id);}catch(e){}
+    c._zmcAsk=c.msgs.length;try{saveWx();renderWxRoom(c.id);}catch(e){}
     setTimeout(()=>{try{triggerCharacterReply(c,t?'[发来一条'+d+'秒语音，内容是：“'+t+'”]':'[发来一条'+d+'秒语音]');}catch(e){}},600);
   };
 }
@@ -51585,6 +51585,454 @@ document.addEventListener('pointerdown',e=>{const b=hit(e);if(!b)return;e.stopPr
 const end=e=>{if(!t0)return;if(e)e.stopPropagation();const held=Math.round((Date.now()-t0)/1000);t0=0;if(el){el.classList.remove('rec');el.textContent=txt;}el=null;if(e&&e.type==='pointercancel')return;open(held);};
 document.addEventListener('pointerup',end,true);
 document.addEventListener('pointercancel',end,true);
+})();
+</script>
+
+<script>
+/* 生图增强：真·锁脸（参考图发给模型，强度可调）+ 穿着跟随场景（不固定，越详细越好）+ NAI 中文自动转英文标签 + 最近请求查看 */
+(function(){
+if(window.__zimg)return;window.__zimg=1;
+const SK='zimg_v1';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let S=LS.get(SK,null);if(!S||typeof S!=='object')S={};
+S.chars=S.chars||{};if(S.outfit==null)S.outfit=true;if(S.outfitAi==null)S.outfitAi=true;if(S.trans==null)S.trans=true;S.log=S.log||[];S.recent=S.recent||{};S.tr=S.tr||{};
+const save=()=>{const k=Object.keys(S.tr);if(k.length>150)k.slice(0,k.length-150).forEach(x=>delete S.tr[x]);LS.set(SK,S);};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=t=>{try{(window.ZX&&ZX.toast)?ZX.toast(t):showSetToast(t);}catch(e){}};
+const hash=s=>{let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
+const strOf=id=>{const c=S.chars[String(id)];return c&&c.str!=null?+c.str:0.65;};
+
+/* ---------- 衣服识别：设定/长相里的衣服不再每张图都带 ---------- */
+const CLOTH=/\b(wear(s|ing)?|outfit|cloth(es|ing)|attire|shirt|t-?shirt|blouse|hoodie|sweater|sweatshirt|cardigan|jacket|coat|trench|blazer|suit|tuxedo|vest|waistcoat|tank ?top|crop ?top|camisole|dress|gown|skirt|jeans|denim|pants|trousers|shorts|leggings|uniform|kimono|yukata|hanfu|cheongsam|qipao|robe|apron|armor|armour|cape|cloak|bikini|swimsuit|pajamas|pyjamas|lingerie|underwear|boots?|shoes?|sneakers|loafers|heels|sandals|slippers|socks|stockings|thighhighs|thigh-highs|pantyhose|tights|gloves?|hat|cap|beanie|beret|scarf|necktie|tie|bowtie|bow tie|turtleneck|long sleeves?|short sleeves?|sleeveless|overalls|jumpsuit|sportswear|tracksuit|serafuku|gakuran|school uniform|maid|cheerleader|nurse outfit)\b|穿|衣|裙|裤|衫|外套|卫衣|西装|西服|制服|校服|鞋|靴|袜|帽|领带|领结|毛衣|针织|夹克|大衣|风衣|羽绒|汉服|旗袍|和服|睡衣|围巾|手套|背心|吊带|连衣|运动服|正装|打扮|服饰|穿搭|装束/i;
+const splitTags=s=>String(s||'').split(/\s*[,，、;；\n]\s*/).map(x=>x.trim()).filter(Boolean);
+const stripCloth=s=>splitTags(s).filter(t=>!CLOTH.test(t)).join(', ');
+const hasCloth=s=>splitTags(s).some(t=>CLOTH.test(t));
+const CJK=/[\u3400-\u9fff]/;
+const SCENE_ONLY=/^(?!.*(自拍|我|他|她|人|脸|照片里|穿|手|镜|侧颜|背影|表情|眼|头发|身|站|坐|躺|抱|笑|哭|半身|全身|合照|selfie|portrait|face|man|woman|boy|girl|person|1boy|1girl)).*(风景|天空|云|海|山|街|夜景|食物|饭|菜|蛋糕|咖啡|奶茶|猫|狗|花|窗外|书|桌|房间|礼物|商品|产品|截图|scenery|landscape|food|cat|dog|flower)/i;
+const ruleLook=id=>{try{const R=LS.get('zl_genrule_v1',{});const c=R.chars&&R.chars[String(id)];return c&&c.look||'';}catch(e){return '';}};
+
+/* ---------- 模型能力 ---------- */
+function caps(cur){
+  cur=cur||(window.setState&&setState.imgApi)||{};const m=String(cur.model||'');
+  if(cur.provider==='nai'){
+    if(/4-5|4\.5/.test(m))return {ref:'nai-char',txt:'NAI 4.5 角色参考：参考图真的发给模型，最像'};
+    if(/diffusion-4/.test(m))return {ref:'nai-vibe',txt:'NAI V4 只能用「氛围参考」（每张新参考图会扣 2 点 Anlas），像度一般；想真锁脸请换 nai-diffusion-4-5-full'};
+    if(/diffusion-3|furry-3/.test(m))return {ref:'nai-v3',txt:'NAI V3 氛围参考：参考图会发给模型，像度一般'};
+    return {ref:'',txt:'这个 NAI 模型不支持参考图，只能文字锁脸'};
+  }
+  if(/dall-e/i.test(m))return {ref:'',txt:m+' 不支持参考图，只能文字锁脸；想真锁脸请换 gpt-image-1'};
+  return {ref:'gpt-edit',txt:'参考图会通过 /images/edits 发给 '+(m||'模型')+'（中转站不支持时自动退回纯文字，并在「最近生图请求」里写明）'};
+}
+
+/* ---------- 图片工具 ---------- */
+async function loadImg(src){
+  return await new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(new Error('参考图读不出来'));im.src=src;});
+}
+async function srcToUsable(src){
+  if(!src)return null;
+  if(/^data:|^blob:/.test(src))return src;
+  try{const r=await fetch(src);const b=await r.blob();return await new Promise(r2=>{const f=new FileReader();f.onload=()=>r2(f.result);f.readAsDataURL(b);});}catch(e){return src;}
+}
+async function toPng(src,maxSide,pad){
+  const im=await loadImg(await srcToUsable(src));
+  let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h)throw new Error('参考图尺寸不对');
+  const cv=document.createElement('canvas');
+  if(pad){
+    const r=w/h;const [W,H]=r>1.2?[1536,1024]:r<0.83?[1024,1536]:[1472,1472];
+    cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
+    const s=Math.min(W/w,H/h);g.drawImage(im,(W-w*s)/2,(H-h*s)/2,w*s,h*s);
+  }else{
+    const s=Math.min(1,maxSide/Math.max(w,h));cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  }
+  const d=cv.toDataURL('image/png');return {dataUrl:d,b64:d.split(',')[1]};
+}
+const b64ToBlob=(b64,type)=>{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type});};
+async function readNai(res){
+  const ct=res.headers.get('content-type')||'';
+  if(ct.includes('json')){const j=await res.json();const b64=j.data?.[0]?.b64_json||j.image||j.images?.[0];return j.data?.[0]?.url||(b64?(b64.startsWith('data:')?b64:'data:image/png;base64,'+b64):'');}
+  const buf=await res.arrayBuffer();const u8=new Uint8Array(buf);
+  const fr=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});
+  if(u8[0]===0x89&&u8[1]===0x50)return await fr(new Blob([u8],{type:'image/png'}));
+  if(u8[0]===0x50&&u8[1]===0x4b&&typeof DecompressionStream!=='undefined'){
+    const v=new DataView(buf);const comp=v.getUint16(8,true),sz=v.getUint32(18,true),fn=v.getUint16(26,true),ex=v.getUint16(28,true);
+    const sl=u8.subarray(30+fn+ex,30+fn+ex+sz);
+    if(comp===0)return await fr(new Blob([sl],{type:'image/png'}));
+    const b=await new Response(new Blob([sl]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();return await fr(new Blob([b],{type:'image/png'}));
+  }
+  return '';
+}
+
+/* ---------- 穿搭：按场景/季节/天气/时间，每次不一样 ---------- */
+function envText(){
+  const d=new Date();const mo=d.getMonth()+1;const season=mo<=2||mo===12?'冬天':mo<=5?'春天':mo<=8?'夏天':'秋天';
+  let w='';try{const o=LS.get('zhili_weather_v1',null);if(o&&o.temp!=null)w=(o.city||'')+' '+o.temp+'°C';}catch(e){}
+  return {season,mo,hour:d.getHours(),w};
+}
+const WD={
+  winter:{top:[['cream cable-knit wool sweater','奶白色粗麻花羊毛毛衣'],['charcoal turtleneck sweater','炭灰色高领毛衣'],['oversized grey hoodie','宽松灰色连帽卫衣'],['navy fleece half-zip pullover','藏青色抓绒半拉链套头衫']],outer:[['camel long wool coat','驼色长款羊毛大衣'],['black puffer down jacket','黑色面包羽绒服'],['olive parka with fur hood','军绿色毛领派克大衣'],['beige duffle coat','米色牛角扣大衣']],bottom:[['dark straight-leg jeans','深色直筒牛仔裤'],['black wool trousers','黑色羊毛西裤'],['grey knit wide pants','灰色针织阔腿裤'],['brown corduroy pants','棕色灯芯绒裤']],shoe:[['white leather sneakers','白色皮质板鞋'],['brown suede chelsea boots','棕色麂皮切尔西靴'],['black combat boots','黑色马丁靴']],acc:[['red knitted scarf','红色针织围巾'],['grey beanie','灰色毛线帽'],['leather gloves','皮手套'],['silver watch','银色手表']]},
+  summer:{top:[['white linen shirt with rolled sleeves','袖子挽起的白色亚麻衬衫'],['oversized graphic t-shirt','宽松印花T恤'],['light blue short-sleeve shirt','浅蓝色短袖衬衫'],['black sleeveless tank top','黑色无袖背心'],['pastel polo shirt','浅色polo衫']],outer:[],bottom:[['beige chino shorts','卡其色休闲短裤'],['light-wash denim shorts','浅色牛仔短裤'],['loose white linen pants','宽松白色亚麻裤'],['black track shorts','黑色运动短裤']],shoe:[['canvas sneakers','帆布鞋'],['slide sandals','拖鞋凉鞋'],['white running shoes','白色跑鞋']],acc:[['bucket hat','渔夫帽'],['sunglasses','墨镜'],['thin silver necklace','细银项链'],['canvas tote bag','帆布托特包']]},
+  mid:{top:[['white crew-neck t-shirt','白色圆领T恤'],['striped long-sleeve shirt','条纹长袖衫'],['light grey sweatshirt','浅灰色卫衣'],['blue oxford button-down shirt','蓝色牛津纺衬衫'],['knit cardigan over a tee','T恤外搭针织开衫']],outer:[['denim jacket','牛仔外套'],['khaki trench coat','卡其色风衣'],['black bomber jacket','黑色飞行员夹克'],['light windbreaker','轻薄冲锋衣']],bottom:[['relaxed jeans','宽松牛仔裤'],['beige wide-leg trousers','米色阔腿裤'],['black slim pants','黑色修身裤'],['grey joggers','灰色束脚运动裤']],shoe:[['white sneakers','小白鞋'],['brown loafers','棕色乐福鞋'],['high-top canvas shoes','高帮帆布鞋']],acc:[['cap','棒球帽'],['crossbody bag','斜挎包'],['wired earphones','有线耳机'],['silver ring','银戒指']]}
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function localOutfit(scene,zh){
+  const {season,hour}=envText();const k=season==='冬天'?'winter':season==='夏天'?'summer':'mid';const W=WD[k];
+  const s=String(scene||'');
+  if(/睡|床|被窝|夜里|半夜|洗澡|浴|sleep|bed/i.test(s)||hour>=23||hour<6)return zh?'柔软的棉质家居睡衣套装，宽松长袖上衣和长裤，赤脚或毛绒拖鞋，头发有点乱':'soft cotton pajama set, loose long-sleeve top and pants, fluffy slippers, messy hair';
+  if(/健身|跑步|运动|球|gym|run/i.test(s))return zh?'黑色速干运动T恤，灰色运动短裤，白色跑鞋，手腕上戴着运动手环，额头微微出汗':'black dri-fit athletic t-shirt, grey running shorts, white running shoes, fitness band, slight sweat';
+  const parts=[pick(W.top),W.outer.length&&Math.random()<.7?pick(W.outer):null,pick(W.bottom),pick(W.shoe),pick(W.acc)].filter(Boolean);
+  return parts.map(p=>zh?p[1]:p[0]).join(zh?'，':', ');
+}
+async function aiPrep(o){
+  /* o:{scene,full,nai,needOutfit,char} → {tags?,outfit?} */
+  let ok=false;try{ok=ZX.hasAI();}catch(e){}
+  if(!ok)return null;
+  const {season,mo,hour,w}=envText();
+  const recent=(S.recent[o.char&&o.char.id]||[]).slice(-5);
+  let per='';try{per=String(ZX.persona(o.char)||'').slice(0,500);}catch(e){per=String(o.char&&(o.char.persona||'')||'').slice(0,500);}
+  let sys='你是生图提示词助手，只输出 JSON。';
+  let task='';
+  if(o.nai)task+='1. 把下面的画面内容改写成 NovelAI 用的英文 danbooru 标签（tags），逗号分隔，保留所有人物数量/性别/外貌/动作/表情/镜头/场景/光线信息，不要漏，不要加中文。\n';
+  if(o.needOutfit)task+=(o.nai?'2. ':'1. ')+'给画面里的'+(o.char&&o.char.name||'人物')+'搭一套这次的穿着（outfit），要贴合场景、'+season+'（'+mo+'月）、现在 '+hour+' 点'+(w?'、天气 '+w:'')+'和 TA 的性格气质；越详细越好：上衣/外套/下装/鞋袜/配饰各写清楚颜色、材质、版型、细节（褶皱、袖口挽起、扣子开几颗等）。'+(recent.length?'不要和最近穿过的重复：'+recent.join(' | ')+'。':'')+(o.nai?'outfit 用英文标签。':'outfit 用中文一句话。')+'\n';
+  const user=task+'\n角色设定（只用来判断风格，别照抄衣服）：'+per+'\n\n画面内容：'+o.full+'\n\n输出：{'+(o.nai?'"tags":"..."':'')+(o.nai&&o.needOutfit?',':'')+(o.needOutfit?'"outfit":"..."':'')+'}';
+  try{const t=await ZX.ai(sys,user,600,0.8);const j=ZX.parseJSON(t)||{};return {tags:j.tags?String(j.tags).replace(/[\r\n]+/g,' '):'',outfit:j.outfit?String(j.outfit).replace(/[\r\n]+/g,' '):''};}catch(e){return null;}
+}
+
+/* ---------- 记录 ---------- */
+function logIt(x){S.log.unshift(Object.assign({t:Date.now()},x));S.log=S.log.slice(0,8);save();}
+
+/* ---------- 每次生图带上角色上下文 ---------- */
+const CTX=[];
+function hookGen(){
+  const G=window.ZX&&ZX.img;if(!G||typeof G.gen!=='function'||G.gen._zimg)return;
+  const og=G.gen;
+  const w=async function(k,prompt,char,opt){
+    let c2=char;
+    if(char&&S.outfit&&char.imgPrompt){c2=Object.assign({},char,{imgPrompt:stripCloth(char.imgPrompt)});}
+    CTX.push({k,char,scene:String(prompt||''),t:Date.now()});if(CTX.length>6)CTX.shift();
+    return og.call(this,k,prompt,c2,opt);
+  };
+  Object.keys(og).forEach(x=>{try{w[x]=og[x];}catch(e){}});w._zimg=1;if(og._zlRule)w._zlRule=1;G.gen=w;
+}
+hookGen();setInterval(hookGen,2000);
+function ctxFor(p){
+  for(let i=CTX.length-1;i>=0;i--){const c=CTX[i];if(Date.now()-c.t<120000&&c.scene&&p.indexOf(c.scene.slice(0,40))>=0){CTX.splice(i,1);return c;}}
+  return null;
+}
+
+/* ---------- 新的生图函数（替换原来的） ---------- */
+const warned={};
+window.__zimgGen=async function(customPrompt,gopt){
+  const cur=(typeof setState!=='undefined'&&setState.imgApi)?setState.imgApi:null;
+  if(!cur||!cur.key||!cur.base)throw new Error('请先在「设置 → 生图 API」配置 Key 与接口');
+  gopt=gopt||window.__zlGenOpt||{};window.__zlGenOpt=null;
+  const zlJoin=arr=>{const seen=new Set();const out=[];arr.forEach(s=>splitTags(s).forEach(t=>{const k=t.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(t);}}));return out.join(', ');};
+  const zlNeg=zlJoin([cur.negPrompt,gopt.neg]);
+  let p=String(customPrompt||'').trim();
+  const cx=ctxFor(p);const ch=cx&&cx.char;
+  const L={provider:cur.provider||'openai',model:cur.model,app:cx?cx.k:'',char:ch?ch.name:''};
+  /* 角色设定里的长相去掉衣服 */
+  if(ch&&S.outfit){const lk=ruleLook(ch.id);if(lk&&p.indexOf(lk)>=0)p=p.replace(lk,stripCloth(lk));}
+  const person=ch&&!SCENE_ONLY.test(cx.scene);
+  const needOutfit=!!(person&&S.outfit&&!hasCloth(cx.scene));
+  const nai=cur.provider==='nai';
+  let outfit='',tags='';
+  const needTrans=nai&&S.trans&&CJK.test(p);
+  if(needTrans||(needOutfit&&S.outfitAi)){
+    const ck=hash(p);
+    if(needTrans&&!needOutfit&&S.tr[ck]){tags=S.tr[ck];}
+    else{const r=await aiPrep({scene:cx?cx.scene:p,full:p,nai,needOutfit:needOutfit&&S.outfitAi,char:ch});
+      if(r){tags=r.tags||'';outfit=r.outfit||'';if(tags&&!needOutfit){S.tr[ck]=tags;save();}}}
+    if(needTrans&&!tags)L.note=(L.note?L.note+'；':'')+'中文没能翻成英文（聊天 API 没配好或失败），NAI 可能看不懂';
+  }
+  if(needOutfit&&!outfit){outfit=localOutfit(cx.scene,!nai);L.outfitFrom='本地衣橱';}else if(outfit)L.outfitFrom='聊天 AI 搭配';
+  if(outfit&&ch){const r=S.recent[ch.id]=(S.recent[ch.id]||[]);r.push(outfit.slice(0,80));S.recent[ch.id]=r.slice(-5);save();}
+  L.outfit=outfit;
+  /* 锁脸参考图 */
+  let face=null,str=0.65;
+  if(person&&ch.faceLock){const src=ch.faceRef||ch.av||'';str=strOf(ch.id);if(src&&!/^data:image\/svg/.test(src))face=src;else L.note=(L.note?L.note+'；':'')+'开了锁脸但没有锁脸图';}
+  const cp=caps(cur);
+  L.ref={want:!!face,type:cp.ref,str};
+  let url='';
+  try{
+  if(nai){
+    const [w,h]=(cur.size||'832x1216').split('x').map(Number);
+    const body0=nai&&tags?tags:p;
+    const main=zlJoin([body0,outfit,needTrans&&tags?'':'',cur.prompt])||'1girl, solo';
+    const fullPrompt=[cur.artistTag,cur.qualityTag,main].filter(Boolean).join(', ');
+    const model=cur.model||'nai-diffusion-4-full';
+    const params={width:w||832,height:h||1216,scale:cur.scale||5.5,sampler:cur.sampler||'k_euler_ancestral',steps:cur.steps||28,n_samples:1,ucPreset:0,qualityToggle:true,sm:!!cur.sm,sm_dyn:false,negative_prompt:zlNeg,seed:Math.floor(Math.random()*4294967295)};
+    if(/diffusion-4/.test(model)){
+      params.params_version=3;params.use_coords=false;params.legacy=false;params.legacy_v3_extend=false;params.characterPrompts=[];
+      params.v4_prompt={caption:{base_caption:fullPrompt,char_captions:[]},use_coords:false,use_order:true};
+      params.v4_negative_prompt={caption:{base_caption:zlNeg,char_captions:[]},legacy_uc:false};
+      if(/4-5|4\.5/.test(model))params.sm=false;
+    }
+    if(face&&cp.ref){
+      try{
+        if(cp.ref==='nai-char'){
+          const im=await toPng(face,0,true);
+          params.director_reference_images=[im.b64];
+          params.director_reference_descriptions=[{caption:{base_caption:'character',char_captions:[]},legacy_uc:false}];
+          params.director_reference_information_extracted=[1];
+          params.director_reference_strength_values=[str];
+          params.director_reference_secondary_strength_values=[Math.round((1-str)*100)/100];
+          L.ref.used='NAI 4.5 角色参考';
+        }else if(cp.ref==='nai-v3'){
+          const im=await toPng(face,1024,false);
+          params.reference_image_multiple=[im.b64];params.reference_information_extracted_multiple=[1];params.reference_strength_multiple=[str];
+          L.ref.used='NAI V3 氛围参考';
+        }else if(cp.ref==='nai-vibe'){
+          const vk='zimg_vibe_'+hash(face.slice(0,2000)+face.length+model);
+          let vb=null;try{vb=await ZX.idb.get(vk);}catch(e){}
+          if(!vb){const im=await toPng(face,1024,false);
+            const r=await fetch(cur.base.replace(/\/+$/,'')+'/ai/encode-vibe',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cur.key},body:JSON.stringify({image:im.b64,information_extracted:1,model})});
+            if(!r.ok)throw new Error('encode-vibe HTTP '+r.status);
+            const buf=new Uint8Array(await r.arrayBuffer());let bin='';for(let i=0;i<buf.length;i++)bin+=String.fromCharCode(buf[i]);vb=btoa(bin);try{await ZX.idb.set(vk,vb);}catch(e){}}
+          params.reference_image_multiple=[vb];params.reference_strength_multiple=[str];params.reference_information_extracted_multiple=[1];
+          L.ref.used='NAI V4 氛围参考';
+        }
+      }catch(e){L.ref.used='';L.note=(L.note?L.note+'；':'')+'参考图没发出去：'+e.message;}
+    }
+    L.endpoint='/ai/generate-image';L.prompt=fullPrompt;L.neg=zlNeg;
+    const res=await fetch(cur.base.replace(/\/+$/,'')+'/ai/generate-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cur.key},body:JSON.stringify({input:fullPrompt,model,action:'generate',parameters:params})});
+    if(!res.ok){let m='';try{m=(await res.text()).slice(0,160);}catch(e){}throw new Error('HTTP '+res.status+(m?' '+m:''));}
+    url=await readNai(res);
+  }else{
+    const model=cur.model||'dall-e-3';
+    const g=String(cur.prompt||'').trim();
+    let promptText=(p||'minimalist product studio photography, clean white background');
+    if(outfit)promptText+='\n\n这次的穿着（必须照这个画，不要用角色设定或参考图里的衣服）：'+outfit;
+    if(face&&cp.ref)promptText+='\n\n【锁脸】参考图里就是这个角色本人。画出来的脸必须和参考图是同一个人：五官、脸型、眼型、眉毛、鼻子、嘴唇、肤色、痣、发型和发色都保持一致（相似度要求约 '+Math.round(str*100)+'%）。参考图只用来认脸——衣服、姿势、动作、背景、光线、构图全部按上面的描述重新画，不要照搬参考图。';
+    else if(ch&&ch.faceLock&&person)promptText+='\n\n【锁脸】人物长相严格按上面的外貌描述，不要换脸。';
+    if(g&&promptText.indexOf(g)<0)promptText+='\n\n画风与画面要求（必须严格遵守）：'+g;
+    if(zlNeg)promptText+='\n\n画面里绝对不要出现：'+zlNeg;
+    const base=cur.base.replace(/\/+$/,'');
+    const gen=async()=>{L.endpoint='/images/generations';const r=await fetch(base+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cur.key},body:JSON.stringify({model,prompt:promptText,n:1,size:cur.size||'1024x1024'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error?.message||('HTTP '+r.status));return d;};
+    let data=null;
+    if(face&&cp.ref==='gpt-edit'){
+      try{
+        const im=await toPng(face,1024,false);
+        const fd=new FormData();fd.append('model',model);fd.append('prompt',promptText);fd.append('n','1');fd.append('size',cur.size||'1024x1024');
+        fd.append('image',b64ToBlob(im.b64,'image/png'),'face.png');
+        if(/gpt-image/i.test(model))fd.append('input_fidelity',str>=0.5?'high':'low');
+        L.endpoint='/images/edits';
+        const r=await fetch(base+'/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+cur.key},body:fd});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(d.error?.message||('HTTP '+r.status));
+        data=d;L.ref.used='参考图（/images/edits'+(/gpt-image/i.test(model)?'，input_fidelity='+(str>=0.5?'high':'low'):'')+'）';
+      }catch(e){L.note=(L.note?L.note+'；':'')+'接口不收参考图（'+String(e.message).slice(0,80)+'），已退回纯文字锁脸';L.ref.used='';data=null;}
+    }else if(face&&!cp.ref&&!warned[model]){warned[model]=1;toast(cp.txt);}
+    if(!data)data=await gen();
+    L.prompt=promptText;L.neg='（写进正文）';
+    const item=data.data?.[0];url=item?.url||(item?.b64_json?'data:image/png;base64,'+item.b64_json:'');
+  }
+  if(!url)throw new Error('未返回可识别的图片');
+  L.ok=true;logIt(L);return url;
+  }catch(e){L.ok=false;L.err=String(e.message||e).slice(0,200);logIt(L);throw e;}
+};
+window.ZIMG={S,caps,stripCloth,hasCloth,localOutfit,save};
+
+/* ---------- UI 样式 ---------- */
+const css=document.createElement('style');
+css.textContent='.zimg-card{margin:12px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.07);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#111}'+
+'.zimg-card h5{margin:0 0 8px;font-size:14px}.zimg-card p{margin:4px 0 10px;font-size:12px;color:#777;line-height:1.5}'+
+'.zimg-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px}.zimg-row:first-of-type{border-top:0}.zimg-row span{flex:1}.zimg-row small{display:block;color:#888;font-size:11.5px;margin-top:2px}'+
+'.zimg-sw{width:44px;height:26px;border-radius:13px;background:#ddd;position:relative;border:0;flex:none;transition:.2s}.zimg-sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}.zimg-sw.on{background:#111}.zimg-sw.on::after{left:21px}'+
+'.zimg-btn{width:100%;border:0;border-radius:12px;padding:11px;background:#111;color:#fff;font-size:13.5px;font-weight:600;margin-top:8px}.zimg-btn.g{background:rgba(0,0,0,.06);color:#111}'+
+'.zimg-str{display:flex;align-items:center;gap:10px;margin-top:6px}.zimg-str input{flex:1;accent-color:#111}.zimg-str b{min-width:38px;text-align:right;font-size:13px}'+
+'.zimg-cap{font-size:11.5px;color:#666;margin-top:6px;line-height:1.5}.zimg-cap.ok::before{content:"✓ ";color:#111;font-weight:700}.zimg-cap.no::before{content:"! ";color:#c00;font-weight:700}'+
+'.zimg-bg{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.3);display:flex;align-items:flex-end;justify-content:center}'+
+'.zimg-sheet{width:100%;max-width:560px;max-height:82vh;overflow:auto;margin:0 8px calc(var(--llj-sab,0px) + 8px);background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:22px;padding:14px 14px 18px;color:#111;font-family:-apple-system,"PingFang SC",sans-serif}'+
+'.zimg-sheet h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}.zimg-sheet h4 button{border:0;background:rgba(0,0,0,.06);border-radius:50%;width:30px;height:30px}'+
+'.zimg-log{border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff;font-size:12.5px;line-height:1.55}.zimg-log .hd{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}.zimg-log .k{color:#888}.zimg-log pre{white-space:pre-wrap;word-break:break-word;margin:4px 0;font-size:12px;background:rgba(0,0,0,.04);padding:8px;border-radius:10px;font-family:inherit}.zimg-log .bad{color:#c00}';
+document.head.appendChild(css);
+
+function logSheet(){
+  const bg=document.createElement('div');bg.className='zimg-bg';
+  const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+  bg.innerHTML='<div class="zimg-sheet"><h4>最近生图实际发出去的内容<button type="button" data-x>✕</button></h4>'+
+    (S.log.length?S.log.map(l=>'<div class="zimg-log"><div class="hd"><span>'+E(fmt(l.t))+' · '+E(l.char||'无角色')+(l.app?' · '+E(l.app):'')+'</span><span'+(l.ok?'':' class="bad"')+'>'+(l.ok?'成功':'失败')+'</span></div>'+
+      '<div><span class="k">模型：</span>'+E(l.provider)+' / '+E(l.model)+' <span class="k">接口：</span>'+E(l.endpoint||'')+'</div>'+
+      '<div><span class="k">锁脸参考图：</span>'+(l.ref&&l.ref.want?(l.ref.used?'✓ 已发送 · '+E(l.ref.used)+' · 强度 '+Math.round(l.ref.str*100)+'%':'✗ 没发出去'):'—')+'</div>'+
+      (l.outfit?'<div><span class="k">这次穿着（'+E(l.outfitFrom||'')+'）：</span>'+E(l.outfit)+'</div>':'')+
+      (l.note?'<div class="bad">'+E(l.note)+'</div>':'')+(l.err?'<div class="bad">错误：'+E(l.err)+'</div>':'')+
+      '<div class="k" style="margin-top:4px">提示词原文：</div><pre>'+E(l.prompt||'')+'</pre>'+(l.neg?'<div><span class="k">负面：</span>'+E(l.neg)+'</div>':'')+'</div>').join(''):'<p style="font-size:13px;color:#888">还没有记录。去微信里让角色发张照片，再回来看。</p>')+
+    '</div>';
+  document.body.appendChild(bg);
+  bg.onclick=e=>{if(e.target===bg||e.target.closest('[data-x]'))bg.remove();};
+}
+window.ZIMG.logSheet=logSheet;
+
+
+/* ---------- 生图提示词预设（像聊天预设一样存好几套） ---------- */
+S.presets=S.presets||[];
+const PF=[['sImgP','prompt'],['sImgNeg','negPrompt'],['sNaiArtist','artistTag'],['sNaiQual','qualityTag']];
+function injectPresets(){
+  const ta=document.getElementById('sImgP');if(!ta||document.querySelector('.zimg-card[data-ps]'))return;
+  const host=ta.closest('.set-field')||ta.parentElement;
+  const c=document.createElement('div');c.className='zimg-card';c.dataset.ps='1';
+  host.parentElement.insertBefore(c,host);
+  const draw=()=>{
+    const cur=setState.imgApi||{};
+    c.innerHTML='<h5>生图提示词预设</h5>'+
+      '<div class="zimg-chips">'+(S.presets.length?S.presets.map((p,i)=>'<span class="zimg-chip'+(S.psCur===p.name?' on':'')+'"><button type="button" data-use="'+i+'">'+E(p.name)+'</button><button type="button" class="x" data-del="'+i+'">✕</button></span>').join(''):'<span class="zimg-empty">还没有预设。写好下面的提示词，起个名字存一套；以后点一下就换过去</span>')+'</div>'+
+      '<div class="zimg-psrow"><input type="text" placeholder="起个名字，比如：日系插画 / 写实自拍" maxlength="20"><button type="button" class="zimg-btn" data-save>存为预设</button></div>'+
+      '<p style="margin:6px 0 0">会一起保存：正面提示词、负面提示词'+(cur.provider==='nai'?'、画师串、质量词':'')+'。同名会覆盖。</p>';
+    c.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{
+      const p=S.presets[+b.dataset.use];if(!p)return;const cur=setState.imgApi;
+      PF.forEach(([id,k])=>{if(p[k]==null)return;const el=document.getElementById(id);if(el){el.value=p[k];el.dispatchEvent(new Event('input',{bubbles:true}));}cur[k]=p[k];});
+      S.psCur=p.name;save();try{saveSettings();}catch(e){}toast('已切换生图预设：'+p.name);draw();
+    });
+    c.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      const p=S.presets[+b.dataset.del];if(!p)return;
+      if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='删?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='✕';}},2500);return;}
+      S.presets.splice(+b.dataset.del,1);if(S.psCur===p.name)S.psCur='';save();draw();
+    });
+    const inp=c.querySelector('input');
+    c.querySelector('[data-save]').onclick=()=>{
+      const n=inp.value.trim()||('预设 '+(S.presets.length+1));
+      const o={name:n};PF.forEach(([id,k])=>{const el=document.getElementById(id);if(el)o[k]=el.value;});
+      if(!o.prompt&&!o.negPrompt){toast('先写好提示词再存');return;}
+      const i=S.presets.findIndex(p=>p.name===n);if(i>=0)S.presets[i]=o;else S.presets.push(o);
+      S.psCur=n;save();
+      const cur=setState.imgApi;PF.forEach(([id,k])=>{if(o[k]!=null)cur[k]=o[k];});try{saveSettings();}catch(e){}
+      toast('已存为预设：'+n);draw();
+    };
+  };
+  draw();
+}
+css.textContent+='.zimg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.zimg-chip{display:inline-flex;align-items:center;border-radius:999px;background:rgba(0,0,0,.06);overflow:hidden}.zimg-chip.on{background:#111}.zimg-chip button{border:0;background:none;padding:7px 4px 7px 13px;font-size:13px;color:#111;font-weight:600}.zimg-chip.on button{color:#fff}.zimg-chip .x{padding:7px 11px 7px 6px;font-size:11px;opacity:.55;font-weight:400}.zimg-empty{font-size:12px;color:#888;line-height:1.5}.zimg-psrow{display:flex;gap:8px;align-items:center}.zimg-psrow input{flex:1;min-width:0;border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px 12px;font-size:13.5px;background:rgba(255,255,255,.9);color:#111}.zimg-psrow .zimg-btn{width:auto;margin:0;padding:10px 14px}';
+
+/* 设置 → 生图 API 页面 */
+function injectApi(){
+  const tb=document.getElementById('sTestImgGen');if(!tb||document.querySelector('.zimg-card[data-api]'))return;
+  const cur=setState.imgApi||{};const cp=caps(cur);
+  const c=document.createElement('div');c.className='zimg-card';c.dataset.api='1';
+  c.innerHTML='<h5>锁脸 & 穿搭</h5>'+
+    '<div class="zimg-cap '+(cp.ref?'ok':'no')+'">'+E(cp.txt)+'</div>'+
+    '<div class="zimg-row"><span>穿着跟随场景，不固定<small>角色设定/长相里的衣服不再每张都带；每张按场景、季节、天气、时间重新搭</small></span><button type="button" class="zimg-sw'+(S.outfit?' on':'')+'" data-k="outfit"></button></div>'+
+    '<div class="zimg-row"><span>用聊天 AI 搭配穿着<small>更详细更贴场景，每张图多花一点点聊天 token；关掉就用内置衣橱随机搭</small></span><button type="button" class="zimg-sw'+(S.outfitAi?' on':'')+'" data-k="outfitAi"></button></div>'+
+    '<div class="zimg-row"><span>NAI：中文自动转英文标签<small>NAI 看不懂中文，开着才会读你的描述（用聊天 API，结果会缓存）</small></span><button type="button" class="zimg-sw'+(S.trans?' on':'')+'" data-k="trans"></button></div>'+
+    '<button type="button" class="zimg-btn g" data-log>查看最近生图实际发出去的内容</button>';
+  const host=tb.parentElement&&tb.parentElement.children.length>1&&tb.parentElement.id!=='setSub'?tb.parentElement:tb;host.insertAdjacentElement('afterend',c);
+  c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=!S[k];save();b.classList.toggle('on',S[k]);});
+  c.querySelector('[data-log]').onclick=logSheet;
+  try{const m=cur.models||[];['nai-diffusion-4-5-full','nai-diffusion-4-5-curated'].forEach(x=>{if(cur.provider==='nai'&&!m.includes(x))m.push(x);});
+    const sel=document.getElementById('sApiModel');if(sel&&cur.provider==='nai')['nai-diffusion-4-5-full','nai-diffusion-4-5-curated'].forEach(x=>{if(![...sel.options].some(o=>o.value===x)){const o=document.createElement('option');o.value=x;o.textContent=x;sel.appendChild(o);}});}catch(e){}
+}
+/* 名册编辑 → 锁脸强度 */
+let editId=null,editSnap=null;
+function hookRoster(){
+  const o=window.openRosterEditSub;if(typeof o!=='function'||o._zimg)return;
+  const w=function(id){editId=id||null;try{editSnap=new Set((rosterList||[]).map(r=>r.id));}catch(e){editSnap=null;}return o.apply(this,arguments);};
+  Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zimg=1;try{openRosterEditSub=w;}catch(e){}window.openRosterEditSub=w;
+}
+hookRoster();setInterval(hookRoster,2000);
+function injectRoster(){
+  const fb=document.getElementById('rosFaceRefBtn');if(!fb)return;const fld=fb.closest('.set-field');if(!fld||fld.nextElementSibling&&fld.nextElementSibling.classList.contains('zimg-card'))return;
+  const key=editId||'__new';const v=key==='__new'?(S.pendingStr??0.65):strOf(key);
+  const cp=caps();
+  const c=document.createElement('div');c.className='zimg-card';
+  c.innerHTML='<h5>锁脸强度</h5><p>开了锁脸，这张锁脸图（没传就用头像）会真的发给生图模型。越高越像，但太高时参考图里的衣服、姿势也容易被带过来；一般 60%~75% 最稳。</p>'+
+    '<div class="zimg-str"><input type="range" min="0.1" max="1" step="0.05" value="'+v+'"><b>'+Math.round(v*100)+'%</b></div>'+
+    '<div class="zimg-cap '+(cp.ref?'ok':'no')+'">'+E(cp.txt)+'</div>';
+  fld.insertAdjacentElement('afterend',c);
+  const r=c.querySelector('input'),b=c.querySelector('b');
+  r.oninput=()=>{b.textContent=Math.round(r.value*100)+'%';};
+  r.onchange=()=>{const x=+r.value;if(key==='__new')S.pendingStr=x;else (S.chars[key]=S.chars[key]||{}).str=x;save();};
+}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#rosSaveBtn');if(!b||editId||S.pendingStr==null)return;
+  setTimeout(()=>{try{const nw=(rosterList||[]).find(r=>editSnap&&!editSnap.has(r.id));if(nw){(S.chars[nw.id]=S.chars[nw.id]||{}).str=S.pendingStr;delete S.pendingStr;save();}}catch(x){}},400);},true);
+let zq=0;new MutationObserver(()=>{if(zq)return;zq=requestAnimationFrame(()=>{zq=0;try{injectApi();injectRoster();injectPresets();}catch(e){}});}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* 长相提取不再带衣服 */
+})();
+</script>
+
+<script>
+/* 多角色同时聊 + 翻聊天记录不被拽回底部 */
+(function(){
+if(window.__zmc)return;window.__zmc=1;
+/* ---- 1. 每个回复请求记在对应聊天上 ---- */
+window.__zrChat=null;let zrT=0;
+function wrapTrig(){
+  const t=window.triggerCharacterReply;if(typeof t!=='function'||t._zmc)return;
+  const w=function(chat){
+    if(chat&&chat.id!=null){window.__zrChat=chat.id;clearTimeout(zrT);const id=chat.id;zrT=setTimeout(()=>{if(window.__zrChat===id)window.__zrChat=null;},2500);}
+    return t.apply(this,arguments);
+  };
+  Object.keys(t).forEach(k=>{try{w[k]=t[k];}catch(e){}});w._zmc=1;
+  try{triggerCharacterReply=w;}catch(e){}window.triggerCharacterReply=w;
+}
+wrapTrig();setInterval(wrapTrig,1500);
+const ZL=window.__zt40Live=window.__zt40Live||new Map(); /* AbortController → chatId */
+
+/* ---- 2. 翻上去看旧消息时，新消息不再把你拽回底部 ---- */
+const css=document.createElement('style');
+css.textContent='#zmcNew{position:absolute;right:14px;bottom:calc(var(--zmc-b,70px) + 10px);z-index:40;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#111;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none}#zmcNew.on{display:block}';
+document.head.appendChild(css);
+let hold=null; /* {id,top,until} */
+const box=()=>document.getElementById('wxRoomMsgs');
+function farFromBottom(b){return b.scrollHeight-b.scrollTop-b.clientHeight>160;}
+function pill(on){
+  const room=document.getElementById('wxRoom');if(!room)return;
+  let p=document.getElementById('zmcNew');
+  if(!p){p=document.createElement('button');p.type='button';p.id='zmcNew';p.textContent='↓ 新消息';p.onclick=()=>{hold=null;const b=box();if(b)b.scrollTop=b.scrollHeight;p.classList.remove('on');};}
+  if(p.parentElement!==room)room.appendChild(p);
+  const f=room.querySelector('.wx-room-foot,#wxSendForm');if(f)room.style.setProperty('--zmc-b',(room.getBoundingClientRect().bottom-f.getBoundingClientRect().top)+'px');
+  p.classList.toggle('on',!!on);
+}
+function lastMine(id){try{const c=wxData.chats.find(x=>x.id===id);const m=c&&c.msgs[c.msgs.length-1];return m&&!m.in&&!m.sys?c.msgs.length:0;}catch(e){return 0;}}
+function wrapRender(){
+  const r=window.renderWxRoom;if(typeof r!=='function'||r._zmc)return;
+  const w=function(chatId){
+    const b=box();let keep=null;
+    if(b&&wxActiveChatId===chatId&&b.dataset.zmcId===String(chatId)&&farFromBottom(b))keep={top:b.scrollTop,n:lastMine(chatId)};
+    const out=r.apply(this,arguments);
+    const nb=box();
+    if(nb){nb.dataset.zmcId=String(chatId);
+      if(keep&&!(lastMine(chatId)&&lastMine(chatId)!==keep.n)){
+        hold={id:chatId,top:keep.top,until:Date.now()+1200};nb.scrollTop=keep.top;pill(true);
+        requestAnimationFrame(()=>{const x=box();if(x&&hold&&hold.id===chatId)x.scrollTop=hold.top;});
+      }else{hold=null;pill(false);}
+    }
+    return out;
+  };
+  Object.keys(r).forEach(k=>{try{w[k]=r[k];}catch(e){}});w._zmc=1;
+  try{renderWxRoom=w;}catch(e){}window.renderWxRoom=w;
+}
+wrapRender();setInterval(wrapRender,1500);
+/* 别的代码稍后把它滚到底时，拉回来（只在刚重画的一小会儿内） */
+setInterval(()=>{const b=box();if(!b||!hold)return;if(Date.now()>hold.until){hold=null;return;}if(Math.abs(b.scrollTop-hold.top)>4&&!farFromBottom(b))b.scrollTop=hold.top;},16);
+document.addEventListener('scroll',e=>{const b=box();if(!b||e.target!==b)return;if(hold&&Date.now()<hold.until)return;if(!farFromBottom(b))pill(false);},true);
+['touchstart','wheel','pointerdown'].forEach(t=>document.addEventListener(t,e=>{const b=box();if(b&&e.target&&b.contains(e.target)&&hold)hold.until=0;},{capture:true,passive:true}));
+
+/* ---- 3. 发完表情包/图片/语音（或回车只发不回）后，发送键还在，点一下 TA 就回 ---- */
+function askState(){
+  const room=document.getElementById('wxRoom');if(!room||!room.classList.contains('on'))return;
+  const f=room.querySelector('#wxSendForm'),b=room.querySelector('#wxActBtn'),inp=room.querySelector('#wxMsgInput');if(!f||!b)return;
+  let c=null;try{c=wxData.chats.find(x=>x.id===wxActiveChatId);}catch(e){}
+  let on=false;
+  if(c&&!c.isGroup&&!(inp&&inp.value.trim())&&!c._isTyping&&!b.classList.contains('zt40-stop')&&!c._zt40Stop){
+    const ms=c.msgs||[];let i=ms.length-1;while(i>=0&&ms[i]&&ms[i].sys)i--;
+    on=i>=0&&!ms[i].in&&c._zmcAsk!==ms.length;
+  }
+  if(on){if(!f.classList.contains('zmc-ask'))f.classList.add('zmc-ask','zk-has');}
+  else if(f.classList.contains('zmc-ask')){f.classList.remove('zmc-ask');if(!(inp&&inp.value.trim())&&!f.classList.contains('zt40-on'))f.classList.remove('zk-has');}
+}
+setInterval(askState,250);
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('#wxRoom #wxActBtn');if(!b)return;
+  const f=b.closest('form');const inp=document.querySelector('#wxRoom #wxMsgInput');
+  if(!f||!f.classList.contains('zmc-ask')||(inp&&inp.value.trim())||b.classList.contains('zt40-stop'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  let c=null;try{c=wxData.chats.find(x=>x.id===wxActiveChatId);}catch(_){}
+  if(!c)return;
+  const ms=c.msgs||[];let i=ms.length-1;while(i>=0&&ms[i].sys)i--;const m=ms[i]||{};
+  c._zmcAsk=ms.length;f.classList.remove('zmc-ask');
+  const t=m.type==='voice'?'[发来一条'+(m.dur||2)+'秒语音'+(m.showTxt&&m.text&&!/^\[语音/.test(m.text)?'，内容是：“'+m.text+'”':'')+']':(m.text||m.content||'[表情包]');
+  try{triggerCharacterReply(c,t);}catch(err){console.warn(err);}
+},true);
 })();
 </script>
 
