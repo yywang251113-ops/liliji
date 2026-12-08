@@ -32048,7 +32048,7 @@ function timeCtx(chat){
 }
 
 /* ---------------- fetch hook ---------------- */
-var RC={pending:null,suppress:null,drips:{},typing:null};
+var RC={pending:null,suppress:null,drips:{},typing:null};window.__zRC=RC;
 var _fetch=window.fetch;
 window.fetch=function(url,init){
   var ctx=RC.pending;
@@ -51794,7 +51794,7 @@ function draw(){
   const n=N();
   let body='';
   if(!n){
-    body='<div class="zph-card"><div class="zph-none">这个功能要装新版 APK（2.1.0）才能用<br>网页版和旧版 App 读不到手机数据</div></div>';
+    body='<div class="zph-card"><div class="zph-none">这个功能要装新版 APK（2.3.2）才能用<br>网页版和旧版 App 读不到手机数据</div></div>';
   }else{
     const uOk=ok('usageOk'),aOk=ok('a11yOk');
     const u=uOk?usage(true):{};
@@ -54109,7 +54109,7 @@ function hook(){
         const q=decide(b);
         if(q){
           toast('🔍 正在搜索：'+q);
-          const self=this,args=arguments;
+          const self=this,args=arguments;const __pend=window.__zRC&&window.__zRC.pending;
           return search(q).then(r=>{
             if(!r.items.length)toast('没搜到「'+q+'」');
             let bg,tail;
@@ -54123,7 +54123,8 @@ function hook(){
             const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
             if(si>=0)b.messages[si].content=bg+b.messages[si].content+tail;else b.messages.unshift({role:'system',content:bg+tail});
             const ni=Object.assign({},init,{body:JSON.stringify(b)});
-            if(b.stream)return _f.call(self,url,ni);
+            if(__pend&&window.__zRC&&!window.__zRC.pending)window.__zRC.pending=__pend;
+            if(b.stream||__pend)return _f.call(self,url,ni);
             return _f.call(self,url,ni).then(res=>splitResp(res)).catch(e=>{throw e});
 
           });
