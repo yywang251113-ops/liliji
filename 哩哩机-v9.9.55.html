@@ -39123,7 +39123,7 @@ async function schedule(ch,from){
     p._deciding=true;p._decAt=Date.now();
     try{
       if(!hasAI())throw 0;
-      const r=await Promise.race([aiDecide(ch),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))]);p.nextAt=base+r.min*60000;p.why=r.why;
+      if(p._aiMin&&p._aiAt&&Date.now()-p._aiAt<(p.aiEvery||180)*60000){p.nextAt=base+Math.max(p.minMin,Math.min(p.maxMin,p._aiMin*rand(.8,1.25)))*60000;}else{const r=await Promise.race([aiDecide(ch),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))]);p.nextAt=base+r.min*60000;p.why=r.why;p._aiMin=r.min;p._aiAt=Date.now();}
     }catch(e){console.warn('zpr decide',e);p.nextAt=base+rand(p.minMin,Math.min(p.maxMin,p.minMin*2+10))*60000;p.why='';}
     p._deciding=false;
   }else{
@@ -51053,6 +51053,7 @@ wrapDrawer();window.addEventListener('load',()=>setTimeout(wrapDrawer,60));setIn
 if(window.__zbk)return;window.__zbk=1;
 const css=document.createElement('style');
 css.textContent='#zbkBtn{position:fixed;left:12px;top:calc(var(--llj-sat,0px) + 8px);z-index:2147483000;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.14);display:none;place-items:center;color:#111;padding:0;-webkit-tap-highlight-color:transparent}#zbkBtn.on{display:grid}#zbkBtn:active{transform:scale(.92)}'+
+  '#wxRoom.zk-on #wxRoomSet>.wx-top{display:flex!important;align-items:center!important;padding:calc(var(--llj-sat,0px) + 10px) 14px 10px!important;background:transparent!important;height:auto!important}#wxRoom.zk-on #wxRoomSet>.wx-top>.wx-top-l{display:flex!important;align-items:center;gap:10px}'+
   '.wx-msg .wx-stk-img,#wxRoom .wx-stk-img{width:auto!important;height:auto!important;max-width:150px!important;max-height:150px!important;min-width:100px;object-fit:contain!important}';
 document.head.appendChild(css);
 const btn=document.createElement('button');btn.type='button';btn.id='zbkBtn';btn.setAttribute('aria-label','返回');
@@ -51073,6 +51074,7 @@ function isBack(b){
 function isClose(b){if(!b||b===btn)return false;if(b.hasAttribute&&b.hasAttribute('data-x'))return true;const t=(b.textContent||'').trim();const l=(b.getAttribute('aria-label')||'');return /^(✕|×|✖|╳|X|x|关闭)$/.test(t)||/关闭|close/i.test(l);}
 function visible(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;const cs=getComputedStyle(el);return cs.visibility!=='hidden'&&cs.opacity!=='0';}
 function findBack(){
+  const rs=document.querySelector('#wxRoomSet.on #rsBackBtn');if(rs)return rs;
   const W=innerWidth,H=innerHeight;
   let el=document.elementFromPoint(W/2,H*0.55);
   while(el&&el!==document.body&&el!==document.documentElement){
