@@ -54005,21 +54005,66 @@ const ENG=[
   {n:'360',u:q=>'https://m.so.com/s?q='+encodeURIComponent(q),s:['.res-list','.res-con','.g-card']},
   {n:'必应',u:q=>'https://cn.bing.com/search?q='+encodeURIComponent(q)+'&setlang=zh-cn&mkt=zh-CN',s:['li.b_algo','.b_ans']}
 ];
-async function search(q){
+/* ---------- 平台搜索：微博 / 抖音 / B站 ---------- */
+const deu=t=>String(t||'').replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+const untag=t=>clean(deu(t).replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,' '));
+async function sWeibo(q){
+  const out=[];
+  try{
+    const j=JSON.parse(await nget('https://m.weibo.cn/api/container/getIndex?containerid='+encodeURIComponent('100103type=1&q='+q)+'&page_type=searchall',8000)||'{}');
+    const cards=(j.data&&j.data.cards)||[];
+    const add=mb=>{if(!mb||out.length>=4)return;const t=untag(mb.text);if(t.length<8)return;out.push(((mb.user&&mb.user.screen_name)?mb.user.screen_name+'：':'')+t.slice(0,140))};
+    cards.forEach(c=>{if(c.mblog)add(c.mblog);(c.card_group||[]).forEach(g=>add(g.mblog))});
+  }catch(e){}
+  if(out.length<2){pick(await nget('https://m.sogou.com/web/searchList.jsp?keyword='+encodeURIComponent(q+' 微博'),8000),['.vrResult','.results > div']).slice(0,3).forEach(t=>out.push(t.slice(0,150)))}
+  return out.map(t=>'[微博] '+t);
+}
+async function sBili(q){
+  const out=[];
+  try{
+    const h=await nget('https://m.bilibili.com/search?keyword='+encodeURIComponent(q),8000);
+    const re=/"title":"((?:[^"\\]|\\.){4,200})"[^{}]{0,400}?"owner":\{"mid":\d+,"name":"((?:[^"\\]|\\.){1,40})"\},"stat":\{"view":(\d+)/g;let m;
+    while((m=re.exec(h))&&out.length<4){const t=untag(m[1].replace(/\\"/g,'"'));if(t.length<4)continue;out.push(t.slice(0,90)+'（UP主 '+untag(m[2])+'，'+(m[3]>=1e4?(m[3]/1e4).toFixed(1)+'万':m[3])+'播放）')}
+    if(!out.length){const r2=/"title":"((?:[^"\\]|\\.){4,200})"/g;while((m=r2.exec(h))&&out.length<4){const t=untag(m[1]);if(t.length>=6&&t.indexOf(q.slice(0,2))>=0)out.push(t.slice(0,90))}}
+  }catch(e){}
+  return out.map(t=>'[B站] '+t);
+}
+async function sDouyin(q){
+  const out=[];
+  const a=await Promise.all([
+    nget('https://m.so.com/s?q='+encodeURIComponent(q+' 抖音'),8000).then(h=>pick(h,['.res-list','.res-con','.g-card'])),
+    nget('https://m.sogou.com/web/searchList.jsp?keyword='+encodeURIComponent(q+' site:douyin.com'),8000).then(h=>pick(h,['.vrResult','.results > div']))
+  ]);
+  a.forEach(l=>l.forEach(t=>{if(out.length<4&&/抖音|douyin/i.test(t)&&!out.some(x=>x.slice(0,30)===t.slice(0,30)))out.push(t.replace(/抖音/,'').slice(0,140))}));
+  return out.map(t=>'[抖音] '+t);
+}
+const PLAT={'微博':sWeibo,'抖音':sDouyin,'B站':sBili};
+function platsOf(b){
+  try{const us=(b.messages||[]).filter(m=>m.role==='user').map(contentOf);const t=us[us.length-1]||'';
+    const p=[];if(/微博|热搜/.test(t))p.push('微博');if(/抖音|dy/i.test(t))p.push('抖音');if(/[bB]站|哔哩|bilibili|小破站/i.test(t))p.push('B站');return p;}catch(e){return []}
+}
+async function search(q,plats){
   if(!hasNative())return {q,items:[],err:'nonative'};
-  const rs=await Promise.all(ENG.map(async e=>({e,items:pick(await nget(e.u(q)),e.s)})));
+  const only=plats&&plats.length;
+  const useP=only?plats:(CFG.plat===false?[]:Object.keys(PLAT));
+  const jobs=(only?[]:ENG.map(async e=>({n:e.n,items:pick(await nget(e.u(q)),e.s)})))
+    .concat(useP.map(async n=>({n,items:await PLAT[n](q).catch(()=>[])})));
+  const rs=await Promise.all(jobs);
   const items=[];
-  for(let i=0;i<8;i++)for(const r of rs){const t=r.items[i];if(t&&items.length<7&&!items.some(x=>x.slice(0,40)===t.slice(0,40)))items.push(t)}
-  return {q,items,from:rs.filter(r=>r.items.length).map(r=>r.e.n)};
+  const cap=only?9:9;
+  for(let i=0;i<8;i++)for(const r of rs){const t=r.items[i];if(t&&items.length<cap&&!items.some(x=>x.slice(0,40)===t.slice(0,40)))items.push(t)}
+  if(only&&items.length<2){const more=await Promise.all(ENG.slice(0,2).map(async e=>pick(await nget(e.u(q)),e.s)));more.flat().forEach(t=>{if(items.length<6)items.push(t)})}
+  return {q,items,from:rs.filter(r=>r.items.length).map(r=>r.n)};
 }
 /* ---------- 判断要不要搜、搜什么 ---------- */
-const INTENT=/搜|查一下|查查|帮我查|你查|去查|百度|谷歌|上网|谁演|主演|演员|是谁|哪个台|什么时候(播|上映|出|开播|更新)|在哪(看|播)|最新|新闻|热搜|你知道.{1,24}(吗|么|嘛|不)|听说过.{1,20}(吗|么|没)|是什么(剧|电视剧|电影|小说|歌|东西|意思)|讲的(是)?什么|多少钱|几集/;
-const STRIP=/(你|我|帮我|给我|替我|去|再|快|那|就|还|也|可以|能不能|能|一下|一搜|一查|搜索|搜搜|搜|查查|查一下|查|百度一下|百度|谷歌|上网|看看|看下|知道|听说过|了解|吗|么|嘛|呢|啊|呀|吧|哦|噢|嗯|哈+|这个|那个|的话|说说|告诉|到底|究竟|真的|！|!|？|\?|。|，|,|、|～|~|…|\.|\s|“|”|"|\[[^\]]*\])/g;
+const INTENT=/微博|抖音|[bB]站|哔哩|小破站|搜|查一下|查查|帮我查|你查|去查|百度|谷歌|上网|谁演|主演|演员|是谁|哪个台|什么时候(播|上映|出|开播|更新)|在哪(看|播)|最新|新闻|热搜|你知道.{1,24}(吗|么|嘛|不)|听说过.{1,20}(吗|么|没)|是什么(剧|电视剧|电影|小说|歌|东西|意思)|讲的(是)?什么|多少钱|几集/;
+const STRIP=/(在?微博上?|在?抖音上?|在?[bB]站上?|哔哩哔哩|小破站|热搜上?|刷到的?|你|我|帮我|给我|替我|去|再|快|那|就|还|也|可以|能不能|能|一下|一搜|一查|搜索|搜搜|搜|查查|查一下|查|百度一下|百度|谷歌|上网|看看|看下|知道|听说过|了解|吗|么|嘛|呢|啊|呀|吧|哦|噢|嗯|哈+|这个|那个|的话|说说|告诉|到底|究竟|真的|！|!|？|\?|。|，|,|、|～|~|…|\.|\s|“|”|"|\[[^\]]*\])/g;
 function contentOf(m){const c=m&&m.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(p=>p&&p.text||'').join('');return ''}
 function subject(t){
   t=String(t||'');
   const bk=t.match(/《([^》]{1,30})》/);if(bk)return bk[1];
   const q=t.match(/[“"]([^”"]{2,30})[”"]/);if(q)return q[1];
+  const nm=t.match(/(?:那个|这个|那首|这首|那部|这部)([^，,。？?！!\s]{2,14}?)(?:是什么|是啥|是谁|怎么回事|什么梗|啥梗|火了|好火)/);if(nm)return nm[1];
   let s=t.replace(/(是谁演的?|谁演的?|谁主演的?|主演是谁|演员(有|是)?谁|什么时候(播|上映|出|开播|更新)的?|在哪(看|播)|讲的(是)?什么|是什么(剧|电视剧|电影|小说|歌|东西|意思)?|多少钱|几集|好看吗|怎么样)/g,' ');
   s=s.replace(STRIP,' ').replace(/\s+/g,' ').trim();
   return s.length>=2&&s.length<=30?s:'';
@@ -54031,6 +54076,60 @@ function suffix(t){
   if(/在哪(看|播)|哪个台/.test(t))return ' 在哪播';
   if(/讲的|剧情|是什么剧/.test(t))return ' 剧情简介';
   return '';
+}
+/* ---------- 热搜：角色主动分享（不额外调用 AI，搭在主动消息/日常回复里） ---------- */
+const HK='zl_hot_v1',HS='zl_hot_shared_v1';
+function hotLoad(){try{return JSON.parse(localStorage.getItem(HK)||'null')}catch(e){return null}}
+async function hotGet(){
+  const c=hotLoad();if(c&&Date.now()-c.at<15*60e3&&(c.wb.length+c.dy.length+c.bl.length))return c;
+  const J=async(u,ms)=>{try{return JSON.parse(await nget(u,ms||7000)||'null')}catch(e){return null}};
+  const [wb1,dy,bl]=await Promise.all([
+    J('https://weibo.com/ajax/side/hotSearch'),
+    J('https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/'),
+    J('https://s.search.bilibili.com/main/hotword')
+  ]);
+  let wb=((wb1&&wb1.data&&wb1.data.realtime)||[]).filter(x=>!x.is_ad).map(x=>x.word||x.note).filter(Boolean);
+  if(!wb.length){const j=await J('https://m.weibo.cn/api/container/getIndex?containerid='+encodeURIComponent('106003type=25&t=3&disable_hot=1&filter_type=realtimehot'));try{(j.data.cards||[]).forEach(cd=>(cd.card_group||[]).forEach(g=>{if(g.desc&&!/^(实时热点|置顶)/.test(g.desc))wb.push(g.desc)}))}catch(e){}}
+  if(!wb.length){const j=await J('https://weibo.com/ajax/statuses/hot_band');try{wb=(j.data.band_list||[]).map(x=>x.word).filter(Boolean)}catch(e){}}
+  const r={at:Date.now(),
+    wb:wb.slice(0,20),
+    dy:((dy&&dy.word_list)||[]).map(x=>x.word).filter(Boolean).slice(0,20),
+    bl:((bl&&bl.list)||[]).map(x=>x.show_name||x.keyword).filter(Boolean).slice(0,15)};
+  if(r.wb.length+r.dy.length+r.bl.length){try{localStorage.setItem(HK,JSON.stringify(r))}catch(e){}return r}
+  return c||r;
+}
+function hotKey(b){const sys=(b.messages||[]).filter(m=>m.role==='system').map(contentOf).join('');let h=0;const t=sys.slice(0,300);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'k'+h}
+function hotShared(){try{return JSON.parse(localStorage.getItem(HS)||'{}')}catch(e){return {}}}
+function hotPlan(b){
+  if(CFG.hot===false)return null;
+  const ms=Array.isArray(b.messages)?b.messages:[];
+  const sys=ms.filter(m=>m.role==='system').map(contentOf).join('\n');
+  if(!/扮演|角色|人设/.test(sys)||/联网搜索结果|热搜（只给你自己看/.test(sys))return null;
+  const all=ms.map(contentOf).join('\n');
+  const pro=/主动给用户发一条消息/.test(all);
+  const us=ms.filter(m=>m.role==='user').map(contentOf);const last=us[us.length-1]||'';
+  if(!pro&&(last.length>200||!us.length))return null;
+  const st=hotShared(),k=hotKey(b),rec=st[k]||{at:0,w:[]};
+  if(pro){if(!/热搜/.test(all)&&Math.random()>(CFG.hotPro==null?0.5:CFG.hotPro))return null}
+  else{if(Date.now()-rec.at<3*3600e3||Math.random()>(CFG.hotChat==null?0.2:CFG.hotChat))return null}
+  return {pro,k};
+}
+async function hotInject(b,plan){
+  const h=await hotGet();
+  const st=hotShared(),rec=st[plan.k]||{at:0,w:[]};
+  const fresh=a=>a.filter(w=>rec.w.indexOf(w)<0);
+  const sh=a=>a.slice().sort(()=>Math.random()-.5);
+  const pool=[].concat(sh(fresh(h.wb).slice(0,12)).slice(0,4).map(w=>'[微博热搜] '+w),sh(fresh(h.dy).slice(0,12)).slice(0,4).map(w=>'[抖音热榜] '+w),sh(fresh(h.bl).slice(0,10)).slice(0,3).map(w=>'[B站热搜] '+w));
+  if(!pool.length)return false;
+  const bg='【你今天刷手机看到的热搜（只给你自己看，不是用户说的）】\n'+pool.map(t=>'· '+t).join('\n')+'\n\n';
+  const tail=plan.pro
+    ?'\n\n【这次主动找对方】从上面热搜里挑一条最符合你人设、你最可能真的会去刷到/在意的，像朋友之间随手分享那样主动跟对方说（比如“诶你看到热搜没”“我刚刷抖音看到…”），带上你自己的反应或吐槽，再顺口问问对方。只聊一条，不要列清单，不要编热搜标题里没有的细节；不确定的地方就说“还没点进去细看”。完全保持人设和平时的语气，分成几条很短的消息，每行一条。'
+    :'\n\n【可选】如果聊到合适的地方或者有点冷场，你可以像真人一样顺口提一句上面某条热搜（只提一条，保持人设，不编细节）；话题不搭就完全别提，正常回复对方。';
+  const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
+  if(si>=0)b.messages[si].content=bg+b.messages[si].content+tail;else b.messages.unshift({role:'system',content:bg+tail});
+  rec.at=Date.now();rec.w=rec.w.concat(pool.map(t=>t.replace(/^\[[^\]]+\] /,''))).slice(-60);st[plan.k]=rec;
+  try{localStorage.setItem(HS,JSON.stringify(st))}catch(e){}
+  return true;
 }
 function decide(b){
   const ms=Array.isArray(b.messages)?b.messages:[];
@@ -54108,13 +54207,14 @@ function hook(){
         const b=JSON.parse(init.body);
         const q=decide(b);
         if(q){
-          toast('🔍 正在搜索：'+q);
           const self=this,args=arguments;const __pend=window.__zRC&&window.__zRC.pending;
-          return search(q).then(r=>{
+          const __pl=platsOf(b);
+          toast('🔍 正在'+(__pl.length?__pl.join('/'):'全网+微博/抖音/B站')+'搜：'+q);
+          return search(q,__pl).then(r=>{
             if(!r.items.length)toast('没搜到「'+q+'」');
             let bg,tail;
             if(r.items.length){
-              bg='【你刚刷手机查到的背景资料（只给你自己看，不是用户说的）】关于「'+q+'」：\n'+r.items.slice(0,5).map((t,i)=>'· '+t.slice(0,150)).join('\n')+'\n（人名、时间、平台以这些资料为准，不能编造；资料里没有的就说没查到。）\n\n';
+              bg='【你刚刷手机查到的背景资料（只给你自己看，不是用户说的）】关于「'+q+'」：\n'+r.items.slice(0,8).map((t,i)=>'· '+t.slice(0,160)).join('\n')+'\n（人名、时间、平台以这些资料为准，不能编造；资料里没有的就说没查到。带[微博][抖音][B站]的是你刚在那个App上刷到的，可以自然地说“我刚刷微博看到…”“B站有人…”。）\n\n';
               tail='\n\n【本条回复的说话方式（最重要）】你是在微信上跟对方闲聊，不是在播报百科。完全保持你的人设、口头禅和平时跟对方说话的语气、称呼。只挑一两个对方最在意的点说（比如谁演的），再加上你自己的反应：吐槽、调侃、八卦、问对方为什么突然关心这个，都行。分成2~5条很短的消息，每条单独一行（一行=一个气泡），每条一般不超过20个字。可以照常用表情包，表情包单独一行。';
             }else{
               bg='【你刚刷手机查了「'+q+'」，没查到有用的内容】\n\n';
@@ -54129,6 +54229,18 @@ function hook(){
 
           });
         }
+        else{
+          const hp=hotPlan(b);
+          if(hp){
+            const self=this;const __pend=window.__zRC&&window.__zRC.pending;
+            return hotInject(b,hp).catch(()=>false).then(ok=>{
+              const ni=ok?Object.assign({},init,{body:JSON.stringify(b)}):init;
+              if(__pend&&window.__zRC&&!window.__zRC.pending)window.__zRC.pending=__pend;
+              if(b.stream||__pend||!ok)return _f.call(self,url,ni);
+              return _f.call(self,url,ni).then(res=>splitResp(res));
+            });
+          }
+        }
       }
     }catch(e){}
     return _f.apply(this,arguments);
@@ -54138,7 +54250,7 @@ function hook(){
 function purge(){try{const cs=(typeof wxData!=='undefined'&&wxData&&wxData.chats)||[];let n=0;cs.forEach(c=>{if(!Array.isArray(c.msgs))return;const k=c.msgs.length;c.msgs=c.msgs.filter(m=>!(m&&m.sys&&/^🔍 .*搜索了「/.test(m.text||'')));n+=k-c.msgs.length});if(n&&typeof saveWx==='function')saveWx()}catch(e){}}
 setTimeout(purge,2500);setTimeout(purge,8000);
 hook();setTimeout(hook,4000);setTimeout(hook,15000);
-window.ZSRCH={search,decide,cfg:CFG,set(on){CFG.on=!!on;saveCfg()},hasNative};
+window.ZSRCH={search,decide,cfg:CFG,set(on){CFG.on=!!on;saveCfg()},plat(on){CFG.plat=!!on;saveCfg()},hot(on){CFG.hot=!!on;saveCfg()},hotGet,hasNative};
 })();
 </script>
 <style>
