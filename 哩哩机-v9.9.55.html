@@ -54690,5 +54690,39 @@ let t=0;
   new MutationObserver(()=>{if(!document.getElementById('rosterApp'))return;clearTimeout(t);t=setTimeout(deco,260);}).observe(sh,{childList:true,subtree:true});})();
 })();
 </script>
+<script id="zKeepRows">
+/* 重绘时，内容没变的消息行沿用旧节点（图片不用重新解码），并在同一帧内恢复滚动位置 */
+(function(){
+  let busy=false;
+  const list=()=>document.querySelector('#wxRoom #wxRoomMsgs');
+  const sig=n=>{const c=n.cloneNode(true);c.classList.remove('zk-keep');
+    [c,...c.querySelectorAll('img[data-zrs]')].forEach(i=>{if(i.dataset&&i.dataset.zrs){i.style.width='';i.style.height='';i.removeAttribute('data-zrs');if(!i.getAttribute('style'))i.removeAttribute('style')}});
+    return c.outerHTML};
+  function install(){
+    const o=window.renderWxRoom;if(typeof o!=='function')return;
+    const w=function(id){
+      if(busy)return o.apply(this,arguments);
+      const l0=list(),same=l0&&l0.dataset.zkChat===String(id);
+      const old=same?[...l0.children]:[],top=same?l0.scrollTop:0;
+      const bottom=!same||l0.scrollHeight-top-l0.clientHeight<48;
+      let r;busy=true;try{r=o.apply(this,arguments)}finally{busy=false}
+      const l=list();if(!l)return r;
+      const pool=new Map();
+      old.forEach(n=>{if(n._zk){if(!pool.has(n._zk))pool.set(n._zk,[]);pool.get(n._zk).push(n)}});
+      [...l.children].forEach(n=>{
+        const s=n._zk&&old.includes(n)?n._zk:sig(n),p=pool.get(s),k=p&&p.shift();
+        if(k&&k!==n){k.classList.add('zk-keep');n.replaceWith(k)}else n._zk=s;
+      });
+      l.dataset.zkChat=String(id);
+      if(same)l.scrollTop=bottom?l.scrollHeight:top;
+      return r;
+    };
+    Object.keys(o).forEach(k=>{w[k]=o[k]});
+    window.renderWxRoom=w;try{renderWxRoom=w}catch(e){}
+  }
+  setTimeout(install,7000);
+})();
+</script>
+<style>#wxRoomMsgs>.zk-keep{animation:none!important}</style>
 </body>
 </html>
