@@ -6974,7 +6974,7 @@ function openSetSub(id){
     let bytes=0;
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
     const kb=(bytes/1024).toFixed(1);
-    let zLim=5*1024*1024,zLab='/ 5 MB';try{if(window.LLJ&&LLJ.kvVer&&window.__zkv){const fr=+__zkv.free();zLim=fr>0?bytes+fr:1024*1024*1024;zLab='/ 已扩容'+(fr>0?' · 手机剩余 '+(fr/1073741824).toFixed(1)+' GB':'（不再受 5MB 限制）');}}catch(e){}const pct=Math.min(100,Math.max(4,Math.round(bytes/zLim*100)));
+    let zLim=10*1024*1024,zLab='/ 约 10 MB · 未扩容（需装 2.2.0 版 App）';try{if(window.LLJ&&LLJ.kvVer&&window.__zkv){const fr=+__zkv.free();zLim=fr>0?bytes+fr:1024*1024*1024;zLab='/ 已扩容'+(fr>0?' · 手机剩余 '+(fr/1073741824).toFixed(1)+' GB':'（不再受 5MB 限制）');}}catch(e){}const pct=Math.min(100,Math.max(4,Math.round(bytes/zLim*100)));
     let keyCnt=0;try{keyCnt=localStorage.length;}catch(e){}
     body='<div class="set-field"><label>本地存储占用（共 '+keyCnt+' 项数据）</label><div style="font-size:18px;font-weight:600">'+kb+' KB <span style="font-size:12px;color:var(--mute)">'+zLab+'</span></div><div class="set-bar-track"><div class="set-bar-fill" style="width:'+pct+'%"></div></div></div>'+
       '<div class="set-field"><label>全机数据备份与恢复（聊天 / 群聊 / 名册 / 设置 / API / 美化 / 日记等）</label>'+
