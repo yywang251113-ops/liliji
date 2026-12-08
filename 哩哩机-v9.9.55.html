@@ -54690,39 +54690,44 @@ let t=0;
   new MutationObserver(()=>{if(!document.getElementById('rosterApp'))return;clearTimeout(t);t=setTimeout(deco,260);}).observe(sh,{childList:true,subtree:true});})();
 })();
 </script>
-<script id="zKeepRows">
-/* 重绘时，内容没变的消息行沿用旧节点（图片不用重新解码），并在同一帧内恢复滚动位置 */
+
+<script id="zSkipSame">
+/* 聊天页没人动、消息也没变时，后台反复重画聊天页会让列表跳一下：这种重画直接跳过 */
 (function(){
-  let busy=false;
-  const list=()=>document.querySelector('#wxRoom #wxRoomMsgs');
-  const sig=n=>{const c=n.cloneNode(true);c.classList.remove('zk-keep');
-    [c,...c.querySelectorAll('img[data-zrs]')].forEach(i=>{if(i.dataset&&i.dataset.zrs){i.style.width='';i.style.height='';i.removeAttribute('data-zrs');if(!i.getAttribute('style'))i.removeAttribute('style')}});
-    return c.outerHTML};
+  var lastAct=0;
+  ['pointerdown','touchstart','keydown','input','click','compositionend'].forEach(function(t){document.addEventListener(t,function(){lastAct=Date.now();},true);});
+  function cut(k,v){if(typeof v==='string'&&v.length>200)return v.length+':'+v.slice(0,40)+v.slice(-40);return v;}
+  function sig(id){
+    try{
+      var c=wxData.chats.find(function(x){return x.id===id;});if(!c)return null;
+      var ms=c.msgs||[],tail=ms.slice(-15),rest={};
+      Object.keys(c).forEach(function(k){if(k!=='msgs'&&k.charAt(0)!=='_')rest[k]=c[k];});
+      var pn='';try{pn=String(wxRoomPanel||'');}catch(e){}
+      return id+'#'+ms.length+'#'+pn+'#'+JSON.stringify(tail,cut)+'#'+JSON.stringify(rest,cut);
+    }catch(e){return null;}
+  }
+  var last={id:null,s:null,list:null};
+  window.__zss={skipped:0,ran:0};
   function install(){
-    const o=window.renderWxRoom;if(typeof o!=='function')return;
-    const w=function(id){
-      if(busy)return o.apply(this,arguments);
-      const l0=list(),same=l0&&l0.dataset.zkChat===String(id);
-      const old=same?[...l0.children]:[],top=same?l0.scrollTop:0;
-      const bottom=!same||l0.scrollHeight-top-l0.clientHeight<48;
-      let r;busy=true;try{r=o.apply(this,arguments)}finally{busy=false}
-      const l=list();if(!l)return r;
-      const pool=new Map();
-      old.forEach(n=>{if(n._zk){if(!pool.has(n._zk))pool.set(n._zk,[]);pool.get(n._zk).push(n)}});
-      [...l.children].forEach(n=>{
-        const s=n._zk&&old.includes(n)?n._zk:sig(n),p=pool.get(s),k=p&&p.shift();
-        if(k&&k!==n){k.classList.add('zk-keep');n.replaceWith(k)}else n._zk=s;
-      });
-      l.dataset.zkChat=String(id);
-      if(same)l.scrollTop=bottom?l.scrollHeight:top;
+    var o=window.renderWxRoom;if(typeof o!=='function'||o._zss)return;
+    var w=function(id){
+      var room=document.getElementById('wxRoom'),l=room&&room.querySelector('#wxRoomMsgs');
+      var s=sig(id);
+      var idle=Date.now()-lastAct>900;
+      if(s&&idle&&l&&l===last.list&&last.id===id&&last.s===s&&room.classList.contains('on')&&id===wxActiveChatId&&!document.querySelector('#wxRoomSet.on')){
+        window.__zss.skipped++;
+        try{if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(id);}catch(e){}
+        return;
+      }
+      var r=o.apply(this,arguments);window.__zss.ran++;
+      try{var r2=document.getElementById('wxRoom');last={id:id,s:sig(id),list:r2&&r2.querySelector('#wxRoomMsgs')};}catch(e){}
       return r;
     };
-    Object.keys(o).forEach(k=>{w[k]=o[k]});
-    window.renderWxRoom=w;try{renderWxRoom=w}catch(e){}
+    Object.keys(o).forEach(function(k){try{w[k]=o[k];}catch(e){}});w._zss=1;
+    window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}
   }
-  setTimeout(install,7000);
+  setTimeout(install,8000);
 })();
 </script>
-<style>#wxRoomMsgs>.zk-keep{animation:none!important}</style>
 </body>
 </html>
