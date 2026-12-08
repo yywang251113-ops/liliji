@@ -190,7 +190,7 @@ try{
     if(img)return pnum('pImg');
     var v=pnum('pCall');if(u)v+=((u.p||0)*pnum('pIn')+(u.c||0)*pnum('pOut'))/1e6;return v;};
   /* ---- 调用来源：根据调用栈认出是哪个功能 ---- */
-  var SITES=[[4125,"triggerCommAiInteract","社区 · 角色评论"],[4157,"triggerCommCharNewPost","社区 · 角色发动态"],[5649,"onclick","音乐 · 生成乐评"],[5791,"onsubmit","音乐 · 一起听回复"],[7636,"onclick","设置 · 测试连接"],[7657,"onclick","设置 · 测试识图"],[7712,"onclick","设置 · 试生图"],[7743,"onclick","设置 · 试生图"],[8775,"onclick","人设 · AI 细节分析"],[10090,"drawTheaterCard","剧场 · 生成剧场卡片"],[10117,"drawTheaterCard","剧场 · 生成剧场卡片"],[10435,"onclick","剧场 · 生成剧场模板"],[11049,"generateAiMomentComments","朋友圈 · 好友评论"],[11558,"triggerGroupReply","微信 · 群聊回复"],[11635,"triggerCharacterReply","微信 · 角色回复"],[11813,"translateWxText","微信 · 翻译"],[13075,"onclick","微信 · 生成群成员"],[13952,"onclick","人设 · AI 细节分析"],[14841,"aiGenerateRosterProfile","名册 · AI 生成人设"],[15617,"onclick","游戏 · 海龟汤出题"],[15624,"go","游戏 · 海龟汤主持"],[15630,"onclick","游戏 · 海龟汤提示"],[15735,"genEntry","日记 · 角色写日记"],[15748,"genReply","日记 · 角色留言"],[16063,"generateTurn","线下 · 剧情演绎"],[16831,"aiGenSchedules","日程 · AI 规划日程"],[17110,"meName","备忘录 · 角色写备忘"],[17134,"aiPolishMemo","备忘录 · AI 润色"],[17429,"aiGenVideo","抖音 · 角色发作品"],[17447,"aiSparkReply","抖音 · 回复"],[18410,"extractFromChat","记忆 · 从聊天提炼记忆"],[18744,"zlJoin","生图 · 生成图片"],[18787,"onload","生图 · 生成图片"],[21546,"generateCharText","情侣空间 · 角色回复"],[23573,"onkeydown","游戏 · 谁是卧底发言"],[23606,"collectVotes","游戏 · 谁是卧底投票"],[23628,"onclick","游戏 · 谁是卧底猜词"],[23686,"onclick","游戏 · 海龟汤出题"],[23719,"ask","游戏 · 海龟汤主持"],[23732,"onclick","游戏 · 海龟汤提示"],[23737,"onclick","游戏 · 海龟汤评判"],[23871,"aiQ","游戏 · 真心话出题"],[23880,"aiAns","游戏 · 真心话角色作答"],[24127,"aiAnswer","问卷 · 角色作答"],[24823,"onclick","情侣空间 · 签到"],[24836,"onclick","情侣空间 · 恋爱清单"],[24855,"onclick","情侣空间 · 心情"],[24865,"onclick","情侣空间 · 一起听歌"],[24873,"answer","情侣空间 · 问答"],[24887,"send","情侣空间 · 悄悄话"],[25500,"next","微信 · 语音/视频通话"],[26527,"aiScript","剧场 · 互动剧本"],[26682,"sendCompose","剧场 · 弹幕/批注回应"],[27151,"radioSay","音乐 · 深夜电台"],[27249,"doSearch","音乐 · 写乐评笔记"],[27411,"say","抖音 · 直播"],[27423,"send","抖音 · 直播回弹幕"],[27603,"aiComments","抖音 · 生成热评"],[27606,"aiComments","抖音 · 角色评论"],[29780,"genTweets","推特 · 角色发推"],[29920,"genReplies","推特 · 评论区"],[29978,"onclick","推特 · 评论区"],[30231,"showTyping","推特 · 私信"],[30948,"generate","查手机 · 生成应用内容"],[31589,"replyAsContact","查手机 · 冒充发消息"],[31620,"discover","查手机 · 角色发现"],[31755,"builderAct","查手机 · 私人小应用"],[34671,"reply","短信 · 角色回复"],[34983,"charSay","电话 · 通话"],[35029,"missedFollow","电话 · 未接回短信"],[35034,"voicemail","电话 · 语音信箱"],[35175,"scan","监控 · 角色状态"],[35198,"eavesdrop","监控 · 窃听"],[35210,"maybeNoticed","监控 · 角色察觉"],[36594,"onclick","线下 · 剧情配图"],[36648,"onclick","线下 · 剧情总结"],[36715,"oninput","日记 · AI 写作"],[36723,"onclick","日记 · 想题目"],[36802,"onclick","购物 · AI 选品"],[36834,"askGift","购物 · 角色送礼"],[36943,"onclick","名册 · 补全人设"],[37150,"charLine","群聊 · 角色发言"],[37501,"genNotes","小红书 · 生成笔记"],[37517,"genComments","小红书 · 生成评论"],[37531,"reactToMine","小红书 · 角色评论我"],[37539,"replyMyComment","小红书 · 回复评论"],[37647,"onclick","小红书 · 润色草稿"],[38997,"pick","同人文 · 写章节"],[39037,"genComments","同人文 · 读者评论"],[39151,"aiDecide","微信 · 规划主动消息时间"],[41101,"begin","查你手机 · TA 翻手机"],[41154,"send","查你手机 · 解释回应"],[41894,"ask","哩哩 · 聊天"],[43051,"onclick","关系网 · 角色看法"],[43096,"onclick","关系网 · 推测关系"],[43389,"send","宠物 · 回应"],[44119,"extractLook","生图 · 提取外貌"],[44988,"top","微信 · 顶号剧情"],[45610,"aiJSON","闲鱼 · 聊天"],[45868,"charReplyBought","闲鱼 · 买下回应"],[45886,"reply","闲鱼 · 砍价"],[45948,"comment","闲鱼 · 留言回复"],[46689,"react","小说 · 一起看书聊天"],[46702,"genNotes","小说 · 角色批注"],[46732,"send","小说 · 角色发言"],[48615,"smsFromChar","短信 · 角色主动短信"],[48771,"askAccept","微信 · 好友申请"],[52015,"aiPrep","生图 · 提示词翻译"],[52115,"zlJoin","生图 · 生成图片"],[52128,"gen","生图 · 生成图片"],[52137,"gen","生图 · 生成图片"],[52784,"plan","朋友圈 · 角色发朋友圈"],[52883,"__zmoReply","朋友圈 · 回复评论"]];
+  var SITES=[[4125,"triggerCommAiInteract","社区 · 角色评论"],[4157,"triggerCommCharNewPost","社区 · 角色发动态"],[5649,"onclick","音乐 · 生成乐评"],[5791,"onsubmit","音乐 · 一起听回复"],[7636,"onclick","设置 · 测试连接"],[7657,"onclick","设置 · 测试识图"],[7712,"onclick","设置 · 试生图"],[7743,"onclick","设置 · 试生图"],[8775,"onclick","人设 · AI 细节分析"],[10090,"drawTheaterCard","剧场 · 生成剧场卡片"],[10117,"drawTheaterCard","剧场 · 生成剧场卡片"],[10435,"onclick","剧场 · 生成剧场模板"],[11049,"generateAiMomentComments","朋友圈 · 好友评论"],[11558,"triggerGroupReply","微信 · 群聊回复"],[11635,"triggerCharacterReply","微信 · 角色回复"],[11813,"translateWxText","微信 · 翻译"],[13075,"onclick","微信 · 生成群成员"],[13952,"onclick","人设 · AI 细节分析"],[14841,"aiGenerateRosterProfile","名册 · AI 生成人设"],[15617,"onclick","游戏 · 海龟汤出题"],[15624,"go","游戏 · 海龟汤主持"],[15630,"onclick","游戏 · 海龟汤提示"],[15735,"genEntry","日记 · 角色写日记"],[15748,"genReply","日记 · 角色留言"],[16063,"generateTurn","线下 · 剧情演绎"],[16831,"aiGenSchedules","日程 · AI 规划日程"],[17110,"meName","备忘录 · 角色写备忘"],[17134,"aiPolishMemo","备忘录 · AI 润色"],[17429,"aiGenVideo","抖音 · 角色发作品"],[17447,"aiSparkReply","抖音 · 回复"],[18410,"extractFromChat","记忆 · 从聊天提炼记忆"],[18744,"zlJoin","生图 · 生成图片"],[18787,"onload","生图 · 生成图片"],[21546,"generateCharText","情侣空间 · 角色回复"],[23573,"onkeydown","游戏 · 谁是卧底发言"],[23606,"collectVotes","游戏 · 谁是卧底投票"],[23628,"onclick","游戏 · 谁是卧底猜词"],[23686,"onclick","游戏 · 海龟汤出题"],[23719,"ask","游戏 · 海龟汤主持"],[23732,"onclick","游戏 · 海龟汤提示"],[23737,"onclick","游戏 · 海龟汤评判"],[23871,"aiQ","游戏 · 真心话出题"],[23880,"aiAns","游戏 · 真心话角色作答"],[24127,"aiAnswer","问卷 · 角色作答"],[24823,"onclick","情侣空间 · 签到"],[24836,"onclick","情侣空间 · 恋爱清单"],[24855,"onclick","情侣空间 · 心情"],[24865,"onclick","情侣空间 · 一起听歌"],[24873,"answer","情侣空间 · 问答"],[24887,"send","情侣空间 · 悄悄话"],[25500,"next","微信 · 语音/视频通话"],[26527,"aiScript","剧场 · 互动剧本"],[26682,"sendCompose","剧场 · 弹幕/批注回应"],[27151,"radioSay","音乐 · 深夜电台"],[27249,"doSearch","音乐 · 写乐评笔记"],[27411,"say","抖音 · 直播"],[27423,"send","抖音 · 直播回弹幕"],[27603,"aiComments","抖音 · 生成热评"],[27606,"aiComments","抖音 · 角色评论"],[29780,"genTweets","推特 · 角色发推"],[29920,"genReplies","推特 · 评论区"],[29978,"onclick","推特 · 评论区"],[30231,"showTyping","推特 · 私信"],[30948,"generate","查手机 · 生成应用内容"],[31589,"replyAsContact","查手机 · 冒充发消息"],[31620,"discover","查手机 · 角色发现"],[31755,"builderAct","查手机 · 私人小应用"],[34671,"reply","短信 · 角色回复"],[34983,"charSay","电话 · 通话"],[35029,"missedFollow","电话 · 未接回短信"],[35034,"voicemail","电话 · 语音信箱"],[35175,"scan","监控 · 角色状态"],[35198,"eavesdrop","监控 · 窃听"],[35210,"maybeNoticed","监控 · 角色察觉"],[36594,"onclick","线下 · 剧情配图"],[36648,"onclick","线下 · 剧情总结"],[36715,"oninput","日记 · AI 写作"],[36723,"onclick","日记 · 想题目"],[36802,"onclick","购物 · AI 选品"],[36834,"askGift","购物 · 角色送礼"],[36943,"onclick","名册 · 补全人设"],[37150,"charLine","群聊 · 角色发言"],[37501,"genNotes","小红书 · 生成笔记"],[37517,"genComments","小红书 · 生成评论"],[37531,"reactToMine","小红书 · 角色评论我"],[37539,"replyMyComment","小红书 · 回复评论"],[37647,"onclick","小红书 · 润色草稿"],[38997,"pick","同人文 · 写章节"],[39037,"genComments","同人文 · 读者评论"],[39151,"aiDecide","微信 · 规划主动消息时间"],[41101,"begin","查你手机 · TA 翻手机"],[41154,"send","查你手机 · 解释回应"],[41894,"ask","哩哩 · 聊天"],[43051,"onclick","关系网 · 角色看法"],[43096,"onclick","关系网 · 推测关系"],[43389,"send","宠物 · 回应"],[44119,"extractLook","生图 · 提取外貌"],[44988,"top","微信 · 顶号剧情"],[45610,"aiJSON","闲鱼 · 聊天"],[45868,"charReplyBought","闲鱼 · 买下回应"],[45886,"reply","闲鱼 · 砍价"],[45948,"comment","闲鱼 · 留言回复"],[46689,"react","小说 · 一起看书聊天"],[46702,"genNotes","小说 · 角色批注"],[46732,"send","小说 · 角色发言"],[48615,"smsFromChar","短信 · 角色主动短信"],[48771,"askAccept","微信 · 好友申请"],[52015,"aiPrep","生图 · 提示词翻译"],[52115,"zlJoin","生图 · 生成图片"],[52128,"gen","生图 · 生成图片"],[52137,"gen","生图 · 生成图片"],[52784,"plan","朋友圈 · 角色发朋友圈"],[52883,"__zmoReply","朋友圈 · 回复评论"],[53389,"aiFeed","Ins · 刷新动态"],[53405,"aiReactMine","Ins · 角色评论我的帖子"],[53424,"aiReplyComment","Ins · 回复我的评论"],[53434,"aiFillComments","Ins · 生成评论区"],[53448,"aiDm","Ins · 私信回复"],[53377,"genImg","Ins · 帖子/快拍配图"],[53681,"onclick","Ins · 发帖 AI 生成照片"]];
   var GEN={onclick:1,onsubmit:1,oninput:1,onkeydown:1,onload:1,ai:1,ask:1,askAI:1,callApi:1,callAI:1,aiStream:1,send:1,reply:1,next:1,gen:1,go:1,top:1,pick:1,say:1,begin:1,generate:1,fetch:1,w:1,anonymous:1,'<anonymous>':1,zlJoin:1};
   function feat(){
     var st='';try{var o=NErr.stackTraceLimit;NErr.stackTraceLimit=50;st=String(new NErr().stack||'');NErr.stackTraceLimit=o;}catch(e){}
@@ -49080,7 +49080,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     音乐:{ab:'yy',c:'#ff4e6a',g:'♪'},抖音:{ab:'dy',c:'#161823',g:'抖'},小红书:{ab:'hs',c:'#ff2442',g:'书'},推特:{ab:'tt',c:'#000',g:'X'},
     社区:{ab:'sq',c:'#5b8def',g:'社'},日历:{ab:'rl',c:'#ff5a4f',g:'历'},外卖:{ab:'wm',c:'#ffb000',g:'卖'},商店:{ab:'sd',c:'#ff7a45',g:'店'},
     闲鱼:{ab:'xy',c:'#ffd400',g:'鱼'},相册:{ab:'xc',c:'#7a6cff',g:'图'},同人文:{ab:'tr',c:'#9b6bd6',g:'文'},共读:{ab:'gd',c:'#4f9d7e',g:'读'},
-    情侣空间:{ab:'qd',c:'#ff8fb1',g:'♡'}
+    情侣空间:{ab:'qd',c:'#ff8fb1',g:'♡'},Ins:{ab:'ig',c:'#d62976',g:'IG'}
   };
   const AB2APP={};Object.keys(APPS).forEach(k=>AB2APP[APPS[k].ab]=k);
 
@@ -49098,7 +49098,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
       const MZ=window.ZX_MZ&&ZX_MZ();((MZ&&MZ.notes)||[]).slice(0,30).forEach(n=>{const t=(window.musTracks||[]).find(x=>x.id===n.tid);add('音乐','note_'+n.id,Object.assign(who(!!n.mine,isMine(n.who)),{title:(n.who||'')+' 的乐评'+(t?'《'+t.title+'》':''),body:n.txt||'',au:n.who||''}));});},'music');
     T(()=>{const D=ls('zhili_douyin_v2');((D&&D.videos)||[]).slice(0,40).forEach(v=>add('抖音',v.id,Object.assign(who(v.authorId==='me',isMine(v.authorId)||isMine(String(v.author||'').replace(/^@/,'')),v.authorId),{title:v.cap||v.rel||'抖音视频',body:(v.author?v.author+'：':'')+(v.scene||''),img:v.img||v.cover||'',au:v.author||''})));},'douyin');
     await (async()=>{try{const X=await idb('zx_xhs_v1');((X&&X.notes)||[]).slice(0,60).forEach(n=>add('小红书',n.id,Object.assign(who(n.by==='me',n.by==='char'&&isMine(n.cid),n.cid),{title:n.title||clip(n.text,16),body:n.text||'',img:(n.imgs&&n.imgs[0])||'',ts:n.ts||0,au:n.an||''})));}catch(e){}})();
-    T(()=>{const S=ls('zhili_twitter_v1');((S&&S.tweets)||[]).slice(0,60).forEach(t=>add('推特',t.id,Object.assign(who(t.uid==='me',isMine(t.uid)||isMine(t.cid)),{title:clip(t.text,22),body:t.text||'',img:(t.imgs&&t.imgs[0])||'',ts:t.ts||0})));},'tw');
+    T(()=>{const S=ls('zhili_twitter_v1');((S&&S.tweets)||[]).slice(0,60).forEach(t=>add('推特',t.id,Object.assign(who(t.uid==='me',isMine(t.uid)||isMine(t.cid)),{title:clip(t.text,22),body:t.text||'',img:(t.imgs&&t.imgs[0])||'',ts:t.ts||0})));},'tw');await (async()=>{try{const G=await idb('zx_ig_v1');((G&&G.posts)||[]).slice(0,60).forEach(p=>add('Ins',p.id,Object.assign(who(p.by==='me',p.by==='char'&&isMine(p.cid),p.cid),{title:clip(p.text||'Ins 帖子',22),body:p.text||'',img:p.img||'',ts:p.ts||0,au:p.an||''})));}catch(e){}})();
     T(()=>{const C=ls('zhili_community_v1');((C&&C.posts)||[]).slice(0,40).forEach(p=>add('社区',p.id,Object.assign(who(p.authorId==='me',isMine(p.authorId)||isMine(p.authorName),p.authorId),{title:(p.topic?p.topic+' ':'')+clip(p.text,18),body:(p.authorName?p.authorName+'：':'')+(p.text||''),img:p.img||'',au:p.authorName||''})));},'comm');
     T(()=>{const C=ls('zhili_calendar_v1');((C&&C.events)||[]).slice(-40).forEach(e=>add('日历',e.id,{title:e.title||'日程',body:(e.date||'')+' '+(e.time||'')+(e.note?' · '+e.note:''),by:'me'}));},'cal');
     T(()=>{const K=ls('zhili_takeout_v1');((K&&K.orders)||[]).slice(0,20).forEach(o=>add('外卖',o.id,{title:o.shopName||'外卖订单',body:(o.items||[]).map(i=>i.name+(i.qty>1?'×'+i.qty:'')).join('、')+(o.total?' · ¥'+o.total:'')+(o.recipientName?' · 送给'+o.recipientName:''),by:'me',ts:o.ts||0}));
@@ -49262,7 +49262,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
   const _msgX=()=>{if(!window.ZX||!ZX.msgX||ZX.msgX._zt56)return;const o=ZX.msgX;ZX.msgX=function(m){if(m&&m.type==='zshare')return (m.in?'[我分享给你的'+m.app+'内容] ':'[用户分享给你的'+m.app+'内容] ')+m.title+(m.body&&m.body!==m.title?'：'+clip(m.body,1500):'');return o.apply(this,arguments);};ZX.msgX._zt56=1;};
 
   /* ---------- v9.9.57 每个软件里都能分享：右下角分享键 → 选内容 → 选微信好友 ---------- */
-  const NAME2APP={'音乐':'音乐','备忘录':'备忘录','日记':'日记','抖音':'抖音','小红书':'小红书','推特':'推特','社区':'社区','日历':'日历','外卖':'外卖','商店':'商店','闲鱼':'闲鱼','相册':'相册','同人文':'同人文','共读':'共读','情侣空间':'情侣空间'};
+  const NAME2APP={'音乐':'音乐','备忘录':'备忘录','日记':'日记','抖音':'抖音','小红书':'小红书','推特':'推特','社区':'社区','日历':'日历','外卖':'外卖','商店':'商店','闲鱼':'闲鱼','相册':'相册','同人文':'同人文','共读':'共读','情侣空间':'情侣空间','Ins':'Ins'};
   let curApp='';
   const sheetEl=()=>document.getElementById('sheet');
   function appNow(){const sh=sheetEl();if(!sh||!sh.classList.contains('on')||sh.classList.contains('wx-mode'))return '';
@@ -53014,6 +53014,822 @@ window.__zcm={post,takeShot,tick,perDay,setPerDay};
   }
   setInterval(tick,250);
   try{new MutationObserver(function(){var b=document.getElementById('sodaToggleLyrics');if(b&&!b._zlInit)tick();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
+
+<style id="zigCss">
+/* ===== Ins（仿 Instagram）· 类名前缀 zig- ===== */
+.zx-shell.zx-ig{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#000;font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;font-size:14px}
+html #sheet.set-mode:has(.zx-ig){background:#fff!important}
+:where(.zx-ig) button{font-family:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.zx-ig svg{display:block}
+.zig-top{display:flex;align-items:center;gap:6px;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px) 12px 6px;background:#fff;position:relative;z-index:3;min-height:44px;flex:none}
+.zig-top .ttl{flex:1;font-size:17px;font-weight:700;display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zig-top .ttl.c{justify-content:center}
+.zig-logo{font-family:"Snell Roundhand","Brush Script MT","Segoe Script","Lucida Handwriting",cursive;font-size:28px;font-weight:600;letter-spacing:.2px;line-height:1;flex:1;display:flex;align-items:center;gap:4px}
+.zig-logo small{font-family:-apple-system,sans-serif;font-size:12px;font-weight:600}
+.zig-ib{width:38px;height:38px;display:flex!important;align-items:center;justify-content:center;position:relative;flex:none}
+.zig-ib svg{width:25px;height:25px}
+.zig-dot{position:absolute;top:6px;right:6px;min-width:8px;height:8px;border-radius:5px;background:#ff3040}
+.zig-dot.n{min-width:17px;height:17px;top:3px;right:2px;font-size:10.5px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff;box-sizing:border-box}
+.zig-body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;scrollbar-width:none}
+.zig-body::-webkit-scrollbar{display:none}
+.zig-tabs{display:flex;justify-content:space-around;align-items:center;border-top:1px solid #efefef;padding:6px 0 calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 6px);background:#fff;flex:none;z-index:3}
+.zig-tabs button{width:48px;height:36px;display:flex;align-items:center;justify-content:center}
+.zig-tabs svg{width:26px;height:26px}
+.zig-tabs .me{width:27px;height:27px;border-radius:50%;overflow:hidden}
+.zig-tabs .me.on{box-shadow:0 0 0 1.6px #fff,0 0 0 3px #000}
+/* 头像 */
+.zig-av{border-radius:50%;overflow:hidden;background:#dbdbdb;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-weight:700;position:relative}
+.zig-av img{width:100%;height:100%;object-fit:cover;display:block}
+.zig-ring{padding:2.5px;border-radius:50%;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);flex:none;display:flex}
+.zig-ring.seen{background:#dbdbdb;padding:1.5px}
+.zig-ring>.zig-av{box-shadow:0 0 0 2.5px #fff}
+.zig-ring.seen>.zig-av{box-shadow:0 0 0 3px #fff}
+/* 快拍栏 */
+.zig-stories{display:flex;gap:14px;overflow-x:auto;padding:6px 12px 10px;scrollbar-width:none;border-bottom:1px solid #efefef}
+.zig-stories::-webkit-scrollbar{display:none}
+.zig-st{display:flex;flex-direction:column;align-items:center;gap:5px;width:68px;flex:none}
+.zig-st span{font-size:11.5px;color:#262626;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zig-st .plus{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:#0095f6;border:2.5px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;line-height:1;box-sizing:border-box}
+/* 帖子 */
+.zig-post{padding-bottom:12px}
+.zig-ph{display:flex;align-items:center;gap:9px;padding:8px 10px 8px 12px}
+.zig-ph .nm{flex:1;min-width:0;line-height:1.25}
+.zig-ph .nm b{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:4px}
+.zig-ph .nm span{font-size:11.5px;color:#262626;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zig-vf{width:13px;height:13px;flex:none}
+.zig-fbtn{font-size:13px;font-weight:600;color:#0095f6!important}
+.zig-media{position:relative;width:100%;aspect-ratio:1/1;background:#efefef;overflow:hidden;user-select:none;-webkit-user-select:none}
+.zig-media.tall{aspect-ratio:4/5}
+.zig-media img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.zig-tcard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+.zig-tcard b{font-size:21px;font-weight:600;line-height:1.5;color:#1b1b1b;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.zig-tcard i{position:absolute;left:14px;bottom:12px;font-style:normal;font-size:11px;color:rgba(0,0,0,.45)}
+.zig-gen{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:99px;padding:4px 9px}
+.zig-bigheart{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;color:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35));opacity:0;transform:scale(.2);pointer-events:none}
+.zig-bigheart.go{animation:zigPop .9s ease forwards}
+@keyframes zigPop{0%{opacity:0;transform:scale(.2)}15%{opacity:1;transform:scale(1.15)}30%{transform:scale(.95)}45%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1) translateY(-20px)}}
+.zig-acts{display:flex;align-items:center;gap:14px;padding:8px 12px 4px}
+.zig-acts button{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600}
+.zig-acts svg{width:25px;height:25px}
+.zig-acts .sp{flex:1}
+.zig-acts .lk.on{color:#ff3040}
+.zig-acts .lk.on svg{animation:zigLk .35s ease}
+@keyframes zigLk{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.zig-likes{padding:2px 12px;font-size:13.5px;font-weight:600}
+.zig-cap{padding:3px 12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.zig-cap b{font-weight:600;margin-right:5px}
+.zig-cap .more{color:#737373}
+.zig-cap .tag{color:#00376b}
+.zig-vc{padding:3px 12px;font-size:13.5px;color:#737373;display:block;text-align:left}
+.zig-time{padding:3px 12px;font-size:11px;color:#737373}
+.zig-addc{display:flex;align-items:center;gap:8px;padding:4px 12px;color:#737373;font-size:13px}
+.zig-empty{text-align:center;color:#737373;padding:48px 24px;font-size:13.5px;line-height:1.7}
+.zig-empty b{display:block;color:#000;font-size:20px;font-weight:700;margin-bottom:6px}
+.zig-refresh{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 18px;padding:8px 16px;border-radius:9px!important;background:#efefef!important;font-size:13px;font-weight:600}
+.zig-refresh.busy{opacity:.6}
+.zig-spin{width:16px;height:16px;border:2px solid #c7c7c7;border-top-color:#262626;border-radius:50%;animation:zigSpin .8s linear infinite}
+@keyframes zigSpin{to{transform:rotate(360deg)}}
+.zig-sugg{padding:10px 0 4px;border-bottom:1px solid #efefef}
+.zig-sugg h4{margin:0;padding:0 12px 8px;font-size:14px;display:flex;justify-content:space-between}
+.zig-sugg h4 span{color:#0095f6;font-weight:600;font-size:13px}
+.zig-sg{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.zig-sg::-webkit-scrollbar{display:none}
+.zig-sgc{flex:none;width:150px;border:1px solid #dbdbdb;border-radius:8px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.zig-sgc b{font-size:13.5px;font-weight:600;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zig-sgc span{font-size:11.5px;color:#737373;height:30px;overflow:hidden}
+/* 按钮 */
+.zig-btn{border-radius:8px!important;padding:7px 14px!important;font-size:13.5px;font-weight:600;background:#0095f6!important;color:#fff!important;text-align:center}
+.zig-btn.g{background:#efefef!important;color:#000!important}
+.zig-btn.w{flex:1}
+/* 探索 */
+.zig-search{display:flex;align-items:center;gap:8px;margin:4px 12px 8px;padding:8px 12px;border-radius:10px;background:#efefef;color:#737373}
+.zig-search input{flex:1;border:0;background:none;font:inherit;font-size:15px;outline:none;color:#000;min-width:0}
+.zig-search svg{width:17px;height:17px}
+.zig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.zig-grid>button{position:relative;aspect-ratio:1/1;overflow:hidden;background:#efefef}
+.zig-grid>button.tall{grid-row:span 2;aspect-ratio:auto}
+.zig-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.zig-grid .zig-tcard{padding:8px}
+.zig-grid .zig-tcard b{font-size:12px;-webkit-line-clamp:5}
+.zig-grid .mk{position:absolute;right:6px;top:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.zig-grid .mk svg{width:17px;height:17px}
+.zig-ulist>button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;text-align:left}
+.zig-ulist b{display:block;font-size:14px;font-weight:600}
+.zig-ulist span{font-size:13px;color:#737373}
+/* 主页 */
+.zig-pf{padding:6px 14px 0}
+.zig-pf-h{display:flex;align-items:center;gap:20px}
+.zig-pf-n{flex:1;display:flex;justify-content:space-around;text-align:center}
+.zig-pf-n b{display:block;font-size:16.5px;font-weight:700}
+.zig-pf-n span{font-size:13px}
+.zig-pf-nm{margin-top:10px;font-size:13.5px;font-weight:600}
+.zig-pf-bio{font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.zig-pf-by{font-size:12.5px;color:#737373;margin-top:4px}
+.zig-pf-b{display:flex;gap:6px;margin:12px 0 4px}
+.zig-hl{display:flex;gap:16px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:none}
+.zig-hl::-webkit-scrollbar{display:none}
+.zig-hl>div{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;font-size:12px}
+.zig-hl .c{width:62px;height:62px;border-radius:50%;border:1px solid #dbdbdb;padding:3px;box-sizing:border-box}
+.zig-hl .c>div{width:100%;height:100%;border-radius:50%;background:#efefef;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+.zig-hl .c img{width:100%;height:100%;object-fit:cover}
+.zig-pt{display:flex;border-top:1px solid #efefef}
+.zig-pt button{flex:1;display:flex;justify-content:center;padding:10px 0;color:#a8a8a8;border-bottom:1px solid transparent!important}
+.zig-pt button.on{color:#000;border-bottom:1.5px solid #000!important}
+.zig-pt svg{width:24px;height:24px}
+/* 评论 / 弹层 */
+.zig-ov{position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .2s}
+.zig-ov.on{opacity:1}
+.zig-sh{background:#fff;border-radius:14px 14px 0 0;max-height:88%;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;color:#000;font-family:-apple-system,"PingFang SC",sans-serif;font-size:14px}
+.zig-ov.on .zig-sh{transform:none}
+.zig-sh .grab{width:38px;height:4px;border-radius:2px;background:#dbdbdb;margin:8px auto 4px}
+.zig-sh h3{margin:0;padding:6px 0 10px;text-align:center;font-size:15px;font-weight:700;border-bottom:1px solid #efefef}
+:where(.zig-sh) button{font-family:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.zig-cl{flex:1;overflow-y:auto;padding:8px 0;min-height:160px}
+.zig-cm{display:flex;gap:11px;padding:9px 14px}
+.zig-cm .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.4;word-break:break-word}
+.zig-cm .tx b{font-size:12.5px;font-weight:600;margin-right:6px}
+.zig-cm .tx em{font-style:normal;color:#737373;font-size:12px;font-weight:400}
+.zig-cm .tx .op{display:flex;gap:14px;margin-top:5px;font-size:12px;color:#737373;font-weight:600}
+.zig-cm .lk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#737373;padding-top:4px}
+.zig-cm .lk svg{width:13px;height:13px}
+.zig-cm .lk.on{color:#ff3040}
+.zig-cm.rp{padding-left:56px}
+.zig-cin{display:flex;align-items:center;gap:10px;padding:10px 12px calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 10px);border-top:1px solid #efefef}
+.zig-cin input{flex:1;border:1px solid #dbdbdb;border-radius:22px;padding:9px 14px;font:inherit;font-size:14px;outline:none;min-width:0}
+.zig-cin .post{color:#0095f6;font-weight:600;font-size:14px}
+.zig-cin .post:disabled{opacity:.4}
+.zig-emo{display:flex;justify-content:space-around;padding:8px 10px 0;font-size:22px}
+.zig-menu{padding:6px 0 calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 8px)}
+.zig-menu button{display:block;width:100%;text-align:left!important;padding:14px 18px!important;font-size:15px}
+.zig-menu button.r{color:#ed4956}
+.zig-form{padding:10px 16px 16px;overflow-y:auto}
+.zig-form label{display:block;font-size:12px;color:#737373;margin:10px 0 4px}
+.zig-form input,.zig-form textarea{width:100%;box-sizing:border-box;border:1px solid #dbdbdb;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;outline:none;background:#fafafa}
+.zig-form textarea{min-height:90px;resize:vertical}
+/* 发帖 */
+.zig-new{padding:12px 14px}
+.zig-new .pv{width:100%;aspect-ratio:1/1;border-radius:4px;overflow:hidden;position:relative;background:#efefef}
+.zig-new .ops{display:flex;gap:8px;margin:10px 0}
+.zig-new .ops button{flex:1}
+.zig-new .grads{display:flex;gap:8px;margin:4px 0 10px}
+.zig-new .grads button{width:30px;height:30px;border-radius:50%;border:2px solid #fff!important;box-shadow:0 0 0 1px #dbdbdb}
+.zig-new .grads button.on{box-shadow:0 0 0 2px #000}
+.zig-new textarea,.zig-new input:not([type=checkbox]){width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #efefef;padding:10px 2px;font:inherit;font-size:14.5px;outline:none;resize:none}
+.zig-new textarea{min-height:70px}
+.zig-new .row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid #efefef;font-size:14.5px}
+.zig-sw{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#dbdbdb;position:relative;cursor:pointer;transition:background .2s;margin:0;flex:none}
+.zig-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.zig-sw:checked{background:#000}.zig-sw:checked::after{transform:translateX(18px)}
+/* Reels */
+.zig-reels{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;background:#000;scrollbar-width:none}
+.zig-reels::-webkit-scrollbar{display:none}
+.zig-reel{height:100%;scroll-snap-align:start;position:relative;overflow:hidden;color:#fff}
+.zig-reel .bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.zig-reel .bg img{width:100%;height:100%;object-fit:cover;animation:zigKen 14s ease-in-out infinite alternate}
+@keyframes zigKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-2%,-2%)}}
+.zig-reel .bg .zig-tcard b{color:#fff;font-size:24px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.zig-reel .sh{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+.zig-reel .rt{position:absolute;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 12px);left:14px;font-size:20px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.zig-reel .side{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.zig-reel .side button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.zig-reel .side svg{width:28px;height:28px}
+.zig-reel .side .on{color:#ff3040}
+.zig-reel .info{position:absolute;left:14px;right:70px;bottom:22px}
+.zig-reel .info .u{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.zig-reel .info .u .f{border:1px solid rgba(255,255,255,.8)!important;border-radius:8px!important;padding:3px 9px!important;font-size:12.5px;color:#fff}
+.zig-reel .info p{margin:8px 0 6px;font-size:13.5px;line-height:1.4;max-height:58px;overflow:hidden}
+.zig-reel .info .au{font-size:12.5px;display:flex;align-items:center;gap:6px;opacity:.95}
+/* 快拍查看器 */
+.zig-sv{position:fixed;inset:0;z-index:9850;background:#000;color:#fff;display:flex;flex-direction:column;font-family:-apple-system,"PingFang SC",sans-serif}
+:where(.zig-sv) button{font-family:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+.zig-sv .bars{display:flex;gap:3px;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px) 8px 0;position:absolute;left:0;right:0;top:0;z-index:3}
+.zig-sv .bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.zig-sv .bars i>em{display:block;height:100%;width:0;background:#fff}
+.zig-sv .hd{position:absolute;left:0;right:0;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 18px);display:flex;align-items:center;gap:9px;padding:0 12px;z-index:3;font-size:13.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.zig-sv .hd span{font-weight:400;opacity:.8}
+.zig-sv .hd .x{margin-left:auto;font-size:28px;line-height:1;font-weight:300}
+.zig-sv .ct{flex:1;position:relative;overflow:hidden;border-radius:0 0 10px 10px}
+.zig-sv .ct img{width:100%;height:100%;object-fit:cover}
+.zig-sv .ct .zig-tcard b{color:#fff;font-size:24px;text-shadow:0 2px 12px rgba(0,0,0,.3);-webkit-line-clamp:12}
+.zig-sv .tap{position:absolute;top:0;bottom:0;width:35%;z-index:2}
+.zig-sv .tap.l{left:0}.zig-sv .tap.r{right:0;width:65%}
+.zig-sv .ft{display:flex;align-items:center;gap:10px;padding:10px 12px calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 12px)}
+.zig-sv .ft input{flex:1;background:none;border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:10px 16px;color:#fff;font:inherit;font-size:14px;outline:none;min-width:0}
+.zig-sv .ft input::placeholder{color:rgba(255,255,255,.8)}
+.zig-sv .ft svg{width:26px;height:26px}
+.zig-sv .ft .on{color:#ff3040}
+/* 私信 */
+.zig-dmh{padding:6px 14px 2px;font-size:15.5px;font-weight:700;display:flex;justify-content:space-between}
+.zig-dmh span{color:#737373;font-weight:600;font-size:14px}
+.zig-notes{display:flex;gap:14px;overflow-x:auto;padding:30px 14px 10px;scrollbar-width:none}
+.zig-notes::-webkit-scrollbar{display:none}
+.zig-note{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:78px;font-size:12px;color:#737373}
+.zig-note .bb{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:6px 9px;font-size:11.5px;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.15);max-width:92px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1}
+.zig-th{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;text-align:left}
+.zig-th .m{flex:1;min-width:0}
+.zig-th .m b{display:block;font-size:14px;font-weight:400}
+.zig-th.un .m b{font-weight:700}
+.zig-th .m span{font-size:13px;color:#737373;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zig-th.un .m span{color:#000;font-weight:600}
+.zig-th .bl{width:8px;height:8px;border-radius:50%;background:#0095f6}
+.zig-chat{display:flex;flex-direction:column;gap:3px;padding:12px 12px 16px}
+.zig-chat .pf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 22px;text-align:center}
+.zig-chat .pf b{font-size:17px;font-weight:700}
+.zig-chat .pf span{font-size:13px;color:#737373}
+.zig-chat .tm{text-align:center;font-size:11.5px;color:#737373;margin:12px 0 6px}
+.zig-bub{max-width:72%;padding:8px 12px;border-radius:20px;font-size:14.5px;line-height:1.38;word-break:break-word;white-space:pre-wrap}
+.zig-row{display:flex;align-items:flex-end;gap:7px}
+.zig-row.me{justify-content:flex-end}
+.zig-row.me .zig-bub{background:linear-gradient(135deg,#7c3aed,#3b5bfd);color:#fff}
+.zig-row.ta .zig-bub{background:#efefef;color:#000}
+.zig-row .sp{width:26px;flex:none}
+.zig-sr{font-size:11.5px;color:#737373;margin:6px 0 2px;padding:0 4px}
+.zig-row.me+.zig-sr,.zig-sr.me{text-align:right}
+.zig-srm{width:110px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;position:relative;background:#222;margin-bottom:2px}
+.zig-srm img{width:100%;height:100%;object-fit:cover}
+.zig-srm .zig-tcard{padding:8px}.zig-srm .zig-tcard b{font-size:11px;color:#fff}
+.zig-typing{display:inline-flex;gap:4px;padding:12px 14px!important}
+.zig-typing i{width:7px;height:7px;border-radius:50%;background:#a8a8a8;animation:zigTy 1.2s infinite}
+.zig-typing i:nth-child(2){animation-delay:.2s}.zig-typing i:nth-child(3){animation-delay:.4s}
+@keyframes zigTy{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.zig-dmin{display:flex;align-items:center;gap:8px;margin:6px 10px calc(var(--llj-sab,env(safe-area-inset-bottom,0px)) + 8px);padding:5px 6px 5px 5px;border-radius:24px;background:#efefef;flex:none}
+.zig-dmin .cam{width:34px;height:34px;border-radius:50%;background:#3b82f6;color:#fff;display:flex!important;align-items:center;justify-content:center}
+.zig-dmin .cam svg{width:19px;height:19px}
+.zig-dmin input{flex:1;border:0;background:none;font:inherit;font-size:15px;outline:none;min-width:0}
+.zig-dmin .snd{color:#3b5bfd;font-weight:700;font-size:15px;padding:0 10px!important}
+/* 动态通知 */
+.zig-act{display:flex;align-items:center;gap:11px;padding:9px 14px}
+.zig-act .t{flex:1;font-size:13.5px;line-height:1.4;min-width:0;word-break:break-word}
+.zig-act .t b{font-weight:600}
+.zig-act .t em{font-style:normal;color:#737373}
+.zig-act .th{width:44px;height:44px;flex:none;overflow:hidden;border-radius:4px;position:relative;background:#efefef}
+.zig-act .th img{width:100%;height:100%;object-fit:cover}
+.zig-act .th .zig-tcard{padding:2px}.zig-act .th .zig-tcard b{font-size:6px}
+.zig-sec{padding:14px 14px 6px;font-size:15.5px;font-weight:700}
+.zig-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(38,38,38,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:9px;z-index:9900;pointer-events:none}
+</style>
+<script id="zigJs">
+/* =====================================================================
+   ZX · Ins（仿 Instagram）
+   首页快拍 + 信息流（双击点赞）/ 评论 / 搜索探索 / 发帖 / Reels / 主页 / 私信 / 动态
+   角色会发帖、发快拍、评论你、回你的评论、回私信（都只在你点了才调用 AI，省钱）
+   开启「设置 → 生图 → Ins」后，新帖子自动配图
+   数据存 IndexedDB：zx_ig_v1
+   ===================================================================== */
+(function(){
+'use strict';
+const ZX=window.ZX;if(!ZX||window.__zig)return;window.__zig=1;
+const E=ZX.esc;
+const KEY='zx_ig_v1';
+const SV=(p,f,w)=>'<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="'+(f?'none':'currentColor')+'" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={
+  home:SV('<path d="M3.5 10.2L12 3.5l8.5 6.7V20a.5.5 0 0 1-.5.5h-5.2v-6.2H9.2v6.2H4a.5.5 0 0 1-.5-.5z"/>'),
+  homeF:SV('<path d="M12 2.8l9.2 7.3V20.2c0 .7-.5 1.2-1.2 1.2h-5.6v-6.8H9.6v6.8H4c-.7 0-1.2-.5-1.2-1.2V10.1z"/>',1),
+  search:SV('<circle cx="10.8" cy="10.8" r="7"/><path d="M16 16l5 5"/>'),
+  searchB:SV('<circle cx="10.8" cy="10.8" r="7"/><path d="M16 16l5 5"/>',0,2.8),
+  add:SV('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7.5v9M7.5 12h9"/>'),
+  reels:SV('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.2h18M8.6 3l3 5.2M14.6 3l3 5.2"/><path d="M10 11.6v5.6l4.8-2.8z" fill="currentColor"/>'),
+  heart:SV('<path d="M12 20.3s-8.3-5-8.3-10.9C3.7 6.6 5.8 4.5 8.4 4.5c1.6 0 2.9.8 3.6 2 .7-1.2 2-2 3.6-2 2.6 0 4.7 2.1 4.7 4.9 0 5.9-8.3 10.9-8.3 10.9z"/>'),
+  heartF:SV('<path d="M12 20.3s-8.3-5-8.3-10.9C3.7 6.6 5.8 4.5 8.4 4.5c1.6 0 2.9.8 3.6 2 .7-1.2 2-2 3.6-2 2.6 0 4.7 2.1 4.7 4.9 0 5.9-8.3 10.9-8.3 10.9z"/>',1),
+  cmt:SV('<path d="M20.6 11.8a8.6 8.6 0 0 1-12.4 7.7L3.4 20.6l1.2-4.6A8.6 8.6 0 1 1 20.6 11.8z"/>'),
+  send:SV('<path d="M21.5 3L10.2 13.4M21.5 3l-7 18-4.3-7.6L2.5 9.6z"/>'),
+  save:SV('<path d="M19 21l-7-5.3L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/>'),
+  saveF:SV('<path d="M19 21l-7-5.3L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/>',1),
+  more:SV('<circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),
+  back:SV('<path d="M15 18l-6-6 6-6"/>',0,2.2),
+  msg:SV('<path d="M12 2.8c-5.2 0-9.2 3.8-9.2 8.9 0 2.7 1.1 5 2.9 6.6v3.2l3-1.7c1 .3 2.1.5 3.3.5 5.2 0 9.2-3.8 9.2-8.9S17.2 2.8 12 2.8z"/><path d="M6.8 14.2l3.3-5.2 2.6 2.1 3.6-2.1-3.3 5.2-2.6-2.1z" fill="currentColor"/>'),
+  grid:SV('<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
+  tag:SV('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6.5 21c1-3 3-4.5 5.5-4.5s4.5 1.5 5.5 4.5"/>'),
+  plus:SV('<path d="M12 5v14M5 12h14"/>',0,2.2),
+  edit:SV('<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'),
+  cam:SV('<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
+  img:SV('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>'),
+  spark:SV('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'),
+  music:SV('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  multi:SV('<rect x="7" y="3" width="14" height="14" rx="2"/><path d="M17 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/>'),
+  vf:'<svg class="zig-vf" viewBox="0 0 40 40"><path fill="#0095f6" d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z"/><path fill="#fff" d="m17.2 26.2-6-6 2.3-2.3 3.7 3.7 9.3-9.3 2.3 2.3z"/></svg>'
+};
+const GRADS=['linear-gradient(135deg,#fde2e4,#e2ece9)','linear-gradient(135deg,#e0e7ff,#fce7f3)','linear-gradient(135deg,#fef3c7,#fde68a)','linear-gradient(135deg,#dcfce7,#e0f2fe)','linear-gradient(160deg,#f5f0e8,#e8dfd0)','linear-gradient(135deg,#ede9fe,#e0f2fe)','linear-gradient(135deg,#ffe4e6,#fff1f2)','linear-gradient(160deg,#e7e5e4,#f5f5f4)'];
+const SGRADS=['linear-gradient(160deg,#833ab4,#fd1d1d,#fcb045)','linear-gradient(160deg,#4158d0,#c850c0,#ffcc70)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#ff9a8b,#ff6a88,#ff99ac)','linear-gradient(160deg,#43cea2,#185a9d)','linear-gradient(160deg,#232526,#414345)'];
+const NPC=[['lily.wanders','Lily'],['momo_daily','Momo'],['coffee.and.rain','阿雨'],['kiki_films','Kiki'],['_sunnyside','Sunny'],['travel.with.yu','小鱼'],['nightowl.98','夜猫子'],['yuzu.icecream','柚子'],['cat.named.tofu','豆腐和猫'],['jiayi.studio','嘉怡'],['orbit_xx','Orbit'],['mintyleaf','薄荷']];
+const LOCS=['上海·武康路','杭州·西湖','成都·太古里','北京·三里屯','东京·涩谷','首尔·圣水洞','大理·洱海','厦门·沙坡尾','深圳·海上世界','香港·中环','巴黎','京都'];
+
+let S=null;
+const DEF={me:{name:'',user:'',bio:'',av:'',link:''},users:{},follow:{},posts:[],stories:[],dms:{},acts:[],seeded:false,lastGen:0,actSeen:0,tab:'home'};
+async function load(){if(S)return;const v=await ZX.idb.get(KEY);S=Object.assign({},DEF,v||{});S.me=Object.assign({},DEF.me,S.me||{});['users','follow','dms'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});['posts','stories','acts'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});}
+let svT=0;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{if(S.posts.length>240)S.posts=S.posts.slice(0,240);if(S.acts.length>150)S.acts=S.acts.slice(0,150);Object.keys(S.dms).forEach(k=>{if(S.dms[k].length>300)S.dms[k]=S.dms[k].slice(-300);});ZX.idb.set(KEY,S);},350);};
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>Date.now();
+const fmtN=n=>{n=+n||0;return n>=10000?(n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'万':String(n);};
+const ago=t=>{const s=(now()-t)/1000;if(s<60)return '刚刚';if(s<3600)return Math.floor(s/60)+' 分钟前';if(s<86400)return Math.floor(s/3600)+' 小时前';if(s<86400*7)return Math.floor(s/86400)+' 天前';const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日';};
+const agoS=t=>{const s=(now()-t)/1000;if(s<3600)return Math.max(1,Math.floor(s/60))+'分';if(s<86400)return Math.floor(s/3600)+'时';if(s<86400*7)return Math.floor(s/86400)+'天';return Math.floor(s/86400/7)+'周';};
+const strip=t=>String(t||'').replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi,'').trim();
+const parseArr=t=>{t=strip(t).replace(/```json|```/g,'');const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){try{return JSON.parse(t.slice(a,b+1).replace(/,\s*([}\]])/g,'$1'));}catch(e2){return null;}}};
+const toast=m=>{try{ZX.toast(m);}catch(e){}};
+
+/* ---------- 人 ---------- */
+const chars=()=>ZX.chars();
+const charById=id=>chars().find(c=>c.id===id)||null;
+const charByName=n=>{n=String(n||'').replace(/^@/,'').trim();return chars().find(c=>c.name===n||userOf(c)===n)||null;};
+function slugName(c){const n=String(c.name||'');const en=n.replace(/[^a-zA-Z0-9_.]/g,'').toLowerCase();return en.length>=3?en:(n.replace(/\s+/g,'_')||('user_'+ZX.hash(c.id||'').slice(0,5)));}
+function userOf(c){if(!c)return '';const u=S.users[c.id];return (u&&u.user)||slugName(c);}
+function uinfo(c){return S.users[c.id]||(S.users[c.id]={user:slugName(c),bio:'',fol:ZX.rand(180,4200),ing:ZX.rand(80,600),vf:false,note:''});}
+const myName=()=>S.me.name||ZX.myName()||'我';
+const myUser=()=>S.me.user||myName();
+function myAv(){if(S.me.av)return S.me.av;try{const m=getMyChatInfo();return m.av||'';}catch(e){return '';}}
+function author(o){
+  if(o.by==='me')return {k:'me',user:myUser(),name:myName(),av:myAv()};
+  if(o.by==='char'){const c=charById(o.cid);if(c)return {k:'char',c,user:userOf(c),name:c.name,av:c.av||'',vf:uinfo(c).vf};return {k:'npc',user:o.an||'已注销',name:o.an||'已注销',av:''};}
+  return {k:'npc',user:o.an||'user',name:o.anm||o.an||'user',av:o.aav||ZX.av(ZX.hash(o.an||'').charCodeAt(0))};
+}
+function av(a,size){const s=size||32;const src=a&&a.av;return '<div class="zig-av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.42)+'px;background:'+(src?'#efefef':['#c7a17a','#8fa3b8','#b48ead','#7fa38f','#c48a8a'][ZX.hash((a&&a.user)||'').charCodeAt(0)%5])+'">'+(src?'<img src="'+E(src)+'" alt="" loading="lazy">':E(String((a&&(a.name||a.user))||'?').slice(0,1)))+'</div>';}
+function ring(a,size,seen,st){return '<div class="zig-ring'+(seen?' seen':'')+'"'+(st?' data-story="'+E(st)+'"':'')+'>'+av(a,size)+'</div>';}
+function storyOf(key){return S.stories.find(s=>s.key===key&&s.items.some(i=>now()-i.ts<86400000));}
+const akey=o=>o.by==='me'?'me':o.by==='char'?'c:'+o.cid:'n:'+(o.an||'');
+
+/* ---------- 种子内容（不调用 AI） ---------- */
+function seed(){
+  if(S.seeded)return;S.seeded=true;
+  const cs=chars();
+  const T=[
+    ['今天的晚霞像被谁打翻了橘子汽水。','',LOCS[0]],
+    ['新买的胶片机，第一卷还没冲出来就已经很期待了📷','',LOCS[7]],
+    ['周末的早午餐☕️ 慢慢吃，慢慢晒太阳','',LOCS[3]],
+    ['下雨天适合窝在家里看老电影','',''],
+    ['一个人也要好好吃饭🍜','',LOCS[2]],
+    ['海风有点咸，心情刚刚好🌊','',LOCS[6]]
+  ];
+  T.forEach((t,i)=>{const c=cs[i]&&i<Math.min(3,cs.length)?cs[i]:null;const n=NPC[i%NPC.length];
+    S.posts.push({id:uid('p'),by:c?'char':'npc',cid:c?c.id:'',an:c?'':n[0],anm:c?'':n[1],img:'',grad:i%GRADS.length,text:t[0],loc:t[2],likes:ZX.rand(40,3200),liked:false,saved:false,cmts:[],ts:now()-ZX.rand(1,40)*3600000,reel:i%3===1});});
+  cs.slice(0,4).forEach((c,i)=>{uinfo(c);S.stories.push({key:'c:'+c.id,items:[{id:uid('s'),text:['今天也要开心呀','路过一家很好喝的咖啡店☕️','加班中……','想见你'][i%4],grad:i%SGRADS.length,img:'',ts:now()-ZX.rand(1,20)*3600000}],seen:false});});
+  NPC.slice(0,3).forEach((n,i)=>S.stories.push({key:'n:'+n[0],anm:n[1],items:[{id:uid('s'),text:['周末去海边啦','新歌推荐 🎧','猫猫早安'][i],grad:(i+3)%SGRADS.length,img:'',ts:now()-ZX.rand(1,20)*3600000}],seen:false}));
+  S.posts.sort((a,b)=>b.ts-a.ts);
+  save();
+}
+
+/* ---------- 生图（需在「设置→生图」里勾上 Ins，默认不开，省钱） ---------- */
+const imgOn=()=>{try{return !!(ZX.img&&ZX.img.ready()&&ZX.img.cfg().enabledApps.ig===true&&ZX.img.enabled('ig'));}catch(e){return false;}};
+const GEN={};
+async function genImg(o,kind){
+  if(o.img||!o.imgP||GEN[o.id]||!imgOn())return;GEN[o.id]=1;
+  try{const c=o.cid?charById(o.cid):null;const u=await ZX.img.gen('ig',o.imgP+(kind==='story'?', vertical 9:16 phone story photo':', instagram photo, aesthetic, natural light'),c);if(u){o.img=u;save();if(V.open)draw();}}catch(e){console.warn('zig img',e);}
+  delete GEN[o.id];
+}
+
+/* ---------- AI ---------- */
+function charBrief(cs){return cs.map(c=>'「'+c.name+'」（用户名 '+userOf(c)+'）：'+String(ZX.persona(c)).replace(/\s+/g,' ').slice(0,160)).join('\n');}
+async function aiFeed(){
+  const cs=chars().slice(0,8);
+  const sys='你在模拟 Instagram。为下面的角色和路人生成此刻刚刷新出的内容。角色要完全符合人设和说话风格，像真人发 ins：文案简短、有生活感，可以中英混杂、带 emoji 和 #话题，不要自我介绍。'+
+    '\n【角色】\n'+(charBrief(cs)||'（没有角色，全部用路人）')+'\n【用户】'+myName()+(ZX.myPersona()?'：'+ZX.myPersona().slice(0,120):'')+
+    '\n只输出 JSON 数组，不要别的文字。每项：{"type":"post"或"story","who":"角色名，路人就写一个英文用户名","char":true或false,"text":"帖子文案（15~80字）或快拍上的一句话（20字内）","loc":"地点，可空","img":"这张照片的画面描述（中文 30 字内）","reel":true或false}。'+
+    '生成 5 条 post（其中 2~3 条来自角色，1 条可以是 reel）和 3 条 story（来自角色）。';
+  const t=await ZX.ai(sys,'刷新一下首页',1600,.95);
+  const arr=parseArr(t);if(!arr||!arr.length)throw new Error('没有返回内容');
+  let np=0,ns=0;
+  arr.forEach(x=>{if(!x||!x.text)return;const c=x.char!==false?charByName(x.who):null;const isC=!!c;
+    const an=isC?'':String(x.who||ZX.pick(NPC)[0]).replace(/[^\w.\u4e00-\u9fa5]/g,'').slice(0,20)||ZX.pick(NPC)[0];
+    if(x.type==='story'){const key=isC?'c:'+c.id:'n:'+an;let st=S.stories.find(s=>s.key===key);if(!st){st={key,anm:an,items:[],seen:false};S.stories.unshift(st);}
+      const it={id:uid('s'),text:String(x.text).slice(0,60),grad:ZX.rand(0,SGRADS.length-1),img:'',imgP:String(x.img||'').slice(0,80),ts:now(),cid:isC?c.id:''};st.items.push(it);st.seen=false;ns++;genImg(it,'story');return;}
+    const p={id:uid('p'),by:isC?'char':'npc',cid:isC?c.id:'',an:an,anm:an,img:'',imgP:String(x.img||'').slice(0,80),grad:ZX.rand(0,GRADS.length-1),text:String(x.text).slice(0,400),loc:String(x.loc||'').slice(0,20),likes:isC?ZX.rand(60,2600):ZX.rand(200,30000),liked:false,saved:false,cmts:[],ts:now()-ZX.rand(0,25)*60000,reel:!!x.reel};
+    S.posts.unshift(p);np++;genImg(p);});
+  S.posts.sort((a,b)=>b.ts-a.ts);S.lastGen=now();save();
+  return {np,ns};
+}
+async function aiReactMine(p){
+  const cs=chars().slice(0,6);if(!ZX.hasAI())return;
+  const sys='你在模拟 Instagram 评论区。用户「'+myName()+'」刚发了一条帖子。下面的角色看到了，请按各自人设、说话风格、以及和用户的关系来评论（5~40 字，口语化，可带 emoji，不要加名字前缀）；再加 1~2 条路人评论。\n【角色】\n'+(charBrief(cs)||'（无）')+
+    '\n只输出 JSON 数组：[{"who":"角色名或路人英文用户名","char":true或false,"text":"评论","like":true或false}]';
+  const t=await ZX.ai(sys,'帖子文案：「'+(p.text||'（无文案）')+'」'+(p.imgP?'\n照片内容：'+p.imgP:'')+(p.loc?'\n地点：'+p.loc:''),900,.9);
+  const arr=parseArr(t)||[];let k=0;
+  arr.forEach((x,i)=>{if(!x||!x.text)return;const c=x.char!==false?charByName(x.who):null;
+    setTimeout(()=>{const cm={id:uid('c'),by:c?'char':'npc',cid:c?c.id:'',an:c?'':String(x.who||'user').slice(0,20),text:String(x.text).slice(0,200),ts:now(),likes:ZX.rand(0,30),liked:false};
+      p.cmts.push(cm);p.likes+=c&&x.like!==false?1:ZX.rand(1,6);
+      S.acts.unshift({id:uid('a'),t:'cmt',by:cm.by,cid:cm.cid,an:cm.an,text:cm.text,pid:p.id,ts:now()});
+      if(c&&x.like!==false)S.acts.unshift({id:uid('a'),t:'like',by:'char',cid:c.id,pid:p.id,ts:now()});
+      save();if(V.open){if(V.cmt===p.id)drawCmts();else draw();}
+      if(k++===0)notify((c?c.name:cm.an)+' 评论了你的帖子：'+cm.text);
+    },1500+i*2600+ZX.rand(0,1500));});
+}
+async function aiReplyComment(p,cm){
+  /* 你在角色帖子下评论 → 帖子主人（或被你回复的角色）回你 */
+  const target=cm.rto?charById(cm.rto):(p.by==='char'?charById(p.cid):null);
+  if(!target||!ZX.hasAI())return;
+  V.typing=p.id;
+  const sys='你是「'+target.name+'」，人设：'+String(ZX.persona(target)).slice(0,500)+'\n你在 Instagram 上'+(p.by==='char'&&p.cid===target.id?'自己的帖子':'一条帖子')+'下面，看到用户「'+myName()+'」评论了你。用你的口吻回复一句（5~40 字，口语化，像真实 ins 回复，可带 emoji），只输出回复内容。';
+  const hist=p.cmts.slice(-8).map(c=>author(c).name+'：'+c.text).join('\n');
+  try{
+    const t=strip(await ZX.ai(sys,'帖子文案：「'+(p.text||'')+'」\n最近的评论：\n'+hist+'\n\n'+myName()+' 对你说：「'+cm.text+'」',300,.9)).replace(/^["“「]|["”」]$/g,'').slice(0,200);
+    if(t){const r={id:uid('c'),by:'char',cid:target.id,text:t,ts:now(),likes:0,liked:false,rp:cm.id,at:myUser()};const i=p.cmts.indexOf(cm);p.cmts.splice(i+1,0,r);
+      S.acts.unshift({id:uid('a'),t:'reply',by:'char',cid:target.id,text:t,pid:p.id,ts:now()});save();notify(target.name+' 回复了你：'+t);}
+  }catch(e){toast('回复失败：'+String(e.message||e).slice(0,40));}
+  V.typing='';if(V.open){if(V.cmt===p.id)drawCmts();}
+}
+async function aiFillComments(p){
+  const cs=chars().slice(0,5);const a=author(p);
+  const sys='你在模拟 Instagram 评论区。为「'+a.name+'」的这条帖子生成 5 条评论：大部分是路人（英文用户名），可以有 1~2 条来自下面的角色（符合人设、和发帖人的关系自然）。口语化，5~40 字，可带 emoji。'+(p.by==='char'?'可以有 1 条是发帖人自己的回复（who 写发帖人名字）。':'')+'\n【角色】\n'+(charBrief(cs)||'（无）')+
+    '\n只输出 JSON 数组：[{"who":"名字","char":true或false,"text":"评论"}]';
+  const t=await ZX.ai(sys,'帖子文案：「'+(p.text||'')+'」'+(p.imgP?'\n照片内容：'+p.imgP:''),900,.95);
+  (parseArr(t)||[]).forEach(x=>{if(!x||!x.text)return;const c=x.char!==false?charByName(x.who):null;p.cmts.push({id:uid('c'),by:c?'char':'npc',cid:c?c.id:'',an:c?'':String(x.who||'user').slice(0,20),text:String(x.text).slice(0,200),ts:now()-ZX.rand(1,50)*60000,likes:ZX.rand(0,120),liked:false});});
+  save();
+}
+async function aiDm(cid,ctx){
+  const c=charById(cid);if(!c)return;
+  if(!ZX.hasAI()){toast('需要先配置聊天 API');return;}
+  const L=S.dms[cid]||(S.dms[cid]=[]);
+  V.dmTyping=cid;if(V.open&&V.view==='dm'&&V.dm===cid)drawDm(true);
+  const sys='你是「'+c.name+'」，人设：'+String(ZX.persona(c)).slice(0,700)+'\n你正在 Instagram 私信里和用户「'+myName()+'」聊天'+(ZX.myPersona()?'（用户人设：'+ZX.myPersona().slice(0,150)+'）':'')+'。严格按人设和你们的关系说话，像真实私信：口语、简短，一次 1~3 句，可以分几行发（每行一条消息），可带 emoji，不要旁白和动作描写。';
+  const hist=L.slice(-16).map(m=>({role:m.me?'user':'assistant',content:(m.story?'[回复了你的快拍：'+m.story+'] ':'')+(m.post?'[分享了一条帖子：'+m.post+'] ':'')+m.text}));
+  if(ctx)hist.push({role:'user',content:ctx});
+  if(!hist.length)hist.push({role:'user',content:'（你主动打个招呼）'});
+  try{
+    const t=strip(await ZX.ai(sys,hist,500,.9));
+    const parts=t.split(/\n+/).map(s=>s.replace(/^["“「]|["”」]$/g,'').trim()).filter(Boolean).slice(0,4);
+    for(let i=0;i<parts.length;i++){await new Promise(r=>setTimeout(r,i?700+parts[i].length*40:200));L.push({me:false,text:parts[i].slice(0,500),ts:now()});if(!(V.open&&V.view==='dm'&&V.dm===cid))S.users[cid]=Object.assign(uinfo(c),{unread:(uinfo(c).unread||0)+1});save();if(V.open&&V.view==='dm'&&V.dm===cid)drawDm(true);}
+    if(!(V.open&&V.view==='dm'&&V.dm===cid))notify(c.name+'：'+parts[0]);
+  }catch(e){L.push({me:false,text:'（消息发送失败：'+String(e.message||e).slice(0,40)+'）',ts:now(),err:1});save();}
+  V.dmTyping='';if(V.open){if(V.view==='dm'&&V.dm===cid)drawDm(true);else draw();}
+}
+function notify(body){try{if(V.open)return;ZX.notify({title:'Instagram',body,icon:ICON_SM,onTap:()=>openApp()});}catch(e){}}
+
+/* ---------- 视图 ---------- */
+const V=ZX.ig={open:false,view:'home',stack:[],uidv:'',pid:'',dm:'',cmt:'',typing:'',dmTyping:'',q:'',pfTab:'grid',busy:false,newP:null};
+function root(){return document.getElementById('zx_ig');}
+function go(view,o){V.stack.push({view:V.view,uidv:V.uidv,pid:V.pid,dm:V.dm,sc:(root()&&root().querySelector('.zig-body')||{}).scrollTop||0});V.view=view;Object.assign(V,o||{});draw(true);}
+function back(){const b=V.stack.pop();if(!b){V.view='home';draw(true);return;}Object.assign(V,{view:b.view,uidv:b.uidv,pid:b.pid,dm:b.dm});draw();const bd=root()&&root().querySelector('.zig-body');if(bd)bd.scrollTop=b.sc||0;}
+function tab(t){V.stack=[];V.view=t;draw(true);}
+
+function mediaHtml(p,tall){
+  return '<div class="zig-media'+(tall?' tall':'')+'" data-dbl="'+p.id+'">'+(p.img?'<img src="'+E(p.img)+'" alt="" loading="lazy">':'<div class="zig-tcard" style="background:'+GRADS[(p.grad||0)%GRADS.length]+'"><b>'+E(p.text||'')+'</b></div>'+(GEN[p.id]?'<span class="zig-gen">配图生成中…</span>':''))+
+    '<div class="zig-bigheart">'+IC.heartF+'</div></div>';
+}
+function capHtml(p,full){
+  const a=author(p);let t=String(p.text||'');const long=!full&&t.length>70;if(long)t=t.slice(0,62);
+  t=E(t).replace(/(#[^\s#]{1,20})/g,'<span class="tag">$1</span>').replace(/(@[\w.]{2,30})/g,'<span class="tag">$1</span>');
+  return '<div class="zig-cap"><b data-u="'+E(akey(p))+'">'+E(a.user)+'</b>'+t+(long?'… <button type="button" class="more" data-full="'+p.id+'">更多</button>':'')+'</div>';
+}
+function postHtml(p){
+  const a=author(p);const st=storyOf(akey(p));const nc=p.cmts.length;
+  const fol=p.by==='char'&&!S.follow[p.cid];
+  return '<article class="zig-post" data-pid="'+p.id+'">'+
+    '<div class="zig-ph"><button type="button" data-u="'+E(akey(p))+'">'+(st?ring(a,32,st.seen,akey(p)):av(a,32))+'</button><div class="nm"><b data-u="'+E(akey(p))+'">'+E(a.user)+(a.vf?IC.vf:'')+(fol?' <span style="color:#737373;font-weight:400">•</span> <button type="button" class="zig-fbtn" data-fo="'+E(p.cid)+'">关注</button>':'')+'</b>'+(p.loc?'<span>'+E(p.loc)+'</span>':(p.reel?'<span>'+IC.music.replace('<svg','<svg style="display:inline;width:11px;height:11px;vertical-align:-1px"')+' 原声 · '+E(a.user)+'</span>':''))+'</div><button type="button" class="zig-ib" data-pm="'+p.id+'">'+IC.more+'</button></div>'+
+    mediaHtml(p)+
+    '<div class="zig-acts"><button type="button" class="lk'+(p.liked?' on':'')+'" data-lk="'+p.id+'">'+(p.liked?IC.heartF:IC.heart)+'</button><button type="button" data-cm="'+p.id+'">'+IC.cmt+'</button><button type="button" data-sh="'+p.id+'">'+IC.send+'</button><span class="sp"></span><button type="button" data-sv="'+p.id+'">'+(p.saved?IC.saveF:IC.save)+'</button></div>'+
+    '<div class="zig-likes">'+fmtN(p.likes)+' 次赞</div>'+
+    (p.text&&p.img||p.text&&p.text.length>40?capHtml(p):(p.text?capHtml(p):''))+
+    (nc?'<button type="button" class="zig-vc" data-cm="'+p.id+'">查看全部 '+nc+' 条评论</button>':'')+
+    p.cmts.filter(c=>c.by==='me'||c.rp).slice(-2).map(c=>'<div class="zig-cap"><b>'+E(author(c).user)+'</b>'+E(c.text)+'</div>').join('')+
+    '<button type="button" class="zig-addc" data-cm="'+p.id+'">'+av({av:myAv(),user:myUser(),name:myName()},22)+'<span>添加评论…</span></button>'+
+    '<div class="zig-time">'+ago(p.ts)+'</div></article>';
+}
+function storiesHtml(){
+  const me={av:myAv(),user:myUser(),name:myName()};const mine=storyOf('me');
+  const list=S.stories.filter(s=>s.key!=='me'&&s.items.some(i=>now()-i.ts<86400000)).sort((a,b)=>(a.seen-b.seen)||(lastTs(b)-lastTs(a)));
+  return '<div class="zig-stories"><div class="zig-st"><button type="button" style="position:relative" data-mystory>'+(mine?ring(me,62,mine.seen):'<div style="padding:3px">'+av(me,62)+'</div>')+'<i class="plus" data-addstory>+</i></button><span>你的快拍</span></div>'+
+    list.map(s=>{const a=s.key.startsWith('c:')?author({by:'char',cid:s.key.slice(2)}):author({by:'npc',an:s.key.slice(2),anm:s.anm});return '<div class="zig-st"><button type="button" data-story="'+E(s.key)+'">'+ring(a,62,s.seen)+'</button><span>'+E(a.user)+'</span></div>';}).join('')+'</div>';
+}
+const lastTs=s=>Math.max(0,...s.items.map(i=>i.ts));
+function suggHtml(){
+  const cs=chars().filter(c=>!S.follow[c.id]).slice(0,8);if(!cs.length)return '';
+  return '<div class="zig-sugg"><h4>为你推荐<span data-explore>查看全部</span></h4><div class="zig-sg">'+cs.map(c=>{const a=author({by:'char',cid:c.id});return '<div class="zig-sgc">'+'<button type="button" data-u="c:'+E(c.id)+'">'+av(a,72)+'</button><b>'+E(a.user)+'</b><span>'+E(c.name)+'<br>你可能认识</span><button type="button" class="zig-btn w" style="width:100%" data-fo="'+E(c.id)+'">关注</button></div>';}).join('')+'</div></div>';
+}
+function unreadDm(){return Object.keys(S.users).reduce((n,k)=>n+(S.users[k].unread||0),0);}
+function unreadAct(){return S.acts.filter(a=>a.ts>(S.actSeen||0)).length;}
+
+function homeHtml(){
+  const feed=S.posts.slice(0,60);
+  return '<div class="zig-top"><div class="zig-logo">Instagram</div><button type="button" class="zig-ib" data-act-open>'+IC.heart+(unreadAct()?'<i class="zig-dot"></i>':'')+'</button><button type="button" class="zig-ib" data-dms>'+IC.msg+(unreadDm()?'<i class="zig-dot n">'+unreadDm()+'</i>':'')+'</button></div>'+
+    '<div class="zig-body">'+storiesHtml()+
+    (feed.length?feed.slice(0,2).map(postHtml).join('')+suggHtml()+feed.slice(2).map(postHtml).join(''):'<div class="zig-empty"><b>欢迎来到 Instagram</b>关注角色，或者点下面刷新，看看大家在发什么</div>')+
+    '<button type="button" class="zig-refresh'+(V.busy?' busy':'')+'" data-gen>'+(V.busy?'<i class="zig-spin"></i>正在刷新…':'刷新动态 · 让角色和路人发新内容')+'</button>'+
+    '<div style="text-align:center;font-size:11.5px;color:#a8a8a8;padding:0 20px 24px">每次刷新调用 1 次 AI'+(imgOn()?'，新帖子会自动配图（另算生图）':'')+'</div></div>';
+}
+function exploreHtml(){
+  const q=V.q.trim();
+  let body='';
+  if(q){
+    const us=chars().filter(c=>(c.name+userOf(c)).toLowerCase().includes(q.toLowerCase())).map(c=>author({by:'char',cid:c.id}));
+    NPC.filter(n=>(n[0]+n[1]).toLowerCase().includes(q.toLowerCase())).forEach(n=>us.push({k:'npc',user:n[0],name:n[1],av:ZX.av(ZX.hash(n[0]).charCodeAt(0))}));
+    const ps=S.posts.filter(p=>String(p.text).toLowerCase().includes(q.toLowerCase()));
+    body='<div class="zig-ulist">'+us.map(a=>'<button type="button" data-u="'+(a.k==='char'?'c:'+E(a.c.id):'n:'+E(a.user))+'">'+av(a,44)+'<div><b>'+E(a.user)+'</b><span>'+E(a.name)+(a.k==='char'&&S.follow[a.c.id]?' • 已关注':'')+'</span></div></button>').join('')+'</div>'+
+      (ps.length?'<div class="zig-sec">帖子</div>'+gridHtml(ps):'')+(!us.length&&!ps.length?'<div class="zig-empty">没有找到「'+E(q)+'」相关的结果</div>':'');
+  }else{
+    const ps=S.posts.slice().sort((a,b)=>(b.likes)-(a.likes));
+    body=ps.length?gridHtml(ps,true):'<div class="zig-empty">还没有内容</div>';
+  }
+  return '<div class="zig-top" style="padding-bottom:0"><div class="zig-search" style="flex:1;margin:0">'+IC.search+'<input id="zigQ" placeholder="搜索" value="'+E(V.q)+'"></div></div><div class="zig-body" style="padding-top:8px">'+body+'</div>';
+}
+function gridHtml(ps,mix){
+  return '<div class="zig-grid">'+ps.map((p,i)=>'<button type="button" data-open="'+p.id+'"'+(mix&&p.reel&&i%10===2?' class="tall"':'')+'>'+(p.img?'<img src="'+E(p.img)+'" loading="lazy" alt="">':'<div class="zig-tcard" style="background:'+GRADS[(p.grad||0)%GRADS.length]+'"><b>'+E(p.text||'')+'</b></div>')+(p.reel?'<i class="mk">'+IC.reels+'</i>':'')+'</button>').join('')+'</div>';
+}
+function profileHtml(key){
+  const isMe=key==='me';let a,posts,c=null,ui=null;
+  if(isMe){a={k:'me',user:myUser(),name:myName(),av:myAv()};posts=S.posts.filter(p=>p.by==='me');}
+  else if(key.startsWith('c:')){c=charById(key.slice(2));if(!c)return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button></div><div class="zig-empty">这个账号不存在</div>';a=author({by:'char',cid:c.id});ui=uinfo(c);posts=S.posts.filter(p=>p.by==='char'&&p.cid===c.id);}
+  else{const an=key.slice(2);const n=NPC.find(x=>x[0]===an);a=author({by:'npc',an,anm:n?n[1]:an});posts=S.posts.filter(p=>p.by==='npc'&&p.an===an);}
+  const st=storyOf(key);
+  const fol=isMe?Object.keys(S.follow).filter(k=>S.follow[k]).length+ZX.hash(myName()).charCodeAt(0)%40:(ui?ui.ing:ZX.hash(key).charCodeAt(1)*3);
+  const fans=isMe?(S.me.fans||(S.me.fans=ZX.rand(30,260))):(ui?ui.fol+(S.follow[c.id]?1:0):ZX.hash(key).charCodeAt(0)*137);
+  const shown=V.pfTab==='saved'&&isMe?S.posts.filter(p=>p.saved):posts;
+  return '<div class="zig-top">'+(isMe&&!V.stack.length?'':'<button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button>')+'<div class="ttl">'+E(a.user)+(a.vf?IC.vf:'')+'</div>'+(isMe?'<button type="button" class="zig-ib" data-newpost>'+IC.add+'</button><button type="button" class="zig-ib" data-menu-me>'+SV('<path d="M4 6h16M4 12h16M4 18h16"/>')+'</button>':'<button type="button" class="zig-ib" data-umenu="'+E(key)+'">'+IC.more+'</button>')+'</div>'+
+    '<div class="zig-body"><div class="zig-pf"><div class="zig-pf-h"><button type="button"'+(st?' data-story="'+E(key)+'"':(isMe?' data-editpf':''))+'>'+(st?ring(a,82,st.seen):av(a,86))+'</button><div class="zig-pf-n"><div><b>'+posts.length+'</b><span>帖子</span></div><div><b>'+fmtN(fans)+'</b><span>粉丝</span></div><div><b>'+fmtN(fol)+'</b><span>关注</span></div></div></div>'+
+    '<div class="zig-pf-nm">'+E(a.name)+'</div><div class="zig-pf-bio">'+E(isMe?S.me.bio:(ui&&ui.bio)||(c?String(c.sig||'').slice(0,60):''))+'</div>'+(isMe&&S.me.link?'<div style="font-size:13.5px;color:#00376b;font-weight:600">🔗 '+E(S.me.link)+'</div>':'')+
+    (!isMe&&c&&S.follow[c.id]?'<div class="zig-pf-by">你们互相关注</div>':'')+
+    '<div class="zig-pf-b">'+(isMe?'<button type="button" class="zig-btn g w" data-editpf>编辑主页</button><button type="button" class="zig-btn g w" data-sharepf>分享主页</button>':
+      (c?'<button type="button" class="zig-btn w'+(S.follow[c.id]?' g':'')+'" data-fo="'+E(c.id)+'">'+(S.follow[c.id]?'已关注 ⌄':'关注')+'</button><button type="button" class="zig-btn g w" data-dm="'+E(c.id)+'">发消息</button>':'<button type="button" class="zig-btn w g">已关注</button><button type="button" class="zig-btn g w">发消息</button>'))+'</div></div>'+
+    '<div class="zig-hl">'+(isMe?'<div><div class="c"><div>'+IC.plus+'</div></div>新建</div>':'')+(st?'<div><button type="button" class="c" data-story="'+E(key)+'"><div>'+(st.items[0].img?'<img src="'+E(st.items[0].img)+'">':'✨')+'</div></button>快拍</div>':'')+'</div>'+
+    '<div class="zig-pt"><button type="button" data-pft="grid" class="'+(V.pfTab!=='saved'?'on':'')+'">'+IC.grid+'</button>'+(isMe?'<button type="button" data-pft="saved" class="'+(V.pfTab==='saved'?'on':'')+'">'+IC.save+'</button>':'<button type="button">'+IC.tag+'</button>')+'</div>'+
+    (shown.length?gridHtml(shown):'<div class="zig-empty"><b>'+(isMe?(V.pfTab==='saved'?'还没有收藏':'分享照片'):'还没有帖子')+'</b>'+(isMe&&V.pfTab!=='saved'?'你分享的照片会显示在你的主页上<br><br><button type="button" class="zig-btn" data-newpost>分享你的第一张照片</button>':'')+'</div>')+'</div>';
+}
+function postPageHtml(){
+  const p=S.posts.find(x=>x.id===V.pid);if(!p)return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button></div><div class="zig-empty">帖子已删除</div>';
+  return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button><div class="ttl c" style="margin-right:38px">帖子</div></div><div class="zig-body">'+postHtml(p)+'</div>';
+}
+function reelsHtml(){
+  let rs=S.posts.filter(p=>p.reel);if(rs.length<3)rs=rs.concat(S.posts.filter(p=>!p.reel).slice(0,8));
+  if(!rs.length)return '<div class="zig-top"><div class="ttl">Reels</div></div><div class="zig-empty">还没有 Reels</div>';
+  return '<div class="zig-body" style="background:#000"><div class="zig-reels">'+rs.map(p=>{const a=author(p);return '<section class="zig-reel" data-pid="'+p.id+'"><div class="bg" data-dbl="'+p.id+'">'+(p.img?'<img src="'+E(p.img)+'" alt="">':'<div class="zig-tcard" style="background:'+SGRADS[(p.grad||0)%SGRADS.length]+'"><b>'+E(p.text||'')+'</b></div>')+'<div class="zig-bigheart">'+IC.heartF+'</div></div><div class="sh"></div><div class="rt">Reels</div>'+
+    '<div class="side"><button type="button" class="'+(p.liked?'on':'')+'" data-lk="'+p.id+'">'+(p.liked?IC.heartF:IC.heart)+fmtN(p.likes)+'</button><button type="button" data-cm="'+p.id+'">'+IC.cmt+p.cmts.length+'</button><button type="button" data-sh="'+p.id+'">'+IC.send+'</button><button type="button" data-sv="'+p.id+'">'+(p.saved?IC.saveF:IC.save)+'</button><button type="button" data-pm="'+p.id+'">'+IC.more+'</button></div>'+
+    '<div class="info"><div class="u"><button type="button" data-u="'+E(akey(p))+'">'+av(a,32)+'</button><b data-u="'+E(akey(p))+'">'+E(a.user)+'</b>'+(p.by==='char'&&!S.follow[p.cid]?'<button type="button" class="f" data-fo="'+E(p.cid)+'">关注</button>':'')+'</div><p>'+E(p.text||'')+'</p><div class="au">'+IC.music.replace('<svg','<svg style="width:13px;height:13px"')+' '+E(a.user)+' · 原创音频</div></div></section>';}).join('')+'</div></div>';
+}
+function newPostHtml(){
+  const n=V.newP||(V.newP={img:'',grad:ZX.rand(0,GRADS.length-1),text:'',loc:'',reel:false,imgP:''});
+  return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+SV('<path d="M6 6l12 12M18 6L6 18"/>',0,2)+'</button><div class="ttl c">新帖子</div><button type="button" style="color:#0095f6;font-weight:600;font-size:15px;padding:0 8px" data-publish>分享</button></div>'+
+    '<div class="zig-body"><div class="zig-new"><div class="pv">'+(n.img?'<img src="'+E(n.img)+'" style="width:100%;height:100%;object-fit:cover">':'<div class="zig-tcard" style="background:'+GRADS[n.grad%GRADS.length]+'"><b>'+E(n.text||'写点什么，或者选一张照片')+'</b></div>')+(V.genBusy?'<span class="zig-gen">生成中…</span>':'')+'</div>'+
+    '<div class="ops"><button type="button" class="zig-btn g" data-pick>'+'从相册选择</button>'+(ZX.img&&ZX.img.ready()?'<button type="button" class="zig-btn g" data-aiimg>AI 生成照片</button>':'')+(n.img?'<button type="button" class="zig-btn g" data-noimg>不用照片</button>':'')+'</div>'+
+    (n.img?'':'<div class="grads">'+GRADS.map((g,i)=>'<button type="button" style="background:'+g+'" class="'+(i===n.grad?'on':'')+'" data-grad="'+i+'"></button>').join('')+'</div>')+
+    '<textarea id="zigCap" placeholder="添加说明…" maxlength="600">'+E(n.text)+'</textarea>'+
+    (ZX.img&&ZX.img.ready()?'<input id="zigImgP" placeholder="AI 生成照片用的画面描述（可空，默认用说明）" value="'+E(n.imgP)+'">':'')+
+    '<input id="zigLoc" placeholder="添加地点" value="'+E(n.loc)+'">'+
+    '<div class="row"><span>作为 Reels 发布</span><input type="checkbox" class="zig-sw" id="zigReel"'+(n.reel?' checked':'')+'></div>'+
+    '<div class="row"><span>让角色来点赞评论<br><small style="color:#737373;font-size:12px">调用 1 次 AI</small></span><input type="checkbox" class="zig-sw" id="zigReact"'+(S.react!==false?' checked':'')+'></div>'+
+    '</div></div>';
+}
+function actHtml(){
+  const seen=S.actSeen||0;
+  const L=S.acts.slice(0,80);
+  const row=a=>{const au=author(a);const p=a.pid?S.posts.find(x=>x.id===a.pid):null;
+    const t=a.t==='like'?'赞了你的帖子。':a.t==='cmt'?'评论了：'+E(a.text):a.t==='reply'?'回复了你：'+E(a.text):a.t==='follow'?'开始关注你了。':a.t==='slike'?'赞了你的快拍。':E(a.text||'');
+    return '<div class="zig-act"><button type="button" data-u="'+E(akey(a))+'">'+av(au,44)+'</button><div class="t"><b>'+E(au.user)+'</b> '+t+' <em>'+agoS(a.ts)+'</em></div>'+
+      (p?'<button type="button" class="th" data-open="'+p.id+'">'+(p.img?'<img src="'+E(p.img)+'">':'<div class="zig-tcard" style="background:'+GRADS[(p.grad||0)%GRADS.length]+'"><b>'+E(p.text)+'</b></div>')+'</button>':(a.t==='follow'&&a.by==='char'&&!S.follow[a.cid]?'<button type="button" class="zig-btn" data-fo="'+E(a.cid)+'">回关</button>':''))+'</div>';};
+  const nw=L.filter(a=>a.ts>seen),old=L.filter(a=>a.ts<=seen);
+  return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button><div class="ttl">通知</div></div><div class="zig-body">'+
+    (L.length?(nw.length?'<div class="zig-sec">新</div>'+nw.map(row).join(''):'')+(old.length?'<div class="zig-sec">更早</div>'+old.map(row).join(''):''):'<div class="zig-empty"><b>帖子动态</b>有人赞或评论你的帖子时，你会在这里看到</div>')+'</div>';
+}
+function dmsHtml(){
+  const cs=chars();
+  const ths=cs.map(c=>({c,L:S.dms[c.id]||[]})).sort((a,b)=>((b.L.length?b.L[b.L.length-1].ts:0)-(a.L.length?a.L[a.L.length-1].ts:0)));
+  return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button><div class="ttl">'+E(myUser())+' ⌄</div><button type="button" class="zig-ib" data-newdm>'+IC.edit+'</button></div><div class="zig-body">'+
+    '<div class="zig-search">'+IC.search+'<input id="zigDmQ" placeholder="搜索"></div>'+
+    '<div class="zig-notes"><div class="zig-note"><span class="bb">'+E(S.me.note||'分享近况…')+'</span><button type="button" data-mynote>'+av({av:myAv(),user:myUser(),name:myName()},64)+'</button>你的便签</div>'+
+      cs.slice(0,8).map(c=>{const u=uinfo(c);return '<div class="zig-note">'+(u.note?'<span class="bb">'+E(u.note)+'</span>':'')+'<button type="button" data-dm="'+E(c.id)+'">'+av(author({by:'char',cid:c.id}),64)+'</button>'+E(c.name)+'</div>';}).join('')+'</div>'+
+    '<div class="zig-dmh">消息<span>陌生消息</span></div>'+
+    (ths.length?ths.map(({c,L})=>{const u=uinfo(c);const last=L[L.length-1];const un=u.unread>0;
+      return '<button type="button" class="zig-th'+(un?' un':'')+'" data-dm="'+E(c.id)+'">'+(storyOf('c:'+c.id)?ring(author({by:'char',cid:c.id}),52,storyOf('c:'+c.id).seen):av(author({by:'char',cid:c.id}),56))+'<div class="m"><b>'+E(c.name)+'</b><span>'+(last?(last.me?'你：':'')+E(String(last.story?'回复了快拍':'')+(last.post?'分享了帖子':'')+last.text).slice(0,40)+' · '+agoS(last.ts):'点按即可聊天')+'</span></div>'+(un?'<i class="bl"></i>':IC.cam.replace('<svg','<svg style="width:24px;height:24px;color:#737373"'))+'</button>';}).join(''):'<div class="zig-empty">先在「名册」或「微信」添加角色</div>')+'</div>';
+}
+function dmHtml(){
+  const c=charById(V.dm);if(!c)return '<div class="zig-top"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button></div><div class="zig-empty">找不到这个人</div>';
+  const a=author({by:'char',cid:c.id});const L=S.dms[c.id]||[];
+  let last=0,h='';
+  L.forEach((m,i)=>{if(m.ts-last>15*60000)h+='<div class="tm">'+ago(m.ts)+'</div>';last=m.ts;
+    const nx=L[i+1];const tail=!nx||nx.me!==m.me;
+    if(m.story)h+='<div class="zig-sr'+(m.me?' me':'')+'">'+(m.me?'你回复了TA的快拍':'回复了你的快拍')+'</div><div class="zig-row '+(m.me?'me':'ta')+'"><span class="sp"></span><div class="zig-srm">'+(m.simg?'<img src="'+E(m.simg)+'">':'<div class="zig-tcard" style="background:'+SGRADS[(m.sgrad||0)%SGRADS.length]+'"><b>'+E(m.story)+'</b></div>')+'</div></div>';
+    if(m.post)h+='<div class="zig-row '+(m.me?'me':'ta')+'">'+(m.me?'':'<span class="sp"></span>')+'<button type="button" data-open="'+E(m.pid||'')+'" style="width:200px;border-radius:14px;overflow:hidden;background:#efefef;text-align:left"><div style="padding:8px 10px;font-size:12.5px;font-weight:600">'+E(m.pu||'')+'</div><div style="aspect-ratio:1/1;position:relative">'+(m.pimg?'<img src="'+E(m.pimg)+'" style="width:100%;height:100%;object-fit:cover">':'<div class="zig-tcard" style="background:'+GRADS[(m.pgrad||0)%GRADS.length]+'"><b style="font-size:13px">'+E(m.post)+'</b></div>')+'</div></button></div>';
+    if(m.text)h+='<div class="zig-row '+(m.me?'me':'ta')+'">'+(m.me?'':(tail?av(a,26):'<span class="sp"></span>'))+'<div class="zig-bub">'+E(m.text)+'</div></div>'+(m.liked?'<div style="text-align:'+(m.me?'right':'left')+';padding:0 36px;font-size:12px;margin-top:-2px">❤️</div>':'');
+  });
+  if(V.dmTyping===c.id)h+='<div class="zig-row ta">'+av(a,26)+'<div class="zig-bub zig-typing"><i></i><i></i><i></i></div></div>';
+  return '<div class="zig-top" style="border-bottom:1px solid #efefef"><button type="button" class="zig-ib" data-zx-back>'+IC.back+'</button><button type="button" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left" data-u="c:'+E(c.id)+'">'+av(a,32)+'<div style="min-width:0"><b style="font-size:15px;display:block">'+E(c.name)+'</b><span style="font-size:12px;color:#737373">'+E(a.user)+'</span></div></button><button type="button" class="zig-ib" data-call>'+SV('<path d="M6.6 3.5l2.7-.3 1.6 4-2 1.4a11 11 0 0 0 4.5 4.5l1.4-2 4 1.6-.3 2.7c-.1 1.3-1.2 2.3-2.5 2.2C9.6 17 7 14.4 4.4 6 4.3 4.7 5.3 3.6 6.6 3.5z"/>')+'</button><button type="button" class="zig-ib" data-call>'+SV('<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>')+'</button></div>'+
+    '<div class="zig-body" id="zigDmBody"><div class="zig-chat"><div class="pf">'+av(a,90)+'<b>'+E(c.name)+'</b><span>'+E(a.user)+' · Instagram</span><span>'+fmtN(uinfo(c).fol)+' 位粉丝 · '+(S.posts.filter(p=>p.cid===c.id).length)+' 篇帖子</span><button type="button" class="zig-btn g" style="margin-top:8px" data-u="c:'+E(c.id)+'">查看主页</button></div>'+h+'</div></div>'+
+    '<div class="zig-dmin"><button type="button" class="cam" data-dmimg>'+IC.cam+'</button><input id="zigDmIn" placeholder="发消息…" maxlength="500"><button type="button" class="snd" data-dmsend>发送</button></div>';
+}
+
+function tabsHtml(){
+  const v=V.view;const me={av:myAv(),user:myUser(),name:myName()};
+  return '<nav class="zig-tabs"><button type="button" data-tab="home">'+(v==='home'?IC.homeF:IC.home)+'</button><button type="button" data-tab="explore">'+(v==='explore'?IC.searchB:IC.search)+'</button><button type="button" data-newpost>'+IC.add+'</button><button type="button" data-tab="reels">'+IC.reels+'</button><button type="button" data-tab="profile"><div class="me'+(v==='profile'&&!V.uidv?' on':'')+'">'+av(me,27)+'</div></button></nav>';
+}
+function draw(top){
+  const r=root();if(!r)return;
+  const bd0=r.querySelector('.zig-body');const sc=bd0?bd0.scrollTop:0;
+  const v=V.view;let h='';
+  if(v==='home')h=homeHtml();else if(v==='explore')h=exploreHtml();else if(v==='reels')h=reelsHtml();
+  else if(v==='profile')h=profileHtml(V.uidv||'me');else if(v==='post')h=postPageHtml();else if(v==='new')h=newPostHtml();
+  else if(v==='act')h=actHtml();else if(v==='dms')h=dmsHtml();else if(v==='dm')h=dmHtml();
+  const showTabs=['home','explore','reels','profile','post'].includes(v);
+  r.innerHTML=h+(showTabs?tabsHtml():'');
+  const bd=r.querySelector('.zig-body');if(bd&&!top)bd.scrollTop=sc;
+  if(v==='dm'){const b=r.querySelector('#zigDmBody');if(b)b.scrollTop=b.scrollHeight;}
+  bind(r);
+}
+function drawDm(keep){const r=root();if(!r||V.view!=='dm')return;const inp=r.querySelector('#zigDmIn');const val=inp?inp.value:'';const foc=inp&&document.activeElement===inp;draw();const i2=r.querySelector('#zigDmIn');if(i2){i2.value=val;if(foc)i2.focus();}}
+
+/* ---------- 交互 ---------- */
+function like(p,on){const was=p.liked;p.liked=on===undefined?!p.liked:on;if(p.liked!==was)p.likes+=p.liked?1:-1;save();}
+function heartAnim(el){const h=el&&el.querySelector('.zig-bigheart');if(!h)return;h.classList.remove('go');void h.offsetWidth;h.classList.add('go');}
+function follow(cid){const c=charById(cid);if(!c)return;S.follow[cid]=!S.follow[cid];save();
+  if(S.follow[cid]&&!S.acts.some(a=>a.t==='follow'&&a.cid===cid)&&Math.random()<.85)setTimeout(()=>{S.acts.unshift({id:uid('a'),t:'follow',by:'char',cid,ts:now()});save();if(V.open)draw();},ZX.rand(4000,15000));
+  draw();}
+function bind(r){
+  const q=(s,f)=>r.querySelectorAll(s).forEach(f);
+  q('[data-zx-back]',b=>b.onclick=e=>{e.stopPropagation();if(V.view==='new')V.newP=null;back();});
+  q('[data-tab]',b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='profile')V.uidv='';if(t===V.view&&t==='home'){const bd=r.querySelector('.zig-body');if(bd)bd.scrollTo({top:0,behavior:'smooth'});return;}tab(t);});
+  q('[data-newpost]',b=>b.onclick=e=>{e.stopPropagation();V.newP=null;go('new');});
+  q('[data-u]',b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.u;if(V.view==='profile'&&(V.uidv||'me')===k)return;if(k==='me'&&!V.stack.length&&V.view!=='post'){V.uidv='';tab('profile');return;}go('profile',{uidv:k==='me'?'':k,pfTab:'grid'});});
+  q('[data-story]',b=>b.onclick=e=>{e.stopPropagation();openStory(b.dataset.story);});
+  q('[data-mystory]',b=>b.onclick=e=>{if(e.target.closest('[data-addstory]'))return;e.stopPropagation();if(storyOf('me'))openStory('me');else addStory();});
+  q('[data-addstory]',b=>b.onclick=e=>{e.stopPropagation();addStory();});
+  q('[data-fo]',b=>b.onclick=e=>{e.stopPropagation();follow(b.dataset.fo);});
+  q('[data-lk]',b=>b.onclick=e=>{e.stopPropagation();const p=S.posts.find(x=>x.id===b.dataset.lk);if(!p)return;like(p);draw();});
+  q('[data-sv]',b=>b.onclick=e=>{e.stopPropagation();const p=S.posts.find(x=>x.id===b.dataset.sv);if(!p)return;p.saved=!p.saved;save();draw();if(p.saved)toast('已保存到收藏');});
+  q('[data-cm]',b=>b.onclick=e=>{e.stopPropagation();openCmts(b.dataset.cm);});
+  q('[data-sh]',b=>b.onclick=e=>{e.stopPropagation();sharePost(b.dataset.sh);});
+  q('[data-pm]',b=>b.onclick=e=>{e.stopPropagation();postMenu(b.dataset.pm);});
+  q('[data-full]',b=>b.onclick=e=>{e.stopPropagation();const p=S.posts.find(x=>x.id===b.dataset.full);if(!p)return;b.closest('.zig-cap').outerHTML=capHtml(p,true);});
+  q('[data-open]',b=>b.onclick=e=>{e.stopPropagation();if(!b.dataset.open)return;go('post',{pid:b.dataset.open});});
+  q('[data-dbl]',el=>{let t=0;el.onclick=e=>{const n=Date.now();if(n-t<320){const p=S.posts.find(x=>x.id===el.dataset.dbl);if(p){heartAnim(el);if(!p.liked){like(p,true);setTimeout(()=>{const lk=r.querySelector('[data-lk="'+p.id+'"]');if(lk){lk.classList.add('on');lk.innerHTML=lk.innerHTML.replace(IC.heart,IC.heartF);}const art=el.closest('.zig-post');if(art){const l=art.querySelector('.zig-likes');if(l)l.textContent=fmtN(p.likes)+' 次赞';}},60);}}t=0;}else t=n;};});
+  q('[data-gen]',b=>b.onclick=async()=>{if(V.busy)return;if(!ZX.hasAI()){toast('需要先在设置里配置聊天 API');return;}V.busy=true;draw();
+    try{const o=await aiFeed();toast('刷出 '+o.np+' 条帖子'+(o.ns?'、'+o.ns+' 条快拍':''));V.busy=false;draw(true);}catch(e){V.busy=false;draw();toast('刷新失败：'+String(e.message||e).slice(0,50));}});
+  q('[data-act-open]',b=>b.onclick=()=>{go('act');setTimeout(()=>{S.actSeen=now();save();},400);});
+  q('[data-dms]',b=>b.onclick=()=>go('dms'));
+  q('[data-explore]',b=>b.onclick=()=>tab('explore'));
+  q('[data-dm]',b=>b.onclick=e=>{e.stopPropagation();openDm(b.dataset.dm);});
+  q('[data-pft]',b=>b.onclick=()=>{V.pfTab=b.dataset.pft;draw();});
+  q('[data-editpf]',b=>b.onclick=()=>editProfile());
+  q('[data-sharepf]',b=>b.onclick=()=>toast('主页链接已复制：instagram.com/'+myUser()));
+  q('[data-menu-me]',b=>b.onclick=()=>menu([['编辑主页',editProfile],['你的收藏',()=>{V.pfTab='saved';draw();}],['清空 Ins 数据',()=>{if(confirm('清空 Ins 里的所有帖子、快拍和私信？')){S=Object.assign({},DEF,{me:S.me});seed();save();V.stack=[];V.view='home';draw(true);}},'r']]));
+  q('[data-umenu]',b=>b.onclick=()=>{const k=b.dataset.umenu;const c=k.startsWith('c:')?charById(k.slice(2)):null;menu([c?['修改 TA 的用户名 / 简介',()=>editChar(c)]:null,c?['设为认证账号（蓝标）',()=>{uinfo(c).vf=!uinfo(c).vf;save();draw();}]:null,['复制主页链接',()=>toast('已复制')]].filter(Boolean));});
+  q('[data-mynote]',b=>b.onclick=()=>{const v=prompt('分享近况（60 字内，所有人都能看到）',S.me.note||'');if(v!==null){S.me.note=v.slice(0,60);save();draw();}});
+  q('[data-newdm]',b=>b.onclick=()=>{const cs=chars();if(!cs.length){toast('还没有角色');return;}menu(cs.map(c=>[c.name,()=>openDm(c.id)]),'新消息');});
+  q('[data-call]',b=>b.onclick=()=>toast('通话请用微信里的语音/视频通话'));
+  const qi=r.querySelector('#zigQ');if(qi){qi.oninput=()=>{V.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const pos=qi.selectionStart;draw(true);const n=root().querySelector('#zigQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}},280);};}
+  const dq=r.querySelector('#zigDmQ');if(dq)dq.oninput=()=>{const v=dq.value.trim();r.querySelectorAll('.zig-th').forEach(t=>{t.style.display=!v||t.textContent.includes(v)?'':'none';});};
+  /* 私信 */
+  const di=r.querySelector('#zigDmIn');
+  if(di){const send=()=>{const t=di.value.trim();if(!t)return;const L=S.dms[V.dm]||(S.dms[V.dm]=[]);L.push({me:true,text:t,ts:now()});di.value='';save();drawDm();clearTimeout(V._dmT);V._dmT=setTimeout(()=>aiDm(V.dm),1200);};
+    r.querySelector('[data-dmsend]').onclick=send;di.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send();}};}
+  const dmi=r.querySelector('[data-dmimg]');if(dmi)dmi.onclick=()=>pickImg(u=>{const L=S.dms[V.dm]||(S.dms[V.dm]=[]);L.push({me:true,text:'',post:'[照片]',pimg:u,pu:myUser(),ts:now()});save();drawDm();setTimeout(()=>aiDm(V.dm,'（我给你发了一张照片）'),1000);});
+  /* 发帖 */
+  if(V.view==='new'){const n=V.newP;
+    const cap=r.querySelector('#zigCap'),loc=r.querySelector('#zigLoc'),ip=r.querySelector('#zigImgP'),rl=r.querySelector('#zigReel'),rc=r.querySelector('#zigReact');
+    cap.oninput=()=>{n.text=cap.value;const b=r.querySelector('.pv .zig-tcard b');if(b)b.textContent=n.text||'写点什么，或者选一张照片';};
+    loc.oninput=()=>n.loc=loc.value;if(ip)ip.oninput=()=>n.imgP=ip.value;rl.onchange=()=>n.reel=rl.checked;rc.onchange=()=>{S.react=rc.checked;save();};
+    q('[data-grad]',b=>b.onclick=()=>{n.grad=+b.dataset.grad;draw();});
+    q('[data-pick]',b=>b.onclick=()=>pickImg(u=>{n.img=u;draw();}));
+    q('[data-noimg]',b=>b.onclick=()=>{n.img='';draw();});
+    q('[data-aiimg]',b=>b.onclick=async()=>{if(V.genBusy)return;const p=(n.imgP||n.text||'').trim();if(!p){toast('先写点说明或画面描述');return;}V.genBusy=true;draw();
+      try{const u=await window.generateZhiliImage(p+', instagram photo, aesthetic, natural light');n.img=typeof u==='string'?u:(u&&u.url)||'';}catch(e){toast('生图失败：'+String(e.message||e).slice(0,40));}V.genBusy=false;draw();});
+    q('[data-publish]',b=>b.onclick=()=>{if(!n.img&&!n.text.trim()){toast('写点说明或选张照片吧');return;}
+      const p={id:uid('p'),by:'me',cid:'',img:n.img,imgP:n.imgP||'',grad:n.grad,text:n.text.trim().slice(0,600),loc:n.loc.trim().slice(0,30),likes:0,liked:false,saved:false,cmts:[],ts:now(),reel:n.reel};
+      S.posts.unshift(p);save();V.newP=null;V.stack=[];V.view='home';draw(true);toast('已分享');
+      if(S.react!==false&&ZX.hasAI())aiReactMine(p).catch(e=>console.warn('zig react',e));
+      else setTimeout(()=>{p.likes+=ZX.rand(3,20);save();if(V.open)draw();},6000);});
+  }
+}
+function menu(items,title){
+  const ov=document.createElement('div');ov.className='zig-ov';
+  ov.innerHTML='<div class="zig-sh"><div class="grab"></div>'+(title?'<h3>'+E(title)+'</h3>':'')+'<div class="zig-menu">'+items.map((it,i)=>'<button type="button" class="'+(it[2]||'')+'" data-i="'+i+'">'+E(it[0])+'</button>').join('')+'<button type="button" data-x style="color:#737373">取消</button></div></div>';
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),220);};
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return;}const b=e.target.closest('[data-i]');if(b){close();try{items[+b.dataset.i][1]();}catch(er){console.warn(er);}}};
+}
+function postMenu(pid){
+  const p=S.posts.find(x=>x.id===pid);if(!p)return;
+  const items=[];
+  if(p.by==='me')items.push(['编辑说明',()=>{const v=prompt('编辑说明',p.text);if(v!==null){p.text=v.slice(0,600);save();draw();}}],['删除',()=>{if(confirm('删除这条帖子？')){S.posts=S.posts.filter(x=>x!==p);save();if(V.view==='post')back();else draw();}},'r']);
+  else{items.push([p.saved?'取消收藏':'收藏',()=>{p.saved=!p.saved;save();draw();}]);if(p.by==='char')items.push([S.follow[p.cid]?'取消关注':'关注',()=>follow(p.cid)]);items.push(['不感兴趣',()=>{S.posts=S.posts.filter(x=>x!==p);save();draw();toast('以后会少推荐这类帖子');}]);}
+  if(imgOn()&&!p.img)items.unshift(['给这条帖子配图（生图）',()=>{if(!p.imgP)p.imgP=String(p.text||'').slice(0,60);genImg(p);draw();}]);
+  items.push(['分享到…',()=>sharePost(pid)]);
+  menu(items);
+}
+function sharePost(pid){
+  const p=S.posts.find(x=>x.id===pid);if(!p)return;const cs=chars();
+  if(!cs.length){toast('还没有可以分享的人');return;}
+  menu(cs.map(c=>['私信给 '+c.name,()=>{const a=author(p);const L=S.dms[c.id]||(S.dms[c.id]=[]);L.push({me:true,text:'',post:String(p.text||'').slice(0,80)||'[照片]',pid:p.id,pimg:p.img,pgrad:p.grad,pu:a.user,ts:now()});save();toast('已发送给 '+c.name);
+    setTimeout(()=>aiDm(c.id,'（我在 ins 上给你分享了 '+a.name+' 的一条帖子：「'+String(p.text||'').slice(0,120)+'」'+(p.imgP?'，照片是：'+p.imgP:'')+'，看看再回我）'),1200);}]),'分享');
+}
+function pickImg(cb){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=1080,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.82));};im.src=rd.result;};rd.readAsDataURL(f);};
+  i.click();
+}
+function editProfile(){
+  const ov=document.createElement('div');ov.className='zig-ov';
+  ov.innerHTML='<div class="zig-sh"><div class="grab"></div><h3>编辑主页</h3><div class="zig-form"><div style="display:flex;flex-direction:column;align-items:center;gap:8px">'+av({av:myAv(),user:myUser(),name:myName()},80)+'<button type="button" style="color:#0095f6;font-weight:600" data-av>更换头像</button></div>'+
+    '<label>姓名</label><input id="zpN" value="'+E(S.me.name||myName())+'" maxlength="30"><label>用户名</label><input id="zpU" value="'+E(myUser())+'" maxlength="30"><label>简介</label><textarea id="zpB" maxlength="150">'+E(S.me.bio)+'</textarea><label>链接</label><input id="zpL" value="'+E(S.me.link)+'" maxlength="60" placeholder="添加链接">'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="zig-btn g w" data-x>取消</button><button type="button" class="zig-btn w" data-ok>完成</button></div></div></div>';
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),220);};let nav=null;
+  ov.querySelector('[data-av]').onclick=()=>pickImg(u=>{nav=u;ov.querySelector('.zig-av').innerHTML='<img src="'+u+'">';});
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return;}
+    if(e.target.closest('[data-ok]')){S.me.name=ov.querySelector('#zpN').value.trim();S.me.user=ov.querySelector('#zpU').value.trim().replace(/\s+/g,'_');S.me.bio=ov.querySelector('#zpB').value;S.me.link=ov.querySelector('#zpL').value.trim();if(nav)S.me.av=nav;save();close();draw();}};
+}
+function editChar(c){
+  const u=uinfo(c);
+  const ov=document.createElement('div');ov.className='zig-ov';
+  ov.innerHTML='<div class="zig-sh"><div class="grab"></div><h3>'+E(c.name)+' 的 Ins</h3><div class="zig-form"><label>用户名</label><input id="zcU" value="'+E(u.user)+'" maxlength="30"><label>简介</label><textarea id="zcB" maxlength="150">'+E(u.bio)+'</textarea><label>便签（私信页顶部的近况）</label><input id="zcN" value="'+E(u.note||'')+'" maxlength="60"><label>粉丝数</label><input id="zcF" inputmode="numeric" value="'+E(u.fol)+'">'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="zig-btn g w" data-x>取消</button><button type="button" class="zig-btn w" data-ok>保存</button></div></div></div>';
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),220);};
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return;}
+    if(e.target.closest('[data-ok]')){u.user=ov.querySelector('#zcU').value.trim().replace(/\s+/g,'_')||u.user;u.bio=ov.querySelector('#zcB').value;u.note=ov.querySelector('#zcN').value.trim();u.fol=parseInt(ov.querySelector('#zcF').value)||u.fol;save();close();draw();}};
+}
+
+/* ---------- 评论 ---------- */
+function openCmts(pid){
+  const p=S.posts.find(x=>x.id===pid);if(!p)return;V.cmt=pid;V.rto=null;
+  let ov=document.getElementById('zigCmt');if(ov)ov.remove();
+  ov=document.createElement('div');ov.className='zig-ov';ov.id='zigCmt';
+  ov.innerHTML='<div class="zig-sh" style="height:76%"><div class="grab"></div><h3>评论</h3><div class="zig-cl"></div><div class="zig-emo">'+['❤️','🙌','🔥','👏','😢','😍','😮','😂'].map(x=>'<button type="button" data-emo="'+x+'">'+x+'</button>').join('')+'</div><div class="zig-cin">'+av({av:myAv(),user:myUser(),name:myName()},34)+'<input id="zigCIn" placeholder="为 '+E(author(p).user)+' 添加评论…" maxlength="300"><button type="button" class="post" data-post disabled>发布</button></div></div>';
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  drawCmts();
+  const inp=ov.querySelector('#zigCIn'),pb=ov.querySelector('[data-post]');
+  inp.oninput=()=>pb.disabled=!inp.value.trim();
+  const post=()=>{const t=inp.value.trim();if(!t)return;const cm={id:uid('c'),by:'me',text:(V.rto?'@'+V.rto.u+' ':'')+t,ts:now(),likes:0,liked:false,rto:V.rto&&V.rto.cid||''};
+    if(V.rto&&V.rto.id){const i=p.cmts.findIndex(x=>x.id===V.rto.id);let j=i+1;while(j<p.cmts.length&&p.cmts[j].rp)j++;cm.rp=V.rto.id;p.cmts.splice(j,0,cm);}else p.cmts.push(cm);
+    inp.value='';pb.disabled=true;const rt=V.rto;V.rto=null;inp.placeholder='为 '+author(p).user+' 添加评论…';save();drawCmts();const cl=ov.querySelector('.zig-cl');cl.scrollTop=cl.scrollHeight;draw();
+    if((p.by==='char'||(rt&&rt.cid))&&ZX.hasAI())setTimeout(()=>{drawCmts();aiReplyComment(p,cm);},900);};
+  pb.onclick=post;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();post();}};
+  ov.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{inp.value+=b.dataset.emo;pb.disabled=false;inp.focus();});
+  ov.onclick=e=>{if(e.target===ov){ov.classList.remove('on');V.cmt='';setTimeout(()=>ov.remove(),220);}};
+}
+function drawCmts(){
+  const ov=document.getElementById('zigCmt');if(!ov)return;const p=S.posts.find(x=>x.id===V.cmt);if(!p)return;
+  const cl=ov.querySelector('.zig-cl');const top=cl.scrollTop;
+  const a=author(p);
+  let h=p.text?'<div class="zig-cm" style="border-bottom:1px solid #efefef;padding-bottom:12px;margin-bottom:4px">'+av(a,34)+'<div class="tx"><b>'+E(a.user)+'</b><em>'+agoS(p.ts)+'</em><div style="margin-top:2px">'+E(p.text)+'</div></div></div>':'';
+  h+=p.cmts.map(c=>{const ca=author(c);return '<div class="zig-cm'+(c.rp?' rp':'')+'">'+av(ca,c.rp?26:34)+'<div class="tx"><b>'+E(ca.user)+'</b>'+(c.by==='char'&&p.by==='char'&&c.cid===p.cid?'<em style="margin-right:6px">作者</em>':'')+'<em>'+agoS(c.ts)+'</em><div style="margin-top:2px">'+(c.at?'<span style="color:#00376b">@'+E(c.at)+'</span> ':'')+E(c.text)+'</div><div class="op">'+(c.likes?'<span>'+c.likes+' 次赞</span>':'')+(c.by!=='me'?'<button type="button" data-rp="'+c.id+'">回复</button>':'<button type="button" data-del="'+c.id+'">删除</button>')+'</div></div><button type="button" class="lk'+(c.liked?' on':'')+'" data-clk="'+c.id+'">'+(c.liked?IC.heartF:IC.heart)+'</button></div>';}).join('');
+  if(V.typing===p.id)h+='<div class="zig-cm" style="color:#737373;font-size:12.5px;padding-left:59px">对方正在输入…</div>';
+  if(!p.cmts.length)h+='<div class="zig-empty" style="padding:30px 20px"><b style="font-size:18px">还没有评论</b>开始对话吧'+(p.by!=='me'&&ZX.hasAI()?'<br><br><button type="button" class="zig-btn g" data-fill>让大家来评论（调用 1 次 AI）</button>':'')+'</div>';
+  cl.innerHTML=h;cl.scrollTop=top;
+  cl.querySelectorAll('[data-clk]').forEach(b=>b.onclick=()=>{const c=p.cmts.find(x=>x.id===b.dataset.clk);if(!c)return;c.liked=!c.liked;c.likes+=c.liked?1:-1;save();drawCmts();});
+  cl.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const c=p.cmts.find(x=>x.id===b.dataset.rp);if(!c)return;const ca=author(c);V.rto={id:c.rp||c.id,u:ca.user,cid:c.by==='char'?c.cid:''};const inp=ov.querySelector('#zigCIn');inp.placeholder='回复 '+ca.user+'…';inp.focus();});
+  cl.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{p.cmts=p.cmts.filter(x=>x.id!==b.dataset.del&&x.rp!==b.dataset.del);save();drawCmts();draw();});
+  const f=cl.querySelector('[data-fill]');if(f)f.onclick=async()=>{f.disabled=true;f.textContent='正在生成…';try{await aiFillComments(p);}catch(e){toast('生成失败：'+String(e.message||e).slice(0,40));}drawCmts();draw();};
+}
+
+/* ---------- 快拍 ---------- */
+function addStory(){
+  menu([['从相册选一张',()=>pickImg(u=>{pushStory({img:u,text:''});})],['写一句话',()=>{const t=prompt('快拍上写点什么');if(t)pushStory({img:'',text:t.slice(0,80)});}]],'添加到快拍');
+}
+function pushStory(o){let st=S.stories.find(s=>s.key==='me');if(!st){st={key:'me',items:[],seen:true};S.stories.unshift(st);}st.items.push({id:uid('s'),text:o.text,img:o.img,grad:ZX.rand(0,SGRADS.length-1),ts:now()});save();draw();toast('已添加到快拍');
+  /* 角色可能会来赞 */
+  const cs=chars().filter(c=>S.follow[c.id]).slice(0,4);cs.forEach((c,i)=>{if(Math.random()<.6)setTimeout(()=>{S.acts.unshift({id:uid('a'),t:'slike',by:'char',cid:c.id,ts:now()});save();if(V.open&&V.view==='act')draw();},ZX.rand(5000,40000)+i*3000);});}
+let SVT=null;
+function openStory(key){
+  const order=[];const mine=storyOf('me');
+  const list=S.stories.filter(s=>s.items.some(i=>now()-i.ts<86400000));
+  if(key==='me'){if(mine)order.push(mine);}else{const s=list.find(x=>x.key===key);if(s)order.push(s);list.filter(x=>x.key!==key&&x.key!=='me'&&!x.seen).forEach(x=>order.push(x));}
+  if(!order.length)return;
+  let si=0,ii=0;const sv=document.createElement('div');sv.className='zig-sv zig-ovl';document.body.appendChild(sv);
+  let t0=0,dur=5000,paused=false,raf=0,pAt=0;
+  const close=()=>{cancelAnimationFrame(raf);sv.remove();SVT=null;if(V.open)draw();};
+  SVT={close};
+  const items=()=>order[si].items.filter(i=>now()-i.ts<86400000);
+  const show=()=>{
+    const s=order[si];const its=items();if(ii>=its.length){s.seen=true;save();si++;ii=0;if(si>=order.length){close();return;}return show();}
+    const it=its[ii];const a=s.key==='me'?author({by:'me'}):s.key.startsWith('c:')?author({by:'char',cid:s.key.slice(2)}):author({by:'npc',an:s.key.slice(2),anm:s.anm});
+    if(it.imgP&&!it.img)genImg(it,'story');
+    sv.innerHTML='<div class="bars">'+its.map((x,k)=>'<i><em style="width:'+(k<ii?100:0)+'%"></em></i>').join('')+'</div><div class="hd">'+av(a,32)+'<b>'+E(a.user)+'</b><span>'+agoS(it.ts)+'</span><button type="button" class="x" data-x>×</button></div>'+
+      '<div class="ct">'+(it.img?'<img src="'+E(it.img)+'" alt="">':'<div class="zig-tcard" style="background:'+SGRADS[(it.grad||0)%SGRADS.length]+'"><b>'+E(it.text||'')+'</b></div>')+(it.img&&it.text?'<div style="position:absolute;left:0;right:0;bottom:22%;text-align:center"><span style="background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:16px">'+E(it.text)+'</span></div>':'')+'<div class="tap l" data-prev></div><div class="tap r" data-next></div></div>'+
+      (s.key==='me'?'<div class="ft" style="justify-content:space-between"><span style="font-size:13px">👁 '+ZX.rand(3,30)+' 人看过</span><button type="button" data-delst style="font-size:13px">删除</button></div>':
+      '<div class="ft"><input placeholder="发送消息" maxlength="300"><button type="button" class="'+(it.liked?'on':'')+'" data-slk>'+(it.liked?IC.heartF:IC.heart)+'</button><button type="button" data-ssend>'+IC.send+'</button></div>');
+    t0=performance.now();pAt=0;paused=false;
+    const bar=sv.querySelectorAll('.bars i>em')[ii];
+    cancelAnimationFrame(raf);const tick=()=>{if(!paused){const p=Math.min(1,(performance.now()-t0)/dur);if(bar)bar.style.width=(p*100)+'%';if(p>=1){ii++;show();return;}}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);
+    sv.querySelector('[data-x]').onclick=close;
+    sv.querySelector('[data-prev]').onclick=()=>{if(ii>0)ii--;else if(si>0){si--;ii=0;}show();};
+    sv.querySelector('[data-next]').onclick=()=>{ii++;show();};
+    const inp=sv.querySelector('.ft input');
+    if(inp){inp.onfocus=()=>{paused=true;pAt=performance.now();};inp.onblur=()=>{if(paused){t0+=performance.now()-pAt;paused=false;}};
+      const send=()=>{const t=inp.value.trim();if(!t)return;if(s.key.startsWith('c:')){const cid=s.key.slice(2);const L=S.dms[cid]||(S.dms[cid]=[]);L.push({me:true,text:t,story:it.text||'[照片]',simg:it.img,sgrad:it.grad,ts:now()});save();toast('已发送');inp.value='';inp.blur();setTimeout(()=>aiDm(cid),900);}else{toast('已发送');inp.value='';inp.blur();}};
+      sv.querySelector('[data-ssend]').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send();}};
+      sv.querySelector('[data-slk]').onclick=e=>{it.liked=!it.liked;save();e.currentTarget.classList.toggle('on',it.liked);e.currentTarget.innerHTML=it.liked?IC.heartF:IC.heart;};}
+    const ds=sv.querySelector('[data-delst]');if(ds)ds.onclick=()=>{s.items=s.items.filter(x=>x!==it);save();if(!s.items.length){close();return;}show();};
+  };
+  show();
+}
+
+/* ---------- 私信 ---------- */
+function openDm(cid){const c=charById(cid);if(!c)return;uinfo(c).unread=0;save();if(V.view==='dm'){V.dm=cid;draw();return;}go('dm',{dm:cid});}
+
+/* ---------- 打开 ---------- */
+async function openApp(){
+  await load();seed();
+  V.open=true;V.stack=[];V.view='home';V.uidv='';
+  ZX.openInSheet('Ins','ig','');
+  draw(true);
+}
+const ICON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
+const ICON_SM=ICON.replace('width="26" height="26"','width="20" height="20"');
+ZX.registerApp('Ins',ICON);
+ZX.SLUG['Ins']='ig';
+(ZX.lateInstall=ZX.lateInstall||[]).push(function(){
+  ZX.routes=ZX.routes||{};
+  ZX.routes['Ins']=()=>openApp();
+  const sh=ZX.sheet();if(sh)new MutationObserver(()=>{if(!sh.classList.contains('on')||sh.dataset.zxApp!=='ig'){V.open=false;if(SVT)SVT.close();}}).observe(sh,{attributes:true,attributeFilter:['class','data-zx-app']});
+  try{if(ZX.img&&ZX.img.APPS&&!ZX.img.APPS.some(a=>a[0]==='ig'))ZX.img.APPS.push(['ig','Ins','帖子 / 快拍配图（默认关，勾上才生图）']);}catch(e){}
+});
 })();
 </script>
 
