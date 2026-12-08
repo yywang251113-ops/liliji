@@ -54038,32 +54038,60 @@ async function sDouyin(q){
   a.forEach(l=>l.forEach(t=>{if(out.length<4&&/抖音|douyin/i.test(t)&&!out.some(x=>x.slice(0,30)===t.slice(0,30)))out.push(t.replace(/抖音/,'').slice(0,140))}));
   return out.map(t=>'[抖音] '+t);
 }
-const PLAT={'微博':sWeibo,'抖音':sDouyin,'B站':sBili};
+function viaEng(label,kw,re){return async q=>{
+  const a=await Promise.all([
+    nget('https://m.sogou.com/web/searchList.jsp?keyword='+encodeURIComponent(q+' '+kw),8000).then(h=>pick(h,['.vrResult','.results > div'])),
+    nget('https://m.so.com/s?q='+encodeURIComponent(q+' '+kw),8000).then(h=>pick(h,['.res-list','.res-con','.g-card']))
+  ]);const out=[];
+  a[0].concat(a[1]).forEach(t=>{if(out.length<4&&(!re||re.test(t))&&!out.some(x=>x.slice(0,30)===t.slice(0,30)))out.push(t.slice(0,150))});
+  if(!out.length)a[0].concat(a[1]).slice(0,2).forEach(t=>out.push(t.slice(0,150)));
+  return out.map(t=>'['+label+'] '+t);
+}}
+async function sToutiao(q){
+  const out=[];try{const h=await nget('https://so.toutiao.com/search?keyword='+encodeURIComponent(q)+'&dvpf=android',8000);
+    pick(h,['.result-content','.cs-view','.cs-card']).slice(0,4).forEach(t=>out.push(t.slice(0,150)))}catch(e){}
+  if(out.length<2)return viaEng('头条','今日头条',/头条|toutiao/i)(q);
+  return out.map(t=>'[头条] '+t);
+}
+const PLAT={'微博':sWeibo,'抖音':sDouyin,'B站':sBili,
+  '小红书':viaEng('小红书','小红书',/小红书|xiaohongshu|xhs/i),
+  '知乎':viaEng('知乎','知乎',/知乎|zhihu/i),
+  '百度':viaEng('百度','百度百科',/百度|百科|baidu/i),
+  '贴吧':viaEng('贴吧','百度贴吧',/贴吧|tieba/i),
+  '头条':sToutiao,
+  '快手':viaEng('快手','快手',/快手|kuaishou/i),
+  '豆瓣':viaEng('豆瓣','豆瓣',/豆瓣|douban/i),
+  '公众号':viaEng('公众号','微信公众号',/公众号|微信|weixin|mp\.qq/i),
+  '虎扑':viaEng('虎扑','虎扑',/虎扑|hupu/i)};
+const PLAT_DEF=Object.keys(PLAT);
+const PLAT_RE=[['微博',/微博|热搜/],['抖音',/抖音|dy(?![a-z])/i],['B站',/[bB]站|哔哩|bilibili|小破站/i],['小红书',/小红书|红薯|xhs/i],['知乎',/知乎/],['百度',/百度|百科/],['贴吧',/贴吧/],['头条',/头条/],['快手',/快手/],['豆瓣',/豆瓣/],['公众号',/公众号|微信文章/],['虎扑',/虎扑|jrs/i]];
 function platsOf(b){
   try{const us=(b.messages||[]).filter(m=>m.role==='user').map(contentOf);const t=us[us.length-1]||'';
-    const p=[];if(/微博|热搜/.test(t))p.push('微博');if(/抖音|dy/i.test(t))p.push('抖音');if(/[bB]站|哔哩|bilibili|小破站/i.test(t))p.push('B站');return p;}catch(e){return []}
+    if(/全平台|全网|各个平台|所有平台/.test(t))return Object.keys(PLAT);
+    return PLAT_RE.filter(x=>x[1].test(t)).map(x=>x[0]);}catch(e){return []}
 }
 async function search(q,plats){
   if(!hasNative())return {q,items:[],err:'nonative'};
   const only=plats&&plats.length;
-  const useP=only?plats:(CFG.plat===false?[]:Object.keys(PLAT));
+  const useP=only?plats:(CFG.plat===false?[]:PLAT_DEF);
   const jobs=(only?[]:ENG.map(async e=>({n:e.n,items:pick(await nget(e.u(q)),e.s)})))
     .concat(useP.map(async n=>({n,items:await PLAT[n](q).catch(()=>[])})));
   const rs=await Promise.all(jobs);
   const items=[];
-  const cap=only?9:9;
+  const cap=12;
   for(let i=0;i<8;i++)for(const r of rs){const t=r.items[i];if(t&&items.length<cap&&!items.some(x=>x.slice(0,40)===t.slice(0,40)))items.push(t)}
   if(only&&items.length<2){const more=await Promise.all(ENG.slice(0,2).map(async e=>pick(await nget(e.u(q)),e.s)));more.flat().forEach(t=>{if(items.length<6)items.push(t)})}
   return {q,items,from:rs.filter(r=>r.items.length).map(r=>r.n)};
 }
 /* ---------- 判断要不要搜、搜什么 ---------- */
-const INTENT=/微博|抖音|[bB]站|哔哩|小破站|搜|查一下|查查|帮我查|你查|去查|百度|谷歌|上网|谁演|主演|演员|是谁|哪个台|什么时候(播|上映|出|开播|更新)|在哪(看|播)|最新|新闻|热搜|你知道.{1,24}(吗|么|嘛|不)|听说过.{1,20}(吗|么|没)|是什么(剧|电视剧|电影|小说|歌|东西|意思)|讲的(是)?什么|多少钱|几集/;
-const STRIP=/(在?微博上?|在?抖音上?|在?[bB]站上?|哔哩哔哩|小破站|热搜上?|刷到的?|你|我|帮我|给我|替我|去|再|快|那|就|还|也|可以|能不能|能|一下|一搜|一查|搜索|搜搜|搜|查查|查一下|查|百度一下|百度|谷歌|上网|看看|看下|知道|听说过|了解|吗|么|嘛|呢|啊|呀|吧|哦|噢|嗯|哈+|这个|那个|的话|说说|告诉|到底|究竟|真的|！|!|？|\?|。|，|,|、|～|~|…|\.|\s|“|”|"|\[[^\]]*\])/g;
+const INTENT=/微博|抖音|[bB]站|哔哩|小破站|小红书|知乎|贴吧|头条|快手|豆瓣|公众号|虎扑|全平台|搜|查一下|查查|帮我查|你查|去查|百度|谷歌|上网|谁演|主演|演员|是谁|哪个台|什么时候(播|上映|出|开播|更新)|在哪(看|播)|最新|新闻|热搜|你知道.{1,24}(吗|么|嘛|不)|听说过.{1,20}(吗|么|没)|是什么(剧|电视剧|电影|小说|歌|东西|意思)|讲的(是)?什么|多少钱|几集/;
+const STRIP=/(全平台|全网|在?微博上?|在?抖音上?|在?[bB]站上?|哔哩哔哩|小破站|在?小红书上?|在?知乎上?|在?贴吧里?|在?头条上?|在?快手上?|在?豆瓣上?|公众号|在?虎扑上?|热搜上?|刷到的?|你|我|帮我|给我|替我|去|再|快|那|就|还|也|可以|能不能|能|一下|一搜|一查|搜索|搜搜|搜|查查|查一下|查|百度一下|百度|谷歌|上网|看看|看下|知道|听说过|了解|吗|么|嘛|呢|啊|呀|吧|哦|噢|嗯|哈+|这个|那个|的话|说说|告诉|到底|究竟|真的|！|!|？|\?|。|，|,|、|～|~|…|\.|\s|“|”|"|\[[^\]]*\])/g;
 function contentOf(m){const c=m&&m.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(p=>p&&p.text||'').join('');return ''}
 function subject(t){
   t=String(t||'');
   const bk=t.match(/《([^》]{1,30})》/);if(bk)return bk[1];
   const q=t.match(/[“"]([^”"]{2,30})[”"]/);if(q)return q[1];
+  const ev=t.match(/(?:怎么评价|如何评价|怎么看待?|如何看待)([^，,。？?！!]{2,16}?)(?:[呢啊呀吧]?[？?。！!]|[呢啊呀吧]?$)/);if(ev)return ev[1];
   const nm=t.match(/(?:那个|这个|那首|这首|那部|这部)([^，,。？?！!\s]{2,14}?)(?:是什么|是啥|是谁|怎么回事|什么梗|啥梗|火了|好火)/);if(nm)return nm[1];
   let s=t.replace(/(是谁演的?|谁演的?|谁主演的?|主演是谁|演员(有|是)?谁|什么时候(播|上映|出|开播|更新)的?|在哪(看|播)|讲的(是)?什么|是什么(剧|电视剧|电影|小说|歌|东西|意思)?|多少钱|几集|好看吗|怎么样)/g,' ');
   s=s.replace(STRIP,' ').replace(/\s+/g,' ').trim();
@@ -54081,7 +54109,7 @@ function suffix(t){
 const HK='zl_hot_v1',HS='zl_hot_shared_v1';
 function hotLoad(){try{return JSON.parse(localStorage.getItem(HK)||'null')}catch(e){return null}}
 async function hotGet(){
-  const c=hotLoad();if(c&&Date.now()-c.at<15*60e3&&(c.wb.length+c.dy.length+c.bl.length))return c;
+  const c=hotLoad();if(c&&c.more&&Date.now()-c.at<15*60e3)return c;
   const J=async(u,ms)=>{try{return JSON.parse(await nget(u,ms||7000)||'null')}catch(e){return null}};
   const [wb1,dy,bl]=await Promise.all([
     J('https://weibo.com/ajax/side/hotSearch'),
@@ -54091,11 +54119,28 @@ async function hotGet(){
   let wb=((wb1&&wb1.data&&wb1.data.realtime)||[]).filter(x=>!x.is_ad).map(x=>x.word||x.note).filter(Boolean);
   if(!wb.length){const j=await J('https://m.weibo.cn/api/container/getIndex?containerid='+encodeURIComponent('106003type=25&t=3&disable_hot=1&filter_type=realtimehot'));try{(j.data.cards||[]).forEach(cd=>(cd.card_group||[]).forEach(g=>{if(g.desc&&!/^(实时热点|置顶)/.test(g.desc))wb.push(g.desc)}))}catch(e){}}
   if(!wb.length){const j=await J('https://weibo.com/ajax/statuses/hot_band');try{wb=(j.data.band_list||[]).map(x=>x.word).filter(Boolean)}catch(e){}}
+  const [zh,bd,tb,tt,qq,hp]=await Promise.all([
+    J('https://api.zhihu.com/topstory/hot-list'),
+    J('https://top.baidu.com/api/board?platform=wise&tab=realtime'),
+    J('https://tieba.baidu.com/hottopic/browse/topicList'),
+    J('https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc'),
+    J('https://r.inews.qq.com/gw/event/hot_ranking_list?page_size=20'),
+    nget('https://m.hupu.com/gambia',7000)
+  ]);
+  const T=f=>{try{return f().filter(Boolean).slice(0,15)}catch(e){return []}};
+  const more={
+    '知乎热榜':T(()=>zh.data.map(x=>x.target&&x.target.title)),
+    '百度热搜':T(()=>bd.data.cards[0].content[0].content.map(x=>x.word)),
+    '贴吧热议':T(()=>tb.data.bang_topic.topic_list.map(x=>x.topic_name)),
+    '头条热榜':T(()=>tt.data.map(x=>x.Title)),
+    '腾讯新闻':T(()=>qq.idlist[0].newslist.slice(1).map(x=>x.title)),
+    '虎扑步行街':T(()=>(String(hp).match(/"title":"[^"]{6,60}"/g)||[]).map(x=>x.slice(9,-1)))
+  };
   const r={at:Date.now(),
     wb:wb.slice(0,20),
     dy:((dy&&dy.word_list)||[]).map(x=>x.word).filter(Boolean).slice(0,20),
-    bl:((bl&&bl.list)||[]).map(x=>x.show_name||x.keyword).filter(Boolean).slice(0,15)};
-  if(r.wb.length+r.dy.length+r.bl.length){try{localStorage.setItem(HK,JSON.stringify(r))}catch(e){}return r}
+    bl:((bl&&bl.list)||[]).map(x=>x.show_name||x.keyword).filter(Boolean).slice(0,15),more};
+  if(r.wb.length+r.dy.length+r.bl.length+Object.values(more).flat().length){try{localStorage.setItem(HK,JSON.stringify(r))}catch(e){}return r}
   return c||r;
 }
 function hotKey(b){const sys=(b.messages||[]).filter(m=>m.role==='system').map(contentOf).join('');let h=0;const t=sys.slice(0,300);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'k'+h}
@@ -54104,7 +54149,7 @@ function hotPlan(b){
   if(CFG.hot===false)return null;
   const ms=Array.isArray(b.messages)?b.messages:[];
   const sys=ms.filter(m=>m.role==='system').map(contentOf).join('\n');
-  if(!/扮演|角色|人设/.test(sys)||/联网搜索结果|热搜（只给你自己看/.test(sys))return null;
+  if(!/扮演|角色|人设/.test(sys)||/联网搜索结果|热搜（只给你自己看|刷手机刷到的内容/.test(sys))return null;
   const all=ms.map(contentOf).join('\n');
   const pro=/主动给用户发一条消息/.test(all);
   const us=ms.filter(m=>m.role==='user').map(contentOf);const last=us[us.length-1]||'';
@@ -54114,14 +54159,39 @@ function hotPlan(b){
   else{if(Date.now()-rec.at<3*3600e3||Math.random()>(CFG.hotChat==null?0.2:CFG.hotChat))return null}
   return {pro,k};
 }
+function interestKws(b){
+  const ms=b.messages||[];const sys=ms.filter(m=>m.role==='system').map(contentOf).join('\n');
+  const out=[];
+  const re=/(?:喜欢|爱好[是：:]?|爱看|爱玩|爱听|爱吃|热爱|沉迷|在追|追的|是.{0,4}的粉丝|粉)([^，,。；;、\n（(]{2,12})/g;let m;
+  while((m=re.exec(sys))&&out.length<12){const k=m[1].replace(/^(看|玩|听|吃|上了?|的)/,'').replace(/(之类的?|什么的|等等?)$/,'').trim();if(k.length>=2&&!/用户|对方|你|她|他|TA/.test(k))out.push(k.replace(/[《》]/g,''))}
+  const us=ms.filter(m=>m.role==='user').map(contentOf).slice(-12);
+  us.forEach(t=>{const k=subject(t);if(k&&k.length>=2&&k.length<=12)out.push(k)});
+  return [...new Set(out)];
+}
+async function shareSearch(b,plan){
+  const ks=interestKws(b);if(!ks.length)return false;
+  const st=hotShared(),rec=st[plan.k]||{at:0,w:[]};
+  const cand=ks.filter(k=>rec.w.indexOf('kw:'+k)<0);const kw=(cand.length?cand:ks)[Math.floor(Math.random()*(cand.length?cand:ks).length)];
+  const keys=Object.keys(PLAT).sort(()=>Math.random()-.5).slice(0,3);
+  const r=await search(kw,keys);if(!r.items.length)return false;
+  const bg='【你刚刷手机刷到的内容（只给你自己看，不是用户说的）】你在刷「'+kw+'」相关的东西：\n'+r.items.slice(0,6).map(t=>'· '+t.slice(0,150)).join('\n')+'\n\n';
+  const tail=plan.pro
+    ?'\n\n【这次主动找对方】挑上面最有意思的一条，像朋友随手分享那样主动发给对方（比如“我刚在小红书刷到…”“B站有个视频…”），说说你的反应，再顺口问问对方。只聊一条，不列清单，不编资料里没有的细节。完全保持人设和平时的语气，分成几条很短的消息，每行一条。'
+    :'\n\n【可选】如果聊到合适的地方或者有点冷场，你可以像真人一样顺口提一句上面刷到的某条（只提一条，保持人设，不编细节）；不搭就别提，正常回复对方。';
+  const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
+  if(si>=0)b.messages[si].content=bg+b.messages[si].content+tail;else b.messages.unshift({role:'system',content:bg+tail});
+  rec.at=Date.now();rec.w=rec.w.concat(['kw:'+kw]).slice(-60);st[plan.k]=rec;try{localStorage.setItem(HS,JSON.stringify(st))}catch(e){}
+  return true;
+}
 async function hotInject(b,plan){
+  if(Math.random()<(CFG.shareMix==null?0.5:CFG.shareMix)){try{if(await shareSearch(b,plan))return true}catch(e){}}
   const h=await hotGet();
   const st=hotShared(),rec=st[plan.k]||{at:0,w:[]};
   const fresh=a=>a.filter(w=>rec.w.indexOf(w)<0);
   const sh=a=>a.slice().sort(()=>Math.random()-.5);
-  const pool=[].concat(sh(fresh(h.wb).slice(0,12)).slice(0,4).map(w=>'[微博热搜] '+w),sh(fresh(h.dy).slice(0,12)).slice(0,4).map(w=>'[抖音热榜] '+w),sh(fresh(h.bl).slice(0,10)).slice(0,3).map(w=>'[B站热搜] '+w));
+  const pool=[].concat(sh(fresh(h.wb).slice(0,12)).slice(0,4).map(w=>'[微博热搜] '+w),sh(fresh(h.dy).slice(0,12)).slice(0,4).map(w=>'[抖音热榜] '+w),sh(fresh(h.bl).slice(0,10)).slice(0,3).map(w=>'[B站热搜] '+w)).concat(...sh(Object.keys(h.more||{})).slice(0,4).map(n=>sh(fresh(h.more[n]).slice(0,10)).slice(0,2).map(w=>'['+n+'] '+w)));
   if(!pool.length)return false;
-  const bg='【你今天刷手机看到的热搜（只给你自己看，不是用户说的）】\n'+pool.map(t=>'· '+t).join('\n')+'\n\n';
+  const bg='【你今天刷手机看到的热搜（只给你自己看，不是用户说的）】\n'+sh(pool).slice(0,12).map(t=>'· '+t).join('\n')+'\n\n';
   const tail=plan.pro
     ?'\n\n【这次主动找对方】从上面热搜里挑一条最符合你人设、你最可能真的会去刷到/在意的，像朋友之间随手分享那样主动跟对方说（比如“诶你看到热搜没”“我刚刷抖音看到…”），带上你自己的反应或吐槽，再顺口问问对方。只聊一条，不要列清单，不要编热搜标题里没有的细节；不确定的地方就说“还没点进去细看”。完全保持人设和平时的语气，分成几条很短的消息，每行一条。'
     :'\n\n【可选】如果聊到合适的地方或者有点冷场，你可以像真人一样顺口提一句上面某条热搜（只提一条，保持人设，不编细节）；话题不搭就完全别提，正常回复对方。';
@@ -54209,12 +54279,12 @@ function hook(){
         if(q){
           const self=this,args=arguments;const __pend=window.__zRC&&window.__zRC.pending;
           const __pl=platsOf(b);
-          toast('🔍 正在'+(__pl.length?__pl.join('/'):'全网+微博/抖音/B站')+'搜：'+q);
+          toast('🔍 正在'+(__pl.length>5?'全平台':__pl.length?__pl.join('/'):'全平台')+'搜：'+q);
           return search(q,__pl).then(r=>{
             if(!r.items.length)toast('没搜到「'+q+'」');
             let bg,tail;
             if(r.items.length){
-              bg='【你刚刷手机查到的背景资料（只给你自己看，不是用户说的）】关于「'+q+'」：\n'+r.items.slice(0,8).map((t,i)=>'· '+t.slice(0,160)).join('\n')+'\n（人名、时间、平台以这些资料为准，不能编造；资料里没有的就说没查到。带[微博][抖音][B站]的是你刚在那个App上刷到的，可以自然地说“我刚刷微博看到…”“B站有人…”。）\n\n';
+              bg='【你刚刷手机查到的背景资料（只给你自己看，不是用户说的）】关于「'+q+'」：\n'+r.items.slice(0,12).map((t,i)=>'· '+t.slice(0,140)).join('\n')+'\n（人名、时间、平台以这些资料为准，不能编造；资料里没有的就说没查到。带[微博][抖音][B站][小红书][知乎]等标签的是你刚在那个App上刷到的，可以自然地说“我刚刷微博看到…”“B站有人…”。）\n\n';
               tail='\n\n【本条回复的说话方式（最重要）】你是在微信上跟对方闲聊，不是在播报百科。完全保持你的人设、口头禅和平时跟对方说话的语气、称呼。只挑一两个对方最在意的点说（比如谁演的），再加上你自己的反应：吐槽、调侃、八卦、问对方为什么突然关心这个，都行。分成2~5条很短的消息，每条单独一行（一行=一个气泡），每条一般不超过20个字。可以照常用表情包，表情包单独一行。';
             }else{
               bg='【你刚刷手机查了「'+q+'」，没查到有用的内容】\n\n';
