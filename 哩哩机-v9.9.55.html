@@ -54457,5 +54457,61 @@ window.ncmHdMenu=function(root,importFn){
 };
 })();
 </script>
+<script>
+/* 防闪屏：键盘没收完就弹表情/＋面板，会把聊天区挤没一下。先收键盘，等视口恢复再开面板 */
+(function(){
+  if(window.__zNoFlash)return;window.__zNoFlash=1;
+  let maxH=window.innerHeight,lastW=window.innerWidth;
+  const vh=()=>Math.round((window.visualViewport&&window.visualViewport.height)||window.innerHeight);
+  const upd=()=>{if(window.innerWidth!==lastW){lastW=window.innerWidth;maxH=vh();return}maxH=Math.max(maxH,vh(),window.innerHeight)};
+  window.addEventListener('resize',upd);if(window.visualViewport)window.visualViewport.addEventListener('resize',upd);
+  const kbOpen=()=>vh()<maxH-120;
+  let bypass=false;
+  document.addEventListener('click',function(e){
+    if(bypass)return;
+    const btn=e.target&&e.target.closest&&e.target.closest('#wxEmojiBtn,#wxMoreBtn,[data-zx-panel-btn]');
+    if(!btn||!kbOpen())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const room=btn.closest('.wx-room')||document.body;
+    try{const a=document.activeElement;if(a&&a!==document.body)a.blur()}catch(_){}
+    const t0=performance.now();
+    (function wait(){
+      if(vh()>=maxH-40||performance.now()-t0>450){
+        bypass=true;try{btn.click()}finally{bypass=false}
+        return;
+      }
+      requestAnimationFrame(wait);
+    })();
+  },true);
+})();
+</script>
+<script>
+/* 防跳动：点输入框/键盘弹起时聊天列表会先往上跳一下再弹回来。原来在底部的就钉在底部，在绘制前纠正 */
+(function(){
+  if(window.__zPin)return;window.__zPin=1;
+  let el=null,ro=null,atBottom=true,pinUntil=0,lastH=0;
+  const isB=l=>l.scrollHeight-l.scrollTop-l.clientHeight<48;
+  const toB=l=>{l.scrollTop=l.scrollHeight};
+  function attach(){
+    const l=document.querySelector('#wxRoom #wxRoomMsgs');
+    if(l===el)return;el=l;if(ro){ro.disconnect();ro=null}
+    if(!l)return;
+    try{l.style.overflowAnchor='none'}catch(e){}
+    atBottom=isB(l);lastH=l.clientHeight;
+    if(window.ResizeObserver){ro=new ResizeObserver(()=>{if(!el)return;if(el.clientHeight!==lastH){lastH=el.clientHeight;if(atBottom||Date.now()<pinUntil)toB(el)}});ro.observe(l);}
+  }
+  document.addEventListener('scroll',e=>{
+    if(!el||e.target!==el)return;
+    if(Date.now()<pinUntil&&atBottom){if(!isB(el))toB(el);return}
+    atBottom=isB(el);
+  },true);
+  const pin=()=>{attach();if(el&&(atBottom||isB(el))){atBottom=true;pinUntil=Date.now()+900;toB(el)}};
+  document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#wxMsgInput,#wxEmojiBtn,#wxMoreBtn,#wxSendForm'))pin()},true);
+  document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='wxMsgInput')pin()},true);
+  document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='wxMsgInput')pin()},true);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{attach();if(el&&atBottom)toB(el)});
+  setInterval(attach,400);
+})();
+</script>
 </body>
 </html>
