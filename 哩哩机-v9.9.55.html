@@ -182,6 +182,29 @@ try{
   Z.rget=function(k){return db().then(function(d){if(!d)return null;return new Promise(function(r){var t=d.transaction('r','readonly');var q=t.objectStore('r').get(k);q.onsuccess=function(){r(q.result||null);};q.onerror=function(){r(null);};});});};
   Z.rclear=function(){return db().then(function(d){if(!d)return;var t=d.transaction('r','readwrite');t.objectStore('r').clear();});};
 
+
+  /* ---- 每日消费上限 ---- */
+  var CAPK='zcs_cap_v1',lastAct=0;
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){try{window.addEventListener(ev,function(){lastAct=Date.now();},true);}catch(e){}});
+  function dkey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function capGet(){var c=Z.cap;if(!c){try{c=JSON.parse(localStorage.getItem(CAPK)||'null');}catch(e){c=null;}}
+    if(!c||c.d!==dkey())c={d:dkey(),n:0,tok:0,img:0,mon:0,blk:0,warn:0};Z.cap=c;return c;}
+  function capSave(){try{localStorage.setItem(CAPK,JSON.stringify(Z.cap));}catch(e){}}
+  function num(k){var v=parseFloat(D(k,''));return isNaN(v)||v<=0?0:v;}
+  Z.capLim=function(){return {on:D('capOn',true),n:D('capCalls',150)===''?0:num('capCalls')||(Z.cfg.capCalls===undefined?150:0),tok:num('capTok'),img:D('capImg',10)===''?0:num('capImg')||(Z.cfg.capImg===undefined?10:0),mon:num('capMoney'),all:D('capAll',false)};};
+  Z.capState=function(){return capGet();};
+  function capOver(isImg){var L=Z.capLim(),c=capGet();if(!L.on)return '';
+    if(isImg&&L.img&&c.img>=L.img)return '今日生图已达上限 '+L.img+' 张';
+    if(L.n&&c.n>=L.n)return '今日 AI 调用已达上限 '+L.n+' 次';
+    if(L.tok&&c.tok>=L.tok)return '今日 token 已达上限 '+L.tok;
+    if(L.mon&&c.mon>=L.mon)return '今日估算花费已达上限 '+(D('cur','¥'))+L.mon;
+    return '';}
+  function capNear(){var L=Z.capLim(),c=capGet();if(!L.on||c.warn)return;
+    var r=Math.max(L.n?c.n/L.n:0,L.tok?c.tok/L.tok:0,L.mon?c.mon/L.mon:0);
+    if(r>=0.8){c.warn=1;capSave();log('warn','额度','今日 AI 用量已到上限的 80%，到顶后自动功能（主动消息、朋友圈、自动评论等）会暂停');}}
+  Z.capAdd=function(u){var c=capGet();if(!u)return;c.tok+=(u.t||0);var pi=parseFloat(D('pIn','')),po=parseFloat(D('pOut',''));
+    if(!isNaN(pi)||!isNaN(po))c.mon+=((u.p||0)*(isNaN(pi)?0:pi)+(u.c||0)*(isNaN(po)?0:po))/1e6;capSave();capNear();};
+  var blkLogT=0;
   /* ---- 最内层 fetch：记录每次 API 调用、usage、思维链、网络报错 ---- */
   var nf=window.fetch;
   if(nf){
@@ -189,6 +212,17 @@ try{
       var url='';try{url=String(input&&input.url||input);}catch(e){}
       if(/^data:|^blob:/.test(url))return nf.apply(this,arguments);
       var isLLM=/\/chat\/completions|\/v1\/messages|:generateContent|\/v1\/responses/.test(url);
+      var isIMG=!isLLM&&/\/images\/(generations|edits)|novelai\.net\/ai\/generate|\/sdapi\/v1\/(txt2img|img2img)|\/ai\/generate-image/.test(url);
+      if(isLLM||isIMG){try{
+        var why=capOver(isIMG),manual=Date.now()-lastAct<20000;
+        if(why&&(Z.capLim().all||!manual)){
+          var cc=capGet();cc.blk++;capSave();
+          if(Date.now()-blkLogT>600000){blkLogT=Date.now();log('warn','额度',why+'，已拦下'+(manual?'':'自动')+'调用（控制台→设置 可调）');}
+          emit('capBlock',{why:why});
+          return Promise.resolve(new Response(JSON.stringify({error:{message:why+'（哩哩机每日上限，控制台→设置 可调）',type:'daily_cap'}}),{status:429,headers:{'content-type':'application/json'}}));
+        }
+        var c2=capGet();c2.n++;if(isIMG)c2.img++;capSave();capNear();
+      }catch(e){}}
       var call=null,t0=Date.now(),newArgs=null;
       if(isLLM){
         var body=null;try{body=init&&typeof init.body==='string'?JSON.parse(init.body):null;}catch(e){}
@@ -280,6 +314,7 @@ try{
     function finish(call,content,reason,u){
       call.reply=S(content,300);call.raw=S(content,3000);
       if(u)call.u=u;else{var c=est(content),r=est(reason);call.u={p:call.estP,c:c+r,r:r,h:0,t:call.estP+c+r,est:1};}
+      try{Z.capAdd(call.u);}catch(e){}
       if(reason){reason=String(reason).trim();call.rLen=reason.length;if(!call.u.r&&!call.u.est)call.u.rEst=est(reason);Z.rset(call.id,reason.slice(0,20000));call.rPrev=S(reason,140);}
     }
     /* 流式：把开头 <think>…</think> 从给 App 的流里去掉（控制台那份照常记录） */
@@ -49775,12 +49810,30 @@ function apiList(){
   return h;
 }
 function sw(k,d,t,sub){return '<label><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" class="zcs-sw" data-cfg="'+k+'"'+(cfg(k,d)?' checked':'')+'></label>';}
+function capHtml(){
+  const L=Z.capLim?Z.capLim():null,c=Z.capState?Z.capState():null;if(!L||!c)return '';
+  const cur=cfg('cur','¥');
+  const bar=(v,m)=>m?'<i style="display:block;height:4px;border-radius:4px;background:rgba(0,0,0,.08);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.min(100,v/m*100).toFixed(0)+'%;background:#151515"></i></i>':'';
+  const row=(t,v,m,u)=>'<div style="padding:8px 2px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+t+'</span><b>'+v+(m?' / '+m:'')+(u||'')+'</b></div>'+bar(parseFloat(v),m)+'</div>';
+  return '<div class="zcs-sec">每日消费上限</div><div class="zcs-set zcs-g">'+
+    sw('capOn',true,'开启每日上限','到顶后停掉主动消息、角色朋友圈、自动评论这些自动调用；你自己点的聊天照常')+
+    sw('capAll',false,'到顶后连手动聊天也停','最省钱，第二天 0 点自动恢复')+
+    '<label><span>每天最多调用（次）<small>留空 = 不限</small></span><input class="zcs-in" inputmode="numeric" data-num="capCalls" value="'+E(Z.cfg.capCalls===undefined?150:cfg('capCalls',''))+'" placeholder="不限"></label>'+
+    '<label><span>每天最多生图（张）<small>生图通常最贵</small></span><input class="zcs-in" inputmode="numeric" data-num="capImg" value="'+E(Z.cfg.capImg===undefined?10:cfg('capImg',''))+'" placeholder="不限"></label>'+
+    '<label><span>每天最多 token<small>留空 = 不限</small></span><input class="zcs-in" inputmode="numeric" data-num="capTok" value="'+E(cfg('capTok',''))+'" placeholder="不限"></label>'+
+    '<label><span>每天最多花（'+E(cur)+'）<small>要先填下面的单价才能算</small></span><input class="zcs-in" inputmode="decimal" data-num="capMoney" value="'+E(cfg('capMoney',''))+'" placeholder="不限"></label>'+
+    '<div style="padding:4px 2px 8px"><div style="font-size:12px;opacity:.55;margin:4px 0">今天已用</div>'+
+    row('调用',c.n,L.n,' 次')+row('生图',c.img,L.img,' 张')+row('token',c.tok,L.tok,'')+
+    ((cfg('pIn','')!==''||cfg('pOut','')!=='')?row('估算花费',cur+c.mon.toFixed(3),L.mon?cur+L.mon:0,''):'')+
+    (c.blk?'<div style="font-size:12px;opacity:.6;margin-top:6px">今天已拦下 '+c.blk+' 次调用</div>':'')+'</div></div>';
+}
 function setHtml(){
   return '<div class="zcs-sec">聊天里</div><div class="zcs-set zcs-g">'+
     sw('roleThink',true,'角色内心思考','回复前让 TA 先想一段：怎么理解你的话、什么心情、最后决定怎么回。和 token 放在一起，点开看。每条会多花约 100~300 输出 token')+
     sw('think',true,'显示思维链','模型返回了思考过程时，回复上方出现「已深度思考」')+
     sw('thinkOpen',false,'思维链默认展开')+
     sw('tok',true,'显示 token 明细','每条回复上方显示用量，点开看输入/输出/思考')+'</div>'+
+    capHtml()+
     '<div class="zcs-sec">报错</div><div class="zcs-set zcs-g">'+
     sw('pop',true,'出错时弹出提示','顶部弹一条，点一下直接打开控制台')+
     sw('thrown',true,'收集各 App 的提示类错误','比如「抖音没返回视频内容」，重启后生效')+
@@ -52775,6 +52828,108 @@ function hookSettings(){
 function install(){wrapReply();hookSettings();}
 install();setTimeout(install,1500);setTimeout(install,5000);document.addEventListener('zx-ready',install);
 window.__zcm={post,takeShot,tick,perDay,setPerDay};
+})();
+</script>
+
+<script id="zlrcJs">
+/* 音乐 App：自动加载歌词 + 按时间轴自动滚动（wx_lrc.js） */
+(function(){
+  if(window.__zlrc)return;window.__zlrc=1;
+  var st=document.createElement('style');
+  st.textContent='.soda-lrc-view .soda-lrc-lines{justify-content:flex-start!important;padding:42% 0!important;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}'+
+    '.soda-lrc-line .zl-tr{display:block;font-size:12.5px;font-weight:400;opacity:.75;margin-top:2px}'+
+    '.soda-lrc-line.zl-wait{opacity:.7}';
+  (document.head||document.documentElement).appendChild(st);
+
+  function G(n){try{return eval(n);}catch(e){return undefined;}}
+  function cur(){var T=G('musTracks'),S=G('musState');if(!T||!S)return null;return T[S.idx]||T[0]||null;}
+  function apiBase(){var n=G('ncmState');return n&&n.apiBase?String(n.apiBase).replace(/\/+$/,''):'';}
+  function q(){var n=G('ncmState');return '&timestamp='+Date.now()+(n&&n.cookie?'&cookie='+encodeURIComponent(n.cookie):'');}
+  function parse(raw){
+    var out=[];String(raw||'').split('\n').forEach(function(line){
+      var ts=[],m,re=/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+      while((m=re.exec(line)))ts.push((+m[1])*60+(+m[2])+(m[3]?(+('0.'+m[3])):0));
+      var x=line.replace(/\[[^\]]*\]/g,'').trim();
+      if(!ts.length||!x)return;
+      if(/^(作词|作曲|编曲|制作人|混音|母带|和声|吉他|贝斯|鼓|录音|监制|出品|词|曲)\s*[:：]/.test(x))return;
+      ts.forEach(function(t){out.push({t:t,x:x});});
+    });
+    out.sort(function(a,b){return a.t-b.t;});return out;
+  }
+  function plain(raw){return String(raw||'').split('\n').map(function(l){return l.replace(/\[[^\]]*\]/g,'').trim();}).filter(Boolean);}
+  function apply(t,lrc,tl){
+    var lt=parse(lrc);
+    if(lt.length){
+      if(tl){var tt=parse(tl);lt.forEach(function(l){for(var i=0;i<tt.length;i++){if(Math.abs(tt[i].t-l.t)<0.05&&tt[i].x!==l.x){l.tr=tt[i].x;break;}}});}
+      t._lt=lt;t.lyrics=lt.map(function(l){return l.x;});
+    }else{var p=plain(lrc);t._lt=null;t.lyrics=p.length?p:['纯音乐，请欣赏'];}
+    t._lrc=1;
+  }
+  async function viaNcm(t){
+    var b=apiBase();if(!b)return false;var id=t.ncmId;
+    if(!id){
+      var j=await fetch(b+'/cloudsearch?type=1&limit=3&keywords='+encodeURIComponent(t.title+' '+(t.artist||''))+q(),{credentials:'omit'}).then(function(r){return r.json();});
+      var s=j&&j.result&&j.result.songs&&j.result.songs[0];if(!s)return false;id=s.id;
+    }
+    var d=await fetch(b+'/lyric?id='+id+q(),{credentials:'omit'}).then(function(r){return r.json();});
+    var raw=d&&d.lrc&&d.lrc.lyric;if(!raw)return d&&(d.nolyric||d.pureMusic)?(apply(t,''),true):false;
+    apply(t,raw,d.tlyric&&d.tlyric.lyric);return true;
+  }
+  async function viaLrclib(t){
+    var u='https://lrclib.net/api/search?track_name='+encodeURIComponent(t.title)+(t.artist?'&artist_name='+encodeURIComponent(String(t.artist).split('/')[0]):'');
+    var a=await fetch(u).then(function(r){return r.json();});
+    if(!Array.isArray(a)||!a.length)return false;
+    var hit=a.find(function(x){return x.syncedLyrics;})||a.find(function(x){return x.plainLyrics;});
+    if(!hit)return false;
+    if(hit.syncedLyrics)apply(t,hit.syncedLyrics);else{t._lt=null;t.lyrics=plain(hit.plainLyrics);t._lrc=1;}
+    return true;
+  }
+  function needs(t){
+    if(!t||t._lrc||t._lrcing)return false;
+    if(t._lrcFail&&(t._lrcFail>=2||Date.now()-t._lrcAt<60000))return false;
+    var L=t.lyrics||[];
+    if(t._lt)return false;
+    return !L.length||L.length<=2||/点击播放加载歌词|公开曲库试听/.test(L.join(' '));
+  }
+  async function load(t){
+    t._lrcing=1;var ok=false;
+    try{ok=await viaNcm(t);}catch(e){}
+    if(!ok){try{ok=await viaLrclib(t);}catch(e){}}
+    t._lrcing=0;
+    if(!ok){t._lrcFail=(t._lrcFail||0)+1;t._lrcAt=Date.now();if(t._lrcFail>=2&&/点击播放加载歌词/.test((t.lyrics||[]).join('')))t.lyrics=['暂时没找到这首歌的歌词'];}
+    if(cur()===t){try{if(typeof renderMusicApp==='function'&&document.getElementById('musApp'))renderMusicApp();}catch(e){}}
+  }
+  window.__zlrcLoad=function(t){t=t||cur();if(t){t._lrc=0;t._lrcFail=0;return load(t);}};
+
+  var hold=0;
+  document.addEventListener('touchstart',function(e){if(e.target&&e.target.closest&&e.target.closest('.soda-lrc-lines'))hold=Date.now()+3500;},{passive:true,capture:true});
+  document.addEventListener('wheel',function(e){if(e.target&&e.target.closest&&e.target.closest('.soda-lrc-lines'))hold=Date.now()+3500;},{passive:true,capture:true});
+
+  function tick(){
+    var t=cur();if(!t)return;
+    var S=G('musState');
+    if(needs(t)&&(S&&S.playing||document.getElementById('sodaToggleLyrics')))load(t);
+    var box=document.getElementById('sodaToggleLyrics');if(!box)return;
+    var rows=box.querySelectorAll('.soda-lrc-line');if(!rows.length)return;
+    if(t._lrcing&&rows.length===1)rows[0].classList.add('zl-wait');
+    var lt=t._lt;
+    if(lt&&rows.length===lt.length&&!box._zlTr){box._zlTr=1;lt.forEach(function(l,i){if(l.tr&&!rows[i].querySelector('.zl-tr')){var s=document.createElement('span');s.className='zl-tr';s.textContent=l.tr;rows[i].appendChild(s);}});}
+    var A=G('musAudio'),sec=0;
+    try{sec=(A&&A.src&&!isNaN(A.currentTime)&&A.currentTime>0)?A.currentTime:(S?S.sec:0);}catch(e){sec=S?S.sec:0;}
+    var idx;
+    if(lt&&rows.length===lt.length){idx=0;for(var i=0;i<lt.length;i++){if(lt[i].t<=sec+0.25)idx=i;else break;}}
+    else{var d=t.dur||180;idx=Math.min(rows.length-1,Math.floor(sec/d*rows.length));}
+    if(box._zlIdx!==idx||!box._zlInit){
+      for(var k=0;k<rows.length;k++)rows[k].classList.toggle('cur',k===idx);
+      if(Date.now()>hold){
+        var r=rows[idx],rb=r.getBoundingClientRect(),bb=box.getBoundingClientRect(),top=box.scrollTop+(rb.top-bb.top)-box.clientHeight/2+rb.height/2;
+        try{box.scrollTo({top:Math.max(0,top),behavior:box._zlInit?'smooth':'auto'});}catch(e){box.scrollTop=top;}
+      }
+      box._zlIdx=idx;box._zlInit=1;
+    }
+  }
+  setInterval(tick,250);
+  try{new MutationObserver(function(){var b=document.getElementById('sodaToggleLyrics');if(b&&!b._zlInit)tick();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
 
