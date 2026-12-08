@@ -54053,12 +54053,12 @@ function hook(){
           toast('🔍 正在搜索：'+q);
           const self=this,args=arguments;
           return search(q).then(r=>{
-            note(q,r.items.length);
+            if(!r.items.length)toast('没搜到「'+q+'」');
             let add;
             if(r.items.length){
-              add='\n【联网搜索结果】你刚才真的上网搜了「'+q+'」，下面是真实搜到的内容（'+r.from.join('/')+'）：\n'+r.items.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n请依据这些结果，用你的人设语气如实回答用户（可以说"我搜了一下"），人名、时间、平台以结果为准，绝不能编造；结果里没有的就说没查到。';
+              add='\n【联网搜索结果】你刚才真的上网搜了「'+q+'」，下面是真实搜到的内容（'+r.from.join('/')+'）：\n'+r.items.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n请依据这些结果，用你的人设语气回答用户，人名、时间、平台以结果为准，绝不能编造；结果里没有的就说没查到。回答时完全照常遵守上面的【输出格式】：像平时聊天一样拆成几条短消息、每行一条，不要写成一大段；表情包、指令都按原格式单独一行。';
             }else{
-              add='\n【联网搜索结果】你刚才上网搜了「'+q+'」但没搜到有用的内容。请如实说没搜到，不要编造任何人名或信息。';
+              add='\n【联网搜索结果】你刚才上网搜了「'+q+'」但没搜到有用的内容。请如实说没搜到，不要编造任何人名或信息。照常遵守【输出格式】，每行一条短消息。';
             }
             const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
             if(si>=0)b.messages[si].content+=add;else b.messages.unshift({role:'system',content:add.trim()});
@@ -54072,6 +54072,8 @@ function hook(){
   };
   Object.keys(_f).forEach(k=>{try{w[k]=_f[k]}catch(e){}});w._zsrch=1;window.fetch=w;
 }
+function purge(){try{const cs=(typeof wxData!=='undefined'&&wxData&&wxData.chats)||[];let n=0;cs.forEach(c=>{if(!Array.isArray(c.msgs))return;const k=c.msgs.length;c.msgs=c.msgs.filter(m=>!(m&&m.sys&&/^🔍 .*搜索了「/.test(m.text||'')));n+=k-c.msgs.length});if(n&&typeof saveWx==='function')saveWx()}catch(e){}}
+setTimeout(purge,2500);setTimeout(purge,8000);
 hook();setTimeout(hook,4000);setTimeout(hook,15000);
 window.ZSRCH={search,decide,cfg:CFG,set(on){CFG.on=!!on;saveCfg()},hasNative};
 })();
