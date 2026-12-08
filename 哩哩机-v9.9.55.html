@@ -53833,5 +53833,117 @@ ZX.SLUG['Ins']='ig';
 })();
 </script>
 
+<style id="zdyrCss">
+/* ===== 抖音首页 UI 还原（覆盖层，放在最后） ===== */
+#douyinApp .dyv-top{padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 6px) 6px 8px!important;gap:2px!important;min-height:44px}
+#douyinApp:not(.z4d-light) .dyv-top{background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.18) 60%,transparent 100%)!important}
+#douyinApp .dyv-ico-btn{width:40px!important;height:40px!important}
+#douyinApp .dyv-ico-btn svg{width:26px!important;height:26px!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+#douyinApp .dyv-top-tabs{gap:15px!important;scroll-behavior:auto;justify-content:flex-start!important;padding:0 2px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 100%)}
+#douyinApp .dyv-top-tabs button{font-size:16.5px!important;flex:none;font-weight:500!important;letter-spacing:.3px;padding:6px 0 8px!important;text-shadow:0 1px 3px rgba(0,0,0,.28)}
+#douyinApp:not(.z4d-light) .dyv-top-tabs button{color:rgba(255,255,255,.62)!important}
+#douyinApp:not(.z4d-light) .dyv-top-tabs button.on{color:#fff!important}
+#douyinApp .dyv-top-tabs button.on{font-weight:600!important}
+#douyinApp .dyv-top-tabs button.on::after{left:50%!important;right:auto!important;width:20px;margin-left:-10px;bottom:0!important;height:2.5px!important;border-radius:2px}
+#douyinApp .dyv-red-dot{position:absolute;top:2px;right:-7px;width:7px;height:7px;border-radius:50%;background:#fe2c55}
+#z60btn{top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 62px)!important}
+/* 画面 */
+#douyinApp .dyv-play-tag{display:none!important}
+#douyinApp .dyv-pause{background:transparent!important;border:0!important;box-shadow:none!important;font-size:0!important;inset:0!important;width:auto!important;height:auto!important;pointer-events:none}
+#douyinApp .dyv-pause::before{content:"";width:62px;height:62px;background:rgba(255,255,255,.55);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.2v15.6c0 .8.9 1.3 1.6.9l12.3-7.8c.6-.4.6-1.3 0-1.7L8.6 3.3C7.9 2.9 7 3.4 7 4.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.2v15.6c0 .8.9 1.3 1.6.9l12.3-7.8c.6-.4.6-1.3 0-1.7L8.6 3.3C7.9 2.9 7 3.4 7 4.2z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+#douyinApp .dyv-nav{display:none!important}
+/* 右侧栏 */
+#douyinApp .dyv-rail{right:6px!important;gap:16px!important;bottom:54px!important;width:58px}
+#douyinApp .dyv-av-wrap{width:48px!important;height:48px!important;margin-bottom:10px!important}
+#douyinApp .dyv-av-wrap .dyv-av{width:48px!important;height:48px!important;border-radius:50%!important;border:1.5px solid #fff!important;overflow:hidden;box-sizing:border-box}
+#douyinApp .dyv-av-wrap .dyv-av img{width:100%;height:100%;object-fit:cover}
+#douyinApp .dyv-fol-plus{width:20px!important;height:20px!important;bottom:-9px!important;font-size:0!important;background:#fe2c55!important;box-shadow:none!important}
+#douyinApp .dyv-fol-plus::before{content:"";width:10px;height:10px;background:linear-gradient(#fff,#fff) center/10px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 10px no-repeat}
+#douyinApp .dyv-act{gap:3px!important;font-size:12.5px!important;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+#douyinApp .dyv-act span:first-child{font-size:0!important;line-height:0!important;color:inherit!important}
+#douyinApp .dyv-act span:first-child svg{width:36px;height:36px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.22))}
+#douyinApp .dyv-act.zdyr-pop span:first-child svg{animation:zdyrPop .35s ease}
+@keyframes zdyrPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+#douyinApp .dyv-disc{width:46px!important;height:46px!important;border:0!important;margin-top:6px;background:radial-gradient(circle,#2b2b2b 0 56%,#111 57% 100%)!important;padding:0!important;position:relative;font-size:0!important;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#douyinApp .dyv-disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 2px,rgba(255,255,255,.035) 2px 3px);pointer-events:none}
+#douyinApp .dyv-disc img{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;object-fit:cover}
+/* 左下文案 */
+#douyinApp .dyv-meta{left:12px!important;right:76px!important}
+#douyinApp .dyv-author{font-size:17px!important;font-weight:600!important;margin-bottom:5px!important;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+#douyinApp .dyv-cap{font-size:15px!important;line-height:1.45!important;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+#douyinApp .dyv-badge{font-size:11px!important;background:rgba(255,255,255,.2)!important;border-radius:4px!important;padding:2px 6px!important}
+#douyinApp .dyv-rec-pill{background:rgba(0,0,0,.35)!important;border:0!important;font-size:13px!important;padding:5px 12px 5px 8px!important;margin-bottom:10px!important;backdrop-filter:blur(10px)}
+/* 底栏 */
+#douyinApp .dyv-bot{height:auto!important;min-height:52px;padding:0 0 calc(var(--llj-sab,env(safe-area-inset-bottom,0px)));background:#000!important;border-top:0!important}
+#douyinApp.z4d-light .dyv-bot{background:#fff!important;border-top:1px solid #eee!important}
+#douyinApp .dyv-bot>button{font-size:17px!important;font-weight:500!important;height:52px!important;color:rgba(255,255,255,.62)!important;letter-spacing:.5px}
+#douyinApp .dyv-bot>button.on{color:#fff!important;font-weight:600!important}
+#douyinApp.z4d-light .dyv-bot>button{color:#8a8a8a!important}
+#douyinApp.z4d-light .dyv-bot>button.on{color:#161823!important}
+#douyinApp .dyv-bot>button[data-dyv-bot="home"]{display:flex!important;align-items:center;justify-content:center}
+#douyinApp .dyv-bot .zdyr-sw{display:inline-block;width:11px;height:11px;margin-left:3px;vertical-align:-1px;opacity:.9}
+#douyinApp .dyv-pill-cnt{top:5px!important;right:auto!important;left:calc(50% + 12px);min-width:18px;height:18px;padding:0 5px!important;box-sizing:border-box;border-radius:9px!important;font-size:11.5px!important;font-weight:600;line-height:18px!important;text-align:center;border:0!important;background:#fe2c55!important;color:#fff!important}
+#douyinApp .dyv-plus-box{width:42px!important;height:30px!important;border-radius:8px!important;border:2px solid #fff!important;font-size:0!important;position:relative}
+#douyinApp .dyv-plus-box::before{content:"";position:absolute;inset:0;background:linear-gradient(#fff,#fff) center/14px 2.2px no-repeat,linear-gradient(#fff,#fff) center/2.2px 14px no-repeat}
+#douyinApp.z4d-light .dyv-plus-box{border-color:#161823!important}
+#douyinApp.z4d-light .dyv-plus-box::before{background:linear-gradient(#161823,#161823) center/14px 2.2px no-repeat,linear-gradient(#161823,#161823) center/2.2px 14px no-repeat}
+#douyinApp .zdyr-thumb{width:44px;height:40px;border-radius:8px;overflow:hidden;display:block;position:relative;background:#222;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+#douyinApp .zdyr-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#douyinApp .zdyr-thumb i{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+#douyinApp .zdyr-thumb b{position:absolute;right:3px;bottom:2px;width:12px;height:12px;border-radius:50%;background:#fff;color:#000;font-size:11px;line-height:12px;text-align:center;font-weight:700}
+#douyinApp .dyv-rel{font-size:13px!important;background:rgba(22,24,35,.88)!important;height:38px!important}
+</style>
+<script id="zdyrJs">
+/* 抖音首页 UI 还原：替换右侧图标、唱片、底栏中间缩略图，上下滑切换 */
+(function(){
+'use strict';
+if(window.__zdyr)return;window.__zdyr=1;
+const HEART=(on)=>'<svg viewBox="0 0 48 48"><path fill="'+(on?'#fe2c55':'#fff')+'" d="M24 42.2c-.6 0-1.2-.2-1.7-.6C14.6 35.6 4 27.6 4 17.6 4 11.2 8.9 6 15 6c3.8 0 7 2 9 5 2-3 5.2-5 9-5 6.1 0 11 5.2 11 11.6 0 10-10.6 18-18.3 24-.5.4-1.1.6-1.7.6z"/></svg>';
+const CMT='<svg viewBox="0 0 48 48"><path fill="#fff" d="M24 6C13 6 4 13.4 4 22.6c0 5.3 3 10 7.6 13l-1.3 6.2c-.2.9.8 1.6 1.6 1.1l7-4.1c1.6.4 3.3.5 5.1.5 11 0 20-7.4 20-16.6S35 6 24 6z"/><circle cx="15.5" cy="22.6" r="2.6" fill="#a7a7ab"/><circle cx="24" cy="22.6" r="2.6" fill="#a7a7ab"/><circle cx="32.5" cy="22.6" r="2.6" fill="#a7a7ab"/></svg>';
+const STAR=(on)=>'<svg viewBox="0 0 48 48"><path fill="'+(on?'#ffc300':'#fff')+'" d="M24 4.6c.8 0 1.5.4 1.8 1.1l5 10.6 11.5 1.6c1.6.2 2.3 2.2 1.1 3.3l-8.4 8.1 2 11.4c.3 1.6-1.4 2.8-2.9 2.1L24 37.3 13.9 42.8c-1.5.8-3.2-.5-2.9-2.1l2-11.4-8.4-8.1c-1.2-1.1-.5-3.1 1.1-3.3l11.5-1.6 5-10.6c.3-.7 1-1.1 1.8-1.1z"/></svg>';
+const SHARE='<svg viewBox="0 0 48 48"><path fill="#fff" d="M27 8.3c0-1.5 1.8-2.3 2.9-1.3l14.6 13.2c.8.7.8 2 0 2.7L29.9 36.3c-1.1 1-2.9.2-2.9-1.3v-7c-9.7 0-16.6 2.8-21.5 9.6-.6.8-1.9.3-1.8-.7C5.3 23.5 13.4 16 27 15z"/></svg>';
+const SW='<svg class="zdyr-sw" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5v8.5M1.5 8l2 2 2-2M8.5 10.5V2M6.5 4l2-2 2 2"/></svg>';
+const parseCnt=t=>{t=String(t||'').trim();const n=parseFloat(t)||0;return /万/.test(t)?n*10000:/w/i.test(t)?n*10000:n;};
+const fmt=n=>n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'万':String(Math.round(n));
+function deco(app){
+  const tabs=app.querySelector('.dyv-top-tabs');
+  if(tabs&&!tabs.dataset.zdyr){tabs.dataset.zdyr=1;const on=tabs.querySelector('button.on');if(on&&tabs.scrollWidth>tabs.clientWidth){const want=on.offsetLeft+on.offsetWidth-tabs.clientWidth+8;if(want>tabs.scrollLeft||on.offsetLeft<tabs.scrollLeft)tabs.scrollLeft=Math.max(0,Math.min(want,on.offsetLeft-8));}}
+  const like=app.querySelector('#dyvLike');
+  if(like&&!like.dataset.zdyr){like.dataset.zdyr=1;const on=like.classList.contains('liked');const s=like.querySelector('span');if(s)s.innerHTML=HEART(on);
+    like.addEventListener('click',()=>{like.classList.add('zdyr-pop');},true);}
+  const cm=app.querySelector('#dyvCmt');if(cm&&!cm.dataset.zdyr){cm.dataset.zdyr=1;const s=cm.querySelector('span');if(s)s.innerHTML=CMT;}
+  const fv=app.querySelector('#dyvFav');
+  if(fv&&!fv.dataset.zdyr){fv.dataset.zdyr=1;const on=fv.classList.contains('faved');const ss=fv.querySelectorAll('span');if(ss[0])ss[0].innerHTML=STAR(on);
+    if(ss[1]&&/收藏|已藏/.test(ss[1].textContent)){const lk=like&&like.querySelectorAll('span')[1];const base=Math.max(3,Math.round(parseCnt(lk&&lk.textContent)*0.072));ss[1].textContent=fmt(base+(on?1:0));}}
+  const sh=app.querySelector('#dyvShare');if(sh&&!sh.dataset.zdyr){sh.dataset.zdyr=1;const s=sh.querySelector('span');if(s)s.innerHTML=SHARE;}
+  const avImg=app.querySelector('.dyv-av-wrap .dyv-av img');const src=avImg&&avImg.getAttribute('src');
+  const disc=app.querySelector('#dyvDisc');if(disc&&!disc.dataset.zdyr){disc.dataset.zdyr=1;disc.innerHTML=src?'<img src="'+src.replace(/"/g,'&quot;')+'" alt="">':'';}
+  const bot=app.querySelector('.dyv-bot');
+  if(bot&&!bot.dataset.zdyr){bot.dataset.zdyr=1;
+    const home=bot.querySelector('[data-dyv-bot="home"]');if(home&&home.classList.contains('on'))home.insertAdjacentHTML('beforeend',SW);
+    const pub=bot.querySelector('#dyvPubBtn');const onHome=home&&home.classList.contains('on')&&app.querySelector('.dyv-stage');
+    if(pub&&onHome&&src)pub.innerHTML='<span class="zdyr-thumb"><img src="'+src.replace(/"/g,'&quot;')+'" alt=""><i></i><b>+</b></span>';
+    bot.querySelectorAll('.dyv-pill-cnt').forEach(p=>{const n=parseInt(p.textContent)||0;if(n>99)p.textContent='99+';});}
+}
+function swipe(app){
+  if(app.__zdyrSw)return;app.__zdyrSw=1;
+  let y0=null,x0=0,t0=0;
+  app.addEventListener('touchstart',e=>{const st=e.target.closest('.dyv-stage');if(!st||e.target.closest('.dyv-rail,.dyv-meta,.dyv-rel,button,input,textarea')){y0=null;return;}y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();},{passive:true});
+  app.addEventListener('touchend',e=>{if(y0==null)return;const t=e.changedTouches[0];const dy=t.clientY-y0,dx=t.clientX-x0;y0=null;if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.3||Date.now()-t0>900)return;
+    const b=app.querySelector(dy<0?'#dyvNext':'#dyvPrev');if(b){window.__zdyrSwiped=Date.now();b.click();}},{passive:true});
+  app.addEventListener('click',e=>{if(window.__zdyrSwiped&&Date.now()-window.__zdyrSwiped<350){e.stopPropagation();e.preventDefault();}},true);
+  let wl=0;app.addEventListener('wheel',e=>{if(!e.target.closest('.dyv-stage')||Math.abs(e.deltaY)<30)return;const n=Date.now();if(n-wl<600)return;wl=n;const b=app.querySelector(e.deltaY>0?'#dyvNext':'#dyvPrev');if(b)b.click();},{passive:true});
+}
+function hook(){
+  const app=document.getElementById('douyinApp');if(!app)return false;
+  if(app.__zdyr)return true;app.__zdyr=1;
+  let q=0;const run=()=>{q=0;try{deco(app);}catch(e){console.warn('zdyr',e);}};
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);}).observe(app,{childList:true,subtree:true});
+  swipe(app);run();return true;
+}
+hook();setInterval(hook,700);
+})();
+</script>
+
 </body>
 </html>
