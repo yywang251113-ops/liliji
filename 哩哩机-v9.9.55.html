@@ -38857,9 +38857,9 @@ async function aiDecide(ch){
     '只输出：{"minutes":整数,"why":"不超过22字，用'+ch.name+'的口吻说为什么那时候找你"}';
   const a=setState.api;
   const res=await fetch(String(a.base).replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.key,'X-ZX':'1'},
-    body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:.9,max_tokens:120})});
+    body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:.9,max_tokens:1500})});
   const j=await res.json().catch(()=>({}));
-  const t=String(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'');
+  const _m=j.choices&&j.choices[0]&&j.choices[0].message||{};let t=String(_m.content||'').replace(/<think>[\s\S]*?<\/think>/g,'');if(!/\d/.test(t))t=String(_m.reasoning_content||_m.reasoning||'').slice(-400);
   const m=t.match(/\{[\s\S]*\}/);let o=null;try{o=m?JSON.parse(m[0]):null;}catch(e){}
   if(!o){const n=t.match(/(\d+)/);o=n?{minutes:+n[1],why:''}:null;}
   if(!o||!(o.minutes>0))throw new Error('bad decide');
@@ -38869,11 +38869,11 @@ const hasAI=()=>{try{return !!(setState.api&&setState.api.key&&setState.api.base
 async function schedule(ch,from){
   const p=norm(ch);const base=from||Date.now();
   if(p.mode==='auto'){
-    p._deciding=true;
+    p._deciding=true;p._decAt=Date.now();
     try{
       if(!hasAI())throw 0;
-      const r=await aiDecide(ch);p.nextAt=base+r.min*60000;p.why=r.why;
-    }catch(e){p.nextAt=base+rand(p.minMin,p.maxMin)*60000;p.why='';}
+      const r=await Promise.race([aiDecide(ch),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))]);p.nextAt=base+r.min*60000;p.why=r.why;
+    }catch(e){console.warn('zpr decide',e);p.nextAt=base+rand(p.minMin,Math.min(p.maxMin,p.minMin*2+10))*60000;p.why='';}
     p._deciding=false;
   }else{
     const k=p.jitter?rand(.75,1.25):1;p.nextAt=base+p.every*60000*k;p.why='';
@@ -38889,16 +38889,17 @@ async function tick(){
   const now=Date.now();
   for(const ch of chats()){
     const p=ch.proactive;if(!p||!p.enabled||ch.zxPause)continue;norm(ch);
-    if(p._deciding)continue;
+    if(p._deciding){if(now-(p._decAt||0)<90000)continue;p._deciding=false;}
     if(!p.nextAt){schedule(ch);continue;}
-    if(now<p.nextAt||ch._isTyping)continue;
+    if(now<p.nextAt)continue;
+    if(ch._isTyping){if(now-p.nextAt<180000)continue;ch._isTyping=false;}
     if(inQuiet(p,now)){p.nextAt=quietEnd(p,now)+rand(0,40)*60000;save();continue;}
     if(!hasAI()){continue;}
     busy=true;
     try{
       p.lastAt=now;p.nextAt=0;
       ZX._proFiring=true;
-      await triggerCharacterReply(ch,'',true);
+      await Promise.race([triggerCharacterReply(ch,'',true),new Promise(r=>setTimeout(r,150000))]);
     }catch(e){console.warn('pro fire',e);}
     finally{ZX._proFiring=false;busy=false;}
     await schedule(ch);
@@ -38906,6 +38907,7 @@ async function tick(){
   }
 }
 function install(){
+  try{chats().forEach(c=>{c._isTyping=false;if(c.proactive){c.proactive._deciding=false;}});}catch(e){}
   try{clearInterval(window.wxProTimer);}catch(e){}
   const mine=function(){try{clearInterval(window.wxProTimer);}catch(e){}};
   try{syncProactiveTimers=mine;window.syncProactiveTimers=mine;}catch(e){}
