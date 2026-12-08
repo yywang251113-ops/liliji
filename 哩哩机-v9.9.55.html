@@ -50865,6 +50865,19 @@ function tick(){
 }
 function init(){document.body.appendChild(btn);setInterval(tick,500);document.addEventListener('scroll',()=>requestAnimationFrame(tick),true);}
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+/* 看图层：只允许点图片时打开；关掉时把所有残留的一起清掉 */
+(function(){
+  let tOpen=0;
+  const killAll=()=>{document.querySelectorAll('.zm-view').forEach(v=>v.remove());};
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+    if(t.closest('[data-zm-v]')){tOpen=Date.now();return;}
+    if(t.closest('.zm-view [data-x]')||t.closest('#wxRoomBack')||t.closest('.zk-top [class*="back"]')){setTimeout(killAll,0);}
+  },true);
+  window.addEventListener('popstate',()=>setTimeout(killAll,0));
+  new MutationObserver(ms=>{let add=false;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains('zm-view')){add=true;if(Date.now()-tOpen>2500)n.remove();}}
+    if(add){const vs=[...document.querySelectorAll('.zm-view')];vs.slice(0,-1).forEach(v=>v.remove());}}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
 })();
 </script>
 
