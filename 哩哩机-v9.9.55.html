@@ -53945,5 +53945,136 @@ hook();setInterval(hook,700);
 })();
 </script>
 
+<script>
+/* ================= 角色联网搜索（zsrch） =================
+   聊天时用户让角色"搜一下/查查/谁演的/你知道X吗"→ 用 APK 原生请求搜搜狗/360/必应，
+   把真实结果塞进同一次 AI 请求（不额外调用 AI，不额外花钱）。 */
+(function(){
+if(window.ZSRCH)return;
+const KEY='zl_srch_v1';
+let CFG={on:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(KEY,JSON.stringify(CFG))}catch(e){}};
+const UA='Mozilla/5.0 (Linux; Android 14; PLW110) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
+const cbs={};let seq=0;
+const prev=window.__lljHttpCb;
+window.__lljHttpCb=function(id,ok,fin,body){const f=cbs[id];if(f){delete cbs[id];f({ok,fin,body});return}if(prev)return prev.apply(this,arguments)};
+const hasNative=()=>{try{return !!(window.LLJ&&LLJ.httpVer&&LLJ.httpVer()>=1)}catch(e){return false}};
+function nget(url,ms){return new Promise(res=>{const id='zs'+(++seq)+'_'+Date.now();const t=setTimeout(()=>{delete cbs[id];res('')},ms||9000);cbs[id]=r=>{clearTimeout(t);res(r.ok?String(r.body||''):'')};try{LLJ.http(id,url,UA)}catch(e){clearTimeout(t);res('')}})}
+const clean=s=>String(s||'').replace(/\s+/g,' ').replace(/(阅读更多|展开全文|查看更多|更多>>|举报|快照)/g,'').trim();
+function pick(html,sels){
+  if(!html||html.length<500)return [];
+  let doc;try{doc=new DOMParser().parseFromString(html,'text/html')}catch(e){return []}
+  doc.querySelectorAll('script,style,noscript,svg').forEach(e=>e.remove());
+  const out=[];
+  for(const sel of sels){
+    doc.querySelectorAll(sel).forEach(el=>{
+      if(out.length>=8)return;
+      const t=clean(el.innerText||el.textContent);
+      if(t.length<18)return;
+      if(out.some(o=>o.slice(0,40)===t.slice(0,40)))return;
+      out.push(t.slice(0,240));
+    });
+    if(out.length>=4)break;
+  }
+  return out;
+}
+const ENG=[
+  {n:'搜狗',u:q=>'https://m.sogou.com/web/searchList.jsp?keyword='+encodeURIComponent(q),s:['.vrResult','.result-exp-bolder','.results > div']},
+  {n:'360',u:q=>'https://m.so.com/s?q='+encodeURIComponent(q),s:['.res-list','.res-con','.g-card']},
+  {n:'必应',u:q=>'https://cn.bing.com/search?q='+encodeURIComponent(q)+'&setlang=zh-cn&mkt=zh-CN',s:['li.b_algo','.b_ans']}
+];
+async function search(q){
+  if(!hasNative())return {q,items:[],err:'nonative'};
+  const rs=await Promise.all(ENG.map(async e=>({e,items:pick(await nget(e.u(q)),e.s)})));
+  const items=[];
+  for(let i=0;i<8;i++)for(const r of rs){const t=r.items[i];if(t&&items.length<7&&!items.some(x=>x.slice(0,40)===t.slice(0,40)))items.push(t)}
+  return {q,items,from:rs.filter(r=>r.items.length).map(r=>r.e.n)};
+}
+/* ---------- 判断要不要搜、搜什么 ---------- */
+const INTENT=/搜|查一下|查查|帮我查|你查|去查|百度|谷歌|上网|谁演|主演|演员|是谁|哪个台|什么时候(播|上映|出|开播|更新)|在哪(看|播)|最新|新闻|热搜|你知道.{1,24}(吗|么|嘛|不)|听说过.{1,20}(吗|么|没)|是什么(剧|电视剧|电影|小说|歌|东西|意思)|讲的(是)?什么|多少钱|几集/;
+const STRIP=/(你|我|帮我|给我|替我|去|再|快|那|就|还|也|可以|能不能|能|一下|一搜|一查|搜索|搜搜|搜|查查|查一下|查|百度一下|百度|谷歌|上网|看看|看下|知道|听说过|了解|吗|么|嘛|呢|啊|呀|吧|哦|噢|嗯|哈+|这个|那个|的话|说说|告诉|到底|究竟|真的|！|!|？|\?|。|，|,|、|～|~|…|\.|\s|“|”|"|\[[^\]]*\])/g;
+function contentOf(m){const c=m&&m.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(p=>p&&p.text||'').join('');return ''}
+function subject(t){
+  t=String(t||'');
+  const bk=t.match(/《([^》]{1,30})》/);if(bk)return bk[1];
+  const q=t.match(/[“"]([^”"]{2,30})[”"]/);if(q)return q[1];
+  let s=t.replace(/(是谁演的?|谁演的?|谁主演的?|主演是谁|演员(有|是)?谁|什么时候(播|上映|出|开播|更新)的?|在哪(看|播)|讲的(是)?什么|是什么(剧|电视剧|电影|小说|歌|东西|意思)?|多少钱|几集|好看吗|怎么样)/g,' ');
+  s=s.replace(STRIP,' ').replace(/\s+/g,' ').trim();
+  return s.length>=2&&s.length<=30?s:'';
+}
+function suffix(t){
+  t=String(t||'');
+  if(/谁演|主演|演员/.test(t))return ' 主演';
+  if(/什么时候|开播|上映|更新/.test(t))return ' 播出时间';
+  if(/在哪(看|播)|哪个台/.test(t))return ' 在哪播';
+  if(/讲的|剧情|是什么剧/.test(t))return ' 剧情简介';
+  return '';
+}
+function decide(b){
+  const ms=Array.isArray(b.messages)?b.messages:[];
+  const us=ms.filter(m=>m.role==='user').map(contentOf).filter(Boolean);
+  if(!us.length)return null;
+  const last=us[us.length-1];
+  if(last.length>400)return null;           // 不是聊天消息（多半是别的功能的长指令）
+  const sys=ms.filter(m=>m.role==='system').map(contentOf).join('\n');
+  if(!/扮演|角色|人设/.test(sys))return null;
+  if(/联网搜索结果/.test(sys))return null;
+  const recent=us.slice(-3).join(' ');
+  if(!INTENT.test(last))return null;
+  let s=subject(last),suf=suffix(last);
+  if(!s){for(let i=us.length-2;i>=Math.max(0,us.length-5)&&!s;i--){s=subject(us[i]);if(!suf)suf=suffix(us[i]);}}
+  if(!s)return null;
+  if(!suf)suf=suffix(recent);
+  return (s+suf).slice(0,40);
+}
+/* ---------- 在聊天里提示一下 ---------- */
+function note(q,n){
+  try{
+    const id=(typeof wxActiveChatId!=='undefined')?wxActiveChatId:null;
+    const chats=(typeof wxData!=='undefined'&&wxData&&wxData.chats)||[];
+    const c=(window.ZX&&ZX._wxChat)||chats.find(x=>x.id===id);
+    if(!c)return;
+    c.msgs.push({sys:true,text:'🔍 '+c.name+' 搜索了「'+q+'」'+(n?'':'（没搜到）')});
+    if(typeof saveWx==='function')saveWx();
+    if(typeof renderWxRoom==='function')renderWxRoom(c.id);
+  }catch(e){}
+}
+function toast(t){try{if(typeof showWxToast==='function')return showWxToast(t)}catch(e){}}
+/* ---------- 挂到 fetch 上 ---------- */
+function hook(){
+  const _f=window.fetch;if(!_f||_f._zsrch)return;
+  const w=function(url,init){
+    try{
+      const u=typeof url==='string'?url:(url&&url.url)||'';
+      if(CFG.on&&/\/chat\/completions/.test(u)&&init&&typeof init.body==='string'&&hasNative()){
+        const b=JSON.parse(init.body);
+        const q=decide(b);
+        if(q){
+          toast('🔍 正在搜索：'+q);
+          const self=this,args=arguments;
+          return search(q).then(r=>{
+            note(q,r.items.length);
+            let add;
+            if(r.items.length){
+              add='\n【联网搜索结果】你刚才真的上网搜了「'+q+'」，下面是真实搜到的内容（'+r.from.join('/')+'）：\n'+r.items.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n请依据这些结果，用你的人设语气如实回答用户（可以说"我搜了一下"），人名、时间、平台以结果为准，绝不能编造；结果里没有的就说没查到。';
+            }else{
+              add='\n【联网搜索结果】你刚才上网搜了「'+q+'」但没搜到有用的内容。请如实说没搜到，不要编造任何人名或信息。';
+            }
+            const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
+            if(si>=0)b.messages[si].content+=add;else b.messages.unshift({role:'system',content:add.trim()});
+            const ni=Object.assign({},init,{body:JSON.stringify(b)});
+            return _f.call(self,url,ni);
+          });
+        }
+      }
+    }catch(e){}
+    return _f.apply(this,arguments);
+  };
+  Object.keys(_f).forEach(k=>{try{w[k]=_f[k]}catch(e){}});w._zsrch=1;window.fetch=w;
+}
+hook();setTimeout(hook,4000);setTimeout(hook,15000);
+window.ZSRCH={search,decide,cfg:CFG,set(on){CFG.on=!!on;saveCfg()},hasNative};
+})();
+</script>
 </body>
 </html>
