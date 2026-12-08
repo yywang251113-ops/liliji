@@ -49449,7 +49449,7 @@ w._zt57n=1;window.fetch=w;})();
 </script>
 <style id="zt960css">
 #z60btn{position:absolute;z-index:60;left:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 54px);height:28px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:inherit}
-#douyinApp.z4d-light #z60btn{background:rgba(0,0,0,.06);color:#222}
+#douyinApp.z4d-light #z60btn{background:rgba(0,0,0,.06);color:#222}.z60-pl.emb{background:#000}.z60-pl .z60-emb{position:absolute;left:0;right:0;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 48px);bottom:0;width:100%;height:calc(100% - var(--llj-sat,env(safe-area-inset-top,0px)) - 48px);border:0;background:#000;z-index:1}.z60-pl.emb .z60-side,.z60-pl.emb .z60-cap{display:none}.z60-pl.emb .z60-back{z-index:3}
 .z60-ov{position:absolute;inset:0;z-index:200;background:#111;color:#fff;display:flex;flex-direction:column;font-family:-apple-system,"PingFang SC",sans-serif;animation:z60in .22s ease}
 @keyframes z60in{from{opacity:.3;transform:translateY(16px)}to{opacity:1;transform:none}}
 .z60-top{display:flex;align-items:center;gap:8px;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 10px) 14px 10px}
@@ -49521,12 +49521,12 @@ async function resolve(text){
   const r2=await nget('https://www.iesdouyin.com/share/video/'+id+'/');
   let it=parsePage(r2.body);
   if(!it){const r3=await nget('https://www.iesdouyin.com/share/note/'+id+'/');it=parsePage(r3.body)}
-  if(!it)throw new Error('抖音没返回视频内容。可能是视频私密/已删，或者当前网络在国外（开了 VPN 先关掉再试）');
+  if(!it)return {id:String(id),embed:true,desc:'',author:'',av:'',cover:'',play:'',imgs:[],music:'',digg:0,cmt:0,share:0,ts:Date.now()};
   const rec=toRec(it,id);
   if(!rec.play&&!rec.imgs.length)throw new Error('解析到了但没有播放地址');
   return rec;
 }
-async function refreshPlay(rec){try{const r=await nget('https://www.iesdouyin.com/share/video/'+rec.id+'/');const it=parsePage(r.body);if(it){const n=toRec(it,rec.id);Object.assign(rec,{play:n.play||rec.play,imgs:n.imgs.length?n.imgs:rec.imgs,cover:n.cover||rec.cover,digg:n.digg,cmt:n.cmt});save();return true}}catch(e){}return false}
+async function refreshPlay(rec){if(rec.embed)return false;try{const r=await nget('https://www.iesdouyin.com/share/video/'+rec.id+'/');const it=parsePage(r.body);if(it){const n=toRec(it,rec.id);Object.assign(rec,{play:n.play||rec.play,imgs:n.imgs.length?n.imgs:rec.imgs,cover:n.cover||rec.cover,digg:n.digg,cmt:n.cmt});save();return true}}catch(e){}return false}
 function app(){return document.getElementById('douyinApp')}
 function listHTML(){return LIST.length?LIST.map((r,i)=>'<div class="z60-it" data-z60i="'+i+'">'+(r.cover?'<img src="'+esc(r.cover)+'" referrerpolicy="no-referrer" alt="">':'')+'<i data-z60del="'+i+'">✕</i><span>'+esc(r.desc||r.author||'抖音视频')+'</span></div>').join(''):'<div class="z60-empty">在抖音里点「分享 › 复制链接」<br>回来粘贴，就能在这里看真视频<br>解析过的视频都会存在这里</div>'}
 function openPanel(prefill){
@@ -49544,8 +49544,8 @@ function openPanel(prefill){
 }
 function play(rec){
   const a=app();if(!a||!rec)return;a.querySelectorAll('.z60-pl').forEach(x=>x.remove());
-  const pl=document.createElement('div');pl.className='z60-pl';
-  const media=rec.imgs&&rec.imgs.length?'<div class="z60-imgs">'+rec.imgs.map(u=>'<img src="'+esc(u)+'" referrerpolicy="no-referrer" alt="">').join('')+'</div>':'<video id="z60v" src="'+esc(rec.play)+'" poster="'+esc(rec.cover)+'" playsinline webkit-playsinline autoplay loop preload="auto"></video>';
+  const pl=document.createElement('div');pl.className='z60-pl'+(rec.embed?' emb':'');
+  const media=rec.embed?'<iframe class="z60-emb" src="https://open.douyin.com/player/video?vid='+encodeURIComponent(rec.id)+'&autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>':rec.imgs&&rec.imgs.length?'<div class="z60-imgs">'+rec.imgs.map(u=>'<img src="'+esc(u)+'" referrerpolicy="no-referrer" alt="">').join('')+'</div>':'<video id="z60v" src="'+esc(rec.play)+'" poster="'+esc(rec.cover)+'" playsinline webkit-playsinline autoplay loop preload="auto"></video>';
   pl.innerHTML='<button type="button" class="z60-back">←</button>'+media+'<div class="z60-side">'+(rec.av?'<img src="'+esc(rec.av)+'" referrerpolicy="no-referrer" alt="">':'')+'<div><em>♥</em>'+num(rec.digg)+'</div><div><em>💬</em>'+num(rec.cmt)+'</div><div><em>↗</em>'+num(rec.share)+'</div></div><div class="z60-cap"><b>@'+esc(rec.author)+'</b><p>'+esc(rec.desc)+'</p>'+(rec.music?'<p style="font-size:12px;opacity:.8">♪ '+esc(rec.music)+'</p>':'')+'</div>';
   a.appendChild(pl);
   pl.querySelector('.z60-back').onclick=()=>{const v=pl.querySelector('video');if(v)v.pause();pl.remove()};
