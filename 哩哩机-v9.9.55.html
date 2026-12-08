@@ -54040,6 +54040,42 @@ function note(q,n){
   }catch(e){}
 }
 function toast(t){try{if(typeof showWxToast==='function')return showWxToast(t)}catch(e){}}
+
+/* 回复如果还是一整大段，就按空格/标点拆成几条（一行一个气泡） */
+function splitText(t){
+  t=String(t||'');
+  const lines=t.split('\n');
+  const out=[];
+  for(const ln of lines){
+    const L=ln.trim();
+    if(!L){continue}
+    if(/^\[/.test(L)||L.length<=32){out.push(L);continue}
+    const parts=L.replace(/(\[表情包[:：][^\]]+\])/g,'\n$1\n').split('\n').map(x=>x.trim()).filter(Boolean);
+    for(const p of parts){
+      if(/^\[/.test(p)||p.length<=32){out.push(p);continue}
+      const toks=p.split(/(?<=[。！？!?～~…])|\s+/).map(x=>x.trim()).filter(Boolean);
+      let cur='';
+      for(const tk of toks){
+        if(!cur){cur=tk;continue}
+        if((cur+' '+tk).length>24&&cur.length>=6){out.push(cur);cur=tk}else cur+=(/[。！？!?～~…，,]$/.test(cur)?'':' ')+tk;
+      }
+      if(cur)out.push(cur);
+    }
+  }
+  return out.join('\n');
+}
+async function splitResp(res){
+  try{
+    if(!res||!res.ok)return res;
+    const ct=(res.headers&&res.headers.get&&res.headers.get('content-type'))||'';
+    if(ct&&!/json/i.test(ct))return res;
+    const j=await res.clone().json();
+    const m=j&&j.choices&&j.choices[0]&&j.choices[0].message;
+    if(!m||typeof m.content!=='string')return res;
+    m.content=splitText(m.content);
+    return new Response(JSON.stringify(j),{status:res.status,statusText:res.statusText,headers:{'Content-Type':'application/json'}});
+  }catch(e){return res}
+}
 /* ---------- 挂到 fetch 上 ---------- */
 function hook(){
   const _f=window.fetch;if(!_f||_f._zsrch)return;
@@ -54054,16 +54090,20 @@ function hook(){
           const self=this,args=arguments;
           return search(q).then(r=>{
             if(!r.items.length)toast('没搜到「'+q+'」');
-            let add;
+            let bg,tail;
             if(r.items.length){
-              add='\n【联网搜索结果】你刚才真的上网搜了「'+q+'」，下面是真实搜到的内容（'+r.from.join('/')+'）：\n'+r.items.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n请依据这些结果，用你的人设语气回答用户，人名、时间、平台以结果为准，绝不能编造；结果里没有的就说没查到。回答时完全照常遵守上面的【输出格式】：像平时聊天一样拆成几条短消息、每行一条，不要写成一大段；表情包、指令都按原格式单独一行。';
+              bg='【你刚刷手机查到的背景资料（只给你自己看，不是用户说的）】关于「'+q+'」：\n'+r.items.slice(0,5).map((t,i)=>'· '+t.slice(0,150)).join('\n')+'\n（人名、时间、平台以这些资料为准，不能编造；资料里没有的就说没查到。）\n\n';
+              tail='\n\n【本条回复的说话方式（最重要）】你是在微信上跟对方闲聊，不是在播报百科。完全保持你的人设、口头禅和平时跟对方说话的语气、称呼。只挑一两个对方最在意的点说（比如谁演的），再加上你自己的反应：吐槽、调侃、八卦、问对方为什么突然关心这个，都行。分成2~5条很短的消息，每条单独一行（一行=一个气泡），每条一般不超过20个字。可以照常用表情包，表情包单独一行。';
             }else{
-              add='\n【联网搜索结果】你刚才上网搜了「'+q+'」但没搜到有用的内容。请如实说没搜到，不要编造任何人名或信息。照常遵守【输出格式】，每行一条短消息。';
+              bg='【你刚刷手机查了「'+q+'」，没查到有用的内容】\n\n';
+              tail='\n\n【本条回复的说话方式】保持人设和平时的语气，如实说没查到，别编任何人名或信息。分成几条很短的消息，每行一条。';
             }
             const si=b.messages.findIndex(m=>m.role==='system'&&typeof m.content==='string');
-            if(si>=0)b.messages[si].content+=add;else b.messages.unshift({role:'system',content:add.trim()});
+            if(si>=0)b.messages[si].content=bg+b.messages[si].content+tail;else b.messages.unshift({role:'system',content:bg+tail});
             const ni=Object.assign({},init,{body:JSON.stringify(b)});
-            return _f.call(self,url,ni);
+            if(b.stream)return _f.call(self,url,ni);
+            return _f.call(self,url,ni).then(res=>splitResp(res)).catch(e=>{throw e});
+
           });
         }
       }
