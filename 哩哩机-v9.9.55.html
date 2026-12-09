@@ -3695,7 +3695,7 @@ const APP_MAP={
   "银行":"银",
   "情侣空间":"情"
 };
-const PAGE_SLOTS=16;
+let PAGE_SLOTS=(function(){try{const r=+localStorage.getItem('zl_rows');return 4*(r>=4&&r<=7?r:5)}catch(e){return 20}})();
 const DOCK_MAX=4;
 const STORE_KEY="zhili_layout_v4";
 
@@ -4018,8 +4018,9 @@ function pageUsedCells(pg){
 
 function findOrCreatePageFor(id){
   const cost=widgetCellCost(id);
-  for(let pIdx=0;pIdx<state.pages.length;pIdx++){
-    const pg=state.pages[pIdx];
+  const order=[currentPage].concat(state.pages.map((_,i)=>i).filter(i=>i!==currentPage));
+  for(const pIdx of order){
+    const pg=state.pages[pIdx];if(!pg)continue;
     const empty=pg.indexOf(null);
     if(empty>=0&&pageUsedCells(pg)+cost<=PAGE_SLOTS){
       return {pageIdx:pIdx,slotIdx:empty,created:false};
@@ -4356,10 +4357,18 @@ function renderCommunityApp(){
     };
   };
 }
+function zlNormPages(){
+  if(!state||!Array.isArray(state.pages))return;
+  const over=[];
+  state.pages.forEach(pg=>{for(let i=0;i<pg.length;i++)if(pg[i]===undefined)pg[i]=null;while(pg.length<PAGE_SLOTS)pg.push(null);if(pg.length>PAGE_SLOTS){for(let i=PAGE_SLOTS;i<pg.length;i++)if(pg[i])over.push(pg[i]);pg.length=PAGE_SLOTS;}});
+  over.forEach(id=>{let pg=state.pages.find(p=>p.indexOf(null)>=0&&pageUsedCells(p)+widgetCellCost(id)<=PAGE_SLOTS);if(!pg){pg=Array(PAGE_SLOTS).fill(null);state.pages.push(pg);}pg[pg.indexOf(null)]=id;});
+  if(over.length){try{saveLayout()}catch(e){}}
+}
 function renderAll(){
   const track=document.getElementById('pagesTrack');
   const dots=document.getElementById('pageDots');
   if(!track)return;
+  zlNormPages();
   if(currentPage>=state.pages.length)currentPage=state.pages.length-1;
   if(currentPage<0)currentPage=0;
 
@@ -55596,6 +55605,178 @@ function inject(){
 }
 if(typeof renderSettingsApp==='function'){const o=renderSettingsApp;renderSettingsApp=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r};}
 const t=setInterval(()=>{try{inject()}catch(e){}},1500);
+})();
+</script>
+<style id="zlDeskCss">
+body.w-editing .home .clock,body.zl-ck-move .home .clock{outline:1.5px dashed rgba(47,123,255,.7);outline-offset:6px;border-radius:12px;cursor:move;touch-action:none}
+body.zl-ck-move .home .clock{animation:zlCkWig 1.2s ease-in-out infinite}
+@keyframes zlCkWig{50%{outline-color:rgba(252,61,73,.8)}}
+.home .clock{position:relative;z-index:6}
+#zlCkDone{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:2147483000;border:0;border-radius:999px;background:#1f1f29;color:#fff;font-size:14px;padding:11px 26px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;font-family:inherit}
+body.zl-ck-move #zlCkDone{display:block}
+.zld-sec{font-size:12px;color:var(--mute,#999);margin:18px 4px 8px}
+.zld-card{border:1px solid var(--hair,#eee);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.zld-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px}
+.zld-row input[type=range]{flex:1;max-width:170px}
+.zld-row input[type=color]{width:40px;height:28px;border:0;background:none;padding:0}
+.zld-chips{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0}
+.zld-chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--hair,#ddd);background:none;color:var(--ink,#222);font-size:12.5px;font-family:inherit;cursor:pointer}
+.zld-chips button.on{background:var(--ink,#222);color:var(--bg,#fff);border-color:var(--ink,#222)}
+.zld-btn{border:1px solid var(--hair,#ddd);background:none;color:var(--ink,#222);border-radius:10px;padding:8px 12px;font-size:13px;font-family:inherit;cursor:pointer}
+.zld-btn.pri{background:#fc3d49;border-color:#fc3d49;color:#fff}
+.zld-prev{height:64px;border-radius:12px;display:grid;place-items:center;font-size:40px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;overflow:hidden}
+.zld-w{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--hair,#eee)}
+.zld-w:first-child{border-top:0}
+.zld-w b{font-size:13.5px;font-weight:500}
+</style>
+<style id="zlDeskVar"></style>
+<button type="button" id="zlCkDone">完成，保存时钟位置</button>
+<script id="zlDeskJs">
+(function(){
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.showSetToast&&showSetToast('存储空间不足，图片太大了')}catch(_){}return false}}};
+let CK=LS.get('zl_clock',{}),WB=LS.get('zl_wbg',{all:{},per:{},folder:{},fcard:{}});
+WB.all=WB.all||{};WB.per=WB.per||{};WB.folder=WB.folder||{};WB.fcard=WB.fcard||{};
+const FONTS=[['def','默认',''],['thin','纤细','"sans-serif-thin","PingFang SC","Helvetica Neue",sans-serif'],['bold','粗黑','"sans-serif-black","PingFang SC","Arial Black",sans-serif'],['serif','衬线','"Noto Serif SC","Songti SC",serif'],['mono','等宽','"Roboto Mono",ui-monospace,monospace'],['hand','手写','"Dancing Script","Brush Script MT",cursive'],['round','圆润','casual,"Comic Sans MS","Chalkboard SE",sans-serif'],['narrow','窄体','"sans-serif-condensed","Arial Narrow",sans-serif'],['custom','自定义字体','"zlCkFont",sans-serif']];
+function hexA(h,op){h=String(h||'#ffffff').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+((op==null?100:op)/100).toFixed(2)+')'}
+function bgCss(sel,o,inner){
+  if(!o||!o.mode||o.mode==='def')return '';
+  let r='';
+  if(o.mode==='clear')r='background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;--wk-bg:transparent!important;';
+  else if(o.mode==='glass')r='background:'+hexA(o.color||'#ffffff',o.op==null?30:o.op)+'!important;background-image:none!important;backdrop-filter:blur(16px) saturate(1.3)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3)!important;border-color:rgba(255,255,255,.35)!important;--wk-bg:transparent!important;';
+  else if(o.mode==='color')r='background:'+hexA(o.color||'#ffffff',o.op==null?100:o.op)+'!important;background-image:none!important;--wk-bg:transparent!important;';
+  else if(o.mode==='img'&&o.img)r='background:url("'+o.img+'") center/cover no-repeat!important;--wk-bg:transparent!important;border-color:transparent!important;';
+  let out=sel+'{'+r+'}';
+  if(inner)out+=inner+'{background:transparent!important;--wk-bg:transparent!important;box-shadow:none!important}';
+  return out;
+}
+function wSel(id){const p=id?'.slot[data-zlw="'+id+'"]':'.slot';return ['html body .home '+p+' .w-card','html body .home '+p+' > .wk-card'].join(',')}
+function wInner(id){const p=id?'.slot[data-zlw="'+id+'"]':'.slot';return 'html body .home '+p+' .wk'}
+function apply(){
+  let c='';
+  const f=FONTS.find(x=>x[0]===CK.font);
+  c+='html body .home .clock{translate:'+(+CK.x||0)+'px '+(+CK.y||0)+'px;'+(CK.align?'text-align:'+CK.align+';':'')+'}';
+  let b='';
+  if(f&&f[2])b+='font-family:'+f[2]+'!important;';
+  if(CK.size)b+='font-size:'+CK.size+'px!important;line-height:1.05!important;';
+  if(CK.color)b+='color:'+CK.color+'!important;';
+  if(CK.weight)b+='font-weight:'+CK.weight+'!important;';
+  if(CK.ls!=null&&CK.ls!=='')b+='letter-spacing:'+CK.ls+'px!important;';
+  if(CK.shadow)b+='text-shadow:0 2px 10px rgba(0,0,0,.35)!important;';
+  if(CK.italic)b+='font-style:italic!important;';
+  if(b)c+='html body .home .clock b{'+b+'}';
+  let d='';
+  if(CK.hideDate)d+='display:none!important;';
+  if(CK.dcolor)d+='color:'+CK.dcolor+'!important;';
+  if(CK.dsize)d+='font-size:'+CK.dsize+'px!important;';
+  if(f&&f[2]&&CK.dfont)d+='font-family:'+f[2]+'!important;';
+  if(CK.shadow)d+='text-shadow:0 1px 6px rgba(0,0,0,.35)!important;';
+  if(d)c+='html body .home .clock span{'+d+'}';
+  if(CK.hide)c+='html body .home .clock{visibility:hidden}';
+  c+=bgCss(wSel(''),WB.all,wInner(''));
+  Object.keys(WB.per).forEach(id=>{c+=bgCss(wSel(id),WB.per[id],wInner(id))});
+  c+=bgCss('html body .app .folder-ic',WB.folder);
+  if(WB.folder&&WB.folder.mode&&WB.folder.mode!=='def')c+='html body .app .folder-ic .mini-ic{box-shadow:none!important}';
+  c+=bgCss('html body #folderCard',WB.fcard);
+  const st=document.getElementById('zlDeskVar');if(st)st.textContent=c;
+}
+function loadFont(){const u=(()=>{try{return localStorage.getItem('zl_clock_font')}catch(e){return null}})();if(!u||!window.FontFace)return;try{const ff=new FontFace('zlCkFont','url('+u+')');ff.load().then(x=>{document.fonts.add(x)}).catch(()=>{})}catch(e){}}
+/* 给每个组件格子打上 id 标记 */
+function tag(){try{document.querySelectorAll('#pagesTrack .slot').forEach(sl=>{const pg=state.pages[+sl.dataset.pageIndex];const id=pg&&pg[+sl.dataset.slotIndex];const w=id&&(id==='w1'||id==='w2'||id==='w3'||String(id).startsWith('w_'))?id:'';if((sl.dataset.zlw||'')!==w){if(w)sl.dataset.zlw=w;else delete sl.dataset.zlw;}})}catch(e){}}
+function obs(){const t=document.getElementById('pagesTrack');if(!t){setTimeout(obs,800);return}tag();new MutationObserver(()=>{clearTimeout(obs._t);obs._t=setTimeout(tag,30)}).observe(t,{childList:true,subtree:true})}
+/* 时钟拖动 */
+function drag(){
+  const ck=document.querySelector('.home .clock');if(!ck){setTimeout(drag,800);return}
+  ck.addEventListener('pointerdown',e=>{
+    if(!document.body.classList.contains('w-editing')&&!document.body.classList.contains('zl-ck-move'))return;
+    e.stopPropagation();e.preventDefault();
+    const sx=e.clientX,sy=e.clientY,ox=+CK.x||0,oy=+CK.y||0;
+    const home=document.querySelector('.home').getBoundingClientRect(),r0=ck.getBoundingClientRect();
+    const mv=ev=>{let nx=ox+ev.clientX-sx,ny=oy+ev.clientY-sy;
+      const L=r0.left-ox,T=r0.top-oy;
+      nx=Math.max(-L+4-0,Math.min(nx,window.innerWidth-(L+r0.width)-4));ny=Math.max(home.top-T-40,Math.min(ny,window.innerHeight-(T+r0.height)-90));
+      CK.x=Math.round(nx);CK.y=Math.round(ny);apply()};
+    const up=()=>{window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);window.removeEventListener('pointercancel',up,true);LS.set('zl_clock',CK);window._llDragEndAt=Date.now()};
+    window.addEventListener('pointermove',mv,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
+  },true);
+  document.getElementById('zlCkDone').onclick=e=>{e.stopPropagation();document.body.classList.remove('zl-ck-move');LS.set('zl_clock',CK)};
+}
+/* 文件夹误触：刚打开文件夹的 0.5 秒内，屏蔽落到文件夹里应用上的点击 */
+let fAt=0;
+if(typeof openFolderModal==='function'){const o=openFolderModal;openFolderModal=function(){fAt=Date.now();return o.apply(this,arguments)};window.openFolderModal=openFolderModal;}
+['click','pointerup','touchend'].forEach(ev=>document.addEventListener(ev,e=>{if(Date.now()-fAt<520&&e.target&&e.target.closest&&e.target.closest('#folderModal')){if(ev==='click'){e.stopImmediatePropagation();e.preventDefault()}else if(e.target.closest('#folderCard .app')){e.stopImmediatePropagation()}}},true));
+/* 图片压缩 */
+function pick(cb,max){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=max||640,k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const png=/png|webp|gif/.test(f.type);cb(cv.toDataURL(png?'image/png':'image/jpeg',.85))};im.src=r.result};r.readAsDataURL(f)};i.click()}
+/* 设置页 */
+function wList(){const out=[];try{state.pages.forEach((pg,pi)=>pg.forEach(id=>{if(id&&(id==='w1'||id==='w2'||id==='w3'||String(id).startsWith('w_'))){const c=(typeof EXTRA_WIDGET_CATALOG!=='undefined'&&EXTRA_WIDGET_CATALOG.find(x=>x.id===id));out.push([id,(c&&c.name)||({w1:'日常卡片',w2:'待办清单',w3:'照片组件'}[id])||'组件','第'+(pi+1)+'页'])}}))}catch(e){}return out}
+function chips(k,cur,arr){return '<div class="zld-chips">'+arr.map(a=>'<button type="button" data-'+k+'="'+a[0]+'" class="'+(String(cur||arr[0][0])===String(a[0])?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'}
+const MODES=[['def','默认'],['clear','透明'],['glass','磨砂'],['color','纯色'],['img','图片']];
+function bgEditor(key,o,withImg){o=o||{};const m=MODES.filter(x=>withImg||x[0]!=='img');return '<div class="zld-chips">'+m.map(a=>'<button type="button" data-zbk="'+key+'" data-zbv="'+a[0]+'" class="'+((o.mode||'def')===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'+
+  ((o.mode==='color'||o.mode==='glass')?'<div class="zld-row"><span>颜色</span><input type="color" data-zbc="'+key+'" value="'+(o.color||'#ffffff')+'"></div><div class="zld-row"><span>不透明度</span><input type="range" min="0" max="100" data-zbo="'+key+'" value="'+(o.op==null?(o.mode==='glass'?30:100):o.op)+'"></div>':'')+
+  (o.mode==='img'?'<div class="zld-row"><span>'+(o.img?'已选图片':'还没选图片')+'</span><button type="button" class="zld-btn" data-zbi="'+key+'">'+(o.img?'换一张':'选择图片')+'</button></div>':'')}
+function getBg(key){if(key==='all')return WB.all;if(key==='folder')return WB.folder;if(key==='fcard')return WB.fcard;const id=key.slice(2);return WB.per[id]=WB.per[id]||{}}
+function save(){LS.set('zl_clock',CK);LS.set('zl_wbg',WB);apply()}
+function openSub(){
+  const sub=document.getElementById('setSub');if(!sub)return;
+  const rows=(PAGE_SLOTS/4)|0;
+  const ws=wList();
+  sub.innerHTML='<div class="set-top"><div class="set-top-l"><button type="button" class="set-back" id="zldBack">←</button><div class="set-title">桌面装修</div></div></div><div class="set-scroll" id="zldScroll">'+
+   '<div class="zld-sec">桌面时钟</div><div class="zld-card">'+
+     '<div class="zld-row"><span>时钟位置</span><span><button type="button" class="zld-btn pri" id="zldMove">去桌面拖动</button> <button type="button" class="zld-btn" id="zldReset">复位</button></span></div>'+
+     '<div class="zld-row"><span>对齐</span></div>'+chips('zca',CK.align||'',[['','默认'],['left','靠左'],['center','居中'],['right','靠右']])+
+     '<div class="zld-row"><span>字体</span></div>'+chips('zcf',CK.font||'def',FONTS.map(f=>[f[0],f[1]]))+
+     (CK.font==='custom'?'<div class="zld-row"><span>'+((()=>{try{return localStorage.getItem('zl_clock_font')?'已导入字体':'还没导入'}catch(e){return ''}})())+'</span><button type="button" class="zld-btn" id="zldFont">导入 ttf/otf/woff</button></div>':'')+
+     '<div class="zld-row"><span>粗细</span></div>'+chips('zcw',CK.weight||'',[['','默认'],['100','极细'],['300','细'],['500','中'],['700','粗'],['900','特粗']])+
+     '<div class="zld-row"><span>时间大小 <small>'+(CK.size||'默认')+'</small></span><input type="range" min="28" max="120" id="zldSize" value="'+(CK.size||56)+'"></div>'+
+     '<div class="zld-row"><span>字间距</span><input type="range" min="-6" max="12" id="zldLs" value="'+(CK.ls==null?0:CK.ls)+'"></div>'+
+     '<div class="zld-row"><span>时间颜色</span><span><input type="color" id="zldColor" value="'+(CK.color||'#1a1a1a')+'"> <button type="button" class="zld-btn" data-zclr="color">默认</button></span></div>'+
+     '<div class="zld-row"><span>日期颜色</span><span><input type="color" id="zldDColor" value="'+(CK.dcolor||'#888888')+'"> <button type="button" class="zld-btn" data-zclr="dcolor">默认</button></span></div>'+
+     '<div class="zld-row"><span>日期大小</span><input type="range" min="9" max="28" id="zldDSize" value="'+(CK.dsize||14)+'"></div>'+
+     '<div class="zld-row"><span>样式</span></div>'+'<div class="zld-chips">'+[['shadow','阴影'],['italic','斜体'],['dfont','日期同字体'],['hideDate','隐藏日期'],['hide','隐藏整个时钟']].map(a=>'<button type="button" data-zct="'+a[0]+'" class="'+(CK[a[0]]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'+
+     '<div class="zld-row"><button type="button" class="zld-btn" id="zldCkAll">时钟全部恢复默认</button></div>'+
+   '</div>'+
+   '<div class="zld-sec">组件背景（全部组件）</div><div class="zld-card">'+bgEditor('all',WB.all,true)+'</div>'+
+   (ws.length?'<div class="zld-sec">单独设置某个组件（优先于上面）</div><div class="zld-card">'+ws.map(w=>'<div class="zld-w"><div><b>'+w[1]+'</b> <small style="color:var(--mute,#999)">'+w[2]+'</small></div></div>'+bgEditor('p:'+w[0],WB.per[w[0]],true)).join('')+'</div>':'')+
+   '<div class="zld-sec">文件夹图标底色</div><div class="zld-card">'+bgEditor('folder',WB.folder,true)+'</div>'+
+   '<div class="zld-sec">打开文件夹后的卡片底色</div><div class="zld-card">'+bgEditor('fcard',WB.fcard,true)+'</div>'+
+   '<div class="zld-sec">桌面格子</div><div class="zld-card"><div class="zld-row"><span>每页行数 <small>（多一行就多 4 个空位，图标可以放进去）</small></span></div>'+chips('zrow',String(rows),[['4','4 行'],['5','5 行'],['6','6 行'],['7','7 行']])+'</div>'+
+   '<div style="height:40px"></div></div>';
+  sub.classList.add('on');
+  const keep=()=>{const sc=sub.querySelector('#zldScroll');return sc?sc.scrollTop:0};
+  const re=()=>{const y=keep();openSub();const sc=sub.querySelector('#zldScroll');if(sc)sc.scrollTop=y};
+  sub.querySelector('#zldBack').onclick=()=>sub.classList.remove('on');
+  sub.querySelector('#zldMove').onclick=()=>{document.body.classList.add('zl-ck-move');sub.classList.remove('on');try{document.getElementById('sheet').classList.remove('on')}catch(e){}try{document.body.classList.remove('z-app-open')}catch(e){}};
+  sub.querySelector('#zldReset').onclick=()=>{CK.x=0;CK.y=0;save();showT('时钟位置已复位')};
+  sub.querySelector('#zldCkAll').onclick=()=>{CK={};save();re()};
+  sub.querySelectorAll('[data-zca]').forEach(b=>b.onclick=()=>{CK.align=b.dataset.zca;save();re()});
+  sub.querySelectorAll('[data-zcf]').forEach(b=>b.onclick=()=>{CK.font=b.dataset.zcf;save();re()});
+  sub.querySelectorAll('[data-zcw]').forEach(b=>b.onclick=()=>{CK.weight=b.dataset.zcw;save();re()});
+  sub.querySelectorAll('[data-zct]').forEach(b=>b.onclick=()=>{const k=b.dataset.zct;CK[k]=!CK[k];save();re()});
+  sub.querySelectorAll('[data-zclr]').forEach(b=>b.onclick=()=>{delete CK[b.dataset.zclr];save();re()});
+  const rng=(sel,k)=>{const i=sub.querySelector(sel);if(i)i.oninput=()=>{CK[k]=+i.value;apply()},i&&(i.onchange=()=>{save()})};
+  rng('#zldSize','size');rng('#zldLs','ls');rng('#zldDSize','dsize');
+  const col=(sel,k)=>{const i=sub.querySelector(sel);if(i){i.oninput=()=>{CK[k]=i.value;apply()};i.onchange=save}};
+  col('#zldColor','color');col('#zldDColor','dcolor');
+  const fb=sub.querySelector('#zldFont');if(fb)fb.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.ttf,.otf,.woff,.woff2,font/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(f.size>3.5e6){showT('字体文件太大（超过 3.5MB），换个小一点的');return}const r=new FileReader();r.onload=()=>{try{localStorage.setItem('zl_clock_font',r.result)}catch(e){showT('存储空间不够，字体只在本次生效')}try{const ff=new FontFace('zlCkFont','url('+r.result+')');ff.load().then(x=>{document.fonts.add(x);apply();showT('字体已导入')})}catch(e){}re()};r.readAsDataURL(f)};i.click()};
+  sub.querySelectorAll('[data-zrow]').forEach(b=>b.onclick=()=>{const r=+b.dataset.zrow;try{localStorage.setItem('zl_rows',String(r))}catch(e){}PAGE_SLOTS=4*r;try{renderAll();saveLayout()}catch(e){}showT('每页改成 '+r+' 行了');re()});
+  sub.querySelectorAll('[data-zbk]').forEach(b=>b.onclick=()=>{const o=getBg(b.dataset.zbk);o.mode=b.dataset.zbv;if(o.mode==='img'&&!o.img){pick(u=>{o.img=u;save();re()},720)}save();re()});
+  sub.querySelectorAll('[data-zbc]').forEach(i=>{const o=getBg(keyFix(i.dataset.zbc));i.oninput=()=>{o.color=i.value;apply()};i.onchange=save});
+  sub.querySelectorAll('[data-zbo]').forEach(i=>{const o=getBg(keyFix(i.dataset.zbo));i.oninput=()=>{o.op=+i.value;apply()};i.onchange=save});
+  sub.querySelectorAll('[data-zbi]').forEach(b=>b.onclick=()=>{const o=getBg(keyFix(b.dataset.zbi));pick(u=>{o.img=u;o.mode='img';save();re()},720)});
+}
+function keyFix(k){return k}
+function showT(t){try{showSetToast(t)}catch(e){}}
+function inject(){
+  const root=document.getElementById('setApp');if(!root)return;
+  const card=root.querySelector('#zlImmRow');if(!card||root.querySelector('#zlDeskRow'))return;
+  const b=document.createElement('button');b.type='button';b.className='set-row';b.id='zlDeskRow';
+  b.innerHTML='<div class="set-row-l"><div class="set-row-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg></div><span>桌面装修<small class="zl-imm-sub">时钟位置/字体/颜色 · 组件和文件夹背景 · 每页格子</small></span></div><div class="set-row-r"><span style="color:var(--mute,#999)">›</span></div>';
+  card.parentNode.appendChild(b);
+  b.onclick=e=>{e.stopPropagation();openSub()};
+}
+window.zlDeskOpen=openSub;
+setInterval(()=>{try{inject()}catch(e){}},700);
+if(typeof renderSettingsApp==='function'){const o=renderSettingsApp;renderSettingsApp=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r};}
+loadFont();apply();obs();drag();
 })();
 </script>
 </body>
