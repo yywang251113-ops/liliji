@@ -6488,7 +6488,7 @@ let setState={
     customCss:''
   },
   floatOrb:{
-    enabled:true,
+    enabled:false,
     size:50,
     blur:18,
     opacity:0.78,
@@ -6509,7 +6509,7 @@ try{
       setState.setCss=Object.assign(defSetCss,ps.setCss||{});
       const defOrb=Object.assign({},setState.floatOrb);
       setState.floatOrb=Object.assign(defOrb,ps.floatOrb||{});
-      if(!Array.isArray(setState.floatOrb.apps))setState.floatOrb.apps=defOrb.apps;
+      if(!Array.isArray(setState.floatOrb.apps))setState.floatOrb.apps=defOrb.apps;try{if(!localStorage.getItem('zx_orb_off_v1')){setState.floatOrb.enabled=false;localStorage.setItem('zx_orb_off_v1','1');}}catch(e){}
     }
   }
 }catch(e){}
@@ -55161,6 +55161,54 @@ function wrap(){
   setTimeout(function(){wrap();apply();settled=true;if(!localStorage.getItem(K))snap();},6000);
 })();
 window.__zLLapply=apply;
+})();
+</script>
+<script id="zSatPad">
+/* 状态栏避让：有些 App 的顶栏没有给手机状态栏留位置，打开时自动检测，盖到状态栏就整体往下挪 */
+(function(){
+if(window.__zSP)return;window.__zSP=1;
+var css=document.createElement('style');
+css.textContent='#sheet.zsat-pad{top:var(--llj-sat,0px)!important;bottom:0!important;height:auto!important;max-height:none!important;clip-path:inset(calc(-1 * var(--llj-sat,0px)) 0 0 0)!important}';
+document.head.appendChild(css);
+function sat(){var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;height:var(--llj-sat,0px);width:1px;visibility:hidden;pointer-events:none';document.body.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();return h||0;}
+function bgOf(el){while(el&&el!==document.documentElement){var c=getComputedStyle(el).backgroundColor;if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c))return c;el=el.parentElement;}return '#fff';}
+function texty(el){
+  if(!el||el.nodeType!==1)return false;
+  if(el.closest('button,a,input,textarea,select,[role=button]'))return true;
+  var t=el.tagName;if(t==='svg'||t==='path'||t==='IMG'&&el.closest('[onclick],[id$=Back],[class*=back]'))return true;
+  for(var n=el.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.textContent.trim())return true;}
+  return false;
+}
+var sh=null,busy=false,skip=false,tm=0;
+function check(){
+  busy=true;
+  try{
+    sh=sh||document.getElementById('sheet');if(!sh)return;
+    if(!sh.classList.contains('on')){sh.classList.remove('zsat-pad');sh.style.boxShadow='';return;}
+    var S=sat();if(S<4){sh.classList.remove('zsat-pad');return;}
+    var had=sh.classList.contains('zsat-pad');if(had)sh.classList.remove('zsat-pad');
+    var W=innerWidth,hit=false;
+    var xs=[18,44,W*0.3,W*0.5,W*0.7,W-44,W-18],ys=[S*0.35,S*0.75];
+    for(var i=0;i<xs.length&&!hit;i++)for(var j=0;j<ys.length&&!hit;j++){
+      var e=document.elementFromPoint(xs[i],ys[j]);
+      if(!e||!sh.contains(e)||e===sh)continue;
+      if(texty(e))hit=true;
+    }
+    if(hit){sh.classList.add('zsat-pad');var c=bgOf(document.elementFromPoint(W/2,S+4)||sh);sh.style.boxShadow='0 -'+Math.ceil(S)+'px 0 0 '+c;}
+    else{sh.style.boxShadow='';}
+  }catch(e){}finally{busy=false;skip=true;}
+}
+function later(ms){clearTimeout(tm);tm=setTimeout(check,ms||200);}
+function init(){
+  sh=document.getElementById('sheet');if(!sh){setTimeout(init,500);return;}
+  new MutationObserver(function(){if(skip){skip=false;return;}if(!busy)later(60);}).observe(sh,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){if(!busy)later(250);}).observe(sh,{childList:true,subtree:true});
+  addEventListener('resize',function(){later(300);});
+  setInterval(function(){if(sh.classList.contains('on'))check();},4000);
+  later(500);
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
+window.__zSatCheck=check;
 })();
 </script>
 </body>
