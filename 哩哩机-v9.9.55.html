@@ -316,7 +316,7 @@ try{
               return res;
             }).catch(function(){call.ms=Date.now()-t0;persist();emit('callEnd',call);return res;});
           }
-          if(!res.ok&&res.status!==0&&res.type!=='opaque'){
+          if(!res.ok&&res.status!==0&&res.type!=='opaque'&&!/revoke\.json/.test(String(url))){
             var u2=maskUrl(url);
             res.clone().text().then(function(tx){log('net','网络','请求失败 HTTP '+res.status,{url:u2,body:S(tx,500)});}).catch(function(){log('net','网络','请求失败 HTTP '+res.status,{url:u2});});
           }
@@ -745,7 +745,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue","PingFan
 
 /* Multi-page Home Screen */
 .pages-viewport{flex:1;width:100%;max-width:460px;margin:0 auto;overflow:hidden;position:relative}
-.pages-track{display:flex;height:100%;transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform}
+.pages-track{display:flex;height:100%;transition:transform .34s cubic-bezier(.22,1,.36,1);will-change:transform}
 .page-slide{flex:0 0 100%;width:100%;height:100%;overflow:hidden}
 .page-dots{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 0 8px;min-height:24px}
 .page-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--hair);cursor:pointer;transition:width .2s,background .2s}
@@ -4369,6 +4369,7 @@ function zlNormPages(){
     state.pages.forEach(pg=>{if(!Array.isArray(pg))return;for(let i=0;i<pg.length;i++){const x=pg[i];if(!x)continue;if(seen.has(x)){pg[i]=null;zlDup=true;}else seen.add(x);}});
   }catch(e){}
   state.pages.forEach(pg=>{for(let i=0;i<pg.length;i++)if(pg[i]===undefined)pg[i]=null;while(pg.length<PAGE_SLOTS)pg.push(null);if(pg.length>PAGE_SLOTS){for(let i=PAGE_SLOTS;i<pg.length;i++)if(pg[i])over.push(pg[i]);pg.length=PAGE_SLOTS;}});
+  try{for(let pi=0;pi<state.pages.length;pi++){const pg=state.pages[pi];let guard=0;while(pageUsedCells(pg)>PAGE_SLOTS&&guard++<PAGE_SLOTS){let k=-1;for(let i=pg.length-1;i>=0;i--){if(pg[i]&&widgetCellCost(pg[i])<=1){k=i;break;}}if(k<0)for(let i=pg.length-1;i>=0;i--){if(pg[i]){k=i;break;}}if(k<0)break;over.push(pg[k]);pg[k]=null;}}}catch(e){}
   over.forEach(id=>{let pg=state.pages.find(p=>p.indexOf(null)>=0&&pageUsedCells(p)+widgetCellCost(id)<=PAGE_SLOTS);if(!pg){pg=Array(PAGE_SLOTS).fill(null);state.pages.push(pg);}pg[pg.indexOf(null)]=id;});
   if(over.length||zlDup){try{saveLayout()}catch(e){}}
 }
@@ -4785,7 +4786,7 @@ function setupDrag(el){
     }
 
     let dragCancelledEarly=false;
-    holdTimer=setTimeout(()=>{if(!dragCancelledEarly)beginDrag(startX,startY);},280);
+    const __zlT0=Date.now();holdTimer=setTimeout(()=>{if(!dragCancelledEarly)beginDrag(startX,startY);},document.body.classList.contains('w-editing')?280:430);
 
     function onMove(ev){
       if(finished)return;
@@ -4980,6 +4981,7 @@ function setupDrag(el){
       }
 
       window._llDragEndAt=Date.now();
+      try{if(kind==='folder'&&!inFolderMode&&!cancelled&&ev&&typeof ev.clientX==='number'&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<14&&Date.now()-__zlT0<1100&&!document.body.classList.contains('w-editing'))setTimeout(()=>{try{if(state.folders[id])openFolderModal(id);}catch(e){}},80);}catch(e){}
       if(ev&&typeof ev.clientX==='number'&&!cancelled){
         if(!mergeReady)evaluateTarget(ev.clientX,ev.clientY);
         const before=captureRects(el);
@@ -10612,7 +10614,7 @@ function parsePhoneAuthFromReply(raw,chat){
     const st=getPhoneCheckCharData(r);
     if(obj.give){
       st.knownPass=true;
-      if(obj.pass&&/^\d{4}$/.test(String(obj.pass)))st.passcode=String(obj.pass);
+      {const pv=String(obj.pass||obj.poss||obj.pwd||obj.password||obj.passcode||obj.code||obj['密码']||'').replace(/\D/g,'');if(/^\d{4}$/.test(pv))st.passcode=pv;}
       if(Array.isArray(obj.locked))st.lockedApps=obj.locked;
       savePhoneCheckStore();
       if(typeof showWxToast==='function')showWxToast('⚿ 已拿到'+r.name+'的手机密码：'+st.passcode);
@@ -11928,7 +11930,7 @@ function renderWxRoom(chatId){
         const acc=m.ltInvite.status==='accepted';
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-lt-card" data-wx-lt-open="'+mi+'"><div style="font-size:11px;color:#888;margin-bottom:4px">♫ 一起听歌邀请</div><b style="font-size:14px;display:block;margin-bottom:4px">《'+escHtml(m.ltInvite.title)+'》</b><span style="font-size:11.5px;color:'+(acc?'#111':'#888')+'">'+(acc?'对方已同意 · 点击进入一起听 ›':'等待对方同意...')+'</span></div></div>';
       }else if(m.type==='voice'){
-        bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="'+bStyle+'" data-voice-idx="'+mi+'"><div class="wx-voice-msg"><span>'+(m.in?'((•':(m.dur||3)+'"')+'</span><span style="flex:1"></span><span>'+(m.in?(m.dur||3)+'"':'•))')+'</span></div>'+(m.showTxt&&m.text?'<div class="wx-voice-txt">'+escHtml(m.text)+'</div>':'')+'</div>';
+        bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="'+bStyle+'" data-voice-idx="'+mi+'"><div class="wx-voice-msg"><span>'+(m.in?'((•':(m.dur||3)+'"')+'</span><span style="flex:1"></span><span>'+(m.in?(m.dur||3)+'"':'•))')+'</span></div>'+(m.showTxt&&m.text?'<div class="wx-voice-txt">'+escHtml(m.text)+'</div>':'')+((m.trans&&m.transOpen)?'<div class="wx-trans-box">'+escHtml(m.trans)+'</div>':'')+'</div>';
       }else if(m.type==='img'&&m.img){
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-img-msg"><img src="'+m.img+'" alt="img"></div></div>';
       }else if(m.type==='transfer'){
@@ -12941,7 +12943,7 @@ function renderWxRoom(chatId){
 
   room.querySelectorAll('[data-grp-tr]').forEach(el=>el.onclick=()=>{
     const m=chat.msgs[Number(el.dataset.grpTr)];if(!m)return;
-    if(m.toId==='me'&&m.status!=='received'){m.status='received';saveWx();renderWxRoom(chatId);showWxToast('已确认收款 ¥'+Number(m.amount||0).toFixed(2));}
+    if(m.toId==='me'&&m.status!=='received'){m.status='received';try{window.zlBankTx&&zlBankTx('群转账 · '+chat.name,+Number(m.amount||0),'入账');}catch(e){}saveWx();renderWxRoom(chatId);showWxToast('已确认收款 ¥'+Number(m.amount||0).toFixed(2));}
   });
 
   room.querySelectorAll('[data-grp-jl]').forEach(b=>b.onclick=()=>{
@@ -12978,11 +12980,16 @@ function renderWxRoom(chatId){
   room.querySelectorAll('[data-pay-idx]').forEach(el=>el.onclick=()=>{
     if(wxMultiMode)return;
     const m=chat.msgs[Number(el.dataset.payIdx)];if(!m)return;
+    if(!m.in){
+      const done=m.type==='transfer'?m.status==='received':m.opened;
+      const back=m.type==='transfer'?m.status==='refunded':m.refunded;
+      showWxToast(back?'已退回到你的银行卡':(done?(m.type==='transfer'?'对方已收款':'对方已领取'):'等待「'+chat.name+'」'+(m.type==='transfer'?'收款':'领取')+'，24 小时未处理会自动退回'));return;
+    }
     if(m.type==='transfer'){
-      if(m.status!=='received'){m.status='received';saveWx();renderWxRoom(chatId);showWxToast('已确认收款 ¥'+Number(m.amount||0).toFixed(2))}
+      if(m.status!=='received'){m.status='received';try{window.zlBankTx&&zlBankTx('微信转账 · 来自'+chat.name,+Number(m.amount||0),'入账');}catch(e){}saveWx();renderWxRoom(chatId);showWxToast('已确认收款 ¥'+Number(m.amount||0).toFixed(2)+'，已存入银行卡')}
       else showWxToast('该笔转账已接收');
     }else if(m.type==='redpacket'){
-      if(!m.opened){m.opened=true;saveWx();renderWxRoom(chatId);showWxToast('已领取红包 ¥'+Number(m.amount||0).toFixed(2))}
+      if(!m.opened){m.opened=true;try{window.zlBankTx&&zlBankTx('微信红包 · 来自'+chat.name,+Number(m.amount||0),'入账');}catch(e){}saveWx();renderWxRoom(chatId);showWxToast('已领取红包 ¥'+Number(m.amount||0).toFixed(2)+'，已存入银行卡')}
       else showWxToast('红包已领取 · ¥'+Number(m.amount||0).toFixed(2));
     }
   });
@@ -20566,6 +20573,7 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
     };
   }
   function safeSaveBk(d){try{localStorage.setItem(BK_KEY,JSON.stringify(d));}catch(e){}}
+  window.zlBankTx=function(title,amt,cat){try{amt=Number(amt)||0;if(!amt)return;const st=safeReadBk();st.balance=Math.round((Number(st.balance||0)+amt)*100)/100;const c=(st.cards||[]).find(x=>x.id===st.activeCardId)||(st.cards||[])[0];if(c)c.balance=st.balance;st.ledger.unshift({title:String(title||'转账'),amt:(amt>=0?'+':'-')+Math.abs(amt).toFixed(2),cat:cat||(amt>=0?'入账':'支出'),time:fmtBkTime(Date.now())});if(st.ledger.length>50)st.ledger.length=50;safeSaveBk(st);}catch(e){}};
   function escB(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function fmtB(n){return Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function fmtBkTime(ts){
@@ -32596,7 +32604,8 @@ if(typeof window.openWxRoomSettings==='function'){
 .zxl-av-pick{position:relative;border:0;cursor:pointer}
 .zxl-av-pick i{position:absolute;left:0;right:0;bottom:0;padding:4px 0 7px;background:rgba(0,0,0,.55);color:#fff;font:600 10.5px var(--zx-font);font-style:normal}
 .zxl-avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:10px;border-radius:18px;background:var(--zx-bg);box-shadow:var(--zx-in)}
-.zxl-avs button{aspect-ratio:1;border:0;padding:0;border-radius:50%;overflow:hidden;background:#ddd;cursor:pointer}
+.zxl-avs button{aspect-ratio:1;border:0;padding:0;border-radius:50%;overflow:hidden;background:#ddd;cursor:pointer;transition:box-shadow .18s,transform .18s}
+.zxl-avs button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #07c160;transform:scale(.92)}
 .zxl-avs img{width:100%;height:100%;object-fit:cover}
 .zxl-av-up{display:grid;place-items:center;background:var(--zx-card)!important;color:var(--zx-ink)}
 .zxl-inp{position:relative;display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;height:48px;border-radius:999px;background:#efefef;box-shadow:var(--zx-in)}
@@ -34593,9 +34602,9 @@ function bind(r){
   if(avp){
     const box=r.querySelector('#zxlAvs');
     avp.onclick=()=>{box.hidden=!box.hidden;};
-    box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{draft.av=b.dataset.av;keep();readForm(r);gate();});
+    const zlSetAv=u=>{draft.av=u;try{keep();}catch(e){}readForm(r);const im=avp.querySelector('img');if(im)im.src=u;else{const sp=avp.querySelector('span');if(sp)sp.outerHTML='<img src="'+u+'" alt="">';}box.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x.dataset.av===u));};box.querySelectorAll('[data-av]').forEach(b=>{b.classList.toggle('on',b.dataset.av===draft.av);b.onclick=()=>zlSetAv(b.dataset.av);});
     const fi=r.querySelector('#zxlAvFile');r.querySelector('#zxlAvUp').onclick=()=>fi.click();
-    fi.onchange=()=>{const f=fi.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const s=Math.min(im.width,im.height);cv.width=cv.height=240;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);draft.av=cv.toDataURL('image/jpeg',.86);readForm(r);gate();};im.src=fr.result;};fr.readAsDataURL(f);};
+    fi.onchange=()=>{const f=fi.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const s=Math.min(im.width,im.height);cv.width=cv.height=240;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);zlSetAv(cv.toDataURL('image/jpeg',.86));};im.src=fr.result;};fr.readAsDataURL(f);};
   }
   const go=r.querySelector('#zxlGo');
   if(go)go.onclick=()=>{
@@ -35857,9 +35866,10 @@ function installPager(){
     track.style.transform='translate3d(calc(-'+(p*100)+'% + '+d.toFixed(1)+'px),0,0)';
     const k=Math.min(1,Math.abs(d)/st.w);
     track.style.setProperty('--zx-pg',k.toFixed(3));
+    try{window.zlPgFadeDrag&&zlPgFadeDrag(p,d,st.w)}catch(_){}
   },{passive:true});
   function reset(){
-    if(!st)return;track.style.transition='';track.style.transform='translate3d(-'+(cur()*100)+'%,0,0)';document.body.classList.remove('zx-paging');st=null;
+    if(!st)return;try{window.zlPgFadeTo&&zlPgFadeTo(cur(),.34)}catch(_){}track.style.transition='';track.style.transform='translate3d(-'+(cur()*100)+'%,0,0)';document.body.classList.remove('zx-paging');st=null;
   }
   const end=e=>{
     if(!st)return;
@@ -35870,8 +35880,8 @@ function installPager(){
     if((dx<-st.w*.18||v<-.35)&&p<n-1)to=p+1;
     else if((dx>st.w*.18||v>.35)&&p>0)to=p-1;
     const rest=Math.abs(dx)/st.w;
-    const dur=Math.max(.22,Math.min(.42,.42-(Math.abs(v)*.12)-(to!==p?rest*.1:0)));
-    track.style.transition='transform '+dur.toFixed(2)+'s cubic-bezier(.2,.9,.25,1)';
+    const dur=Math.max(.22,Math.min(.42,.42-(Math.abs(v)*.12)-(to!==p?rest*.1:0)))+.02;
+    track.style.transition='transform '+dur.toFixed(2)+'s cubic-bezier(.2,.9,.25,1)';try{window.zlPgFadeTo&&zlPgFadeTo(to,dur)}catch(_){}
     M._lock=true;M._mine=true;
     try{(goToPage._orig||goToPage)(to);}catch(x){}
     M._mine=false;
@@ -36197,7 +36207,7 @@ const ZX=window.ZX,E=ZX.esc;
 const KEY='zx_chatcfg_v1';
 let CF=ZX.ls.get(KEY,{});
 const save=()=>ZX.ls.set(KEY,CF);
-const DEF={autoSum:true,sum:'',sumN:0,len:'auto',bubbles:'auto',temp:'',ctx:40,timeAware:true,tone:'',extra:'',ban:'',allowImg:true,allowVoice:true,allowSticker:true,typing:true,showTime:true,hideAv:false,font:0,css:'',mute:false,pin:false,readMark:true,proLevel:''};
+const DEF={autoSum:true,sum:'',sumN:0,len:'auto',bubbles:'auto',temp:'',ctx:40,timeAware:true,tone:'',extra:'',ban:'',allowImg:true,allowVoice:true,allowSticker:true,typing:true,showTime:true,hideAv:false,font:0,css:'',mute:false,pin:false,readMark:true,proLevel:'',lang:'',autoTr:false};
 const cfg=id=>Object.assign({},DEF,CF[id]||{});
 ZX.chatcfg=cfg;
 const setc=(id,k,v)=>{CF[id]=Object.assign(cfg(id),{[k]:v});save();applyRoomCss();};
@@ -36297,6 +36307,9 @@ function page(chatId){
       sw('autoSum','自动前情提要','更早的聊天自动总结成提要带给 TA，聊多久都不失忆')+
     '<div class="zx-cs-row col"><b>前情提要</b><span style="font-size:11px;color:#999">TA 会一直记得，可以自己改</span></div><textarea class="zx-cs-ta" data-cst="sum" rows="6" placeholder="还没有提要。聊天超过上面的条数后，更早的内容会自动总结到这里">'+E(c.sum||'')+'</textarea><div class="zx-cs-acts" style="display:flex;gap:8px;padding:8px 0 2px"><button type="button" class="zx-pill ghost" data-zlsum="now">立即总结全部旧聊天</button><button type="button" class="zx-pill ghost" data-zlsum="clr">清空提要</button></div></div>'+
     '<div class="zx-cs-lbl">TA 能发什么</div><div class="zx-cs-card">'+sw('allowImg','照片（需开生图）','')+sw('allowVoice','语音','')+sw('allowSticker','表情包','')+'</div>'+
+    '<div class="zx-cs-lbl">语言与翻译</div><div class="zx-cs-card">'+seg('lang','TA 说什么语言',[['','跟随人设'],['日语','日语'],['英语','英语'],['韩语','韩语'],['中文','中文']])+
+      '<div class="zx-cs-row col"><b>其他语言</b><input class="zx-cs-ta" style="min-height:0;height:38px" data-cst="lang" placeholder="比如：粤语 / 法语（留空=按上面选的）" value="'+E(['','日语','英语','韩语','中文'].includes(c.lang)?'':c.lang)+'"></div>'+
+      sw('autoTr','自动展开译文','TA 说外语时，消息、语音、通话、线下、短信下面自动显示中文')+'</div>'+
     '<div class="zx-cs-lbl">额外设定（只作用于这个聊天）</div><div class="zx-cs-card"><textarea class="zx-cs-ta" data-cst="extra" rows="3" placeholder="例如：TA 最近在备考，聊天时会时不时提到复习进度">'+E(c.extra)+'</textarea>'+
       '<textarea class="zx-cs-ta" data-cst="ban" rows="2" placeholder="禁止出现的词（用逗号隔开），如：宝宝, 呢">'+E(c.ban)+'</textarea></div>'+
     '<div class="zx-cs-lbl">消息与显示</div><div class="zx-cs-card">'+sw('pin','置顶聊天','')+sw('mute','消息免打扰','收到消息不弹横幅')+sw('typing','显示「对方正在输入」','')+sw('readMark','显示已读','')+sw('showTime','每条消息显示时间','')+(c.hideAv?sw('hideAv','隐藏头像（旧开关，关掉后统一在「头像设置」里调）',''):'')+
@@ -36376,6 +36389,8 @@ function inject(b,chat){
   if(!c.allowSticker)rules.push('不要发表情包');
   if(c.ban)rules.push('禁止使用这些词：'+c.ban);
   if(c.extra)rules.push(c.extra);
+  if(c.lang)rules.push('你（角色）说话一律只用'+c.lang+'：文字消息、语音内容、通话、线下都用'+c.lang+'，不要夹带中文翻译，不要在括号里写中文');
+  try{const pend=(chat.msgs||[]).slice(-30).some(m=>!m.in&&((m.type==='transfer'&&m.status!=='received'&&m.status!=='refunded')||(m.type==='redpacket'&&!m.opened&&!m.refunded&&!Array.isArray(m.claims))));if(pend)rules.push('用户给你发了还没处理的转账/红包：如果你决定收下，必须在回复里单独写一行 [收款]（转账）或 [领取红包]（红包）；不收就写 [退还]。不写的话钱不会到账');}catch(e){}
   if(rules.length){
     const add='\n【本聊天的进阶设置（务必遵守）】\n- '+rules.join('\n- ');
     const si=b.messages.findIndex(m=>m.role==='system');
@@ -44757,12 +44772,12 @@ function build(){
     if(!r.style||!r.selectorText)continue;
     const bf=r.style.backdropFilter||r.style.webkitBackdropFilter||r.style.getPropertyValue('-webkit-backdrop-filter');
     const f=r.style.filter||'';
-    if((bf&&bf!=='none')||/blur\(/.test(f))sels.add(r.selectorText);
+    if(((bf&&bf!=='none')||/blur\(/.test(f))&&!/dy-sec|lk-wp/.test(r.selectorText))sels.add(r.selectorText);
   }catch(e){}}};
   for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.id==='zlNoBlur')continue;try{walk(sh.cssRules);}catch(e){}}
   const list=[...sels].map(x=>x.split(',').map(y=>'html.zl-noblur '+y.trim()).join(',')).join(',\n');
   return (list?list+'{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}\n':'')+
-   'html.zl-noblur [style*="blur("]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}\n'+
+   'html.zl-noblur [style*="blur("]:not(.lk-wp){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}\n'+
    'html.zl-noblur #wpImgLayer{filter:none!important;visibility:visible!important}\nhtml.zl-noblur #zlWpBaked{display:none!important}\n'+
    'html.zl-noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
 }
@@ -48758,7 +48773,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
         const base=k.startsWith('rp')?'rp':'tr';
         const tgt=findPending(chat,i,base);
         if(k==='trrej'||k==='rprej'){
-          if(tgt){if(base==='tr')tgt.status='refunded';else tgt.refunded=true;tgt.refundAt=now;}
+          if(tgt){if(base==='tr')tgt.status='refunded';else tgt.refunded=true;tgt.refundAt=now;if(!tgt._bkBack){tgt._bkBack=1;try{window.zlBankTx&&zlBankTx((base==='tr'?'转账退回 · ':'红包退回 · ')+(chat.name||''),+Number(tgt.amount||0),'退款');}catch(e){}}}
           cards.push({in:true,ts:m.ts||now,text:'[已退还]',zpay:{k:base,st:'back',amt:tgt?tgt.amount:null,note:tgt?tgt.note:''}});
         }else{
           if(tgt){if(base==='tr')tgt.status='received';else tgt.opened=true;}
@@ -55659,7 +55674,9 @@ function enter(){const d=document.documentElement,f=d.requestFullscreen||d.webki
 function exit(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsEl()){try{const p=f.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 function apply(){document.body.classList.toggle('zl-immersive',on())}
 window.zlImmersive=function(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}apply();if(v)enter();else exit()};
-['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(on()&&!fsEl())enter()},true));
+['click','touchend','pointerup','keyup'].forEach(ev=>document.addEventListener(ev,()=>{if(on()&&!fsEl())enter()},true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply();});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{apply();document.documentElement.classList.toggle('zl-fs-lost',on()&&!fsEl());}));
 apply();
 function inject(){
   const root=document.getElementById('setApp');if(!root)return;
@@ -56141,6 +56158,257 @@ window.zlClsBind=function(b){
 };
 function fb(t){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(e){}i.remove();}
 })();
+</script>
+<style id="zlPgFadeCss">
+/* 性能模式把桌面过渡全关了，这里只给翻页单独打开 */
+.home #pagesTrack{transition:transform var(--zl-pgdur,.34s) cubic-bezier(.2,.9,.25,1)!important}
+.home #pagesTrack>.page-slide{transition:opacity var(--zl-pgdur,.34s) ease!important}
+body.zx-paging .home #pagesTrack,body.zx-paging .home #pagesTrack>.page-slide,.home #pagesTrack.zl-pg-inst,.home #pagesTrack.zl-pg-inst>.page-slide{transition:none!important}
+</style>
+<script id="zlPgFade">
+/* v9.9.58 桌面翻页：淡入淡出 + 慢 0.02s */
+(function(){
+const T=()=>document.getElementById('pagesTrack');
+function slides(){const t=T();return t?[...t.children].filter(x=>x.classList.contains('page-slide')):[];}
+function curP(){try{return currentPage}catch(e){return 0}}
+function apply(p,dur,inst){const t=T();if(!t)return;
+  if(inst){t.classList.add('zl-pg-inst');}else{t.style.setProperty('--zl-pgdur',(dur||.34).toFixed(2)+'s');}
+  slides().forEach((sl,i)=>{sl.style.opacity=i===p?'1':'0';});
+  if(inst){void t.offsetWidth;requestAnimationFrame(()=>t.classList.remove('zl-pg-inst'));}
+}
+window.zlPgFadeTo=function(p,dur){document.body.classList.remove('zx-paging');apply(p,dur,false);};
+window.zlPgFadeDrag=function(p,d,w){
+  const k=Math.min(1,Math.abs(d)/(w||innerWidth));const n=d<0?p+1:p-1;
+  slides().forEach((sl,i)=>{sl.style.opacity=i===p?(1-k).toFixed(3):i===n?k.toFixed(3):'0';});
+};
+function hook(){
+  if(typeof goToPage!=='function'){setTimeout(hook,500);return;}
+  const g=window.goToPage;if(g._zlf)return;
+  const w=function(i){const r=g.apply(this,arguments);try{apply(curP(),parseFloat((T()||document.body).style.getPropertyValue('--zl-pgdur'))||.34,false)}catch(e){}return r;};
+  for(const k in g)w[k]=g[k];w._zlf=1;w._orig=g._orig||g;
+  window.goToPage=w;
+  const t=T();
+  if(t)new MutationObserver(()=>{if(!document.body.classList.contains('zx-paging'))apply(curP(),0,true)}).observe(t,{childList:true});
+  apply(curP(),0,true);
+}
+setTimeout(hook,900);
+})();
+</script>
+<script id="zl15Js">
+(function(){const st=document.createElement('style');st.id='zl15Css';st.textContent="/* patch15 */\n#zlLock .lk-dim{position:absolute;inset:0;background:#000!important;pointer-events:none}\n#wxRoom.zl-rr *,#wxRoom.zl-rr *::before,#wxRoom.zl-rr *::after{animation:none!important}\n#wxRoom.zl-rr-th .wx-theater-card,#wxRoom.zl-rr-th .wx-theater-wrap,#wxRoom.zl-rr-th .wx-theater-card *{animation:none!important}\n.zl-trb{display:inline-flex;align-items:center;justify-content:center;margin:4px 0 0;padding:1px 8px;height:20px;border:0;border-radius:10px;font:600 10.5px/1 system-ui,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.75;cursor:pointer;align-self:flex-start}\n.zl-trb.busy{opacity:.45}\n.zl-trx{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(127,127,127,.35);font-size:.86em;line-height:1.55;opacity:.85;white-space:pre-wrap;word-break:break-word}\n.zxc-line .zl-trx{font-size:13px;color:rgba(255,255,255,.78);border-top-color:rgba(255,255,255,.25);padding:4px 14px 0;margin-top:2px}\n.zxc-line .zl-trb{background:rgba(255,255,255,.14);color:#fff}\n";document.head.appendChild(st);})();
+/* ===== patch15：一批 bug 修复 ===== */
+(function(){
+'use strict';
+const toast=t=>{try{if(window.ZX&&ZX.toast)ZX.toast(t);else showWxToast(t);}catch(e){}};
+const hasApi=()=>{try{return !!(setState&&setState.api&&setState.api.base&&setState.api.key&&setState.api.model);}catch(e){return false;}};
+
+/* ---------- 查手机：openWxRoom 不存在 ---------- */
+if(typeof window.openWxRoom!=='function'){
+  window.openWxRoom=function(id){
+    try{if(typeof wxData!=='undefined')wxData.tab='chats';}catch(e){}
+    try{if(typeof openWxChat==='function')return openWxChat(id);}catch(e){}
+    try{wxActiveChatId=id;renderWxRoom(id);}catch(e){}
+  };
+}
+
+/* ---------- 外语判断 + 翻译缓存 ---------- */
+function isForeign(t){
+  t=String(t||'').replace(/\[[^\]]{0,12}\]/g,'').replace(/[\s\d\u3000-\u303f\uff00-\uffef!-\/:-@\[-`{-~…—·“”‘’「」『』（）]/g,'');
+  if(t.length<2)return false;
+  if(/[\u3040-\u30ff\uac00-\ud7af]/.test(t))return true;
+  const lat=(t.match(/[A-Za-z\u00c0-\u024f\u0400-\u04ff]/g)||[]).length;
+  const cjk=(t.match(/[\u4e00-\u9fa5]/g)||[]).length;
+  return lat>=4&&lat>cjk*2;
+}
+window.zlIsForeign=isForeign;
+const TC_KEY='zl_trc_v1';
+let TC={};try{TC=JSON.parse(localStorage.getItem(TC_KEY)||'{}')||{};}catch(e){TC={};}
+const tcSave=()=>{try{const k=Object.keys(TC);if(k.length>400)k.slice(0,k.length-400).forEach(x=>delete TC[x]);localStorage.setItem(TC_KEY,JSON.stringify(TC));}catch(e){}};
+const busyTr={};
+async function tr(text){
+  text=String(text||'').trim();if(!text)return '';
+  if(TC[text])return TC[text];
+  if(busyTr[text])return busyTr[text];
+  busyTr[text]=(async()=>{
+    try{
+      const isF=isForeign(text);
+      const api=setState.api;
+      const raw=window.__zlRawFetch||fetch;
+      const r=await raw(api.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},
+        body:JSON.stringify({model:api.model,messages:[{role:'user',content:'请把下面这段内容自然地翻译成'+(isF?'简体中文':'英文')+'，保留原来的分段和语气，只输出译文，不要解释：\n'+text}],temperature:.3,max_tokens:900})});
+      const j=await r.json();const out=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+      if(out){TC[text]=out;tcSave();}
+      return out;
+    }catch(e){return '';}finally{delete busyTr[text];}
+  })();
+  return busyTr[text];
+}
+window.zlTranslate=tr;
+const autoAny=()=>{try{const cf=JSON.parse(localStorage.getItem('zx_chatcfg_v1')||'{}');return Object.keys(cf).some(k=>cf[k]&&cf[k].autoTr);}catch(e){return false;}};
+const cfgOf=id=>{try{return (window.ZX&&ZX.chatcfg)?ZX.chatcfg(id):{};}catch(e){return {};}};
+
+/* ---------- 查手机授权：宽松解析，标签被拆成几条也能认 ---------- */
+function applyAuth(chat,body){
+  try{
+    const cid=(chat&&chat.cid)||'c1';
+    const r=(typeof rosterList!=='undefined'?rosterList.find(x=>x.id===cid||x.name===chat.name):null)||{id:cid,name:(chat&&chat.name)||'TA'};
+    const st=getPhoneCheckCharData(r);
+    const txt=String(body).replace(/[“”]/g,'"');
+    const give=!/"?give"?\s*[:：]\s*false/i.test(txt);
+    let pv='';const m1=txt.match(/"?(?:pass|poss|pwd|password|passcode|code|密码)"?\s*[:：]\s*"?(\d{4,6})/i);if(m1)pv=m1[1];
+    if(!pv){const m2=txt.match(/(?:^|\D)(\d{4})(?!\d)/);if(m2)pv=m2[1];}
+    if(give){
+      st.knownPass=true;if(/^\d{4}$/.test(pv))st.passcode=pv;
+      const lm=txt.match(/"?locked"?\s*[:：]\s*\[([^\]]*)\]/i);
+      if(lm)st.lockedApps=(lm[1].match(/"([^"]+)"/g)||[]).map(x=>x.replace(/"/g,''));
+      savePhoneCheckStore();toast('⚿ 已拿到'+r.name+'的手机密码：'+st.passcode);
+    }else{st.knownPass=false;savePhoneCheckStore();}
+  }catch(e){console.warn('zl15 auth',e);}
+}
+function scanAuth(chat){
+  if(!chat||!Array.isArray(chat.msgs))return false;
+  let dirty=false;
+  for(let i=Math.max(0,chat.msgs.length-40);i<chat.msgs.length;i++){
+    const m=chat.msgs[i];if(!m||!m.in||typeof m.text!=='string'||!/手机授权/.test(m.text))continue;
+    let body=m.text,j=i;
+    if(!/\}/.test(body.slice(body.indexOf('手机授权')))){for(let k=i+1;k<Math.min(chat.msgs.length,i+4);k++){const n=chat.msgs[k];if(!n||!n.in||typeof n.text!=='string')break;body+='\n'+n.text;j=k;if(/\}/.test(n.text))break;}}
+    applyAuth(chat,body);
+    const cleaned=m.text.replace(/[\[【]\/?手机授权[\]】]/g,'').replace(/\{[\s\S]*?\}/,'').trim();
+    const rm=[];for(let k=i+1;k<=j;k++){const n=chat.msgs[k];const c=String(n.text).replace(/[\[【]\/?手机授权[\]】]/g,'').replace(/[\s\S]*?\}/,'').trim();if(c)n.text=c;else rm.push(k);}
+    rm.reverse().forEach(k=>chat.msgs.splice(k,1));
+    if(cleaned)m.text=cleaned;else{chat.msgs.splice(i,1);i--;}
+    dirty=true;
+  }
+  return dirty;
+}
+window.zlScanAuth=scanAuth;
+
+/* ---------- 角色用大白话说收下了：也算收款 ---------- */
+function scanPay(chat){
+  if(!chat||chat.isGroup||!Array.isArray(chat.msgs))return false;
+  let dirty=false;
+  for(let i=0;i<chat.msgs.length;i++){
+    const p=chat.msgs[i];if(!p||p.in)continue;
+    const isTr=p.type==='transfer'&&p.status!=='received'&&p.status!=='refunded';
+    const isRp=p.type==='redpacket'&&!p.opened&&!p.refunded&&!Array.isArray(p.claims);
+    if(!isTr&&!isRp)continue;
+    for(let k=i+1;k<Math.min(chat.msgs.length,i+10);k++){
+      const n=chat.msgs[k];if(!n)continue;if(!n.in&&n.type&&n.type!=='text')break;
+      if(!n.in||typeof n.text!=='string')continue;
+      const t=n.text;
+      if(/不收|不要|退(给|还|回)|还给你|才不要|拒收/.test(t))break;
+      if(/(收下|收到了|收了|领了|拆了|拿走了|笑纳|谢谢.{0,8}(红包|转账|钱)|已收款|已领取|もらった|受け取|ありがと|thank)/i.test(t)){
+        if(isTr)p.status='received';else p.opened=true;
+        chat.msgs.splice(k+1,0,{in:true,ts:n.ts||Date.now(),text:isTr?'[已收款]':'[已领取红包]',zpay:{k:isTr?'tr':'rp',st:'got',amt:p.amount,note:p.note||''}});
+        dirty=true;break;
+      }
+    }
+  }
+  return dirty;
+}
+
+/* ---------- 发出去的转账/红包：从银行卡扣钱 ---------- */
+(function wrapPay(){
+  if(typeof window.openPayAuthSheet!=='function'&&typeof openPayAuthSheet!=='function'){setTimeout(wrapPay,800);return;}
+  const _o=window.openPayAuthSheet||openPayAuthSheet;if(_o._zl15)return;
+  const w=function(opts){
+    opts=Object.assign({},opts||{});const ok=opts.onSuccess;
+    opts.onSuccess=function(){try{if(window.zlBankTx)zlBankTx(String(opts.title||'付款').replace(/[「」]/g,''),-Number(opts.amount||0),'支出');}catch(e){}if(typeof ok==='function')return ok.apply(this,arguments);};
+    return _o.call(this,opts);
+  };
+  w._zl15=1;window.openPayAuthSheet=w;try{openPayAuthSheet=w;}catch(e){}
+})();
+/* 24 小时自动退回：钱回到银行卡 */
+setInterval(()=>{try{if(typeof wxData==='undefined')return;let d=false;(wxData.chats||[]).forEach(c=>(c.msgs||[]).forEach(m=>{if(m&&!m.in&&!m._bkBack&&((m.type==='transfer'&&m.status==='refunded')||(m.type==='redpacket'&&m.refunded))){m._bkBack=1;d=true;try{zlBankTx((m.type==='transfer'?'转账退回 · ':'红包退回 · ')+(c.name||''),+Number(m.amount||0),'退款');}catch(e){}}}));if(d)saveWx();}catch(e){}},20000);
+
+/* ---------- 微信聊天：自动译文 ---------- */
+let trQ=Promise.resolve();
+function autoTrRoom(chatId){
+  if(!hasApi())return;
+  const c=cfgOf(chatId);if(!c.autoTr)return;
+  const chat=(wxData.chats||[]).find(x=>x.id===chatId);if(!chat)return;
+  const todo=(chat.msgs||[]).slice(-12).filter(m=>m&&m.in&&!m.sys&&typeof m.text==='string'&&!m.trans&&!m._zlTrTried&&(!m.type||m.type==='text'||m.type==='voice')&&isForeign(m.text));
+  if(!todo.length)return;
+  todo.forEach(m=>{m._zlTrTried=1;trQ=trQ.then(async()=>{const out=await tr(m.text);if(out){m.trans=out;m.transOpen=true;try{saveWx();}catch(e){}try{if(wxActiveChatId===chatId)renderWxRoom(chatId);}catch(e){}}});});
+}
+
+/* ---------- 包 renderWxRoom：授权/收款识别、自动译文、重绘不闪 ---------- */
+let lastId=null,lastN=-1;
+function install(){
+  const _o=window.renderWxRoom;if(typeof _o!=='function'||_o._zl15)return;
+  const w=function(chatId){
+    let chat=null;try{chat=wxData.chats.find(x=>x.id===chatId);}catch(e){}
+    try{let d=false;if(chat){d=scanAuth(chat)||d;d=scanPay(chat)||d;}if(d)saveWx();}catch(e){}
+    const room=document.getElementById('wxRoom');
+    const n=chat&&chat.msgs?chat.msgs.length:0;
+    const same=chatId===lastId;
+    if(room&&same){
+      room.classList.add('zl-rr-th');if(n===lastN)room.classList.add('zl-rr');
+      clearTimeout(w._t);w._t=setTimeout(()=>{room.classList.remove('zl-rr','zl-rr-th');},700);
+    }
+    lastId=chatId;lastN=n;
+    const r=_o.apply(this,arguments);
+    try{setTimeout(()=>autoTrRoom(chatId),30);}catch(e){}
+    return r;
+  };
+  Object.keys(_o).forEach(k=>{try{w[k]=_o[k];}catch(e){}});w._zl15=1;
+  window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}
+}
+setTimeout(install,2500);setInterval(install,3000);
+
+/* ---------- 通话 / 线下 / 短信：外语下面加「译」 ---------- */
+const SEL='.zxc-line span:not(.zl-trx), .ol-turn:not(.me) .ol-turn-txt, .zxs-row.in .zxs-txt';
+function decorate(){
+  const auto=autoAny()&&hasApi();
+  document.querySelectorAll(SEL).forEach(el=>{
+    if(el._zl15)return;const t=(el.innerText||el.textContent||'').trim();el._zl15=1;
+    if(!isForeign(t))return;
+    const host=el.classList.contains('ol-turn-txt')||el.classList.contains('zxs-txt')?el:el.parentNode;
+    const box=document.createElement('div');box.className='zl-trx';box.hidden=true;
+    const b=document.createElement('button');b.type='button';b.className='zl-trb';b.textContent='译';
+    const show=async()=>{
+      if(!hasApi()){toast('先在设置里配好聊天 API 才能翻译');return;}
+      if(box.textContent){box.hidden=!box.hidden;b.textContent=box.hidden?'译':'收起';return;}
+      b.classList.add('busy');b.textContent='翻译中…';
+      const out=await tr(t);b.classList.remove('busy');
+      if(out){box.textContent=out;box.hidden=false;b.textContent='收起';}else{b.textContent='译';toast('翻译失败');}
+    };
+    b.onclick=e=>{e.stopPropagation();e.preventDefault();show();};
+    if(el.classList.contains('ol-turn-txt')){el.after(b);b.after(box);}
+    else if(el.classList.contains('zxs-txt')){el.after(box);box.after(b);}
+    else{host.appendChild(b);host.appendChild(box);}
+    if(TC[t]){box.textContent=TC[t];if(auto){box.hidden=false;b.textContent='收起';}}
+    else if(auto)show();
+  });
+}
+let dt=null;
+new MutationObserver(()=>{clearTimeout(dt);dt=setTimeout(decorate,250);}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* ---------- 朋友圈封面：压缩后保存，单独再存一份，强制显示 ---------- */
+const MC='zl_momcover_v1';
+function compress(f,cb){
+  const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const M=1280;let w=im.width,h=im.height;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);let u;try{u=cv.toDataURL('image/jpeg',.82);}catch(e){u=rd.result;}cb(u);};im.onerror=()=>cb(rd.result);im.src=rd.result;};rd.readAsDataURL(f);
+}
+function paintCover(){
+  try{
+    const el=document.getElementById('wxMomCover');if(!el)return;
+    let u=wxData.momCover;
+    if(!u){try{u=localStorage.getItem(MC)||'';if(u)wxData.momCover=u;}catch(e){}}
+    if(u&&el._zlU!==u){el._zlU=u;el.style.setProperty('background-image','url("'+u+'")','important');el.style.setProperty('background-size','cover','important');el.style.setProperty('background-position','center','important');}
+  }catch(e){}
+}
+document.addEventListener('click',e=>{
+  const c=e.target&&e.target.closest&&e.target.closest('#wxMomCover');if(!c)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+    compress(f,u=>{wxData.momCover=u;try{localStorage.setItem(MC,u);}catch(er){}try{saveWx();}catch(er){}try{renderWxApp();}catch(er){}setTimeout(paintCover,30);toast('朋友圈封面已更换');});};
+  inp.click();
+},true);
+new MutationObserver(()=>paintCover()).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
 </script>
 </body>
 </html>
