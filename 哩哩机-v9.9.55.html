@@ -55118,5 +55118,50 @@ function boot(){run();rev();setInterval(run,60000);setInterval(rev,600000);docum
 if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
 })();
 </script>
+<script id="zLayoutLock">
+/* 桌面布局锁：用户自己摆好的位置就是最终位置。开机时各种「自动安放」脚本可能把 App 挪走，这里在开机后按用户最后一次摆放还原 */
+(function(){
+if(window.__zLL)return;window.__zLL=1;
+var K='zx_layout_lock_v1',T0=Date.now(),settled=false;
+function trio(){try{return JSON.stringify({pages:state.pages,dock:state.dock,folders:state.folders});}catch(e){return '';}}
+function names(o){var s=new Set();var add=function(x){if(typeof x==='string'&&x)s.add(x);};
+  (o.pages||[]).forEach(function(pg){if(Array.isArray(pg))pg.forEach(add);});(o.dock||[]).forEach(add);
+  Object.keys(o.folders||{}).forEach(function(k){var f=o.folders[k];if(f&&Array.isArray(f.items))f.items.forEach(add);});return s;}
+var isW=function(x){return x==='w1'||x==='w2'||x==='w3'||/^w_/.test(x);};
+function apply(){
+  try{
+    if(typeof state==='undefined'||!state||!Array.isArray(state.pages))return;
+    var raw=localStorage.getItem(K);if(!raw)return;var snap=JSON.parse(raw);
+    if(!snap||!Array.isArray(snap.pages)||!snap.pages.length||!Array.isArray(snap.dock))return;
+    if(trio()===JSON.stringify({pages:snap.pages,dock:snap.dock,folders:snap.folders}))return;
+    var now=names(state),had=names(snap),fk=Object.keys(state.folders||{});
+    var extra=[];now.forEach(function(n){if(!had.has(n)&&!isW(n)&&fk.indexOf(n)<0)extra.push(n);});
+    var nx=JSON.parse(JSON.stringify(snap));nx.folders=nx.folders||{};
+    var SL=(typeof PAGE_SLOTS!=='undefined'?PAGE_SLOTS:16);
+    extra.forEach(function(n){
+      for(var p=0;p<nx.pages.length;p++){var pg=nx.pages[p];if(!Array.isArray(pg))continue;
+        var used=(typeof pageUsedCells==='function')?pageUsedCells(pg):pg.filter(Boolean).length;var k=pg.indexOf(null);
+        if(k>=0&&used+1<=SL){pg[k]=n;return;}}
+      var np=Array(SL).fill(null);np[0]=n;nx.pages.push(np);
+    });
+    state.pages=nx.pages;state.dock=nx.dock;state.folders=nx.folders;
+    try{if(typeof renderAll==='function')renderAll();}catch(e){}
+  }catch(e){console.warn('zLL',e);}
+}
+function snap(){if(!settled)return;var t=trio();if(t)try{localStorage.setItem(K,t);}catch(e){}}
+function wrap(){
+  if(typeof saveLayout!=='function'||saveLayout._zLL)return;
+  var _s=saveLayout;var w=function(){var r=_s.apply(this,arguments);snap();return r;};w._zLL=1;w._zx=_s._zx;
+  saveLayout=w;window.saveLayout=w;
+}
+(function go(){
+  if(!document.documentElement.classList.contains('zx-ready')||typeof state==='undefined'){if(Date.now()-T0<30000)setTimeout(go,200);return;}
+  wrap();apply();
+  [800,1600,3000,5000].forEach(function(ms){setTimeout(function(){wrap();apply();},ms);});
+  setTimeout(function(){wrap();apply();settled=true;if(!localStorage.getItem(K))snap();},6000);
+})();
+window.__zLLapply=apply;
+})();
+</script>
 </body>
 </html>
