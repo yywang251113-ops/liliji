@@ -39489,7 +39489,7 @@ ZX.openChatFromNotif=function(cid){try{if(typeof openApp==='function'&&!document
 let busy=false;
 async function tick(){
   if(busy)return;
-  try{const SP=window.__srvPro;if(SP&&SP.on&&Date.now()-SP.lastSync<30*60000)return;}catch(e){}
+  try{const SP=window.__srvPro;if(SP&&SP.on)return;}catch(e){}
   const now=Date.now();
   for(const ch of chats()){
     const p=ch.proactive;if(!p||!p.enabled||ch.zxPause)continue;norm(ch);
@@ -46461,6 +46461,7 @@ function offCfg(){let o=null;try{o=JSON.parse(localStorage.getItem(OFFK)||'null'
 let running=false;
 async function backfill(){
   if(running||document.hidden||!hasAI())return;
+  try{const SP=window.__srvPro;if(SP&&SP.on)return;}catch(e){}
   const cfg=offCfg();if(!cfg.on)return;
   let list=[];try{list=(wxData&&wxData.chats||[]).filter(c=>c&&!c.isGroup&&c.proactive&&c.proactive.enabled&&!c.zxPause);}catch(e){return;}
   const now=Date.now();const jobs=[];
@@ -56462,7 +56463,8 @@ const SRV='http://43.143.9.194:8080/api/';
 const API=(location.host==='43.143.9.194:8080')?'/api/':SRV;
 let uid='';try{uid=localStorage.getItem('srvpro_uid')||'';}catch(e){}
 if(!/^[A-Za-z0-9_-]{6,64}$/.test(uid)){uid='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('srvpro_uid',uid);}catch(e){}}
-const S=window.__srvPro={on:false,uid:uid,lastSync:0,err:''};
+let okAt=0;try{okAt=+localStorage.getItem('srvpro_ok')||0;}catch(e){}
+const S=window.__srvPro={on:Date.now()-okAt<3*86400000,uid:uid,lastSync:0,err:''};
 const chats=()=>{try{return (wxData&&Array.isArray(wxData.chats))?wxData.chats:[];}catch(e){return [];}};
 const api=()=>{try{return setState.api||{};}catch(e){return {};}};
 function persona(ch){
@@ -56490,9 +56492,10 @@ async function sync(bg){
   try{
     const r=await fetch(API+'sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),keepalive:!!bg&&JSON.stringify(b).length<60000});
     const j=await r.json();
-    if(j&&j.ok){S.on=b.chats.length>0;S.lastSync=Date.now();S.err='';
+    if(j&&j.ok){S.on=b.chats.length>0;S.lastSync=Date.now();S.err='';try{localStorage.setItem('srvpro_ok',S.on?String(Date.now()):'0');}catch(e){}
       Object.keys(j.next||{}).forEach(cid=>{const c=chats().find(x=>String(x.id)===cid);if(c&&c.proactive&&j.next[cid])c.proactive.nextAt=j.next[cid];});}
   }catch(e){S.err=String(e&&e.message||e);}
+  card();
 }
 function hm(ts){const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
 async function pull(){
@@ -56523,6 +56526,26 @@ async function pull(){
     await fetch(API+'ack',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({uid:uid,ids:ids})});
   }catch(e){S.err=String(e&&e.message||e);}
 }
+function curChat(){try{return chats().find(c=>c&&c.id===wxActiveChatId)||null;}catch(e){return null;}}
+function card(){
+  try{
+    const off=document.getElementById('znbOff');if(!off||!off.parentNode)return;
+    let el=document.getElementById('srvProCard');
+    if(!el){el=document.createElement('div');el.className='set-field';el.id='srvProCard';off.parentNode.insertBefore(el,off);}
+    const c=curChat();const p=c&&c.proactive;const a=api();
+    let ico='⏳',t='正在连接服务器…',sub='';
+    if(!a.key||!a.base){ico='⚠️';t='还没填 API';sub='在设置里填好 API，服务器才能替 TA 发消息';}
+    else if(!p||!p.enabled||c.zxPause){ico='⏸️';t='服务器待命';sub='上面打开主动消息并保存，服务器就会接管';}
+    else if(S.err&&Date.now()-S.lastSync>120000){ico='⚠️';t='连不上服务器';sub='检查网络，App 会自动重试；这期间由手机自己发';}
+    else if(S.lastSync){ico='✅';t='服务器已接管';
+      const n=p.nextAt;sub='关掉 App、清后台也会按时发'+((window.LLJ&&LLJ.pushVer)?'，并弹通知':'，打开 App 时收到');
+      if(n>Date.now()){const d=new Date(n);const today=new Date().toDateString()===d.toDateString();sub+='。下一条约 '+(today?'':'明天 ')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}}
+    el.innerHTML='<label>服务器代发</label><div style="display:flex;gap:10px;align-items:flex-start;padding:2px 0 4px"><span style="font-size:20px;line-height:1.2">'+ico+'</span><div><div style="font-weight:600">'+t+'</div><div style="font-size:12px;opacity:.6;margin-top:3px;line-height:1.5">'+sub+'</div></div></div>';
+    const offOn=off.querySelector('.beauty-toggle');off.style.opacity=(ico==='✅')?'.45':'';
+    if(ico==='✅'&&!off.querySelector('.srvNote')){const n=document.createElement('div');n.className='srvNote';n.style.cssText='font-size:12px;margin-top:6px';n.textContent='服务器接管时这个旧功能自动停用，不会重复发。';off.appendChild(n);}
+    if(ico!=='✅'){const n=off.querySelector('.srvNote');if(n)n.remove();}
+  }catch(e){}
+}
 let lastSig='';
 function sigNow(){try{return JSON.stringify(payload());}catch(e){return '';}}
 function beat(){
@@ -56530,12 +56553,13 @@ function beat(){
   setPush(true);
   pull();
   const sig=sigNow();
-  if(sig!==lastSig||Date.now()-S.lastSync>5*60000){lastSig=sig;sync();}
+  if(sig!==lastSig||Date.now()-S.lastSync>5*60000){lastSig=sig;sync();}else card();
 }
 function start(){
   setPush(true);
   setTimeout(()=>{lastSig=sigNow();sync().then(pull);},2500);
   setInterval(beat,15000);
+  setInterval(()=>{if(!document.hidden&&document.getElementById('znbOff')&&!document.getElementById('srvProCard'))card();},800);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){setPush(false);lastSig=sigNow();sync(true);}
     else{setTimeout(beat,600);}
