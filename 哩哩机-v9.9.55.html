@@ -8059,7 +8059,7 @@ function renderWxApp(){
     const cardHtml=c=>{
       const last=c.msgs[c.msgs.length-1]?.text||'';
       return '<div class="wx-card" data-open-chat="'+c.id+'">'+
-        '<div class="wx-av sm" style="background:'+c.bg+'">'+(c.av?'<img src="'+c.av+'" style="width:100%;height:100%;object-fit:cover">':escHtml(c.glyph))+'</div>'+
+        '<div class="wx-av sm" style="background:'+c.bg+'">'+(zChatAv(c)?'<img src="'+zChatAv(c)+'" style="width:100%;height:100%;object-fit:cover">':escHtml(c.glyph))+'</div>'+
         '<div class="wx-card-mid">'+
           '<div class="wx-card-top"><b>'+escHtml(c.name)+'</b><span>'+escHtml(c.time)+'</span></div>'+
           '<div class="wx-card-sub"><p>'+escHtml(last)+'</p>'+(c.unread>0?'<span class="wx-badge">'+c.unread+'</span>':'')+'</div>'+
@@ -8070,7 +8070,7 @@ function renderWxApp(){
     const rowHtml=c=>{
       const last=c.msgs[c.msgs.length-1]?.text||'';
       return '<div class="tl-row'+(c.unread>0?' un':'')+(c.pinned?' pn':'')+'" data-open-chat="'+c.id+'">'+
-        '<div class="tl-av">'+(c.av?'<img src="'+c.av+'">':escHtml(c.glyph))+'</div>'+
+        '<div class="tl-av">'+(zChatAv(c)?'<img src="'+zChatAv(c)+'">':escHtml(c.glyph))+'</div>'+
         '<i class="tl-dot"></i>'+
         '<div class="tl-body"><b>'+escHtml(c.name)+'</b><p>'+escHtml(last)+'</p>'+(c.unread>0?'<em>'+c.unread+' 条未读</em>':'')+'</div>'+
         '<time>'+escHtml(c.time)+'</time></div>';
@@ -8094,7 +8094,7 @@ function renderWxApp(){
         const lastObj=c.msgs[c.msgs.length-1];
         const last=lastObj?(lastObj.text||(lastObj.type==='sticker'?'[表情]':lastObj.type==='voice'?'[语音]':'')):'';
         return '<div class="wx-clean-row" data-open-chat="'+c.id+'">'+
-          '<div class="wx-clean-av">'+(c.av?'<img src="'+c.av+'" alt="">':escHtml(c.glyph))+'</div>'+
+          '<div class="wx-clean-av">'+(zChatAv(c)?'<img src="'+zChatAv(c)+'" alt="">':escHtml(c.glyph))+'</div>'+
           '<div class="wx-clean-mid">'+
             '<div class="wx-clean-name"><span>'+escHtml(c.name)+'</span>'+(c.pinned?'<span class="wx-clean-pin">置顶</span>':'')+'</div>'+
             '<div class="wx-clean-prev">'+escHtml(last||'暂无消息')+'</div>'+
@@ -9449,7 +9449,7 @@ function playVoiceBeep(){
   }catch(e){}
 }
 
-function getChatPartnerInfo(chat){
+function zChatAv(c){try{if(!c||c.isGroup||/^群/.test(c.name||''))return (c&&c.av)||'';const a=getChatPartnerInfo(c).av;if(a&&c.av!==a)c.av=a;return a||'';}catch(e){return (c&&c.av)||'';}}function getChatPartnerInfo(chat){
   const r=(typeof rosterList!=='undefined')?rosterList.find(x=>x.id===chat.cid||x.name===chat.name):null;
   const c=(typeof wxData!=='undefined')?wxData.contacts.find(x=>x.id===chat.cid||x.name===chat.name):null;
   const av=(r&&r.av)||(c&&c.av)||chat.av||'';
