@@ -6170,10 +6170,17 @@ async function importAnyFileToWorldBook(file){
     }
     const parsed=parseAnyWorldBook(text,file.name);
     if(!parsed.length){showWbToast('未识别到有效文本内容');return;}
+    let bookName=(file.name||'导入的世界书').replace(/\.[^.]+$/,'').trim()||'导入的世界书';
+    try{const j=JSON.parse(String(text).replace(/^\uFEFF/,''));const n=(j&&j.character_book&&j.character_book.name)||(j&&j.name);if(typeof n==='string'&&n.trim())bookName=n.trim();}catch(_){}
+    bookName=bookName.replace(/[《》]/g,'').slice(0,40)||'导入的世界书';
+    {const used=new Set([...(wbState.books||[]),...wbState.entries.map(e=>e.book).filter(Boolean)]);if(used.has(bookName)){let i=2;while(used.has(bookName+' ('+i+')'))i++;bookName=bookName+' ('+i+')';}}
+    parsed.forEach(e=>{e.book=bookName;});
+    wbState.books=Array.from(new Set([...(wbState.books||['未分类']),bookName]));
     wbState.entries.unshift(...parsed);
+    wbState.openBook=null;
     saveWb();
     renderWorldBookApp();
-    showWbToast('已自动解析并导入 '+parsed.length+' 条世界书');
+    showWbToast('已导入整本《'+bookName+'》，含 '+parsed.length+' 个条目');
   }catch(err){
     showWbToast('导入失败：'+err.message);
   }
@@ -6306,7 +6313,7 @@ function openWbEditSub(id){
   const sub=document.getElementById('wbSub');
   if(!sub)return;
   const existing=id?wbState.entries.find(x=>x.id===id):null;
-  const ent=existing||{id:'wb_'+Date.now(),title:'',keys:[],constant:false,enabled:true,order:100,book:'未分类',content:''};
+  const ent=existing||{id:'wb_'+Date.now(),title:'',keys:[],constant:false,enabled:true,order:100,book:(wbState.openBook||'未分类'),content:''};
   const books=Array.from(new Set(['未分类',...(wbState.books||[]),...wbState.entries.map(e=>e.book).filter(Boolean)]));
   let curBook=ent.book||'未分类';
   let selChars=Array.isArray(ent.chars)?[...ent.chars]:[];
@@ -38700,6 +38707,7 @@ textarea.zff-in{min-height:96px;resize:vertical}
 </style>
 
 
+<style id="zlWbBookCss">#wbApp .zwb-bk{cursor:pointer}#wbApp .zwb-bk .zwb-prev{-webkit-line-clamp:2}#wbApp .zwb-bk-go{text-align:right;font-size:12px;opacity:.55;margin-top:6px}</style>
 <script id="zxPlusJs">
 /* =====================================================================
    ZX · 新增：内置世界书（称呼白名单）/ 世界书重制 / 自定义字体 / 同人文 App
@@ -38811,14 +38819,29 @@ function newRenderWB(){
   const words=all.filter(onFor).reduce((s,e)=>s+(e.content||'').length,0)+(B.on?builtinText().length:0);
   const pct=all.length?onCnt/all.length:0;
   const acName=ac==='all'?'全部角色':((chars.find(c=>c.id===ac)||{}).name||'该角色');
+  const OB=(wbState.openBook&&all.some(e=>e.book===wbState.openBook))?wbState.openBook:null;if(!OB)wbState.openBook=null;
+  const isBk=e=>e.book&&e.book!=='未分类';
+  let shown=list,bookCards='';
+  if(OB){shown=list.filter(e=>e.book===OB);}
+  else if(!q){
+    const names=[...new Set(all.filter(isBk).map(e=>e.book))];
+    shown=list.filter(e=>!isBk(e));
+    if(names.length)bookCards='<div class="zwb-sec"><span>世界书 · '+names.length+' 本</span></div>'+names.map(n=>{
+      const es=all.filter(e=>e.book===n),on=es.filter(onFor).length,w=es.reduce((s2,e)=>s2+(e.content||'').length,0);
+      return '<div class="zwb-card zwb-bk'+(on?'':' off')+'" data-book="'+E(n)+'"><div class="zwb-card-hd"><span class="ic k">'+IC.book+'</span><span class="tt"><b>'+E(n)+'</b><span>'+es.length+' 个条目 · '+on+' 个启用 · '+w+' 字</span></span>'+
+        '<button type="button" class="zwb-mini" data-bdel="'+E(n)+'" title="删除整本">'+IC.trash+'</button><button type="button" class="zx-switch'+(on?' on':'')+'" data-btog="'+E(n)+'"><i></i></button></div>'+
+        '<div class="zwb-prev">'+E(es.slice(0,8).map(e=>e.title||'未命名').join(' · '))+(es.length>8?' …':'')+'</div><div class="zwb-bk-go">打开 ›</div></div>';
+    }).join('');
+  }
+  const bkCnt=OB?all.filter(e=>e.book===OB).length:all.length;
   root.innerHTML=
     '<div class="zwb-top"><button type="button" class="zwb-ib" data-a="close">'+IC.back+'</button>'+
-      '<div class="zwb-top-t"><b>世界书</b><span>'+all.length+' 条设定 · '+E(acName)+'</span></div>'+
+      '<div class="zwb-top-t"><b>'+(OB?E(OB):'世界书')+'</b><span>'+bkCnt+(OB?' 个条目 · ':' 条设定 · ')+E(acName)+'</span></div>'+
       '<button type="button" class="zwb-ib" data-a="imp" title="导入">'+IC.down+'</button>'+
       '<button type="button" class="zwb-ib" data-a="exp" title="导出">'+IC.up+'</button>'+
       '<button type="button" class="zwb-ib dk" data-a="new" title="新建">'+IC.plus+'</button></div>'+
     '<input type="file" id="wbFileInp" style="display:none">'+
-    '<div class="set-scroll">'+
+    '<div class="set-scroll">'+(OB?'':
       '<div class="zwb-hero"><div class="zwb-hero-hd"><div><b>生效概览</b><small>'+E(acName)+' · 实时</small></div>'+wave(7,'zwb-wave')+'</div>'+
         '<div class="zwb-hero-body"><div class="zwb-ring">'+ringSvg(pct,104,9)+'<em><span><b>'+onCnt+'</b><i>/ '+all.length+' 已启用</i></span></em></div>'+
         '<div class="zwb-stats"><div class="zwb-stat"><span>常驻生效</span><b>'+constCnt+'</b></div><div class="zwb-stat"><span>关键词触发</span><b>'+(onCnt-constCnt)+'</b></div><div class="zwb-stat"><span>内置规则</span><b>'+(B.on?'开':'关')+'</b></div></div></div>'+
@@ -38827,31 +38850,32 @@ function newRenderWB(){
       '<div class="zwb-sec"><span>内置 · 所有角色</span></div>'+
       '<div class="zwb-builtin"><div class="zwb-brow" data-a="bview"><span class="ic">'+IC.shield+'</span><span class="tx"><b>称呼白名单</b><span>'+(B.text?'已自定义 · ':'默认 · ')+(B.scope==='all'?'所有 AI 请求':'仅角色扮演 / 聊天')+'</span></span><button type="button" class="zx-switch'+(B.on?' on':'')+'" data-a="btog"><i></i></button></div>'+
         '<div class="zwb-brow" data-a="bview"><span class="ic">'+IC.eye+'</span><span class="tx"><b>查看 / 编辑规则</b><span>禁乱取昵称 · 禁XX大人 · 禁头衔 · 关系到了才叫宝宝</span></span><em>›</em></div></div>'+
-      '<div class="zwb-sec"><span>按角色查看</span></div>'+
+      '')+'<div class="zwb-sec"><span>按角色查看</span></div>'+
       '<div class="zwb-chars"><button type="button" class="zwb-chip noav'+(ac==='all'?' on':'')+'" data-char="all">全部角色</button>'+
         chars.map(c=>'<button type="button" class="zwb-chip'+(ac===c.id?' on':'')+'" data-char="'+E(c.id)+'"><span class="d" style="background:'+E(c.bg||'#ddd')+'">'+((c.av||c.avatar)?'<img src="'+E(c.av||c.avatar)+'" style="width:100%;height:100%;object-fit:cover">':E((c.glyph||c.name||'?')[0]))+'</span>'+E(c.name)+'</button>').join('')+'</div>'+
       '<div class="zwb-search">'+IC.search+'<input id="wbSearchInp" value="'+E(wbState.query||'')+'" placeholder="搜索标题、关键词或正文">'+wave(5,'zwb-wave')+'</div>'+
-      '<div class="zwb-seg">'+[['all','全部 '+all.length],['const','常驻'],['keys','关键词'],['off','未启用']].map(([k,l])=>'<button type="button" class="'+((wbState.filter||'all')===k?'on':'')+'" data-flt="'+k+'">'+l+'</button>').join('')+'</div>'+
-      (list.length?list.map(e=>{
+      '<div class="zwb-seg">'+[['all','全部 '+bkCnt],['const','常驻'],['keys','关键词'],['off','未启用']].map(([k,l])=>'<button type="button" class="'+((wbState.filter||'all')===k?'on':'')+'" data-flt="'+k+'">'+l+'</button>').join('')+'</div>'+
+      bookCards+((OB||bookCards)&&shown.length?'<div class="zwb-sec"><span>'+(OB?'本书条目':'零散条目')+'</span></div>':'')+
+      (shown.length?shown.map(e=>{
         const on=onFor(e);
         const bound=(Array.isArray(e.chars)&&e.chars.length)?e.chars.map(id=>(chars.find(c=>c.id===id)||{}).name).filter(Boolean).join('、'):'全部角色';
         return '<div class="zwb-card'+(on?'':' off')+'" data-edit="'+E(e.id)+'"><div class="zwb-card-hd"><span class="ic'+(e.constant?' k':'')+'">'+E((e.title||'?')[0])+'</span><span class="tt"><b>'+E(e.title||'未命名')+'</b><span>'+(e.content||'').length+' 字 · '+E(e.book||'未分类')+'</span></span>'+
           '<button type="button" class="zwb-mini" data-del="'+E(e.id)+'" title="删除">'+IC.trash+'</button><button type="button" class="zx-switch'+(on?' on':'')+'" data-tog="'+E(e.id)+'"><i></i></button></div>'+
           '<div class="zwb-tags"><span class="zwb-tag">'+E(bound)+'</span>'+(e.constant?'<span class="zwb-tag k">常驻</span>':'')+(e.keys||[]).slice(0,6).map(k=>'<span class="zwb-tag">'+E(k)+'</span>').join('')+'</div>'+
           '<div class="zwb-prev">'+E(e.content||'')+'</div></div>';
-      }).join(''):'<div class="zwb-empty"><i>'+IC.book+'</i>'+(q?'没有找到匹配的条目':'暂无条目，点右上角 + 新建，或导入任意格式文件')+'</div>')+
+      }).join(''):(bookCards?'':'<div class="zwb-empty"><i>'+IC.book+'</i>'+(q?'没有找到匹配的条目':(OB?'这本里没有符合筛选的条目':'暂无条目，点右上角 + 新建，或导入任意格式文件'))+'</div>'))+
     '</div>'+
     '<div class="set-sub" id="wbSub"></div><div class="set-toast" id="wbToast"></div>';
 
   const $=s=>root.querySelector(s);
-  $('[data-a=close]').onclick=()=>{try{sheet.classList.remove('on');}catch(e){ZX.closeSheet&&ZX.closeSheet();}};
+  $('[data-a=close]').onclick=()=>{if(wbState.openBook){wbState.openBook=null;saveWb();newRenderWB();const sc0=document.querySelector('#wbApp .set-scroll');if(sc0)sc0.scrollTop=0;return;}try{sheet.classList.remove('on');}catch(e){ZX.closeSheet&&ZX.closeSheet();}};
   const fi=$('#wbFileInp');
   $('[data-a=imp]').onclick=()=>fi.click();
   fi.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f&&typeof importAnyFileToWorldBook==='function')importAnyFileToWorldBook(f);fi.value='';};
   $('[data-a=exp]').onclick=()=>openWbExportSub();
   $('[data-a=new]').onclick=()=>openWbEditSub(null);
   root.querySelectorAll('[data-a=bview]').forEach(x=>x.onclick=ev=>{if(ev.target.closest('[data-a=btog]'))return;openBuiltinSub();});
-  $('[data-a=btog]').onclick=ev=>{ev.stopPropagation();B.on=!B.on;saveB();newRenderWB();toast(B.on?'已开启内置称呼白名单':'已关闭内置称呼白名单');};
+  if($('[data-a=btog]'))$('[data-a=btog]').onclick=ev=>{ev.stopPropagation();B.on=!B.on;saveB();newRenderWB();toast(B.on?'已开启内置称呼白名单':'已关闭内置称呼白名单');};
   root.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{wbState.activeChar=b.dataset.char;saveWb();newRenderWB();});
   root.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{wbState.filter=b.dataset.flt;newRenderWB();});
   const si=$('#wbSearchInp');
@@ -38870,6 +38894,24 @@ function newRenderWB(){
     wbState.entries=all.filter(x=>x.id!==b.dataset.del);saveWb();newRenderWB();toast('已删除');
   });
   root.querySelectorAll('[data-edit]').forEach(c=>c.onclick=ev=>{if(ev.target.closest('[data-tog],[data-del]'))return;openWbEditSub(c.dataset.edit);});
+  root.querySelectorAll('[data-book]').forEach(c=>c.onclick=ev=>{if(ev.target.closest('[data-btog],[data-bdel]'))return;wbState.openBook=c.dataset.book;wbState.filter='all';saveWb();newRenderWB();const sc=document.querySelector('#wbApp .set-scroll');if(sc)sc.scrollTop=0;});
+  root.querySelectorAll('[data-btog]').forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();const es=all.filter(x=>x.book===b.dataset.btog);if(!es.length)return;
+    const turnOn=!es.some(onFor);
+    es.forEach(ent=>{
+      if(ac==='all'){ent.enabled=turnOn;return;}
+      if(onFor(ent)===turnOn)return;
+      if(!turnOn){if(!Array.isArray(ent.chars)||!ent.chars.length)ent.chars=chars.map(c=>c.id).filter(id=>id!==ac);else ent.chars=ent.chars.filter(id=>id!==ac);}
+      else{if(!Array.isArray(ent.chars))ent.chars=[];if(!ent.chars.includes(ac))ent.chars.push(ac);ent.enabled=true;}
+    });
+    saveWb();const st=$('.set-scroll').scrollTop;newRenderWB();const sc=document.querySelector('#wbApp .set-scroll');if(sc)sc.scrollTop=st;
+    toast(turnOn?'整本已启用':'整本已关闭');
+  });
+  root.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.innerHTML='删';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=IC.trash;}},2500);return;}
+    const n=b.dataset.bdel;wbState.entries=all.filter(x=>x.book!==n);wbState.books=(wbState.books||[]).filter(x=>x!==n);saveWb();newRenderWB();toast('已删除整本《'+n+'》');
+  });
 }
 function openBuiltinSub(){
   const sub=document.getElementById('wbSub');if(!sub)return;
