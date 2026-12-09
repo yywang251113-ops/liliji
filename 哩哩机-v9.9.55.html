@@ -4360,9 +4360,17 @@ function renderCommunityApp(){
 function zlNormPages(){
   if(!state||!Array.isArray(state.pages))return;
   const over=[];
+  /* 去重：同一个 App/组件只能出现一次（Dock > 文件夹 > 第一次出现的页面格子） */
+  let zlDup=false;
+  try{
+    const seen=new Set();
+    if(Array.isArray(state.dock)){const d=[];state.dock.forEach(x=>{if(x&&!seen.has(x)){seen.add(x);d.push(x)}else if(x)zlDup=true});if(zlDup)state.dock=d;}
+    Object.keys(state.folders||{}).forEach(fid=>{const f=state.folders[fid];if(!f||!Array.isArray(f.items))return;const it=[];f.items.forEach(x=>{if(x&&!seen.has(x)){seen.add(x);it.push(x)}else if(x)zlDup=true});if(it.length!==f.items.length)f.items=it;});
+    state.pages.forEach(pg=>{if(!Array.isArray(pg))return;for(let i=0;i<pg.length;i++){const x=pg[i];if(!x)continue;if(seen.has(x)){pg[i]=null;zlDup=true;}else seen.add(x);}});
+  }catch(e){}
   state.pages.forEach(pg=>{for(let i=0;i<pg.length;i++)if(pg[i]===undefined)pg[i]=null;while(pg.length<PAGE_SLOTS)pg.push(null);if(pg.length>PAGE_SLOTS){for(let i=PAGE_SLOTS;i<pg.length;i++)if(pg[i])over.push(pg[i]);pg.length=PAGE_SLOTS;}});
   over.forEach(id=>{let pg=state.pages.find(p=>p.indexOf(null)>=0&&pageUsedCells(p)+widgetCellCost(id)<=PAGE_SLOTS);if(!pg){pg=Array(PAGE_SLOTS).fill(null);state.pages.push(pg);}pg[pg.indexOf(null)]=id;});
-  if(over.length){try{saveLayout()}catch(e){}}
+  if(over.length||zlDup){try{saveLayout()}catch(e){}}
 }
 function renderAll(){
   const track=document.getElementById('pagesTrack');
