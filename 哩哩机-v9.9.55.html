@@ -39489,6 +39489,7 @@ ZX.openChatFromNotif=function(cid){try{if(typeof openApp==='function'&&!document
 let busy=false;
 async function tick(){
   if(busy)return;
+  try{const SP=window.__srvPro;if(SP&&SP.on&&Date.now()-SP.lastSync<30*60000)return;}catch(e){}
   const now=Date.now();
   for(const ch of chats()){
     const p=ch.proactive;if(!p||!p.enabled||ch.zxPause)continue;norm(ch);
@@ -39623,11 +39624,11 @@ function noiseWav(){
   const sr=8000,sec=2,n=sr*sec;const buf=new ArrayBuffer(44+n*2);const v=new DataView(buf);
   const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*15*i/sr)*200),true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,0,true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 function kaStart(){
-  if(!au){au=new Audio(noiseWav());au.loop=true;au.volume=1;au.setAttribute('playsinline','');au.preload='auto';}
+  if(!au){au=new Audio(noiseWav());au.loop=true;au.volume=0;au.muted=true;au.setAttribute('playsinline','');au.preload='auto';}
   const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});
   try{
     if('mediaSession' in navigator){
@@ -42637,13 +42638,13 @@ function silentUrl(){
   const sr=8000,n=sr;const buf=new ArrayBuffer(44+n*2);const v=new DataView(buf);
   const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*15*i/sr)*200),true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,0,true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 function bgStart(){
   if(!OPT.bgGen)return;
   clearTimeout(stopT);
-  try{if(!au){au=new Audio(silentUrl());au.loop=true;au.setAttribute('playsinline','');}if(au.paused){const p=au.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
+  try{if(!au){au=new Audio(silentUrl());au.loop=true;au.volume=0;au.muted=true;au.setAttribute('playsinline','');}if(au.paused){const p=au.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{if('wakeLock' in navigator&&!wl&&!document.hidden){navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>{wl=null;});}).catch(()=>{});}}catch(e){}
 }
 function bgMaybeStop(){
@@ -56452,6 +56453,97 @@ document.addEventListener('click',e=>{
 new MutationObserver(()=>paintCover()).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
+</script>
+<script id="srvProJs">
+/* v9.9.55s 服务器代跑主动消息：配置同步到服务器，服务器按时生成，打开 App 自动补进聊天；安卓 APK 后台弹通知 */
+(function(){
+'use strict';
+const SRV='http://43.143.9.194:8080/api/';
+const API=(location.host==='43.143.9.194:8080')?'/api/':SRV;
+let uid='';try{uid=localStorage.getItem('srvpro_uid')||'';}catch(e){}
+if(!/^[A-Za-z0-9_-]{6,64}$/.test(uid)){uid='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('srvpro_uid',uid);}catch(e){}}
+const S=window.__srvPro={on:false,uid:uid,lastSync:0,err:''};
+const chats=()=>{try{return (wxData&&Array.isArray(wxData.chats))?wxData.chats:[];}catch(e){return [];}};
+const api=()=>{try{return setState.api||{};}catch(e){return {};}};
+function persona(ch){
+  let p='';try{const r=getChatPartnerInfo(ch).r;p=r?getRosterFullPersona(r):'';}catch(e){}
+  if(!p)try{p=ZX.persona?ZX.persona(ZX.charById(ch.rid||ch.id)):'';}catch(e){}
+  return String(p||'').slice(0,3800);
+}
+function payload(){
+  let me='我';try{me=getMyChatInfo().name||'我';}catch(e){}
+  const a=api();
+  const list=chats().filter(c=>c&&!c.isGroup&&c.proactive&&c.proactive.enabled&&!c.zxPause).map(c=>{
+    const p=c.proactive;let lu=0,outN=0;
+    (c.msgs||[]).forEach(m=>{if(m&&!m.sys&&!m.in){outN++;if(m.ts)lu=Math.max(lu,m.ts);}});
+    const rec=(c.msgs||[]).filter(m=>m&&!m.sys&&!m.recalled).slice(-24).map(m=>({in:!!m.in,text:String(m.text||('['+(m.type==='sticker'?'表情':(m.type||'消息'))+']')).slice(0,500),ts:m.ts||0}));
+    return {id:String(c.id),name:c.remark||c.name||'TA',persona:persona(c),
+      p:{mode:p.mode,every:p.every,jitter:p.jitter,fromLast:p.fromLast,minMin:p.minMin,maxMin:p.maxMin,quietOn:p.quietOn,quietFrom:p.quietFrom,quietTo:p.quietTo,prompt:p.prompt,maxUnans:p.maxUnans||5},
+      recent:rec,lastUserTs:lu,outN:outN};
+  });
+  return {uid:uid,api:{base:a.base,key:a.key,model:a.model},me:me,tz:new Date().getTimezoneOffset(),chats:list};
+}
+function setPush(fg){try{if(window.LLJ&&LLJ.setPush)LLJ.setPush(JSON.stringify({uid:uid,fg:fg?Date.now():0}));}catch(e){}}
+async function sync(bg){
+  const b=payload();
+  if(!b.api.key||!b.api.base)return;
+  try{
+    const r=await fetch(API+'sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),keepalive:!!bg&&JSON.stringify(b).length<60000});
+    const j=await r.json();
+    if(j&&j.ok){S.on=b.chats.length>0;S.lastSync=Date.now();S.err='';
+      Object.keys(j.next||{}).forEach(cid=>{const c=chats().find(x=>String(x.id)===cid);if(c&&c.proactive&&j.next[cid])c.proactive.nextAt=j.next[cid];});}
+  }catch(e){S.err=String(e&&e.message||e);}
+}
+function hm(ts){const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+async function pull(){
+  try{
+    const r=await fetch(API+'pull?uid='+encodeURIComponent(uid));const j=await r.json();
+    if(!j||!j.ok)return;
+    Object.keys(j.next||{}).forEach(cid=>{const c=chats().find(x=>String(x.id)===cid);if(c&&c.proactive&&j.next[cid]&&j.next[cid][0]){c.proactive.nextAt=j.next[cid][0];if(j.next[cid][1])c.proactive.why=j.next[cid][1];}});
+    const ms=j.msgs||[];if(!ms.length)return;
+    const ids=[];let touched={};
+    ms.forEach(m=>{
+      ids.push(m.id);
+      const c=chats().find(x=>String(x.id)===String(m.cid));if(!c)return;
+      c.msgs=c.msgs||[];
+      if(c.msgs.some(x=>x&&x.srvId===m.id))return;
+      c.msgs.push({in:true,text:m.text,ts:m.ts,srvId:m.id});
+      c.time=hm(m.ts);
+      const active=(typeof wxActiveChatId!=='undefined'&&wxActiveChatId===c.id&&!document.hidden);
+      if(!active)c.unread=(c.unread||0)+1;
+      if(c.proactive){c.proactive.lastAt=m.ts;c.proactive._unans=(c.proactive._unans||0);}
+      touched[c.id]=m.text;
+    });
+    try{saveWx();}catch(e){}
+    Object.keys(touched).forEach(id=>{
+      const c=chats().find(x=>String(x.id)===String(id));if(!c)return;
+      try{if(typeof wxActiveChatId!=='undefined'&&wxActiveChatId===c.id&&typeof renderWxRoom==='function')renderWxRoom(c.id);else if(typeof renderWxApp==='function')renderWxApp();}catch(e){}
+      try{if(!document.hidden&&typeof showWxMsgPopup==='function')showWxMsgPopup(c,touched[id]);}catch(e){}
+    });
+    await fetch(API+'ack',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({uid:uid,ids:ids})});
+  }catch(e){S.err=String(e&&e.message||e);}
+}
+let lastSig='';
+function sigNow(){try{return JSON.stringify(payload());}catch(e){return '';}}
+function beat(){
+  if(document.hidden)return;
+  setPush(true);
+  pull();
+  const sig=sigNow();
+  if(sig!==lastSig||Date.now()-S.lastSync>5*60000){lastSig=sig;sync();}
+}
+function start(){
+  setPush(true);
+  setTimeout(()=>{lastSig=sigNow();sync().then(pull);},2500);
+  setInterval(beat,15000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){setPush(false);lastSig=sigNow();sync(true);}
+    else{setTimeout(beat,600);}
+  });
+  window.addEventListener('pagehide',()=>{setPush(false);sync(true);});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
 </script>
 </body>
 </html>
