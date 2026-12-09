@@ -52806,7 +52806,7 @@ function wrapReply(){
       const nw=chat.msgs.slice(n0).filter(x=>x&&x.in);
       if(nw.length){
         let dec=false;nw.forEach(x=>{if(typeof x.text==='string'&&LT_DECL.test(x.text)){dec=true;x.text=x.text.replace(new RegExp(LT_DECL.source,'g'),'').trim();}});
-        for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}
+        for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&(!x.type||x.type==='text')&&!x.img&&!String(x.text||'').replace(/[\s\u200b\u200c\u200d\ufeff\u3000]/g,'').trim())chat.msgs.splice(i,1);}
         pend.lt=dec?'d':'a';
         try{saveWx();}catch(e){}
         if(!dec)await startLt(chat,pend);else if(wxActiveChatId===chat.id)renderWxRoom(chat.id);
@@ -52901,16 +52901,20 @@ async function inlineImgs(root){
     try{const b=await fetch(m[1]).then(r=>r.blob());const u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);});el.setAttribute('style',st.replace(m[0],'url("'+u+'")'));}catch(e){}}));
 }
 /* 角色视角截图：TA 的消息在右边（用你“我”这边的气泡美化），你的在左边；可以只截 TA 想截的那几句；不用开着聊天也能截；表情包/图片单独画上去 */
-function pickRows(chat,sel,endIdx){
+function pickRows(chat,sel,endIdx,n){
+  n=Math.max(1,Math.min(9,parseInt(n,10)||4));
   const all=chat.msgs||[];const end=(endIdx==null?all.length:endIdx);
   const ok=i=>{const m=all[i];return m&&!m.zxHidden;};
   const norm=t=>String(t||'').replace(/\s+/g,'').replace(/[，。！？,.!?~～…]/g,'');
   const txt=m=>norm(m.type==='sticker'?('[表情包:'+(m.text||'')+']'+(m.text||'')):(m.text||''));
   const find=(q,from,to,last)=>{q=norm(q);if(!q)return -1;const idx=[];for(let i=from;i<to;i++){if(!ok(i)||all[i].sys)continue;const t=txt(all[i]);if(t&&(t.includes(q)||(q.length>=4&&q.includes(t)&&t.length>=4)))idx.push(i);}return idx.length?(last?idx[idx.length-1]:idx[0]):-1;};
   let a=-1,b=-1;const p=String(sel||'').split(/[|｜]/).map(x=>x.trim()).filter(Boolean);
-  if(p.length>=2){b=find(p[1],0,end,true);if(b>=0)a=find(p[0],0,b+1,true);if(a<0||b<0){a=-1;b=-1;}else if(b-a>14)a=b-14;}
-  else if(p.length===1){const k=find(p[0],0,end,true);if(k>=0){a=Math.max(0,k-3);b=Math.min(end-1,k+3);}}
-  if(a<0){b=end-1;a=Math.max(0,b-8);}
+  if(p.length>=2){b=find(p[1],0,end,true);if(b>=0)a=find(p[0],0,b+1,true);if(a<0||b<0){a=-1;b=-1;}else if(b-a>9)a=b-9;}
+  else if(p.length===1){const k=find(p[0],0,end,true);if(k>=0){a=Math.max(0,k-(n>=4?0:n-1));b=k;}}
+  if(a<0){/* 默认：最近 n 句，跳过之前发过的截图和「截个图」这种请求本身 */
+    const skip=i=>{const m=all[i];return m.sys||m.shot||(!m.in&&i>=end-3&&/截/.test(String(m.text||'')));};
+    const pick=[];for(let i=end-1;i>=0&&pick.length<n;i--){if(ok(i)&&!skip(i))pick.unshift(i);}
+    return pick;}
   const out=[];for(let i=a;i<=b;i++)if(ok(i))out.push(i);
   while(out.length&&all[out[0]].sys)out.shift();
   return out;
@@ -52967,7 +52971,7 @@ function renderMirror(chat,idxs){
 }
 async function takeShot(chat,maxRows,sel,endIdx){
   if(typeof renderWxRoom!=='function')return '';
-  const idxs=pickRows(chat,sel,endIdx);if(!idxs.length)return '';
+  const idxs=pickRows(chat,sel,endIdx,maxRows);if(!idxs.length)return '';
   const R=renderMirror(chat,idxs);const {room,W}=R;let box,svgHost;
   try{
     await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
@@ -53023,7 +53027,10 @@ async function takeShot(chat,maxRows,sel,endIdx){
 }
 
 /* 角色把聊天记录截图私发给你：用和聊天室一样的美化截图，不额外调用 AI */
-async function sendShot(chat,sel,endIdx){try{const u=await takeShot(chat,9,sel,endIdx);if(!u)return;chat.msgs.push({in:true,type:'img',img:u,text:'[聊天截图]',shot:1,ts:Date.now()});const d=new Date();chat.time=d.getHours()+':'+pad(d.getMinutes());saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);else try{if(typeof renderWxApp==='function'&&document.getElementById('wxApp'))renderWxApp();}catch(e){}}catch(e){console.warn('zcm sendShot',e);}}
+/* 对方说「截一两句/三句」就按句数截，默认 4 句 */
+function shotCount(chat,endIdx){try{const all=chat.msgs||[];const e=endIdx==null?all.length:endIdx;let t='';for(let i=e-1,c=0;i>=0&&c<3;i--){const m=all[i];if(m&&!m.in&&!m.sys){t=String(m.text||'')+' '+t;c++;}}
+  if(/一两句|两句|一二句|俩句|两条/.test(t))return 2;if(/一句|一条/.test(t))return 1;if(/两三句|三句|三条/.test(t))return 3;if(/三四句|四句/.test(t))return 4;if(/五句|几句|一段/.test(t))return 5;if(/全部|所有|整段|完整/.test(t))return 9;}catch(e){}return 4;}
+async function sendShot(chat,sel,endIdx){try{const u=await takeShot(chat,shotCount(chat,endIdx==null?chat.msgs.length:endIdx),sel,endIdx);if(!u)return;chat.msgs.push({in:true,type:'img',img:u,text:'[聊天截图]',shot:1,ts:Date.now()});const d=new Date();chat.time=d.getHours()+':'+pad(d.getMinutes());saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);else try{if(typeof renderWxApp==='function'&&document.getElementById('wxApp'))renderWxApp();}catch(e){}}catch(e){console.warn('zcm sendShot',e);}}
 window.__zSendShot=(c,sel,e)=>sendShot(c,sel,e);
 /* ---------- 生成并发布 ---------- */
 function repoImgs(chat){try{return (ZX.media&&ZX.media.repoOf(chat)||[]).filter(x=>x&&x.kind!=='video'&&x.thumb);}catch(e){return [];}}
@@ -53105,7 +53112,7 @@ setInterval(tick,60000);setTimeout(tick,20000);
 
 /* ---------- 聊天里：[朋友圈:文案|画面] / [朋友圈:截图|文案] ---------- */
 const TOK=/[\[【]\s*(?:发)?朋友圈\s*[:：]\s*([^\]】]*)[\]】]/;
-const RULE='\n（可选：想发朋友圈时单独一行写 [朋友圈:文案|画面描述]，画面描述可空；想把你们的聊天截图发朋友圈就写 [朋友圈:截图|文案]；想把聊天记录截图私发给对方（比如对方让你截图、你想翻旧账、想留证据）就单独一行写 [截图]（截最近几句），想截特定的那段就写 [截图:那段第一句里的几个字|最后一句里的几个字]，只截一句就写 [截图:那句里的几个字]。偶尔、自然时才用。）';const SHOT_TOK=/[\[【]\s*(?:发|聊天)?(?:记录)?截(?:图|屏)(?:给你|发你)?\s*(?:[:：]\s*([^\]】]*))?[\]】]/g;
+const RULE='\n（可选：想发朋友圈时单独一行写 [朋友圈:文案|画面描述]，画面描述可空；想把你们的聊天截图发朋友圈就写 [朋友圈:截图|文案]；想把聊天记录截图私发给对方（比如对方让你截图、你想翻旧账、想留证据）就单独一行写 [截图]（截最近几句；对方说只要一两句就照做，最好用下面的写法指定是哪几句），想截特定的那段就写 [截图:那段第一句里的几个字|最后一句里的几个字]，只截一句就写 [截图:那句里的几个字]。偶尔、自然时才用。）';const SHOT_TOK=/[\[【]\s*(?:发|聊天)?(?:记录)?截(?:图|屏)(?:给你|发你)?\s*(?:[:：]\s*([^\]】]*))?[\]】]/g;
 function wrapReply(){
   const o=window.triggerCharacterReply;if(typeof o!=='function'||o._zcm)return;
   const w=async function(chat){
@@ -53113,10 +53120,10 @@ function wrapReply(){
     const n0=(chat.msgs||[]).length;const old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
     let out;try{out=await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
     try{
-      let wantShot=false,shotSel='';chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&new RegExp(SHOT_TOK.source).test(m.text)){const mm=m.text.match(new RegExp(SHOT_TOK.source));wantShot=true;if(mm&&mm[1]&&!shotSel)shotSel=mm[1];m.text=m.text.replace(SHOT_TOK,'').trim();}});if(wantShot){for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}{const endI=n0;setTimeout(()=>sendShot(chat,shotSel,shotSel?null:endI),700);}}const reqs=[];
+      let wantShot=false,shotSel='';chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&new RegExp(SHOT_TOK.source).test(m.text)){const mm=m.text.match(new RegExp(SHOT_TOK.source));wantShot=true;if(mm&&mm[1]&&!shotSel)shotSel=mm[1];m.text=m.text.replace(SHOT_TOK,'').trim();}});if(wantShot){for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&(!x.type||x.type==='text')&&!x.img&&!String(x.text||'').replace(/[\s\u200b\u200c\u200d\ufeff\u3000]/g,'').trim())chat.msgs.splice(i,1);}try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}{const endI=n0;setTimeout(()=>sendShot(chat,shotSel,shotSel?null:endI),700);}}const reqs=[];
       chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&TOK.test(m.text)){const g=new RegExp(TOK.source,'g');let mm;while((mm=g.exec(m.text))){reqs.push(mm[1]);}m.text=m.text.replace(new RegExp(TOK.source,'g'),'').trim();}});
       if(reqs.length){
-        for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}
+        for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&(!x.type||x.type==='text')&&!x.img&&!String(x.text||'').replace(/[\s\u200b\u200c\u200d\ufeff\u3000]/g,'').trim())chat.msgs.splice(i,1);}
         try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}
         const a=String(reqs[0]).split(/[|｜]/).map(x=>x.trim());
         let g;
