@@ -11978,7 +11978,7 @@ function renderWxRoom(chatId){
           '<div class="wx-gcard-ft"><span>点击选项投票</span><span>'+totalVotes+'人参与</span></div>'+
         '</div></div>';
       }else if(m.type==='sticker'&&m.img){
-        bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0">'+(m.quote?'<div class="wx-quote-in-bub zq-stk-q"><b>'+escHtml(m.quote.name)+'：</b>'+(m.quote.img?'<img class="zq-thumb" src="'+escHtml(m.quote.img)+'" alt="">':escHtml(m.quote.text))+'</div>':'')+'<img class="wx-stk-img" src="'+m.img+'" alt="'+escHtml(m.text||'表情')+'">'+(m.fav?'<span class="wx-fav-tag">★</span>':'')+'</div>';
+        bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0">'+(m.quote?'<div class="wx-quote-in-bub zq-stk-q"><b>'+escHtml(m.quote.name)+'：</b>'+(m.quote.img?'<img class="zq-thumb" src="'+escHtml(m.quote.img)+'" alt="">':escHtml(m.quote.text))+'</div>':'')+'<img class="wx-stk-img" referrerpolicy="no-referrer" src="'+((window.__zStkFix&&window.__zStkFix[m.img]>=2)?'https://wsrv.nl/?url='+encodeURIComponent(m.img):m.img)+'" alt="'+escHtml(m.text||'表情')+'">'+(m.fav?'<span class="wx-fav-tag">★</span>':'')+'</div>';
       }else{
         const qHtml=m.quote?'<div class="wx-quote-in-bub"><b>'+escHtml(m.quote.name)+'：</b>'+(m.quote.img?'<img class="zq-thumb" src="'+escHtml(m.quote.img)+'" alt="">':escHtml(m.quote.text))+'</div>':'';
         const tHtml=(m.trans&&m.transOpen)?'<div class="wx-trans-box">'+escHtml(m.trans)+'</div>':'';
@@ -51377,7 +51377,7 @@ if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
   /* 失效的表情图：联想条里直接藏掉，聊天里不显示裂图 */
   document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.closest)return;
     const sug=im.closest('.wx-stk-sug-item');if(sug){sug.style.display='none';return;}
-    if(im.closest('#wxRoom .wx-msg,#wxRoom .wx-sticker-grid,#wxRoom .wx-stk-thumb')){im.style.display='none';im.dataset.zdead='1';}
+    if(im.closest('#wxRoom .wx-msg,#wxRoom .wx-sticker-grid,#wxRoom .wx-stk-thumb')){const o=im.dataset.zo||im.getAttribute('src')||'';if(!im.dataset.zo)im.dataset.zo=o;const D=window.__zStkFix=window.__zStkFix||{};let st=Math.max(+(im.dataset.zt||0),D[o]||0);if(/^https?:/i.test(o)&&!/wsrv\.nl/.test(o)&&st<2){st++;im.dataset.zt=st;D[o]=st;im.referrerPolicy='no-referrer';im.src=st===1?o:'https://wsrv.nl/?url='+encodeURIComponent(o);return;}im.dataset.zdead='1';if(im.classList.contains('wx-stk-img')){im.removeAttribute('src');im.style.setProperty('width','100px','important');im.style.setProperty('height','100px','important');im.style.background='#f2f2f2';return;}im.style.display='none';}
   },true);
 })();
 </script>
