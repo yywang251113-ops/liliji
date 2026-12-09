@@ -55568,5 +55568,35 @@ window.ncmHdAfter=function(root,tr){
 };
 })();
 </script>
+<style id="zlImmCss">
+body.zl-immersive #iosStatusBar{display:none!important}
+.zl-sw{display:inline-block;width:44px;height:26px;border-radius:13px;background:#d6d6dc;position:relative;transition:background .25s;vertical-align:middle}
+.zl-sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.zl-sw.on{background:#fc3d49}.zl-sw.on::after{transform:translateX(18px)}
+.zl-imm-sub{display:block;font-size:11px;color:var(--mute,#999);font-weight:400;margin-top:2px;text-align:left}
+</style>
+<script id="zlImmJs">
+(function(){
+const K='zl_immersive';
+const on=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return false}};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function enter(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!fsEl()){try{const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+function exit(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsEl()){try{const p=f.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+function apply(){document.body.classList.toggle('zl-immersive',on())}
+window.zlImmersive=function(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}apply();if(v)enter();else exit()};
+['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(on()&&!fsEl())enter()},true));
+apply();
+function inject(){
+  const root=document.getElementById('setApp');if(!root)return;
+  const w=root.querySelector('#setGroupsWrap');if(!w||w.querySelector('#zlImmRow'))return;
+  const box=document.createElement('div');
+  box.innerHTML='<div class="set-grp-lbl">显示</div><div class="set-card"><button type="button" class="set-row" id="zlImmRow"><div class="set-row-l"><div class="set-row-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></div><span>沉浸式全屏<small class="zl-imm-sub">隐藏手机状态栏和导航栏</small></span></div><div class="set-row-r"><span class="zl-sw'+(on()?' on':'')+'"></span></div></button></div>';
+  w.insertBefore(box,w.firstChild);
+  box.querySelector('#zlImmRow').onclick=e=>{e.stopPropagation();const v=!on();window.zlImmersive(v);box.querySelector('.zl-sw').classList.toggle('on',v);try{showSetToast(v?'已开启沉浸式全屏':'已关闭沉浸式全屏')}catch(_){}};
+}
+if(typeof renderSettingsApp==='function'){const o=renderSettingsApp;renderSettingsApp=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r};}
+const t=setInterval(()=>{try{inject()}catch(e){}},1500);
+})();
+</script>
 </body>
 </html>
