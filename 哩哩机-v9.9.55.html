@@ -33041,7 +33041,7 @@ html.zx-reduce *,html.zx-reduce *::before,html.zx-reduce *::after{animation-dura
 /* 通用浮层页（类名大全等） */
 .zx-ov{position:fixed;inset:0;z-index:2147482000;background:var(--zx-bg,#f2f2f2);color:var(--zx-ink,#111);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .36s cubic-bezier(.2,.9,.25,1)}
 .zx-ov.on{transform:none}
-.zx-ov-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 46px) 16px 10px}
+.zx-ov-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
 .zx-ov-top b{flex:1;font-size:17px;font-weight:800}
 .zx-ov-body{flex:1;overflow:auto;padding:0 14px 30px;-webkit-overflow-scrolling:touch}
 /* 类名大全 */
@@ -33321,7 +33321,7 @@ html.zxg-locked body{overflow:hidden}
 
 /* ===== ZX · 联机（zxn-） ===== */
 .zx-shell.zx-net{position:absolute;inset:0;display:flex;flex-direction:column;background:#f3f3f4;color:#111}
-.zxn-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 46px) 14px 10px;background:#f3f3f4;position:relative;z-index:2}
+.zxn-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#f3f3f4;position:relative;z-index:2}
 .zxn-top>b{flex:1;font-size:20px;font-weight:800}
 .zxn-rt{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .zxn-rt b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -33499,7 +33499,7 @@ html.zxg-locked body{overflow:hidden}
 /* ===== ZX · 小红书（zxr-） ===== */
 .zx-shell.zx-xhs{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f5f5;color:#222;font-family:-apple-system,"PingFang SC",sans-serif}
 .zx-xhs button{font-family:inherit;cursor:pointer}
-.zxr-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 44px) 12px 6px;background:#fff;position:relative;z-index:2}
+.zxr-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px;background:#fff;position:relative;z-index:2}
 .zxr-top b{font-size:16px}
 .zxr-tabs2{flex:1;display:flex;justify-content:center;gap:22px}
 .zxr-tabs2 button{border:0;background:none;font-size:15.5px;color:#999;padding:4px 0;position:relative}
@@ -38276,7 +38276,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    ===================================================================== */
 #wbApp.zwb{background:var(--zx-bg)!important;color:var(--zx-ink);font-family:var(--zx-font)}
 .zwb .set-scroll{padding:4px 18px 40px!important}
-.zwb-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 44px) 18px 12px;background:var(--zx-bg)}
+.zwb-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 12px;background:var(--zx-bg)}
 .zwb-top-t{flex:1;min-width:0}
 .zwb-top-t b{display:block;font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
 .zwb-top-t span{font-size:11.5px;color:var(--zx-sub);letter-spacing:.4px}
@@ -38373,7 +38373,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* ---------- 同人文 App ---------- */
 .zx-fanfic{background:var(--zx-bg)}
-.zff-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 44px) 18px 10px}
+.zff-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px}
 .zff-top .t{flex:1;min-width:0}
 .zff-top .t b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zff-top .t span{font-size:11.5px;color:var(--zx-sub);letter-spacing:.4px}
@@ -51445,11 +51445,11 @@ function apply(){
     if(p==='center'&&on&&chat){
       let prev=0;
       for(let i=0;i<chat.msgs.length&&false;i++){}
-      rows.forEach(r=>{
+      const pmax=[];let mx=0;for(let j=0;j<chat.msgs.length;j++){pmax[j]=mx;const x=chat.msgs[j];if(x&&!x.sys&&x.ts>mx)mx=x.ts;}let lastTxt='';rows.forEach(r=>{
         const idx=+r.dataset.msgIdx;const m=chat.msgs[idx];const t=tsOf(r);
-        let pm=null;for(let j=idx-1;j>=0;j--){const x=chat.msgs[j];if(x&&!x.sys){pm=x;break;}}
-        /* 和微信一样：第一条，或和上一条隔了 5 分钟以上 */
-        const need=!!t&&(!pm||!pm.ts||t-pm.ts>5*60000);
+        /* 和微信一样：第一条，或比之前所有消息的最晚时间晚 5 分钟以上；同一个时间不重复出现 */
+        const pv=pmax[idx]||0;let need=!!t&&(!pv||t-pv>5*60000);
+        if(need&&fmt(t)===lastTxt)need=false;if(need)lastTxt=fmt(t);
         let a=r;while(a.previousElementSibling&&a.previousElementSibling.classList.contains('zcs-meta'))a=a.previousElementSibling;
         const s=a.previousElementSibling;const has=s&&s.classList&&s.classList.contains('zwt-sep')?s:null;
         if(need){const txt=fmt(t);if(has){if(has.textContent!==txt)has.firstChild.textContent=txt;}else{const d=document.createElement('div');d.className='zwt-sep';d.innerHTML='<span></span>';d.firstChild.textContent=txt;r.parentNode.insertBefore(d,a);}}
@@ -55187,15 +55187,15 @@ function check(){
     if(!sh.classList.contains('on')){sh.classList.remove('zsat-pad');sh.style.boxShadow='';return;}
     var S=sat();if(S<4){sh.classList.remove('zsat-pad');return;}
     var had=sh.classList.contains('zsat-pad');if(had)sh.classList.remove('zsat-pad');
-    var W=innerWidth,hit=false;
-    var xs=[18,44,W*0.3,W*0.5,W*0.7,W-44,W-18],ys=[S*0.35,S*0.75];
-    for(var i=0;i<xs.length&&!hit;i++)for(var j=0;j<ys.length&&!hit;j++){
-      var e=document.elementFromPoint(xs[i],ys[j]);
-      if(!e||!sh.contains(e)||e===sh)continue;
-      if(texty(e))hit=true;
-    }
+    var root=null;for(var k=sh.firstElementChild;k;k=k.nextElementSibling){if(!/^(STYLE|SCRIPT|LINK)$/.test(k.tagName)&&k.getBoundingClientRect().height>innerHeight*0.6){root=k;break;}}
+    if(root&&root.dataset.zspP!=null){root.style.removeProperty('padding-top');root.style.removeProperty('box-sizing');delete root.dataset.zspP;}
+    var W=innerWidth;
+    function hitTest(){var xs=[18,44,W*0.3,W*0.5,W*0.7,W-44,W-18],ys=[S*0.35,S*0.75];
+      for(var i=0;i<xs.length;i++)for(var j=0;j<ys.length;j++){var e=document.elementFromPoint(xs[i],ys[j]);if(!e||!sh.contains(e)||e===sh)continue;if(texty(e))return true;}return false;}
+    var hit=hitTest();sh.style.boxShadow='';
+    if(hit&&root){var p0=parseFloat(getComputedStyle(root).paddingTop)||0;root.dataset.zspP=p0;root.style.setProperty('box-sizing','border-box','important');root.style.setProperty('padding-top',(p0+S)+'px','important');
+      if(hitTest()){root.style.removeProperty('padding-top');root.style.removeProperty('box-sizing');delete root.dataset.zspP;}else hit=false;}
     if(hit){sh.classList.add('zsat-pad');var c=bgOf(document.elementFromPoint(W/2,S+4)||sh);sh.style.boxShadow='0 -'+Math.ceil(S)+'px 0 0 '+c;}
-    else{sh.style.boxShadow='';}
   }catch(e){}finally{busy=false;skip=true;}
 }
 function later(ms){clearTimeout(tm);tm=setTimeout(check,ms||200);}
