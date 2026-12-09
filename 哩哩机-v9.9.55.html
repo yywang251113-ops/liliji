@@ -27055,24 +27055,40 @@ function charNow(){
 }
 function secHd(t,more){return '<div class="z4m-sec"><b>'+t+'</b>'+(more?'<button type="button" data-z4go="'+more+'">更多 ›</button>':'')+'</div>'}
 /* ---- 各页面 ---- */
+function ncmIco(k){const P={
+ cal:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+ fm:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="12.5" rx="3"/><path d="m7 3.5 9 4.5"/><circle cx="15.5" cy="14.2" r="2.6"/><path d="M6.5 12.5h3M6.5 16h3"/></svg>',
+ pl:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h11M4 11h11M4 16h6"/><circle cx="16.5" cy="17" r="2.6"/><path d="M19.1 17V8.5l2 1"/></svg>',
+ rank:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V13M12 20V5M19 20v-9"/></svg>',
+ radio:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="11" r="3"/><path d="M7.2 15.8a6.8 6.8 0 0 1 0-9.6M16.8 6.2a6.8 6.8 0 0 1 0 9.6M12 14v7"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20 10.8 19C6.4 15 3.5 12.4 3.5 9.1A4.4 4.4 0 0 1 8 4.7c1.5 0 2.9.7 4 1.8 1.1-1.1 2.5-1.8 4-1.8a4.4 4.4 0 0 1 4.5 4.4c0 3.3-2.9 5.9-7.3 9.9L12 20z"/></svg>',
+ vip:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5 7.5 12 12 5l4.5 7L21 8.5 19 19H5z"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>'
+ };return P[k]||''}
+function ncmSbar(){const t=musTracks[(new Date().getMinutes())%musTracks.length]||curTr();return '<div class="ncm-sbar" data-ncmsearch="1">'+ncmIco('search')+'<span>'+esc(t.title)+' - '+esc(t.artist)+'</span><i>'+ncmIco('mic')+'</i></div>'}
 function pgRec(){
-  const d=new Date(),wd='日一二三四五六'[d.getDay()];
+  const d=new Date();
   nhLoad();
   const daily=NH.daily.length?NH.daily.map(T).filter(Boolean).slice(0,6):chartList(today()).slice(0,6);
   const cn=charNow();
-  return '<div class="z4m-hello"><small>'+(d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wd+'</small><b>'+(d.getHours()<11?'早安':d.getHours()<18?'午后好':'晚上好')+'，'+esc(me().name)+'</b></div>'+
-    '<div class="z4m-quick">'+
-      '<div class="z4m-daily" data-z4go="daily"><span class="z4m-day">'+d.getDate()+'</span><b>每日推荐</b><small>根据你的口味生成 · 每天 6:00 更新</small><div class="z4m-daily-cv">'+daily.slice(0,3).map(t=>cover(t,'z4m-mini-cv')).join('')+'</div></div>'+
-      '<div class="z4m-q2"><div class="z4m-qc" data-z4fm="1"><b>私人FM</b><small>随心漫游</small><span class="z4m-wave"><i></i><i></i><i></i><i></i></span></div><div class="z4m-qc b" data-mus-pick2="1"><b>心动模式</b><small>红心与相似推荐</small></div></div>'+
-    '</div>'+
-    (cn.length?secHd('他们正在听')+'<div class="z4m-hscroll">'+cn.map(x=>'<div class="z4m-who"><div class="z4m-who-av">'+avHtml(x.c.av,x.c.glyph)+'<i class="z4m-ring"></i></div><b>'+esc(x.c.name)+'</b><small>♪ '+esc(x.t.title)+'</small><button type="button" data-z4lt="'+esc(x.c.id)+'" data-tid="'+esc(x.t.id)+'">一起听</button></div>').join('')+'</div>':'')+
-    secHd('推荐歌单','pls')+'<div class="z4m-hscroll">'+curPls().slice(0,6).map(plCard).join('')+'</div>'+
-    secHd('排行榜','charts')+'<div class="z4m-hscroll">'+(NH.charts.length?NH.charts.slice(0,8).map(c=>'<div class="z4m-chartc" data-z4chart="'+esc(c.id)+'" style="background:linear-gradient(150deg,'+GRAD[c.g%GRAD.length]+');position:relative;overflow:hidden">'+(c.cover?'<img src="'+esc(c.cover)+'" alt="" loading="lazy" style="position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:10px;object-fit:cover">':'')+'<b>'+esc(c.n)+'</b>'+(c.top.length?c.top.map((t,i)=>'<p><em>'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join(''):'<p><small>'+esc(c.upd||'点击查看')+'</small></p>')+'</div>').join(''):CHARTS.map(c=>'<div class="z4m-chartc" data-z4chart="'+c[0]+'" style="background:linear-gradient(150deg,'+c[1]+')"><b>'+c[0]+'</b>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p><em>'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join('')+'</div>').join(''))+'</div>'+
-    (function(){const real=nhReal();return real.length?secHd('根据你的口味推荐')+'<div class="z4m-list">'+real.map((t,i)=>trRow(t,i)).join('')+'</div>':secHd('根据你喜爱的歌曲推荐')+'<div class="z4m-list">'+musTracks.map((t,i)=>trRow(t,i)).join('')+'</div>'})();
+  const bnPl=curPls();
+  const banners=[[bnPl[0],'独家策划','#2b2f3a,#5b4b62'],[bnPl[2]||bnPl[0],'热门推荐','#3a2a2e,#8a4b55'],[bnPl[4]||bnPl[1]||bnPl[0],'新歌首发','#1f3340,#3f6a7a']].filter(x=>x[0]);
+  const rkC=['#ff3a3a','#ff7a3a','#ffae2b'];
+  const ent=[['daily','cal','每日推荐',1],['fm','fm','私人FM'],['pls','pl','歌单'],['charts','rank','排行榜'],['radio','radio','电台'],['heart','heart','心动模式'],['vip','vip','会员中心']];
+  return ncmSbar()+
+    '<div class="z4m-banner ncm-bn">'+'<div class="z4m-bn-track">'+banners.map(b=>'<div class="z4m-bn" data-z4bn="'+esc(b[0].id)+'" style="background:linear-gradient(120deg,'+b[2]+')">'+(b[0].cover?'<img src="'+esc(b[0].cover)+'" alt="" loading="lazy">':'')+'<b>'+esc(b[0].n)+'</b><em>'+b[1]+'</em></div>').join('')+'</div><div class="z4m-dots">'+banners.map((b,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div></div>'+
+    '<div class="ncm-ent">'+ent.map(e=>{const attr=e[0]==='fm'?'data-z4fm="1"':e[0]==='heart'?'data-mus-pick2="1"':'data-z4go="'+e[0]+'"';return '<button type="button" '+attr+'><i>'+ncmIco(e[1])+(e[3]?'<span>'+d.getDate()+'</span>':'')+'</i>'+e[2]+'</button>'}).join('')+'</div>'+
+    secHd('推荐歌单','pls')+'<div class="z4m-hscroll">'+bnPl.slice(0,8).map(plCard).join('')+'</div>'+
+    (cn.length?secHd('好友正在听')+'<div class="z4m-hscroll">'+cn.map(x=>'<div class="z4m-who"><div class="z4m-who-av">'+avHtml(x.c.av,x.c.glyph)+'<i class="z4m-ring"></i></div><b>'+esc(x.c.name)+'</b><small>♪ '+esc(x.t.title)+'</small><button type="button" data-z4lt="'+esc(x.c.id)+'" data-tid="'+esc(x.t.id)+'">一起听</button></div>').join('')+'</div>':'')+
+    (function(){const real=nhReal();const L=(real.length?real:musTracks.slice()).slice(0,9);const cols=[];for(let i=0;i<L.length;i+=3)cols.push(L.slice(i,i+3));return secHd('猜你喜欢','daily')+'<div class="z4m-hscroll ncm-gl">'+cols.map((c,ci)=>'<div class="ncm-glc">'+c.map((t,i)=>trRow(t,ci*3+i)).join('')+'</div>').join('')+'</div>'})()+
+    secHd('排行榜','charts')+'<div class="z4m-hscroll">'+(NH.charts.length?NH.charts.slice(0,8).map(c=>'<div class="z4m-chartc ncm-chc" data-z4chart="'+esc(c.id)+'"><b>'+esc(c.n)+' ›</b>'+(c.top.length?c.top.map((t,i)=>'<p><em style="color:'+rkC[i]+'">'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small></p>').join(''):'<p><small>'+esc(c.upd||'点击查看')+'</small></p>')+'</div>').join(''):CHARTS.map(c=>'<div class="z4m-chartc ncm-chc" data-z4chart="'+c[0]+'"><b>'+c[0]+' ›</b>'+chartList(c[2]).slice(0,3).map((t,i)=>'<p>'+cover(t,'z4m-mini-cv sq')+'<em style="color:'+rkC[i]+'">'+(i+1)+'</em>'+esc(t.title)+'<small> - '+esc(t.artist)+'</small><i class="ncm-up">'+(i===0?'新':'↑'+(3+hash(t.id)%9))+'</i></p>').join('')+'</div>').join(''))+'</div>'+
+    secHd('热门电台','radio')+'<div class="z4m-hscroll">'+radios().slice(0,6).map(r=>'<div class="z4m-rad" data-z4rad="'+esc(r.id)+'">'+(r.av!==undefined?avHtml(r.av,r.glyph,'z4m-rad-av'):'<span class="z4m-rad-av">◉</span>')+'<b>'+esc(r.n)+'</b><small>'+esc(r.d)+'</small></div>').join('')+'</div>';
 }
 function pgMusic(){
   const banners=[['新碟首发','《晚风信箱》林间小满全新单曲上线','z40_1',0],['独家企划','雨天书店 · 安静读书背景乐','pl2',1],['今日推荐','深夜电台：睡不着的时候听','pl5',4]];
-  return '<div class="z4m-banner"><div class="z4m-bn-track">'+banners.map(b=>'<div class="z4m-bn" style="background:linear-gradient(120deg,'+GRAD[b[3]]+')" data-z4bn="'+b[2]+'"><small>'+b[0]+'</small><b>'+esc(b[1])+'</b></div>').join('')+'</div><div class="z4m-dots">'+banners.map((b,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div></div>'+
+  const BNC=['#2b2f3a,#5b4b62','#3a2a2e,#8a4b55','#1f3340,#3f6a7a'];
+  return ncmSbar()+'<div class="z4m-banner ncm-bn"><div class="z4m-bn-track">'+banners.map(b=>'<div class="z4m-bn" style="background:linear-gradient(120deg,'+BNC[b[3]%3]+')" data-z4bn="'+b[2]+'"><b>'+esc(b[1])+'</b><em>'+b[0]+'</em></div>').join('')+'</div><div class="z4m-dots">'+banners.map((b,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div></div>'+
     '<div class="z4m-cats">'+[['排行榜','charts','☰'],['歌单','pls','▦'],['电台','radio','◉'],['华语','g:华语','华'],['情歌','g:情歌','♡'],['探乐','g:探乐','✦'],['经典','g:经典','◎'],['欧美','g:欧美','E'],['VIP','vip','♛'],['每日','daily','日']].map(c=>'<button type="button" class="soda-cat-btn" data-soda-cat="'+c[0]+'" data-z4go="'+c[1]+'"><i>'+c[2]+'</i>'+c[0]+'</button>').join('')+'</div>'+
     secHd('甄选歌单','pls')+'<div class="z4m-grid3">'+(nhLoad(),curPls()).slice(0,6).map(plCard).join('')+'</div>'+
     secHd('新歌速递','g:全部')+'<div class="z4m-list">'+musTracks.slice(-6).reverse().map((t,i)=>trRow(t,i)).join('')+'</div>'+
@@ -27103,7 +27119,7 @@ function pgWelfare(){
 function pgSearch(){
   const hot=chartList('hot'+today()).slice(0,10);
   const res=z4m.q?musTracks.filter(t=>(t.title+t.artist+(t.genre||'')).toLowerCase().includes(z4m.q.toLowerCase())):[];
-  return '<div class="z4m-srow"><input id="z4mSq" placeholder="搜索歌曲、歌手、歌单" value="'+esc(z4m.q)+'"><button type="button" id="z4mSgo">搜索</button></div>'+
+  return '<div class="z4m-srow ncm-srow"><label>'+ncmIco('search')+'<input id="z4mSq" placeholder="'+esc((musTracks[(new Date().getMinutes())%musTracks.length]||{}).title||'搜索歌曲、歌手、歌单')+'" value="'+esc(z4m.q)+'"></label><button type="button" id="z4mSgo">搜索</button></div>'+
     (z4m.q?'<div class="z4m-sec"><b>“'+esc(z4m.q)+'” 的结果</b><small>'+res.length+' 首 · 曲库可继续联网搜索</small></div><div class="z4m-list">'+(res.length?res.map((t,i)=>trRow(t,i)).join(''):'<div class="z4m-empty">本地曲库没有找到，已为你联网搜索…</div>')+'</div>'+
       PLS.filter(p=>p.n.includes(z4m.q)||p.d.includes(z4m.q)).map(p=>'<div class="z4m-plrow" data-z4pl="'+p.id+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[p.g]+')"><i>单</i></span><div><b>'+esc(p.n)+'</b><small>歌单 · '+p.ids.length+'首 · 播放'+p.cnt+'</small></div></div>').join('')
     :
@@ -27136,21 +27152,112 @@ function pgNotes(){
     '</div>'}).join(''):'<div class="z4m-empty">还没有笔记，写下第一条吧</div>');
 }
 function pgMine(){
-  let u=me();const liked=musTracks.filter(t=>musState.liked[t.id]);const NL=nhOn()&&NH.mineUid===String(ncmState.uid||'');if(nhOn())setTimeout(()=>nhLoadMine(),0);const NP=NL&&NH.prof;if(nhOn())u={name:(NP&&NP.name)||ncmState.nickname||u.name,av:(NP&&NP.av)||ncmState.avatar||u.av,glyph:((NP&&NP.name)||ncmState.nickname||u.name||'我').slice(0,1)};const nmC=NL?NH.mine.filter(x=>!x.sub&&!x.liked):[],nmS=NL?NH.mine.filter(x=>x.sub):[],nmL=NL?NH.mine.find(x=>x.liked)||null:null;const nRow=x=>'<div class="z4m-plrow" data-z4pl="'+esc(x.id)+'"><span class="z4m-cov" style="background:#eee center/cover no-repeat'+(x.cover?';background-image:url(&quot;'+esc(x.cover)+'&quot;)':'')+'">'+(x.cover?'':'<i>'+esc(x.n.slice(0,1))+'</i>')+'</span><div><b>'+esc(x.n)+'</b><small>'+x.num+' 首'+(x.cnt?' · '+x.cnt+'播放':'')+'</small></div></div>';
+  let u=me();const liked=musTracks.filter(t=>musState.liked[t.id]);const NL=nhOn()&&NH.mineUid===String(ncmState.uid||'');if(nhOn())setTimeout(()=>nhLoadMine(),0);const NP=NL&&NH.prof;if(nhOn())u={name:(NP&&NP.name)||ncmState.nickname||u.name,av:(NP&&NP.av)||ncmState.avatar||u.av,glyph:((NP&&NP.name)||ncmState.nickname||u.name||'我').slice(0,1)};
+  const nmC=NL?NH.mine.filter(x=>!x.sub&&!x.liked):[],nmS=NL?NH.mine.filter(x=>x.sub):[],nmL=NL?NH.mine.find(x=>x.liked)||null:null;
   const mins=Math.round(MZ.recent.length*3.4+(musState.sec||0)/60);
-  return '<div class="z4m-me"><div class="z4m-me-av">'+avHtml(u.av,u.glyph)+'</div><div><b>'+esc(u.name)+'</b><small>Lv.'+(NP&&NP.level?NP.level:(3+Math.min(7,Math.floor(MZ.recent.length/3))))+(MZ.vipDays?' · VIP':'')+(NP&&NP.listen?' · 累计听歌 '+NP.listen+' 首':' · 累计听歌 '+mins+' 分钟')+'</small>'+(NP&&NP.sig?'<small style="display:block;opacity:.7;margin-top:2px">'+esc(NP.sig)+'</small>':'')+'<div class="z4m-me-st"><span><b>'+(NP?NP.follows:Object.keys(MZ.follow).length)+'</b>关注</span><span><b>'+(NP?NP.fans:(castList().length+12))+'</b>粉丝</span><span><b>'+MZ.notes.length+'</b>笔记</span></div></div></div>'+
-    '<div class="z4m-quick4">'+[['recent','◷','最近播放'],['import','⇪','本地导入'],['ncm','☁','网易云'],['lt','♫','一起听']].map(q=>'<button type="button" data-z4me="'+q[0]+'"><i>'+q[1]+'</i>'+q[2]+'</button>').join('')+'</div>'+
-    (nmL?'<div class="z4m-card z4m-likec" data-z4pl="'+esc(nmL.id)+'">':'<div class="z4m-card z4m-likec" data-z4go="liked">')+'<span class="z4m-cov big" style="background:linear-gradient(135deg,#f0dfe3,#d9b9c3)"><i>♥</i></span><div><b>我喜欢的音乐</b><small>'+(nmL?nmL.num:liked.length)+' 首 · 心动模式</small></div><button type="button" data-z4likeall="1">▶</button></div>'+
-    '<div class="z4m-sec"><b>创建的歌单</b><button type="button" data-z4newpl="1">＋ 新建</button></div>'+nmC.map(nRow).join('')+
-    (MZ.myPls.length?MZ.myPls.map((p,i)=>'<div class="z4m-plrow" data-z4mypl="'+i+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[i%GRAD.length]+')"><i>'+esc(p.n.slice(0,1))+'</i></span><div><b>'+esc(p.n)+'</b><small>'+p.ids.length+' 首</small></div><i class="z4m-x" data-z4delpl="'+i+'">×</i></div>').join(''):(nmC.length?'':'<div class="z4m-empty sm">还没有歌单，点「新建」创建一个；在歌曲列表长按或点 ＋ 加入</div>'))+
-    '<div class="z4m-sec"><b>收藏的歌单</b></div>'+nmS.map(nRow).join('')+
-    (Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).length?Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]).map(k=>{const p=findPl(k);return p?'<div class="z4m-plrow" data-z4pl="'+p.id+'"><span class="z4m-cov" style="background:linear-gradient(135deg,'+GRAD[p.g]+')"><i>'+esc(p.n.slice(0,1))+'</i></span><div><b>'+esc(p.n)+'</b><small>'+p.ids.length+' 首 · '+p.cnt+'播放</small></div></div>':''}).join(''):(nmS.length?'':'<div class="z4m-empty sm">去「音乐」里收藏喜欢的歌单</div>'))+
-    '<div class="z4m-card z4m-set">'+
-      '<div data-z4me="ncm"><span>网易云账号</span><small>'+esc((typeof ncmState!=='undefined'&&ncmState.nickname)||'')+' ›</small></div>'+
-      '<div data-z4me="import"><span>导入本地音频文件</span><small>＋ 导入 ›</small></div>'+
-      '<div data-z4go="vip"><span>会员中心</span><small>'+(MZ.vipDays?'剩余 '+MZ.vipDays+' 天':'开通')+' ›</small></div>'+
-      '<div data-z4me="exit"><span>返回 哩哩 桌面</span><small>退出 ›</small></div>'+
-    '</div>';
+  const lv=NP&&NP.level?NP.level:(3+Math.min(7,Math.floor(MZ.recent.length/3)));
+  const fol=NP?NP.follows:Object.keys(MZ.follow).length,fans=NP?NP.fans:(castList().length+12);
+  const hrs=mins>=60?(Math.round(mins/6)/10)+'<small>小时</small>':mins+'<small>分钟</small>';
+  const badges=1+Math.min(9,Math.floor(MZ.recent.length/5))+(MZ.vipDays?1:0);
+  let bg='';try{bg=localStorage.getItem('zl_ncmy_bg')||''}catch(e){}
+  const heroBg=bg?'<div class="ncmy-bg" style="background-image:url(&quot;'+esc(bg)+'&quot;)"></div>':(u.av?'<div class="ncmy-bg blur" style="background-image:url(&quot;'+esc(u.av)+'&quot;)"></div>':'<div class="ncmy-bg def"></div>');
+  const I={
+    menu:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg>',
+    search:'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="m20 20-3.9-3.9"/></svg>',
+    more:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 7v5.3l3.4 2" stroke="#3b3f45" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    local:'<svg viewBox="0 0 24 24" width="17" height="17"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="currentColor"/><path d="M5 3.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 8.5v6.5m-3-3 3 3 3-3" stroke="#3b3f45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    vip:'<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="10" fill="currentColor"/><text x="12" y="15.4" text-anchor="middle" font-size="8.6" font-weight="800" fill="#3b3f45" font-family="Arial">VIP</text></svg>',
+    skin:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8.5 3.5 3 6.5l2.2 4.3 2.3-1.1V20h9V9.7l2.3 1.1L21 6.5l-5.5-3c-.6 1.5-2 2.4-3.5 2.4S9.1 5 8.5 3.5z"/></svg>',
+    grid:'<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.2" y="3.2" width="7" height="7" rx="1.6" transform="rotate(45 16.7 6.7)"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h.5A1.5 1.5 0 0 1 19 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10H7zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>',
+    lockO:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+    top:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14M12 20V9m-5 5 5-5 5 5"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 20.6 10.7 19.4C5.9 15.1 2.8 12.3 2.8 8.8 2.8 6 5 3.8 7.8 3.8c1.6 0 3.1.7 4.2 1.9 1.1-1.2 2.6-1.9 4.2-1.9 2.8 0 5 2.2 5 5 0 3.5-3.1 6.3-7.9 10.6L12 20.6z"/></svg>'
+  };
+  const rowMore=k=>'<i class="ncmy-rmore" data-ncmyrm="'+esc(k)+'">'+I.more+'</i>';
+  const cvImg=(src,g,ch)=>'<span class="ncmy-cv" style="background:linear-gradient(135deg,'+GRAD[(g||0)%GRAD.length]+')">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy">':'<i>'+esc(ch||'♪')+'</i>')+'</span>';
+  const likedCv=(liked[0]&&liked[0].cover)||(nmL&&nmL.cover)||'';
+  const likeRow='<div class="ncmy-row" '+(nmL?'data-z4pl="'+esc(nmL.id)+'"':'data-z4go="liked"')+'><span class="ncmy-cv like">'+(likedCv?'<img src="'+esc(likedCv)+'" alt="">':'')+'<em>'+I.heart+'</em></span><div class="ncmy-rm"><b>我喜欢的音乐</b><small>'+(nmL?nmL.num:liked.length)+'首 · '+MZ.recent.filter(x=>musState.liked[x]).length+'次播放</small></div><button type="button" class="ncmy-hb" data-z4likeall="1">♡ 心动模式</button></div>';
+  const nmRow=(x,mine)=>'<div class="ncmy-row" data-z4pl="'+esc(x.id)+'">'+cvImg(x.cover,x.g,x.n.slice(0,1))+'<div class="ncmy-rm"><b>'+esc(x.n)+'</b><small>'+(mine?'歌单':'')+(mine?' · ':'')+x.num+'首'+(mine?' · '+esc(u.name):(x.cnt?' · '+x.cnt+'播放':''))+'</small></div>'+rowMore('n:'+x.id)+'</div>';
+  const myRow=(p,i)=>{const f=T(p.ids[0]);return '<div class="ncmy-row" data-z4mypl="'+i+'">'+cvImg(f&&f.cover,i,p.n.slice(0,1))+'<div class="ncmy-rm"><b>'+esc(p.n)+'</b><small>'+(p.priv?'<span class="ncmy-lk">'+I.lock+'</span>':'')+'歌单 · '+p.ids.length+'首 · '+esc(u.name)+'</small></div>'+rowMore('m:'+i)+'</div>'};
+  const favKeys=Object.keys(MZ.favPls).filter(k=>MZ.favPls[k]);
+  const favRow=k=>{const p=findPl(k);if(!p)return '';const f=T(p.ids[0]);return '<div class="ncmy-row" data-z4pl="'+esc(p.id)+'">'+cvImg(p.cover||(f&&f.cover),p.g,p.n.slice(0,1))+'<div class="ncmy-rm"><b>'+esc(p.n)+'</b><small>歌单 · '+(p.ids.length||p.num||0)+'首'+(p.cnt?' · '+p.cnt+'播放':'')+'</small></div>'+rowMore('f:'+p.id)+'</div>'};
+  const rec=MZ.recent.map(T).filter(Boolean);
+  const rankRow='<div class="ncmy-row" data-z4go="recent">'+'<span class="ncmy-cv rank"><i class="ncmy-bars"><b></b><b></b><b></b></i></span><div class="ncmy-rm"><b>听歌排行</b><small>'+(rec[0]?'最近常听 · '+esc(rec[0].title):'累计听歌 '+(NP&&NP.listen?NP.listen+'首':mins+'分钟'))+'</small></div><span class="ncmy-pin">'+I.top+'置顶</span></div>';
+  const cntC=nmC.length+MZ.myPls.length+1,cntS=nmS.length+favKeys.length;
+  const sub=z4m.mySub||'近期',mt=z4m.myTab||'音乐';
+  let list='';
+  if(mt==='音乐'){
+    list='<div class="ncmy-sub"><button type="button" class="'+(sub==='近期'?'on':'')+'" data-ncmysub="近期">'+(sub==='近期'?I.lockO:'')+'近期</button><button type="button" class="'+(sub==='创建'?'on':'')+'" data-ncmysub="创建">创建<sup>'+cntC+'</sup></button><button type="button" class="'+(sub==='收藏'?'on':'')+'" data-ncmysub="收藏">收藏<sup>'+cntS+'</sup></button><span></span><i class="ncmy-rmore" data-ncmy="plmenu">'+I.more+'</i></div>';
+    if(sub==='近期'){
+      list+=likeRow+nmC.slice(0,3).map(x=>nmRow(x,1)).join('')+MZ.myPls.slice(0,3).map(myRow).join('')+favKeys.slice(0,2).map(favRow).join('')+rankRow;
+    }else if(sub==='创建'){
+      list+=likeRow+nmC.map(x=>nmRow(x,1)).join('')+MZ.myPls.map(myRow).join('')+'<div class="ncmy-row ncmy-new" data-z4newpl="1"><span class="ncmy-cv add"><i>＋</i></span><div class="ncmy-rm"><b>新建歌单</b><small>把喜欢的歌收进来</small></div></div>';
+    }else{
+      list+=(nmS.map(x=>nmRow(x,0)).join('')+favKeys.map(favRow).join(''))||'<div class="ncmy-empty">还没有收藏歌单<br><small>去「首页 · 音乐」逛逛歌单广场吧</small><button type="button" data-z4go="pls">去逛逛</button></div>';
+    }
+  }else if(mt==='播客'){
+    list='<div class="ncmy-empty pod"><b>听播客，涨知识</b><small>主播电台、睡前故事、深夜陪伴</small><button type="button" data-z4go="radio">去电台看看</button></div>';
+  }else{
+    const ns=MZ.notes.filter(n=>n.mine);
+    list=ns.length?ns.map(n=>{const t=T(n.tid);return '<div class="ncmy-note"><p>'+esc(n.txt)+'</p>'+(t?'<div class="ncmy-nsong" data-z4play="'+esc(t.id)+'">'+cover(t,'z4m-mini-cv')+'<span><b>'+esc(t.title)+'</b> - '+esc(t.artist)+'</span></div>':'')+'<small>'+esc(n.time||'')+' · ♡ '+(n.likes||0)+'</small></div>'}).join(''):'<div class="ncmy-empty"><b>还没有笔记</b><small>听歌时写下此刻的心情</small><button type="button" data-ncmy="writenote">写笔记</button></div>';
+  }
+  return '<div class="ncmy-hero">'+heroBg+'<div class="ncmy-shade"></div>'+
+      '<div class="ncmy-top"><button type="button" data-ncmy="menu">'+I.menu+'</button><span></span><button type="button" data-ncmy="add">'+I.plus+'</button><button type="button" data-ncmy="search">'+I.search+'</button><button type="button" data-ncmy="more">'+I.more+'</button></div>'+
+      '<div class="ncmy-av" data-ncmy="av">'+avHtml(u.av,u.glyph,'z40-av ncmy-avi')+'</div>'+
+      '<div class="ncmy-name"><b>'+esc(u.name)+'</b>'+(MZ.vipDays?'<span class="ncmy-vip on" data-z4go="vip">VIP · '+MZ.vipDays+'天</span>':'<span class="ncmy-vip" data-z4go="vip">开通<b>VIP</b> ›</span>')+'</div>'+
+      '<div class="ncmy-meta">'+(NP&&NP.sig?esc(NP.sig).slice(0,24)+' · ':'')+'<span data-ncmy="badge">◎ '+badges+'枚徽章</span></div>'+
+      '<div class="ncmy-st"><span><b>'+fol+'</b>关注</span><span><b>'+fans+'</b>粉丝</span><span><b>Lv.'+lv+'</b></span><span data-z4go="recent"><b>'+hrs+'</b><i>周报</i></span></div>'+
+      '<div class="ncmy-q"><button type="button" data-z4me="recent">'+I.clock+'最近</button><button type="button" data-z4me="import">'+I.local+'本地</button><button type="button" data-z4go="vip">'+I.vip+'会员</button><button type="button" data-ncmy="skin">'+I.skin+'装扮</button><button type="button" class="sq" data-ncmy="grid">'+I.grid+'</button></div>'+
+    '</div>'+
+    '<div class="ncmy-sheet"><div class="ncmy-tabs">'+['音乐','播客','笔记'].map(t=>'<button type="button" class="'+(mt===t?'on':'')+'" data-ncmytab="'+t+'">'+t+'</button>').join('')+'</div><div class="ncmy-list">'+list+'</div></div>';
+}
+function ncmyBg(){
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{try{const W=900,sc=Math.min(1,W/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);localStorage.setItem('zl_ncmy_bg',c.toDataURL('image/jpeg',.82));mToast('背景已更换');renderMusicApp()}catch(e){mToast('图片太大，换一张试试')}};im.src=rd.result};rd.readAsDataURL(f)};
+  fi.click();
+}
+function ncmyMenu(){
+  pickList('更多',['网易云账号'+((typeof ncmState!=='undefined'&&ncmState.loggedIn)?' · '+ncmState.nickname:' · 去登录'),'导入本地音频文件','和好友一起听','会员中心','更换主页背景','返回 哩哩 桌面'],i=>{
+    const fi=document.getElementById('musFileInp');
+    if(i===0){try{openNcmLoginSub(mToast)}catch(e){mToast('网易云登录暂不可用')}}
+    else if(i===1){if(fi)fi.click()}
+    else if(i===2){sodaBotTab='首页';sodaTopTab='心动';renderMusicApp();setTimeout(()=>{const lb=document.getElementById('sodaLtBtn')||document.getElementById('sodaLtChatBtn');if(lb)lb.click()},60)}
+    else if(i===3)goPage({t:'vip'});
+    else if(i===4)ncmyBg();
+    else {try{clearInterval(ncmQrTimer)}catch(e){}try{sheet.classList.remove('on')}catch(e){}}
+  });
+}
+function ncmyQueue(){
+  const L=musTracks.slice(0,80);
+  pickList('当前播放 ('+musTracks.length+')',L.map((t,i)=>(i===musState.idx?'♫ ':'')+t.title+' - '+t.artist),i=>playId(L[i].id,true));
+}
+function bindNcmy(app){
+  const on=(sel,fn)=>app.querySelectorAll(sel).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();fn(b,e)}));
+  on('[data-ncmytab]',b=>{z4m.myTab=b.dataset.ncmytab;renderMusicApp()});
+  on('[data-ncmysub]',b=>{z4m.mySub=b.dataset.ncmysub;renderMusicApp()});
+  on('[data-ncmyrm]',b=>{
+    const k=b.dataset.ncmyrm,ty=k[0],id=k.slice(2);
+    if(ty==='m'){const i=+id,p=MZ.myPls[i];if(!p)return;pickList(p.n,['播放全部','重命名',p.priv?'设为公开':'设为隐私','删除歌单'],j=>{
+      if(j===0){if(p.ids[0]){z4m.curIds=p.ids.slice();playId(p.ids[0],true)}else mToast('歌单还是空的')}
+      else if(j===1)modalInput('重命名歌单',p.n,v=>{p.n=v.slice(0,20);saveMZ();renderMusicApp()});
+      else if(j===2){p.priv=!p.priv;saveMZ();renderMusicApp()}
+      else {MZ.myPls.splice(i,1);saveMZ();mToast('已删除');renderMusicApp()}});return}
+    if(ty==='f'){pickList('收藏的歌单',['打开','取消收藏'],j=>{if(j===0)goPage({t:'pl',id});else{MZ.favPls[id]=false;saveMZ();mToast('已取消收藏');renderMusicApp()}});return}
+    goPage({t:'pl',id});
+  });
+  on('[data-ncmy]',b=>{
+    const k=b.dataset.ncmy;
+    if(k==='menu'||k==='grid'||k==='more')ncmyMenu();
+    else if(k==='add'||k==='plmenu')modalInput('新建歌单','歌单名称',n=>{MZ.myPls.push({n:n.slice(0,20),ids:[curTr().id]});saveMZ();z4m.mySub='创建';mToast('已创建，并加入了当前歌曲');renderMusicApp()});
+    else if(k==='search'){sodaBotTab='搜索';renderMusicApp()}
+    else if(k==='skin')pickList('装扮',['更换主页背景图','恢复默认背景'],i=>{if(i===0)ncmyBg();else{try{localStorage.removeItem('zl_ncmy_bg')}catch(e){}renderMusicApp()}});
+    else if(k==='av'){try{openNcmLoginSub(mToast)}catch(e){}}
+    else if(k==='badge')mToast('已点亮 '+b.textContent.replace(/\D/g,'')+' 枚徽章，多听歌解锁更多');
+    else if(k==='writenote'){sodaBotTab='笔记';renderMusicApp()}
+  });
 }
 /* ---- 子页面 ---- */
 function subPage(){
@@ -27172,8 +27279,8 @@ function subPage(){
     if(p.t==='genre'){ids=musTracks.filter(t=>p.id==='全部'||t.genre===p.id).map(t=>t.id);name=p.id==='全部'?'新歌速递':p.id;desc=p.id==='全部'?'所有曲库歌曲':p.id+' · 精选曲目';g=hash(p.id)%8}
     const list=ids.map(T).filter(Boolean);
     title=name;
-    hero='<div class="z4m-hero" style="background:linear-gradient(150deg,'+GRAD[g%GRAD.length]+')"><div class="z4m-hero-cv">'+(heroCv?'<span class="z4m-cov xl"><img src="'+esc(heroCv)+'" alt=""></span>':list[0]?cover(list[0],'z4m-cov xl'):'<span class="z4m-cov xl"><i>♪</i></span>')+'</div><div><b>'+esc(name)+'</b><small>'+esc(desc)+'</small>'+(cnt?'<small>▶ '+cnt+' 次播放</small>':'')+'</div></div>'+
-      '<div class="z4m-plbar"><button type="button" class="z4m-btn" data-z4playall="1">▶ 播放全部 <small>'+list.length+'</small></button>'+(fav?'<button type="button" class="z4m-btn ghost'+(MZ.favPls[fav]?' on':'')+'" data-z4favpl="'+fav+'">'+(MZ.favPls[fav]?'已收藏':'＋ 收藏')+'</button>':'')+(p.t==='pl'||p.t==='chart'||p.t==='daily'||p.t==='genre'?'<button type="button" class="z4m-btn ghost" data-z4addto="1">加到我的歌单</button>':'')+'</div>';
+    hero='<div class="z4m-hero ncm-plh">'+(heroCv||(list[0]&&list[0].cover)?'<div class="ncm-plh-bg" style="background-image:url(&quot;'+esc(heroCv||list[0].cover)+'&quot;)"></div>':'<div class="ncm-plh-bg def"></div>')+'<div class="z4m-hero-cv">'+(heroCv?'<span class="z4m-cov xl"><img src="'+esc(heroCv)+'" alt=""></span>':list[0]?cover(list[0],'z4m-cov xl'):'<span class="z4m-cov xl"><i>♪</i></span>')+'</div><div><b>'+esc(name)+'</b><small>'+esc(desc)+'</small>'+(cnt?'<small>▶ '+cnt+' 次播放</small>':'')+'</div></div>'+
+      '<div class="z4m-plbar"><button type="button" class="z4m-btn ncm-pall" data-z4playall="1"><i>▶</i>播放全部 <small>('+list.length+')</small></button>'+(fav?'<button type="button" class="z4m-btn ghost'+(MZ.favPls[fav]?' on':'')+'" data-z4favpl="'+fav+'">'+(MZ.favPls[fav]?'已收藏':'＋ 收藏')+'</button>':'')+(p.t==='pl'||p.t==='chart'||p.t==='daily'||p.t==='genre'?'<button type="button" class="z4m-btn ghost" data-z4addto="1">加到我的歌单</button>':'')+'</div>';
     body=list.length?'<div class="z4m-list">'+list.map((t,i)=>trRow(t,i,{rank,reason:reasons?reasons[i%reasons.length]+' · '+t.artist:''})).join('')+'</div>':'<div class="z4m-empty">'+esc(nload||'这里还空空的')+'</div>';
     z4m.curIds=ids;
   }else if(p.t==='pls'){
@@ -27192,9 +27299,10 @@ function subPage(){
   const an=z4m.anim;z4m.anim=false;return '<div class="z4m-page'+(an?' anim':'')+'"><div class="z4m-ph">'+back+'<b>'+esc(title)+'</b><span></span></div><div class="z4m-pb">'+hero+body+'</div></div>';
 }
 function miniBar(){
-  const t=curTr();
-  return '<div class="z4m-mini" id="z4mMini">'+cover(t,'z4m-mini-cv'+(musState.playing?' spin':''))+'<div class="z4m-mini-m"><b>'+esc(t.title)+'</b><small>'+esc(t.artist)+'</small></div><button type="button" id="z4mMiniPlay">'+(musState.playing?'❚❚':'▶')+'</button><button type="button" id="z4mMiniNext">⏭</button></div>';
+  const t=curTr();const p=Math.min(1,(musState.sec||0)/((t&&t.dur)||1));
+  return '<div class="z4m-mini ncmy-mini" id="z4mMini"><span class="ncmy-disc'+(musState.playing?' spin':'')+'">'+cover(t,'z4m-mini-cv')+'</span><div class="z4m-mini-m"><b>'+esc(t.title)+'</b><small> - '+esc(t.artist)+'</small></div><button type="button" id="z4mMiniPlay" class="ncmy-pp"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="14" fill="none" stroke="#dcdde3" stroke-width="2"/><circle id="z4mRing" cx="18" cy="18" r="14" fill="none" stroke="#3a3a44" stroke-width="2" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="'+(88*(1-p)).toFixed(1)+'" transform="rotate(-90 18 18)"/>'+(musState.playing?'<path d="M15 13v10M21 13v10" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M15.5 12.5v11l8.5-5.5z" fill="#2b2b33"/>')+'</svg></button><button type="button" id="z4mMiniList" class="ncmy-ql"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"><path d="M4 5.5v5l4-2.5z" fill="#2b2b33" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 7h9M4 13h16M4 18.5h16"/></svg></button></div>';
 }
+if(!window._ncmyRingT)window._ncmyRingT=setInterval(()=>{try{const r=document.getElementById('z4mRing');if(!r)return;const t=curTr();r.setAttribute('stroke-dashoffset',(88*(1-Math.min(1,(musState.sec||0)/((t&&t.dur)||1)))).toFixed(1))}catch(e){}},1000);
 function modalInput(title,ph,cb){
   const app=document.querySelector('#musApp .soda-app')||document.body;
   const m=document.createElement('div');m.className='z4m-modal';
@@ -27224,7 +27332,7 @@ function enhanceMusic(){
   if(!key&&!z4m.page)return;
   if(key){
     if(sodaBotTab!=='首页')app.querySelectorAll('.soda-top-tab.on').forEach(x=>x.classList.remove('on'));
-    app.classList.add('light-page','z4m-on');
+    app.classList.add('light-page','z4m-on');app.classList.toggle('ncmy-on',key==='我的');
     app.querySelectorAll('.soda-bg-art,.soda-panel,.soda-stage,.soda-lrc-view,.soda-mini-bar').forEach(x=>x.remove());
     const panel=document.createElement('div');panel.className='soda-panel z4m-panel';
     panel.innerHTML={'推荐':pgRec,'音乐':pgMusic,'领福利':pgWelfare,'搜索':pgSearch,'笔记':pgNotes,'我的':pgMine}[key]();
@@ -27236,6 +27344,8 @@ function enhanceMusic(){
   if(z4m.page){const w=document.createElement('div');w.innerHTML=subPage();if(w.firstChild){app.appendChild(w.firstChild);if(z4m.pscroll){const pb=app.querySelector('.z4m-pb');if(pb)pb.scrollTop=z4m.pscroll}}}
   const pb=app.querySelector('.z4m-pb');if(pb)pb.addEventListener('scroll',()=>{z4m.pscroll=pb.scrollTop},{passive:true});
   bindMusic(app,key);
+  try{bindNcmy(app)}catch(e){console.warn('ncmy',e)}
+  app.querySelectorAll('[data-ncmsearch]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();sodaBotTab='搜索';z4m.page=null;renderMusicApp();setTimeout(()=>{const i=document.getElementById('z4mSq');if(i)i.focus()},60)}));
   app.addEventListener('click',e=>{if(e.target.closest('[data-soda-top],[data-soda-bot],#sodaTopSearch')){z4m.page=null;z4m.stack=[];z4m.scroll=0}},true);
   const bt=app.querySelector('.z4m-bn-track');
   if(bt){let i=0;clearInterval(Z40.bnT);Z40.bnT=setInterval(()=>{if(!bt.isConnected){clearInterval(Z40.bnT);return}i=(i+1)%bt.children.length;bt.style.transform='translateX(-'+(i*100)+'%)';const ds=bt.parentNode.querySelectorAll('.z4m-dots i');ds.forEach((d,k)=>d.classList.toggle('on',k===i))},3600)}
@@ -27327,7 +27437,7 @@ function bindMusic(app,key){
   on('[data-z4likeall]',()=>{const l=musTracks.filter(t=>musState.liked[t.id]);if(l.length)playId(l[0].id);else mToast('还没有红心歌曲')});
   on('[data-z4newpl]',()=>modalInput('新建歌单','歌单名称',n=>{MZ.myPls.push({n:n.slice(0,20),ids:[curTr().id]});saveMZ();mToast('已创建，并加入了当前歌曲');renderMusicApp()}));
   const mini=app.querySelector('#z4mMini');
-  if(mini){mini.addEventListener('click',e=>{if(e.target.closest('#z4mMiniPlay')){toggleMusicPlay();return}if(e.target.closest('#z4mMiniNext')){switchMusicTrack(1);return}z4m.page=null;sodaBotTab='首页';sodaTopTab='心动';renderMusicApp()})}
+  if(mini){mini.addEventListener('click',e=>{if(e.target.closest('#z4mMiniPlay')){toggleMusicPlay();return}if(e.target.closest('#z4mMiniNext')){switchMusicTrack(1);return}if(e.target.closest('#z4mMiniList')){ncmyQueue();return}z4m.page=null;sodaBotTab='首页';sodaTopTab='心动';renderMusicApp()})}
 }
 if(typeof renderMusicApp==='function'){
   const _rma=renderMusicApp;
@@ -55209,6 +55319,253 @@ function init(){
 }
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',init);else init();
 window.__zSatCheck=check;
+})();
+</script>
+<style id="ncmyCss">
+.soda-app.ncmy-on{background:#f4f5f9!important}
+.soda-app.ncmy-on .soda-top{display:none!important}
+.soda-app.ncmy-on .z4m-panel{padding:0 0 96px!important;scrollbar-width:none}
+.soda-app.ncmy-on .z4m-panel::-webkit-scrollbar{display:none}
+.ncmy-hero{position:relative;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 46px;overflow:hidden;text-align:center}
+.ncmy-bg{position:absolute;inset:0;background:center/cover no-repeat;z-index:0}
+.ncmy-bg.blur{inset:-30px;filter:blur(26px) saturate(1.2) brightness(.8)}
+.ncmy-bg.def{background:linear-gradient(180deg,#7f9db3 0%,#5c7486 38%,#3c4b56 72%,#26302a 100%)}
+.ncmy-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,.08) 55%,rgba(18,24,14,.78) 100%)}
+.ncmy-hero>*:not(.ncmy-bg):not(.ncmy-shade){position:relative;z-index:1}
+.ncmy-top{display:flex;align-items:center;gap:22px;height:44px}
+.ncmy-top span{flex:1}
+.ncmy-top button{border:0;background:none;color:#fff;padding:4px;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ncmy-av{margin:36px auto 0;width:96px;height:96px;cursor:pointer}
+.ncmy-av .ncmy-avi{width:96px!important;height:96px!important;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:34px;display:grid;place-items:center;overflow:hidden;background:#e9e9ee;color:#666}
+.ncmy-av .ncmy-avi img{width:100%;height:100%;object-fit:cover}
+.ncmy-name{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+.ncmy-name>b{font-size:21px;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 4px rgba(0,0,0,.3);max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncmy-vip{background:rgba(255,255,255,.92);color:#333;border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer;white-space:nowrap}
+.ncmy-vip b{font-weight:800;font-style:italic;margin-left:1px}
+.ncmy-vip.on{background:linear-gradient(90deg,#f8e2b8,#e9c07c);color:#6b4510;font-weight:700}
+.ncmy-meta{margin-top:8px;font-size:12px;color:rgba(255,255,255,.82);cursor:pointer}
+.ncmy-st{display:flex;justify-content:center;gap:26px;margin-top:12px;font-size:12.5px;color:rgba(255,255,255,.85)}
+.ncmy-st span{position:relative;cursor:pointer}
+.ncmy-st b{font-size:17px;font-weight:600;color:#fff;margin-right:4px}
+.ncmy-st b small{font-size:12.5px;font-weight:400;margin-left:3px;color:rgba(255,255,255,.85)}
+.ncmy-st i{position:absolute;right:-12px;top:-15px;font-style:normal;font-size:9.5px;background:#fff;color:#fe3c4b;border-radius:8px 8px 8px 2px;padding:0 4px;font-weight:700}
+.ncmy-q{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 44px;gap:10px;margin-top:22px}
+.ncmy-q button{border:0;height:40px;border-radius:8px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:13px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.ncmy-q button svg{color:rgba(255,255,255,.92)}
+.ncmy-q button:active{background:rgba(255,255,255,.26)}
+.ncmy-sheet{position:relative;z-index:2;margin-top:-22px;border-radius:18px 18px 0 0;background:#f4f5f9;min-height:60%}
+.ncmy-tabs{display:flex;justify-content:space-around;background:#fff;border-radius:18px 18px 0 0;border-bottom:1px solid #eceef3;position:sticky;top:0;z-index:3}
+.ncmy-tabs button{border:0;background:none;font-family:inherit;font-size:16px;color:#888b94;padding:14px 4px 11px;cursor:pointer;position:relative}
+.ncmy-tabs button.on{color:#1f1f29;font-weight:600}
+.ncmy-tabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:2px;background:#1f1f29}
+.ncmy-list{padding:4px 16px 20px}
+.ncmy-sub{display:flex;align-items:center;gap:22px;padding:14px 0 8px}
+.ncmy-sub span{flex:1}
+.ncmy-sub button{border:0;background:none;font-family:inherit;font-size:14.5px;color:#999ca5;display:flex;align-items:center;gap:4px;cursor:pointer;padding:0}
+.ncmy-sub button.on{color:#1f1f29;font-weight:600}
+.ncmy-sub sup{font-size:9px;margin-left:1px;align-self:flex-start}
+.ncmy-rmore{color:#a5a8b1;display:grid;place-items:center;font-style:normal;padding:6px 0 6px 10px;cursor:pointer}
+.ncmy-row{display:flex;align-items:center;gap:14px;padding:9px 0;cursor:pointer;animation:ztUp .35s both}
+.ncmy-row:active{opacity:.7}
+.ncmy-rm{flex:1;min-width:0}
+.ncmy-rm b{display:block;font-size:15.5px;font-weight:500;color:#1f1f29;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncmy-rm small{display:flex;align-items:center;gap:3px;margin-top:5px;font-size:12px;color:#9a9da6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncmy-lk{display:inline-grid;color:#a9acb4}
+.ncmy-cv{position:relative;flex:none;width:62px;height:62px;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:22px}
+.ncmy-cv i{font-style:normal}
+.ncmy-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ncmy-cv.like{background:linear-gradient(135deg,#5a5d68,#2c2e36)}
+.ncmy-cv.like img{filter:brightness(.72)}
+.ncmy-cv.like em{position:relative;z-index:1;display:grid;filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))}
+.ncmy-cv.rank{background:linear-gradient(160deg,#3a3c45,#15161b)}
+.ncmy-bars{display:flex;align-items:flex-end;gap:3px;height:22px}
+.ncmy-bars b{width:5px;border-radius:2px;background:#fff}
+.ncmy-bars b:nth-child(1){height:12px}.ncmy-bars b:nth-child(2){height:22px}.ncmy-bars b:nth-child(3){height:16px}
+.ncmy-cv.add{background:#e9eaef;color:#9a9da6;font-size:26px}
+.ncmy-pin{display:flex;align-items:center;gap:3px;font-size:12px;color:#7d808a}
+.ncmy-hb{border:1px solid #e3e4e9;background:#fff;border-radius:999px;font-size:11px;color:#555;padding:4px 10px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ncmy-empty{text-align:center;padding:40px 10px;color:#9a9da6;font-size:13px;line-height:1.7}
+.ncmy-empty b{display:block;color:#1f1f29;font-size:15px;margin-bottom:2px}
+.ncmy-empty small{display:block;font-size:12px}
+.ncmy-empty button{margin-top:14px;border:0;background:#fe3c4b;color:#fff;border-radius:999px;padding:7px 22px;font-family:inherit;font-size:13px;cursor:pointer}
+.ncmy-note{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0}
+.ncmy-note p{margin:0 0 8px;font-size:14px;line-height:1.6;color:#1f1f29}
+.ncmy-note small{font-size:11px;color:#9a9da6}
+.ncmy-nsong{display:flex;align-items:center;gap:8px;background:#f4f5f9;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px;color:#666;cursor:pointer}
+.z4m-mini.ncmy-mini{margin:0 14px 6px;padding:6px 12px 6px 74px;min-height:54px;border-radius:999px;background:#fff;box-shadow:0 4px 20px rgba(30,30,50,.1);gap:6px;overflow:visible}
+.ncmy-disc{position:absolute;left:4px;top:50%;margin-top:-30px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#2a2a2e 52%,#111 54%,#2b2b30 70%,#0e0e10 100%);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.ncmy-disc .z4m-mini-cv{width:38px!important;height:38px!important}
+.ncmy-disc.spin{animation:z4spin 10s linear infinite}
+.ncmy-mini .z4m-mini-m{display:flex;align-items:baseline;min-width:0;overflow:hidden;white-space:nowrap}
+.ncmy-mini .z4m-mini-m b{display:inline;font-size:15px;font-weight:600;color:#1f1f29;flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.ncmy-mini .z4m-mini-m small{font-size:13.5px;color:#8d909a;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.ncmy-mini .ncmy-pp,.ncmy-mini .ncmy-ql{padding:2px 4px!important;display:grid;place-items:center}
+</style>
+<style id="ncmAllCss">
+/* ===== 网易云全局主题 ===== */
+.soda-app.z4m-on{background:#f6f7f9!important;color:#1f1f29}
+.soda-app.light-page .soda-top-tab{color:#8a8d96!important;font-size:15.5px}
+.soda-app.light-page .soda-top-tab.on{color:#1f1f29!important;font-size:17px;font-weight:700}
+.soda-app .soda-top-tab.on::after{background:#fc3d49!important;left:30%!important;right:30%!important;height:3px!important}
+.soda-app.light-page .soda-bot{background:#fff!important;border-top:1px solid #eef0f3}
+.soda-app.light-page .soda-bot-btn{color:#8a8d96!important;font-size:15px}
+.soda-app.light-page .soda-bot-btn.on{color:#1f1f29!important;font-weight:700;font-size:16px}
+.z4m-panel .z4m-sec{margin:20px 0 10px}
+.z4m-panel .z4m-sec b{font-size:17px;font-weight:700;color:#1f1f29}
+.z4m-panel .z4m-sec button,.z4m-sec button{color:#8a8d96;font-size:12.5px}
+/* 搜索框 */
+.ncm-sbar{display:flex;align-items:center;gap:8px;height:38px;border-radius:999px;background:#fff;border:1px solid #eceef2;padding:0 14px;color:#a3a6ae;font-size:13.5px;margin:4px 0 12px;cursor:pointer}
+.ncm-sbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncm-sbar i{display:grid;color:#6b6e77}
+/* banner */
+.z4m-banner.ncm-bn{border-radius:12px;margin-bottom:6px}
+.ncm-bn .z4m-bn{position:relative;height:140px;color:#fff;justify-content:flex-end;padding:14px 16px;overflow:hidden}
+.ncm-bn .z4m-bn img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.ncm-bn .z4m-bn b{position:relative;font-size:18px;max-width:70%;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.ncm-bn .z4m-bn em{position:absolute;right:0;bottom:0;font-style:normal;font-size:11px;background:#fc3d49;color:#fff;padding:3px 9px;border-radius:10px 0 0 0}
+.ncm-bn .z4m-dots{left:0;right:0;justify-content:center;bottom:8px}
+/* 圆形入口 */
+.ncm-ent{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:4px 12px 2px}
+.ncm-ent::-webkit-scrollbar{display:none}
+.ncm-ent button{flex:none;width:68px;border:0;background:none;font-family:inherit;font-size:12px;color:#3b3d45;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.ncm-ent i{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff5a5f,#fc3d49);color:#fff;font-style:normal;box-shadow:0 4px 10px rgba(252,61,73,.25)}
+.ncm-ent i span{position:absolute;top:19px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700}
+.ncm-ent button:active i{transform:scale(.9)}
+/* 歌单卡 */
+.z4m-pl{width:108px}
+.z4m-pl-c{border-radius:10px!important}
+.z4m-pl-c span{background:none!important;font-size:10.5px!important;text-shadow:0 1px 3px rgba(0,0,0,.5);top:4px!important;right:6px!important}
+.z4m-pl-c::after{content:'';position:absolute;inset:0 0 auto 0;height:34%;background:linear-gradient(rgba(0,0,0,.28),transparent);pointer-events:none}
+.z4m-pl b{font-size:12.5px!important;font-weight:400!important;color:#2b2d35}
+/* 猜你喜欢 横滑三列 */
+.ncm-gl{gap:0!important}
+.ncm-glc{flex:none;width:86%;display:flex;flex-direction:column}
+.ncm-glc .z4m-tr{padding:6px 10px 6px 0}
+.z4m-cov{border-radius:8px!important}
+.z4m-tr-m b{font-size:15px!important;color:#1f1f29}
+.z4m-tr-m small{font-size:12px!important;color:#9a9da6!important;margin-top:3px}
+.z4m-tr.on b{color:#fc3d49!important}
+.z4m-eq{color:#fc3d49!important}
+.z4m-heart.on{color:#fc3d49!important}
+.z4m-rk.top{color:#fc3d49!important}
+/* 排行榜卡 */
+.z4m-chartc.ncm-chc,.z4m-chartc{width:270px!important;background:#fff!important;border-radius:14px!important;padding:14px!important;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.z4m-chartc b{font-size:16px!important;color:#1f1f29}
+.z4m-chartc p{display:flex;align-items:center;gap:8px;margin:9px 0!important;font-size:13.5px!important;color:#1f1f29}
+.z4m-chartc p small{color:#9a9da6;overflow:hidden;text-overflow:ellipsis}
+.z4m-chartc em{margin:0!important;width:14px;text-align:center;font-weight:800!important}
+.z4m-mini-cv.sq{border-radius:7px!important;width:40px!important;height:40px!important}
+.ncm-up{font-style:normal;margin-left:auto;font-size:10.5px;color:#fc3d49;flex:none}
+.z4m-rad{border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.04)!important}
+.z4m-rad-av{background:#ffeef0!important;color:#fc3d49!important}
+.z4m-who{border-radius:14px!important}
+.z4m-who button{background:#fff0f1!important;color:#fc3d49!important}
+.z4m-ring{border-color:#fc3d49!important;opacity:.5}
+/* 音乐页 分类 */
+.z4m-cats .soda-cat-btn{color:#3b3d45!important;font-size:12px!important}
+.z4m-cats .soda-cat-btn i{border-radius:50%!important;background:#fff0f1!important;color:#fc3d49!important;box-shadow:none!important;font-weight:700}
+/* 通用按钮 & 卡片 */
+.z4m-card{border-radius:14px!important;box-shadow:0 2px 10px rgba(0,0,0,.035)!important}
+.z4m-btn{background:#fc3d49!important;color:#fff!important}
+.z4m-btn.off{background:#f0f1f4!important;color:#a3a6ae!important}
+.z4m-btn.ghost{background:#fff!important;color:#3b3d45!important;border:1px solid #e6e7eb!important}
+.z4m-btn.ghost.on{color:#fc3d49!important;border-color:#ffd0d4!important}
+.z4m-mbox button.ok{background:#fc3d49!important}
+.z4m-go{background:#fff0f1!important;color:#fc3d49!important}
+/* 领福利 */
+.z4m-coin{background:linear-gradient(135deg,#ff6a5f,#fc3d49 60%,#e8243a)!important;color:#fff!important;border-radius:16px!important}
+.z4m-coin-ic{opacity:.35!important}
+.z4m-week div{background:#f6f7f9!important;border-radius:10px!important}
+.z4m-week div.on{background:#fff0f1!important;color:#fc3d49!important}
+.z4m-week div.now{box-shadow:inset 0 0 0 1.5px #fc3d49!important;color:#fc3d49}
+.z4m-task button{border-color:#fc3d49!important;color:#fc3d49!important}
+.z4m-task button.ok{background:#fc3d49!important;color:#fff!important}
+.z4m-task button.done{border-color:#eee!important;color:#bbb!important}
+.z4m-ex small{color:#fc3d49!important}
+/* 搜索 */
+.ncm-srow{align-items:center}
+.ncm-srow label{flex:1;display:flex;align-items:center;gap:6px;height:38px;border-radius:999px;background:#fff;border:1px solid #eceef2;padding:0 12px;color:#9a9da6}
+.ncm-srow input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:100%;font-size:14px!important}
+.ncm-srow button{background:none!important;color:#1f1f29!important;padding:0 4px 0 6px!important;font-size:15px}
+.z4m-chips button{background:#fff!important;border:1px solid #eceef2!important;box-shadow:none!important;color:#3b3d45!important;font-size:12.5px!important}
+.z4m-hot{border-radius:14px!important}
+.z4m-hot .z4m-sec b{font-size:16px}
+.z4m-hotr{padding:9px 0}
+.z4m-hotr em{color:#9a9da6!important;font-weight:600!important}
+.z4m-hotr em.top{color:#fc3d49!important;font-weight:800!important}
+.z4m-hotr b{font-size:14.5px!important}
+.z4m-hotr i{background:#eef4ff!important;color:#4a7de6!important}
+.z4m-hotr i.hot{background:#fc3d49!important;color:#fff!important}
+/* 笔记 */
+.z4m-ntabs button.on::after{background:#fc3d49!important}
+.z4m-ntabs button{font-size:16px!important}
+.z4m-note{border-radius:14px!important;box-shadow:none!important}
+.z4m-note-song{background:#f6f7f9!important;border-radius:10px!important}
+.z4m-note-song i{color:#fc3d49!important}
+.z4m-note-ft button.on{color:#fc3d49!important}
+.z4m-tag{background:#fff0f1!important;color:#fc3d49!important}
+.z4m-nowc button{background:#fff0f1!important;color:#fc3d49!important}
+.z4m-lyc{background:#fff!important;border-radius:14px!important;color:#3b3d45!important}
+.z4m-nbtns button{border-color:#ffd0d4!important;background:#fff!important;color:#fc3d49!important}
+/* 子页面（歌单详情） */
+.z4m-page{background:#fff!important}
+.z4m-ph{position:relative;z-index:2;color:#fff}
+.z4m-back{background:none!important;box-shadow:none!important;color:#fff!important;font-size:28px!important}
+.z4m-page:has(.ncm-plh) .z4m-ph{position:absolute;left:0;right:0;top:0}
+.z4m-page:not(:has(.ncm-plh)) .z4m-ph{color:#1f1f29}
+.z4m-page:not(:has(.ncm-plh)) .z4m-back{color:#1f1f29!important}
+.z4m-page:has(.ncm-plh) .z4m-pb{padding-top:0}
+.z4m-hero.ncm-plh{position:relative;overflow:hidden;margin:0 -16px 0;border-radius:0!important;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 40px!important;color:#fff!important;align-items:flex-start}
+.ncm-plh-bg{position:absolute;inset:-40px;background:center/cover;filter:blur(30px) brightness(.55) saturate(1.3);z-index:0}
+.ncm-plh-bg.def{inset:0;filter:none;background:linear-gradient(160deg,#4b4f5c,#24262d)}
+.ncm-plh>*:not(.ncm-plh-bg){position:relative;z-index:1}
+.ncm-plh .z4m-cov.xl{width:120px!important;height:120px!important;border-radius:10px!important}
+.ncm-plh b{font-size:18px!important}
+.ncm-plh small{opacity:.75!important}
+.z4m-plbar{position:relative;z-index:2;margin:-20px -16px 6px!important;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px 6px;flex-wrap:wrap}
+.z4m-btn.ncm-pall{flex:none!important;width:auto!important;background:none!important;color:#1f1f29!important;font-size:16px!important;font-weight:600;padding:4px 0!important;display:flex;align-items:center;gap:8px;margin-right:auto}
+.ncm-pall i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fc3d49;color:#fff;font-style:normal;font-size:10px}
+.ncm-pall small{color:#9a9da6;font-weight:400;font-size:13px;opacity:1!important}
+.z4m-plbar .z4m-btn.ghost{flex:none!important;font-size:12px!important;padding:6px 12px!important}
+.z4m-chartrow{border-radius:12px!important}
+/* ===== 黑胶播放页 ===== */
+.ncm-hd-cover{overflow:visible!important}
+.ncmv{--d:min(280px,68vw,calc(100% - 20px));position:relative;width:100%;height:100%;min-height:calc(var(--d) + 90px);display:block;cursor:pointer}
+.ncmv-blur{position:absolute;inset:-60px;background:center/cover;filter:blur(40px) brightness(.5);z-index:0;pointer-events:none}
+.ncmv-disc{position:absolute;left:50%;top:96px;margin-left:calc(var(--d) / -2);z-index:1;width:var(--d);height:var(--d);box-sizing:border-box;border-radius:50%;background:radial-gradient(circle,#111 0 40%,#1a1a1a 41%,#0c0c0c 46%,#1b1b1b 52%,#0d0d0d 58%,#1a1a1a 64%,#0c0c0c 70%,#1a1a1a 76%,#0b0b0b 100%);box-shadow:0 0 0 9px rgba(255,255,255,.09),0 12px 40px rgba(0,0,0,.45);display:grid;place-items:center;animation:z4spin 22s linear infinite;animation-play-state:paused}
+.ncmv-disc.on{animation-play-state:running}
+.ncmv-cv{width:64%;height:64%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#6d6a7a,#2e2c38);color:#fff;font-size:42px}
+.ncmv-cv img{width:100%!important;height:100%!important;object-fit:cover;-webkit-mask-image:none!important;mask-image:none!important;aspect-ratio:auto!important;max-height:none!important}
+.ncmv-arm{position:absolute;z-index:2;top:24px;left:50%;margin-left:-14px;width:110px;height:170px;transform-origin:14px 14px;transform:rotate(-26deg);transition:transform .45s ease;pointer-events:none}
+.ncmv-arm.on{transform:rotate(-4deg)}
+.soda-app.ncm-hd-on .soda-bg-art{display:none!important}
+.soda-app.ncm-lrc-on{background:var(--ncm-hd-bg,#3b3532)!important}
+.soda-app.ncm-lrc-on .soda-bg-art{display:none!important}
+.soda-app.ncm-hd-on .soda-bot,.soda-app.ncm-lrc-on .soda-bot{background:transparent!important}
+.soda-app.ncm-hd-on .soda-top-tab.on,.soda-app.ncm-lrc-on .soda-top-tab.on{color:#fff}
+</style>
+<script id="ncmAllJs">
+(function(){
+const ARM='<svg class="ncmv-arm" viewBox="0 0 110 170"><circle cx="14" cy="14" r="12" fill="#eee"/><circle cx="14" cy="14" r="5" fill="#bbb"/><path d="M14 14 L30 104 Q33 118 52 128" stroke="#e8e8e8" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="44" y="120" width="26" height="40" rx="5" transform="rotate(-32 57 140)" fill="#f2f2f2"/><rect x="50" y="132" width="14" height="22" rx="3" transform="rotate(-32 57 140)" fill="#c9c9c9"/></svg>';
+const C={};
+function col(src,cb){if(!src){cb(null);return}if(C[src]){cb(C[src]);return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}const k=Math.min(1,90/Math.max(r/n,g/n,b/n,1));C[src]='rgb('+Math.round(r/n*k)+','+Math.round(g/n*k)+','+Math.round(b/n*k)+')';cb(C[src])}catch(e){cb(null)}};im.onerror=()=>cb(null);im.src=src}
+const prev=window.ncmHdAfter;
+window.ncmHdAfter=function(root,tr){
+  try{if(prev)prev(root,tr)}catch(e){}
+  try{
+    const app=root.querySelector('.soda-app');if(!app)return;
+    const playing=typeof musState!=='undefined'&&musState.playing;
+    const cv=root.querySelector('.ncm-hd-cover');
+    if(cv){
+      const src=tr&&tr.cover;
+      cv.innerHTML=(src?'<div class="ncmv-blur" style="background-image:url(&quot;'+String(src).replace(/"/g,'')+'&quot;)"></div>':'')+'<div class="ncmv">'+ARM.replace('ncmv-arm','ncmv-arm'+(playing?' on':''))+'<div class="ncmv-disc'+(playing?' on':'')+'"><div class="ncmv-cv">'+(src?'<img src="'+String(src).replace(/"/g,'')+'" alt="">':'♪')+'</div></div></div>';
+      cv.style.overflow='visible';
+    }
+    const lrc=!!root.querySelector('.soda-lrc-view');
+    app.classList.toggle('ncm-lrc-on',lrc);
+    if(lrc)col(tr&&tr.cover,c=>{if(c)app.style.setProperty('--ncm-hd-bg',c)});
+  }catch(e){console.warn('ncmv',e)}
+};
 })();
 </script>
 </body>
