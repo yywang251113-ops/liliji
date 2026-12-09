@@ -52900,46 +52900,128 @@ async function inlineImgs(root){
   await Promise.all(bgEls.map(async el=>{const st=el.getAttribute('style');const m=st.match(/url\("?([^")]+)"?\)/);if(!m||/^data:/.test(m[1]))return;
     try{const b=await fetch(m[1]).then(r=>r.blob());const u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);});el.setAttribute('style',st.replace(m[0],'url("'+u+'")'));}catch(e){}}));
 }
-async function takeShot(chat,maxRows){
-  const room=document.getElementById('wxRoom');
-  if(!room||wxActiveChatId!==chat.id||!room.offsetWidth)return '';
-  const W=room.clientWidth;
-  const since=Date.now()-2*86400e3;
-  let rows=[...room.querySelectorAll('.wx-msg-row[data-msg-idx]')].filter(r=>{const m=chat.msgs[+r.dataset.msgIdx];return m&&(!m.ts||m.ts>=since);});
-  rows=rows.slice(-(maxRows||9));if(!rows.length)return '';
-  const box=document.createElement('div');
-  const rcs=getComputedStyle(room);
-  box.setAttribute('style','width:'+W+'px;background-color:'+rcs.backgroundColor+';background-image:'+rcs.backgroundImage+';background-size:cover;background-position:center;font-family:'+rcs.fontFamily+';color:'+rcs.color+';overflow:hidden;');
-  const rb=room.querySelector('#wxRoomBack');let hdr=rb;while(hdr&&hdr.parentElement&&hdr.parentElement!==room)hdr=hdr.parentElement;
-  {const tEl=room.querySelector('.wx-title');const sEl=room.querySelector('.wx-top-status');
-   const hs=hdr&&hdr!==rb?getComputedStyle(hdr):rcs;const ts=tEl?getComputedStyle(tEl):rcs;
-   const h=document.createElement('div');
-   h.setAttribute('style','padding:12px 16px 10px;text-align:center;background-color:'+hs.backgroundColor+';background-image:'+hs.backgroundImage+';border-bottom:'+hs.borderBottom+';');
-   const t=document.createElement('div');t.setAttribute('style','font-size:'+ts.fontSize+';font-weight:'+ts.fontWeight+';color:'+ts.color+';font-family:'+ts.fontFamily+';line-height:1.3;');t.textContent=tEl?tEl.textContent:chat.name;h.appendChild(t);
-   if(sEl&&sEl.textContent.trim()){const ss=getComputedStyle(sEl);const st=document.createElement('div');st.setAttribute('style','margin-top:3px;font-size:'+ss.fontSize+';color:'+ss.color+';');st.textContent=sEl.textContent.trim();h.appendChild(st);}
-   box.appendChild(h);}
-  const msgs=room.querySelector('#wxRoomMsgs')||rows[0].parentElement;
-  const mw=document.createElement('div');copyStyle(msgs,mw);
-  mw.style.height='auto';mw.style.maxHeight='none';mw.style.overflow='visible';mw.style.position='relative';mw.style.top='0';mw.style.flex='none';mw.style.paddingTop='10px';mw.style.paddingBottom='14px';
-  rows.forEach(r=>{const c=cloneDeep(r);if(c)mw.appendChild(c);});
-  box.appendChild(mw);
-  box.querySelectorAll('[class*="zcs-meta"],.zbk,.zlt-st button').forEach(x=>x.remove());
-  await inlineImgs(box);
-  const host=document.createElement('div');host.setAttribute('style','position:fixed;left:-20000px;top:0;width:'+W+'px;');host.appendChild(box);document.body.appendChild(host);
-  const H=Math.min(box.scrollHeight||box.offsetHeight,2400);host.remove();
-  const xml=new XMLSerializer().serializeToString(box);
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+xml+'</div></foreignObject></svg>';
-  const svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+/* 角色视角截图：TA 的消息在右边（用你“我”这边的气泡美化），你的在左边；可以只截 TA 想截的那几句；不用开着聊天也能截；表情包/图片单独画上去 */
+function pickRows(chat,sel,endIdx){
+  const all=chat.msgs||[];const end=(endIdx==null?all.length:endIdx);
+  const ok=i=>{const m=all[i];return m&&!m.zxHidden;};
+  const norm=t=>String(t||'').replace(/\s+/g,'').replace(/[，。！？,.!?~～…]/g,'');
+  const txt=m=>norm(m.type==='sticker'?('[表情包:'+(m.text||'')+']'+(m.text||'')):(m.text||''));
+  const find=(q,from,to,last)=>{q=norm(q);if(!q)return -1;const idx=[];for(let i=from;i<to;i++){if(!ok(i)||all[i].sys)continue;const t=txt(all[i]);if(t&&(t.includes(q)||(q.length>=4&&q.includes(t)&&t.length>=4)))idx.push(i);}return idx.length?(last?idx[idx.length-1]:idx[0]):-1;};
+  let a=-1,b=-1;const p=String(sel||'').split(/[|｜]/).map(x=>x.trim()).filter(Boolean);
+  if(p.length>=2){b=find(p[1],0,end,true);if(b>=0)a=find(p[0],0,b+1,true);if(a<0||b<0){a=-1;b=-1;}else if(b-a>14)a=b-14;}
+  else if(p.length===1){const k=find(p[0],0,end,true);if(k>=0){a=Math.max(0,k-3);b=Math.min(end-1,k+3);}}
+  if(a<0){b=end-1;a=Math.max(0,b-8);}
+  const out=[];for(let i=a;i<=b;i++)if(ok(i))out.push(i);
+  while(out.length&&all[out[0]].sys)out.shift();
+  return out;
+}
+function parseRad(v,w,h){v=String(v||'0').split(' ')[0];if(/%$/.test(v))return parseFloat(v)/100*Math.min(w,h);return parseFloat(v)||0;}
+function loadImgEl(u){return new Promise((res,rej)=>{const i=new Image();if(!/^(data|blob):/.test(u))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=u;});}
+async function loadSafe(u){
+  if(!u)return null;
+  if(/^(data|blob):/.test(u)){try{return await loadImgEl(u);}catch(e){return null;}}
+  const tries=[async()=>{const b=await fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob();});return await loadImgEl(URL.createObjectURL(b));},
+    async()=>await loadImgEl(u),
+    async()=>{const b=await fetch('https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))).then(r=>{if(!r.ok)throw 0;return r.blob();});return await loadImgEl(URL.createObjectURL(b));}];
+  for(const t of tries){try{const i=await t();if(i){try{const c=document.createElement('canvas');c.width=c.height=1;c.getContext('2d').drawImage(i,0,0);c.toDataURL();}catch(e){continue;}return i;}}catch(e){}}
+  return null;
+}
+function drawFit(g,img,x,y,w,h,fit,pos){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return;
+  if(fit==='fill'){g.drawImage(img,x,y,w,h);return;}
+  const s=fit==='contain'?Math.min(w/iw,h/ih):Math.max(w/iw,h/ih);const dw=iw*s,dh=ih*s;
+  g.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function renderMirror(chat,idxs){
+  /* 用 App 自己的渲染器，把聊天反过来画在屏幕外，保留同一套美化 */
+  const me=getMyChatInfo();let pInfo={av:'',glyph:'Ta'};try{pInfo=getChatPartnerInfo(chat);}catch(e){}
+  const fake=Object.assign({},chat,{id:'__zshot_'+Date.now(),cid:'',isGroup:false,name:me.name,remark:'',_zxWin:999,group:null,
+    msgs:idxs.map(i=>{const m=chat.msgs[i];const c=Object.assign({},m,{in:!m.in});delete c.fav;delete c.reacts;delete c.react;delete c.reactions;return c;})});
+  const live=document.getElementById('wxRoom');let par=null,nxt=null,st=0;
+  const app=document.getElementById('wxApp')||document.querySelector('.wx-app');
+  if(live){par=live.parentNode;nxt=live.nextSibling;const ol=live.querySelector('#wxRoomMsgs');st=ol?ol.scrollTop:0;live.remove();}
+  const W=(live&&live.offsetWidth)||(app&&app.clientWidth)||Math.min(innerWidth,430);
+  const host=document.createElement('div');host.setAttribute('style','position:fixed;left:-30000px;top:0;width:'+W+'px;height:'+Math.max(innerHeight,700)+'px;overflow:hidden;pointer-events:none');
+  const room=document.createElement('div');room.className='wx-room on';room.id='wxRoom';room.style.cssText='transform:none;transition:none';host.appendChild(room);
+  (app||document.body).appendChild(host);
+  const oP=window.getChatPartnerInfo,oM=window.getMyChatInfo;let oMulti=false;try{oMulti=wxMultiMode;}catch(e){}
+  const meAs={r:null,c:null,av:me.av,glyph:me.glyph};
+  const partAs={p:null,name:chat.name,av:pInfo.av||'',glyph:pInfo.glyph||(chat.name||'Ta')[0]};
+  wxData.chats.push(fake);
   try{
-    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=svgUrl;});
-    const k=2;const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);g.drawImage(img,0,0);
+    window.getChatPartnerInfo=c=>c===fake||(c&&c.id===fake.id)?meAs:oP(c);
+    window.getMyChatInfo=()=>partAs;
+    try{wxMultiMode=false;}catch(e){}
+    renderWxRoom(fake.id);
+  }catch(e){console.warn('zcm mirror',e);}
+  finally{
+    window.getChatPartnerInfo=oP;window.getMyChatInfo=oM;try{wxMultiMode=oMulti;}catch(e){}
+    const k=wxData.chats.indexOf(fake);if(k>=0)wxData.chats.splice(k,1);
+  }
+  const restore=()=>{try{host.remove();}catch(e){}if(live&&par){par.insertBefore(live,nxt&&nxt.parentNode===par?nxt:null);const ol=live.querySelector('#wxRoomMsgs');if(ol)ol.scrollTop=st;}};
+  return {room,host,W,restore,title:me.name};
+}
+async function takeShot(chat,maxRows,sel,endIdx){
+  if(typeof renderWxRoom!=='function')return '';
+  const idxs=pickRows(chat,sel,endIdx);if(!idxs.length)return '';
+  const R=renderMirror(chat,idxs);const {room,W}=R;let box,svgHost;
+  try{
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
+    const rows=[...room.querySelectorAll('#wxRoomMsgs > *')].filter(r=>r.matches('.wx-msg-row[data-msg-idx],.wx-sys-msg:not(.zx-older)'));
+    if(!rows.length)return '';
+    const bgEl=room.querySelector('.wx-room-bg'),dimEl=room.querySelector('.wx-room-dim');
+    const bcs=getComputedStyle(bgEl||room),rcs=getComputedStyle(room);
+    const bgCol=bcs.backgroundColor&&bcs.backgroundColor!=='rgba(0, 0, 0, 0)'?bcs.backgroundColor:rcs.backgroundColor;
+    const bgUrl=((bcs.backgroundImage||'').match(/url\("?([^")]+)"?\)/)||[])[1]||'';
+    const bgGrad=/gradient/.test(bcs.backgroundImage||'')&&!bgUrl?bcs.backgroundImage:'none';
+    const dim=dimEl?getComputedStyle(dimEl).backgroundColor:'';
+    box=document.createElement('div');
+    box.setAttribute('style','width:'+W+'px;background-image:'+bgGrad+';font-family:'+rcs.fontFamily+';color:'+rcs.color+';overflow:hidden;');
+    {const tEl=room.querySelector('.wx-title');const top=room.querySelector('.wx-top');
+     const hs=top?getComputedStyle(top):rcs;const ts=tEl?getComputedStyle(tEl):rcs;
+     const h=document.createElement('div');
+     h.setAttribute('style','padding:12px 16px 10px;text-align:center;background-color:'+hs.backgroundColor+';background-image:'+(/gradient/.test(hs.backgroundImage)?hs.backgroundImage:'none')+';border-bottom:'+hs.borderBottom+';');
+     const t=document.createElement('div');t.setAttribute('style','font-size:'+ts.fontSize+';font-weight:'+ts.fontWeight+';color:'+ts.color+';font-family:'+ts.fontFamily+';line-height:1.3;');t.textContent=R.title;h.appendChild(t);
+     box.appendChild(h);}
+    const msgs=room.querySelector('#wxRoomMsgs');
+    const mw=document.createElement('div');copyStyle(msgs,mw);
+    mw.style.height='auto';mw.style.maxHeight='none';mw.style.overflow='visible';mw.style.position='relative';mw.style.top='0';mw.style.flex='none';mw.style.paddingTop='10px';mw.style.paddingBottom='14px';mw.style.backgroundImage='none';mw.style.backgroundColor='transparent';
+    rows.forEach(r=>{const c=cloneDeep(r);if(c){c.style.animation='none';mw.appendChild(c);}});
+    box.appendChild(mw);
+    box.querySelectorAll('[class*="zcs-meta"],.zbk,.zlt-st button').forEach(x=>x.remove());
+    /* 图片先量好位置，换成空位，最后直接画到画布上（跨域表情包和大图在 SVG 里会变白） */
+    svgHost=document.createElement('div');svgHost.setAttribute('style','position:fixed;left:-30000px;top:0;width:'+W+'px;');svgHost.appendChild(box);document.body.appendChild(svgHost);
+    const H=Math.min(box.scrollHeight||box.offsetHeight,3200);
+    const b0=box.getBoundingClientRect();const jobs=[];
+    const clipOf=(el,r)=>{let rad=0,cr=r;const cs=getComputedStyle(el);rad=parseRad(cs.borderTopLeftRadius,r.width,r.height);
+      let p=el.parentElement;for(let k=0;k<3&&p&&p!==box;k++,p=p.parentElement){const ps=getComputedStyle(p);if(ps.overflow==='hidden'){const pr=p.getBoundingClientRect();const prad=parseRad(ps.borderTopLeftRadius,pr.width,pr.height);if(prad>rad){rad=prad;cr=pr;}break;}}
+      return {x:cr.left-b0.left,y:cr.top-b0.top,w:cr.width,h:cr.height,r:rad};};
+    box.querySelectorAll('img').forEach(im=>{const src=im.getAttribute('src')||'';const r=im.getBoundingClientRect();if(!src||r.width<2||r.height<2)return;
+      const cs=getComputedStyle(im);jobs.push({src,x:r.left-b0.left,y:r.top-b0.top,w:r.width,h:r.height,fit:cs.objectFit||'fill',clip:clipOf(im,r)});im.removeAttribute('src');im.style.visibility='hidden';});
+    box.querySelectorAll('*').forEach(el=>{const st=el.getAttribute('style')||'';const m=st.match(/background-image:\s*url\("?([^")]+)"?\)/);if(!m)return;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;
+      const cs=getComputedStyle(el);jobs.push({src:m[1].replace(/&quot;/g,''),x:r.left-b0.left,y:r.top-b0.top,w:r.width,h:r.height,fit:/contain/.test(cs.backgroundSize)?'contain':'cover',clip:clipOf(el,r),under:true});el.style.backgroundImage='none';});
+    svgHost.remove();svgHost=null;
+    const xml=new XMLSerializer().serializeToString(box);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+xml+'</div></foreignObject></svg>';
+    const svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    const k=2;const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);
+    g.fillStyle=bgCol||'#f4f4f4';g.fillRect(0,0,W,H);
+    if(bgUrl){const bi=await loadSafe(bgUrl);if(bi){const pv=Math.max(H,innerHeight||H);drawFit(g,bi,0,0,W,H,'cover');}}
+    if(dim&&dim!=='rgba(0, 0, 0, 0)'){g.fillStyle=dim;g.fillRect(0,0,W,H);}
+    const imgs=await Promise.all(jobs.map(j=>loadSafe(j.src)));
+    const paint=j=>{const im=imgs[jobs.indexOf(j)];if(!im)return;g.save();rr(g,j.clip.x,j.clip.y,j.clip.w,j.clip.h,j.clip.r);g.clip();drawFit(g,im,j.x,j.y,j.w,j.h,j.fit);g.restore();};
+    jobs.filter(j=>j.under).forEach(paint);
+    try{const si=await loadImgEl(svgUrl);g.drawImage(si,0,0);}catch(e){console.warn('zcm svg',e);}
+    jobs.filter(j=>!j.under).forEach(paint);
     return cv.toDataURL('image/jpeg',.86);
-  }catch(e){return svgUrl;}
+  }catch(e){console.warn('zcm shot',e);return '';}
+  finally{try{svgHost&&svgHost.remove();}catch(e){}R.restore();}
 }
 
 /* 角色把聊天记录截图私发给你：用和聊天室一样的美化截图，不额外调用 AI */
-async function sendShot(chat){try{const before=chat.msgs.slice();const u=await takeShot(chat,9);if(!u)return;chat.msgs.push({in:true,type:'img',img:u,text:'[聊天截图]',shot:1,ts:Date.now()});const d=new Date();chat.time=d.getHours()+':'+pad(d.getMinutes());saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);else try{if(typeof renderWxApp==='function'&&document.getElementById('wxApp'))renderWxApp();}catch(e){}}catch(e){console.warn('zcm sendShot',e);}}
-window.__zSendShot=c=>sendShot(c);
+async function sendShot(chat,sel,endIdx){try{const u=await takeShot(chat,9,sel,endIdx);if(!u)return;chat.msgs.push({in:true,type:'img',img:u,text:'[聊天截图]',shot:1,ts:Date.now()});const d=new Date();chat.time=d.getHours()+':'+pad(d.getMinutes());saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);else try{if(typeof renderWxApp==='function'&&document.getElementById('wxApp'))renderWxApp();}catch(e){}}catch(e){console.warn('zcm sendShot',e);}}
+window.__zSendShot=(c,sel,e)=>sendShot(c,sel,e);
 /* ---------- 生成并发布 ---------- */
 function repoImgs(chat){try{return (ZX.media&&ZX.media.repoOf(chat)||[]).filter(x=>x&&x.kind!=='video'&&x.thumb);}catch(e){return [];}}
 function genReady(chat){try{const g=ZX.img;if(!g||!g.ready||!g.ready())return false;if(typeof chat.zmGen==='boolean')return chat.zmGen;return g.enabled('wx');}catch(e){return false;}}
@@ -52951,7 +53033,7 @@ async function plan(chat,r,ct,canShot){
   const opts=['none（纯文字）'];
   if(genReady(chat))opts.push('gen（拍一张照片/自拍，系统用 AI 生图）');
   if(rp.length)opts.push('repo（从你的相册仓库挑一张，写 repo 序号）');
-  if(canShot)opts.push('shot（截一张你们的聊天记录发出来）');
+  if(canShot||true)opts.push('shot（截一张你们的聊天记录发出来）');
   const sys='你是「'+chat.name+'」。'+(persona(r,ct)?'人设：'+persona(r,ct):'')+'\n现在是'+fmtTime()+'。你要发一条微信朋友圈，内容要符合你的人设、此刻的时间和最近的生活，可以和你与「'+myName()+'」的聊天有关，但不要直接复述聊天。\n'+
     '只输出 JSON：{"text":"朋友圈文案（口语、简短，可带 emoji，不加引号）","pic":"'+opts.map(o=>o.split('（')[0]).join('|')+'","desc":"pic=gen 时写画面（中文，具体场景、动作、光线、构图；不要写衣服）","repo":0,"song":"想配歌就写 歌名|歌手，否则空"}\n可选的图片来源：'+opts.join('；')+(rp.length?'\n你的相册仓库：'+rp.slice(0,12).map((x,i)=>i+'.'+(x.desc||'一张照片')).join('；'):'')+(mine?'\n你最近发过（别重复）：\n'+mine:'');
   const out=await ZX.ai(sys,'最近聊天：\n'+(recent||'（还没怎么聊）'),1500,.9);
@@ -53020,7 +53102,7 @@ setInterval(tick,60000);setTimeout(tick,20000);
 
 /* ---------- 聊天里：[朋友圈:文案|画面] / [朋友圈:截图|文案] ---------- */
 const TOK=/[\[【]\s*(?:发)?朋友圈\s*[:：]\s*([^\]】]*)[\]】]/;
-const RULE='\n（可选：想发朋友圈时单独一行写 [朋友圈:文案|画面描述]，画面描述可空；想把你们的聊天截图发朋友圈就写 [朋友圈:截图|文案]；想把聊天记录截图私发给对方（比如对方让你截图、你想翻旧账、想留证据）就单独一行写 [截图]。偶尔、自然时才用。）';const SHOT_TOK=/[\[【]\s*(?:发|聊天)?(?:记录)?截(?:图|屏)(?:给你|发你)?\s*[\]】]/g;
+const RULE='\n（可选：想发朋友圈时单独一行写 [朋友圈:文案|画面描述]，画面描述可空；想把你们的聊天截图发朋友圈就写 [朋友圈:截图|文案]；想把聊天记录截图私发给对方（比如对方让你截图、你想翻旧账、想留证据）就单独一行写 [截图]（截最近几句），想截特定的那段就写 [截图:那段第一句里的几个字|最后一句里的几个字]，只截一句就写 [截图:那句里的几个字]。偶尔、自然时才用。）';const SHOT_TOK=/[\[【]\s*(?:发|聊天)?(?:记录)?截(?:图|屏)(?:给你|发你)?\s*(?:[:：]\s*([^\]】]*))?[\]】]/g;
 function wrapReply(){
   const o=window.triggerCharacterReply;if(typeof o!=='function'||o._zcm)return;
   const w=async function(chat){
@@ -53028,7 +53110,7 @@ function wrapReply(){
     const n0=(chat.msgs||[]).length;const old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
     let out;try{out=await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
     try{
-      let wantShot=false;chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&new RegExp(SHOT_TOK.source).test(m.text)){wantShot=true;m.text=m.text.replace(SHOT_TOK,'').trim();}});if(wantShot){for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}setTimeout(()=>sendShot(chat),700);}const reqs=[];
+      let wantShot=false,shotSel='';chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&new RegExp(SHOT_TOK.source).test(m.text)){const mm=m.text.match(new RegExp(SHOT_TOK.source));wantShot=true;if(mm&&mm[1]&&!shotSel)shotSel=mm[1];m.text=m.text.replace(SHOT_TOK,'').trim();}});if(wantShot){for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}{const endI=n0;setTimeout(()=>sendShot(chat,shotSel,shotSel?null:endI),700);}}const reqs=[];
       chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&TOK.test(m.text)){const g=new RegExp(TOK.source,'g');let mm;while((mm=g.exec(m.text))){reqs.push(mm[1]);}m.text=m.text.replace(new RegExp(TOK.source,'g'),'').trim();}});
       if(reqs.length){
         for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&!x.type&&!String(x.text||'').trim())chat.msgs.splice(i,1);}
