@@ -44844,6 +44844,8 @@ function bootLock(){
     const gate=document.getElementById('zxGate');
     if(gate&&!gate.classList.contains('out'))seenGate=true;
     hookGate();
+    /* 开屏照片堆还在的时候就把锁屏垫在它下面，照片堆淡出直接露出锁屏，中间不再闪一下桌面 */
+    if(seenGate&&gate&&!gate.classList.contains('out')&&typeof L!=='undefined'&&L&&L.on&&L.boot){bootLock();return;}
     if(ready&&(!gate||gate.classList.contains('out'))&&(seenGate||n>12)){setTimeout(bootLock,seenGate?300:0);return;}
     if(n<200)setTimeout(w,150);
   })();
@@ -54727,6 +54729,43 @@ let t=0;
     window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}
   }
   setTimeout(install,8000);
+})();
+</script>
+<style id="zPinROCss">#wxRoom #wxRoomMsgs{overflow-anchor:none!important;scroll-behavior:auto!important}</style>
+<script id="zPinRO">
+/* 聊天页贴底：在底部时，列表内容怎么变（图片晚加载、新消息、键盘、面板）都在画面画出来之前贴回底部 */
+(function(){
+  var want=true,touchEnd=0,touching=false,list=null,ro=null,mo=null;
+  function dist(l){return l.scrollHeight-l.scrollTop-l.clientHeight;}
+  function pin(){var l=list;if(!l||!want||!l.isConnected)return;if(dist(l)>1)l.scrollTop=l.scrollHeight;}
+  function userish(){return touching||Date.now()-touchEnd<1500;}
+  function onScroll(){var l=list;if(!l)return;var d=dist(l);if(userish())want=d<60;else if(d<4)want=true;else if(want)pin();}
+  function attach(l){
+    if(l===list)return;
+    if(list){list.removeEventListener('scroll',onScroll);}
+    if(ro)ro.disconnect();if(mo)mo.disconnect();
+    list=l;if(!l)return;
+    l.addEventListener('scroll',onScroll,{passive:true});
+    ro=new ResizeObserver(pin);ro.observe(l);
+    for(var i=0;i<l.children.length;i++)ro.observe(l.children[i]);
+    mo=new MutationObserver(function(ms){
+      ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.parentNode===l)ro.observe(n);});});
+      pin();
+    });
+    mo.observe(l,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
+    pin();
+  }
+  function scan(){var r=document.getElementById('wxRoom');var l=r&&r.querySelector('#wxRoomMsgs');if(l!==list){if(!l){attach(null);return;}attach(l);}}
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('touchstart',function(e){if(list&&e.target&&list.contains(e.target))touching=true;},{capture:true,passive:true});
+  document.addEventListener('touchend',function(){if(touching){touching=false;touchEnd=Date.now();}},{capture:true,passive:true});
+  document.addEventListener('touchcancel',function(){if(touching){touching=false;touchEnd=Date.now();}},{capture:true,passive:true});
+  document.addEventListener('wheel',function(e){if(list&&e.target&&list.contains(e.target))touchEnd=Date.now();},{capture:true,passive:true});
+  /* 刚进聊天、或者自己发了消息：回到贴底状态 */
+  document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#wxRoom #wxActBtn,#zmcNew'))want=true;},true);
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='wxMsgInput')want=true;},true);
+  var lastChat=null;setInterval(function(){var id=null;try{id=wxActiveChatId;}catch(e){}if(id!==lastChat){lastChat=id;want=true;pin();}},300);
+  window.__zPinRO={pin:pin,get want(){return want;}};
 })();
 </script>
 </body>
