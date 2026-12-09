@@ -21370,12 +21370,12 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
   function fmtTimeC(ts){const d=new Date(ts||Date.now());return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function notifyCp(msg){if(typeof showWxToast==='function')showWxToast(msg);}
 
-  function collectCpChars(){
+  window.__cpRank=window.__cpRank||function(list){try{const ch=(typeof wxData!=='undefined'&&wxData&&wxData.chats)||[];const rk=x=>{const i=ch.findIndex(c=>c&&!c.isGroup&&(c.cid===x.id||c.rosterId===x.id||c.id===x.id||c.name===x.name));if(i<0)return 1e6;const m=ch[i].msgs||ch[i].messages||[];return (m.length?0:5e5)+i;};list.forEach(x=>{if(!x.av){try{const c=ch.find(c=>c&&(c.cid===x.id||c.rosterId===x.id||c.name===x.name));if(c&&typeof getChatPartnerInfo==='function')x.av=getChatPartnerInfo(c).av||'';}catch(e){}}});return list.map((x,j)=>[x,rk(x),j]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(z=>z[0]);}catch(e){return list;}};function collectCpChars(){
     const map=new Map();
     if(typeof rosterList!=='undefined'&&Array.isArray(rosterList)){
       rosterList.forEach(r=>{
         if(r&&r.id&&!map.has(r.id)){
-          map.set(r.id,{id:r.id,name:r.name||'角色',av:r.avatar||'',glyph:(r.name||'角')[0],persona:r.persona||r.detail||''});
+          map.set(r.id,{id:r.id,name:r.name||'角色',av:r.av||r.avatar||'',glyph:r.glyph||Array.from(r.name||'角')[0],persona:r.persona||r.detail||''});
         }
       });
     }
@@ -21383,12 +21383,12 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
       wxData.chats.forEach(c=>{
         const cid=c&&(c.rosterId||c.id);
         if(cid&&!map.has(cid)&&!/群/.test(c.name||'')&&c.glyph!=='群'&&!Array.from(map.values()).some(x=>x.name===c.name)){
-          map.set(cid,{id:cid,name:c.name||'联系人',av:c.avatar||'',glyph:c.glyph||(c.name||'友')[0],persona:''});
+          map.set(cid,{id:cid,name:c.name||'联系人',av:c.av||c.avatar||'',glyph:c.glyph||Array.from(c.name||'友')[0],persona:''});
         }
       });
     }
     if(!map.size)map.set('default_char',{id:'default_char',name:'沈清辞',av:'',glyph:'沈',persona:'温柔细致、有点小傲娇'});
-    return Array.from(map.values());
+    return window.__cpRank(Array.from(map.values()));
   }
 
   function makeArtPhotoDataUrl(title,sub,tone){
@@ -21663,7 +21663,7 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
         localStorage.removeItem('zhili_couple_jump_cid');
       }
     }catch(e){}
-    if(!store.activeCharId||!chars.some(c=>c.id===store.activeCharId)){
+    try{if(!localStorage.getItem('zx_cp_pick_v2')){localStorage.setItem('zx_cp_pick_v2','1');if(chars[0]&&chars[0].id!==store.activeCharId){const cur=chars.find(c=>c.id===store.activeCharId);const sp0=cur&&store.spaces&&store.spaces[cur.id];if(!sp0||sp0.status!=='active')store.activeCharId=chars[0].id;}}}catch(e){}if(!store.activeCharId||!chars.some(c=>c.id===store.activeCharId)){
       store.activeCharId=chars[0].id;
     }
 
@@ -24641,10 +24641,10 @@ G.survey=function(b){
   }
   function allChars(){
     const map=new Map();
-    try{(rosterList||[]).forEach(r=>{if(r&&r.id&&!map.has(r.id))map.set(r.id,{id:r.id,name:r.name||'角色',av:r.avatar||'',glyph:(r.name||'角')[0],persona:r.persona||r.detail||'',r});});}catch(e){}
-    try{(wxData.chats||[]).forEach(c=>{const cid=c&&(c.rosterId||c.id);if(cid&&!map.has(cid)&&!/群/.test(c.name||'')&&c.glyph!=='群'&&!Array.from(map.values()).some(x=>x.name===c.name))map.set(cid,{id:cid,name:c.name||'联系人',av:c.avatar||'',glyph:c.glyph||(c.name||'友')[0],persona:''});});}catch(e){}
+    try{(rosterList||[]).forEach(r=>{if(r&&r.id&&!map.has(r.id))map.set(r.id,{id:r.id,name:r.name||'角色',av:r.av||r.avatar||'',glyph:r.glyph||Array.from(r.name||'角')[0],persona:r.persona||r.detail||'',r});});}catch(e){}
+    try{(wxData.chats||[]).forEach(c=>{const cid=c&&(c.rosterId||c.id);if(cid&&!map.has(cid)&&!/群/.test(c.name||'')&&c.glyph!=='群'&&!Array.from(map.values()).some(x=>x.name===c.name))map.set(cid,{id:cid,name:c.name||'联系人',av:c.av||c.avatar||'',glyph:c.glyph||Array.from(c.name||'友')[0],persona:''});});}catch(e){}
     if(!map.size)map.set('default_char',{id:'default_char',name:'沈清辞',av:'',glyph:'沈',persona:'温柔细致、有点小傲娇'});
-    return Array.from(map.values());
+    return window.__cpRank(Array.from(map.values()));
   }
   function ctx(){
     const store=window.__cpStoreRef;if(!store)return null;
