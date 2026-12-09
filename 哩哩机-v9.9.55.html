@@ -11928,7 +11928,7 @@ function renderWxRoom(chatId){
       }else if(m.type==='redpacket'){
         const done=!!m.opened;
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-pay-card rp'+(done?' done':'')+'" data-pay-idx="'+mi+'"><div class="wx-pay-top"><div class="wx-pay-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9c4 3 12 3 16 0"/><circle cx="12" cy="11" r="1.5" fill="currentColor"/></svg></div><div style="min-width:0;flex:1"><div class="wx-pay-amt">'+escHtml(m.note||'恭喜发财，大吉大利')+'</div><div class="wx-pay-note">'+(done?'已领取 ¥'+Number(m.amount||0).toFixed(2):'查看红包')+'</div></div></div><div class="wx-pay-foot">微信红包'+(m.fav?' ★':'')+'</div></div></div>';
-      }else if(m.type==='couple_invite'){
+      }else if(m.type==='zav_pair'&&window.__zavCard){bubble=window.__zavCard(m,mi);}else if(m.type==='couple_invite'){
         const cst=m.status||'pending';
         const cstTxt=cst==='accepted'?'已开启情侣空间':(cst==='rejected'?'已婉拒邀请':(cst==='modified'?'已修改关系并开启':'等待你的回应 · '+escHtml(m.rel||'恋人')));
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-pay-card tr'+(cst!=='pending'?' done':'')+'" data-wx-cp-open="'+(m.charId||'')+'" style="min-width:214px;background:linear-gradient(135deg,#24242b,#141418);border:1px solid rgba(255,255,255,.16);color:#f5f5f7;cursor:pointer">'+
@@ -39731,7 +39731,7 @@ function ruleText(ctx){
   L.push('- 拍一张新的照片/自拍发给用户：[图片:中文画面描述]');
   L.push('- 换自己的头像：[换头像:相册编号 或 图A 或 画面描述]');
   L.push('- 给用户换头像（比如情头）：[换你头像:相册编号 或 图A 或 画面描述]');
-  if(labs.length)L.push('- 把用户发的图存进自己相册：[存相册:图A]');
+  if(labs.length)L.push('- 把用户发的图存进自己相册：[存相册:图A]');try{L.push(zavText(ctx));}catch(e){}
   return L.join('\n');
 }
 
@@ -39774,7 +39774,7 @@ async function keepAvatarInRepo(chat,res,whose){
   let d=res.desc||'';if(!d)d=await describe(s.full,'头像图');
   await repoAdd(chat,{kind:'img',key:s.key,thumb:s.thumb,desc:(whose==='user'?'给你换的头像：':'我的头像：')+(d||''),src:'avatar'});
 }
-function procReply(ctx,from){
+const ZAV_K='zx_avdesc_v1';const zavH=s=>{s=String(s||'');let h=5381;const st=Math.max(1,Math.floor(s.length/4000));for(let i=0;i<s.length;i+=st)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+'_'+h.toString(36);};const zavGet=()=>{try{return JSON.parse(localStorage.getItem(ZAV_K)||'{}')||{};}catch(e){return {};}};const zavPut=(k,v)=>{try{const o=zavGet();o[k]=v;const ks=Object.keys(o);if(ks.length>60)delete o[ks[0]];localStorage.setItem(ZAV_K,JSON.stringify(o));}catch(e){}};async function zavDesc(url){if(!url)return '';const k=zavH(url);const c=zavGet()[k];if(c)return c;let vis=true;try{vis=!(setState.tools&&setState.tools.vision===false);}catch(e){}if(!vis||!hasAI())return '';let src=url;if(/^blob:/.test(url)){try{src=await shrink(url,512,.8);}catch(e){}}const d=await Promise.race([describe(src,'头像图'),new Promise(r=>setTimeout(()=>r(''),15000))]);if(d)zavPut(k,d);return d||'';}function zavSig(){try{const acc=wxData.accounts&&(wxData.accounts[wxData.accountIdx]||wxData.accounts[0]);return String((acc&&acc.sig)||'').trim();}catch(e){return '';}}async function zavPrep(ctx){try{const chat=ctx.chat;const my=getMyChatInfo();const ca=getChatPartnerInfo(chat).av||'';const ua=my.av||'';const [cd,ud]=await Promise.all([zavDesc(ca),zavDesc(ua)]);const hu=zavH(ua),hc=zavH(ca),sg=zavSig();const seen=chat._zavSeen||{};const notes=[];if(seen.u&&seen.u!==hu)notes.push('用户刚换了新头像'+(seen.ud?'（之前是：'+seen.ud+'）':'')+'，你可以注意到并自然地提一句');if(seen.s!=null&&seen.s!==sg)notes.push('用户把个性签名从「'+(seen.s||'空')+'」改成了「'+(sg||'空')+'」');if(seen.c&&seen.c!==hc&&!seen.cByMe)notes.push('你的头像被换成了现在这张');chat._zavSeen={u:hu,ud:ud||seen.ud||'',s:sg,c:hc};ctx.zav={cd,ud,sg,notes};}catch(e){console.warn('zav prep',e);}}function zavReacts(chat){const L=[];try{(chat.msgs||[]).slice(-24).forEach(m=>{if(!m||!Array.isArray(m.reactions)||!m.reactions.length)return;const t=String(m.text||(m.type==='img'?'[图片]':'')).replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim().slice(0,16)||'[图片/表情包]';m.reactions.forEach(r=>{if(r.by==='char')L.push('你给'+(m.in?'自己':'用户')+'那条「'+t+'」贴了 '+r.emoji);else L.push('用户给'+(m.in?'你':'自己')+'那条「'+t+'」贴了 '+r.emoji);});});}catch(e){}return L.slice(-8);}function zavText(ctx){const z=ctx.zav||{};const L=['【头像与资料】（你能看到的，自然地用，不必每次提）'];L.push('- 你现在的头像：'+(z.cd||'一张图（没看清）'));L.push('- 用户现在的头像：'+(z.ud||'一张图（没看清）'));L.push('- 用户的个性签名：'+(z.sg||'（没写）'));(z.notes||[]).forEach(n=>L.push('- 刚发生：'+n));const rx=zavReacts(ctx.chat);if(rx.length){L.push('【贴表情】（气泡右上角贴的emoji，你看得到）');rx.forEach(x=>L.push('- '+x));}L.push('- 想和用户换情头：单独一行写 [情头:你自己用的图|给用户用的图]（相册编号 / 图A / 画面描述），会发一张卡片等用户同意或拒绝，别直接换');L.push('- 把用户现在的头像存进相册：[存相册:你的头像]；存自己的：[存相册:我的头像]');return L.join('\n');}const R_PAIR=/[\[【]情头[:：]([^\]】]{1,160})[\]】]/g;window.__zavCard=function(m,mi){const z=m.zp||{},st=m.status||'pending';const im=(s,l)=>'<div style="text-align:center;flex:1"><div style="width:64px;height:64px;border-radius:12px;overflow:hidden;margin:0 auto;background:#eee">'+(s?'<img src="'+E(s)+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div><div style="font-size:11px;color:#888;margin-top:4px">'+l+'</div></div>';const foot=st==='pending'?'<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-zav-act="no" data-zav-i="'+mi+'" style="flex:1;border:0;border-radius:999px;padding:8px 0;background:#eee;color:#555;font-weight:600">拒绝</button><button type="button" data-zav-act="yes" data-zav-i="'+mi+'" style="flex:1;border:0;border-radius:999px;padding:8px 0;background:#111;color:#fff;font-weight:600">同意</button></div>':'<div style="margin-top:8px;font-size:12px;color:#888;text-align:center">'+(st==='accepted'?'已换上情头':'已拒绝')+'</div>';return '<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-pay-card'+(st!=='pending'?' done':'')+'" style="min-width:220px;background:#fff;color:#222;border:1px solid rgba(0,0,0,.08);padding:12px"><div style="font-weight:700;font-size:14px;margin-bottom:10px">♡ 想和你换情头</div><div style="display:flex;gap:10px">'+im(z.me&&z.me.src,'TA 用')+im(z.you&&z.you.src,'你用')+'</div>'+foot+'</div></div>';};document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-zav-act]');if(!b)return;e.stopPropagation();e.preventDefault();try{const chat=getChat(wxActiveChatId);const m=chat&&chat.msgs[+b.dataset.zavI];if(!m||m.type!=='zav_pair'||(m.status&&m.status!=='pending'))return;if(b.dataset.zavAct==='yes'){m.status='accepted';if(m.zp.me&&m.zp.me.src){await setCharAvatar(chat,m.zp.me.src);chat._zavSeen=Object.assign(chat._zavSeen||{},{cByMe:1});}if(m.zp.you&&m.zp.you.src)await setUserAvatar(m.zp.you.src);else{const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{await setUserAvatar(fr.result);m.zp.you={src:(await shrink(fr.result,320,.86))||fr.result,desc:''};saveW();rerender(chat);};fr.readAsDataURL(f);};fi.click();toast('选一张你要用的情头');}chat.msgs.push({sys:true,text:'你同意了换情头，已经换上了'});}else{m.status='rejected';chat.msgs.push({sys:true,text:'你拒绝了“'+chat.name+'”的情头邀请'});}saveW();rerender(chat);}catch(err){console.warn('zav act',err);}},true);function procReply(ctx,from){
   const chat=ctx.chat;const jobs=[];const gens=[];
   for(let i=from;i<chat.msgs.length;i++){
     const m=chat.msgs[i];if(!m||!m.in||m.sys||typeof m.text!=='string'||m.zm)continue;
@@ -39782,7 +39782,7 @@ function procReply(ctx,from){
     t=t.replace(R_SEND,(all,nums)=>{String(nums).split(/[,，、\s]+/).filter(Boolean).forEach(n=>{const it=ctx.repo[+n-1];if(it)adds.push(it);});return '';});
     t=t.replace(R_AVU,(all,ref)=>{jobs.push(['avu',ref]);return '';});
     t=t.replace(R_AVM,(all,ref)=>{jobs.push(['avm',ref]);return '';});
-    t=t.replace(R_SAVE,(all,ref)=>{jobs.push(['save',ref]);return '';});
+    t=t.replace(R_SAVE,(all,ref)=>{jobs.push(['save',ref]);return '';});t=t.replace(R_PAIR,(all,ref)=>{jobs.push(['pair',ref]);return '';});
     if(!ctx.gen)t=t.replace(R_IMG,(all,desc)=>{const it=bestMatch(ctx.repo,desc);adds.push(it?it:{_text:desc.trim()});return '';});
     else if(G()&&G().enabled&&G().enabled('wx'))t=t.replace(R_IMG,(all,desc)=>{adds.push({_gen:desc.trim()});return '';});
     t=t.replace(/\n{3,}/g,'\n\n').trim();
@@ -39803,14 +39803,14 @@ function procReply(ctx,from){
   (async()=>{
     for(const [kind,ref] of jobs){
       try{
-        if(kind==='save'){
+        if(kind==='pair'){const ps=String(ref).split(/[|｜]/).map(x=>x.trim());const a=await resolveRef(ctx,ps[0]||'');const b2=ps[1]?await resolveRef(ctx,ps[1]):null;if(!(a&&a.src)&&!(b2&&b2.src))continue;const sm=async r=>r&&r.src?{src:(await shrink(r.src,320,.86))||r.src,desc:r.desc||''}:null;chat.msgs.push({in:true,type:'zav_pair',text:'[情头邀请]',status:'pending',zp:{me:await sm(a),you:await sm(b2)},ts:Date.now()});saveW();rerender(chat);continue;}if(kind==='save'&&/^(你的|用户的?|对方的?|我的|自己的)?头像$/.test(String(ref).trim())){const mine=/^(我的|自己的)/.test(String(ref).trim());const src=mine?(getChatPartnerInfo(chat).av||''):(getMyChatInfo().av||'');const s2=src&&await storeDataUrl(src);if(!s2)continue;const d=await zavDesc(src);await repoAdd(chat,{kind:'img',key:s2.key,thumb:s2.thumb,desc:(mine?'我以前的头像：':'你的头像：')+(d||''),src:'avatar'});chat.msgs.push({sys:true,text:'“'+chat.name+'”把'+(mine?'自己':'你')+'的头像存进了相册'});saveW();rerender(chat);continue;}if(kind==='save'){
           const lab=String(ref).replace(/\s/g,'').toUpperCase().replace(/^图?([A-Z])$/,'图$1');const L=ctx.labels[lab];if(!L)continue;
           const src=await fullSrc(L.it);const s=await storeDataUrl(src);if(!s)continue;
           await repoAdd(chat,{kind:'img',key:s.key,thumb:s.thumb,desc:L.it.desc||'',src:'chat'});
           chat.msgs.push({sys:true,text:'“'+chat.name+'”把你发的图片存进了相册'});
         }else{
           const res=await resolveRef(ctx,ref);if(!res||!res.src)continue;
-          if(kind==='avm'){await setCharAvatar(chat,res.src);chat.msgs.push({sys:true,text:'“'+chat.name+'”更换了头像'});await keepAvatarInRepo(chat,res,'char');}
+          if(kind==='avm'){await setCharAvatar(chat,res.src);try{chat._zavSeen=Object.assign(chat._zavSeen||{},{cByMe:1});}catch(e){}chat.msgs.push({sys:true,text:'“'+chat.name+'”更换了头像'});await keepAvatarInRepo(chat,res,'char');}
           else{await setUserAvatar(res.src);chat.msgs.push({sys:true,text:'“'+chat.name+'”把你的头像换掉了'});await keepAvatarInRepo(chat,res,'user');}
         }
         saveW();rerender(chat);
@@ -39821,7 +39821,7 @@ function procReply(ctx,from){
 }
 
 /* ---------- 每次保存聊天时扫描角色消息里的标记（回复是一条条冒出来的） ---------- */
-const TAG_A=/[\[【](?:发送|发相册|相册|换你(?:的)?头像|换(?:我的|自己的)?头像|存(?:进)?相册)[:：]/;
+const TAG_A=/[\[【](?:发送|发相册|相册|换你(?:的)?头像|换(?:我的|自己的)?头像|存(?:进)?相册|情头)[:：]/;
 const TAG_I=/[\[【](?:图片|照片|配图|自拍)[:：]/;
 let scanning=false;
 function scanTags(){
@@ -39852,7 +39852,7 @@ function hookReply(){
     if(chat&&!isProactive&&ZX._zmSkip&&ZX._zmSkip.id===chat.id&&Date.now()<ZX._zmSkip.until){ZX._zmSkip=null;return;}
     if(!chat||!Array.isArray(chat.msgs)||chat.isGroup)return _t.apply(this,arguments);
     await repoReady;
-    const ctx=buildCtx(chat);const before=chat.msgs.length;
+    const ctx=buildCtx(chat);const before=chat.msgs.length;await zavPrep(ctx);
     const sw=swapTexts(ctx);ctx.sw=sw;
     const cfg=G()&&G().cfg?G().cfg():null;let oldWx;
     if(cfg&&!ctx.gen){oldWx=cfg.enabledApps.wx;cfg.enabledApps.wx=false;}
