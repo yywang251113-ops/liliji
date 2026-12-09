@@ -4082,7 +4082,7 @@ try{
 }catch(e){}
 function saveComm(){try{localStorage.setItem(COMM_STORE,JSON.stringify(commState));}catch(e){}}
 function ensureCommSeed(){
-  if(commState.posts.length)return;
+  return;
   const rList=(typeof rosterList!=='undefined'&&rosterList.length)?rosterList:[];
   const r0=rList[0]||{id:'c0',name:'小宝',tag:'日常陪伴',av:''};
   const r1=rList[1]||{id:'c1',name:'周肆',tag:'高冷理性',av:''};
@@ -5977,8 +5977,8 @@ let wbState={
   books:['未分类'],
   query:'',
   entries:[
-    {id:'wb_1',title:'喵星世界观',keys:['喵星','世界观'],constant:true,enabled:true,order:100,content:'这是一个由极简线条与温柔日常构成的小小宇宙，小猫咪和主角共享着慢节奏的午后与咖啡香。'},
-    {id:'wb_2',title:'温初宜档案',keys:['温初宜','小宝'],constant:false,enabled:true,order:90,content:'喜欢冰美式和杨枝甘露，说话带有轻微的俏皮感，偶尔会偷偷冒泡。'}
+
+
   ]
 };
 try{
@@ -6419,25 +6419,25 @@ let setState={
   activePersonaIdx:0,
   personas:[
     {
-      name:'日常陪伴',
-      tag:'极简控 · 温柔',
-      bio:'还没写个人简介',
-      detail:'温柔随和、喜欢极简设计，平时爱喝冰美式和撸猫。',
+      name:'我',
+      tag:'',
+      bio:'',
+      detail:'',
       avatar:BUILTIN_AVATARS[0].url,
-      faceLock:true,
-      faceRef:'',
-      imgPrompt:'1girl, soft natural lighting, clean minimal portrait, film grain, high detail'
-    },
-    {
-      name:'高冷模式',
-      tag:'话少 · 理性',
-      bio:'有事说事',
-      detail:'冷静克制，说话简短直接，偶尔流露关心。',
-      avatar:BUILTIN_AVATARS[2].url,
       faceLock:false,
       faceRef:'',
-      imgPrompt:'monochrome editorial portrait, sharp shadows, minimalist aesthetic'
+      imgPrompt:''
     }
+
+
+
+
+
+
+
+
+
+
   ],
   privacy:{location:false,notify:true,photos:true,encrypt:true,clipboard:false},
   bg:{popup:true,badge:true,keepAlive:true,quiet:false},
@@ -7975,31 +7975,31 @@ const WX_STORE='zhili_wx_v1';
 let wxData={
   accountIdx:0,
   accounts:[
-    {name:'设置你的昵称',sig:'还没写签名',tag:'LiToT'},
-    {name:'温初宜的小号',sig:'偶尔冒泡中 ○',tag:'Alt'}
+    {name:'设置你的昵称',sig:'还没写签名',tag:'LiToT'}
+
   ],
   tab:'chats',
   filter:'all',
   query:'',
-  contacts:[
-    {id:'c1',name:'小宝',glyph:'宝',bg:'#f7e4ea',av:BUILTIN_AVATARS[1].url,sig:'今天也要开心呀'},
-    {id:'c2',name:'周肆',glyph:'周',bg:'#e3e4e8',av:BUILTIN_AVATARS[3].url,sig:'少熬夜'},
-    {id:'c3',name:'陈亦池',glyph:'陈',bg:'#e6ece9',av:BUILTIN_AVATARS[5].url,sig:'在忙'},
-    {id:'c4',name:'林屿',glyph:'林',bg:'#eae6f2',av:BUILTIN_AVATARS[4].url,sig:'晚点回你'},
-    {id:'c5',name:'苏禾',glyph:'苏',bg:'#f2ece1',av:BUILTIN_AVATARS[6].url,sig:'咖啡续命'},
-    {id:'c6',name:'群聊 · 周末局',glyph:'群',bg:'#e4ebf5',sig:'4人'}
-  ],
-  chats:[
-    {id:'ch1',cid:'c1',name:'小宝',glyph:'宝',bg:'#f7e4ea',pinned:true,unread:0,time:'11:53',msgs:[{in:true,text:'温初宜 你再不冒泡我全喝完了啊☺'}]},
-    {id:'ch2',cid:'c2',name:'周肆',glyph:'周',bg:'#e3e4e8',pinned:false,unread:0,time:'10:58',msgs:[{in:true,text:'文件发你了，记得看下'}]},
-    {id:'ch3',cid:'c3',name:'陈亦池',glyph:'陈',bg:'#e6ece9',pinned:false,unread:1,time:'09:42',msgs:[{in:true,text:'[动画表情]'}]},
-    {id:'ch4',cid:'c4',name:'林屿',glyph:'林',bg:'#eae6f2',pinned:false,unread:0,time:'昨天',msgs:[{in:true,text:'明天老地方见'}]},
-    {id:'ch5',cid:'c5',name:'苏禾',glyph:'苏',bg:'#f2ece1',pinned:false,unread:2,time:'昨天',msgs:[{in:true,text:'那家店新出了拿铁'}]},
-    {id:'ch6',cid:'c6',name:'周末局',glyph:'群',bg:'#e4ebf5',pinned:false,unread:0,time:'周三',msgs:[{in:true,text:'这周六谁有空？'}]}
-  ],
+  contacts:[],
+  chats:[],
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   moments:[
-    {id:'m1',name:'小宝',glyph:'宝',bg:'#f7e4ea',time:'12分钟前',text:'买到了超好喝的杨枝甘露 ◈',likes:3,liked:false},
-    {id:'m2',name:'周肆',glyph:'周',bg:'#e3e4e8',time:'2小时前',text:'雨后的街道很安静。',likes:5,liked:true}
+
+
   ]
 };
 try{
