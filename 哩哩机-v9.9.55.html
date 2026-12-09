@@ -33266,6 +33266,8 @@ html.zxg-locked body{overflow:hidden}
 .zxg-go:active{transform:scale(.96)}
 .zxg-go svg{transition:transform .3s}.zxg-go:hover svg{transform:translateX(4px)}
 .zxg-links{display:flex;justify-content:center;gap:18px;margin-top:14px}
+.zxg-quick{height:46px;margin-top:10px;width:100%;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14.5px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 16px}
+.zxg-quick:active{transform:scale(.97)}
 .zxg-links button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12.5px}
 .zxg-ph-t{font-size:20px;font-weight:800;text-align:center}
 .zxg-ph-s{font-size:12px;color:rgba(255,255,255,.6);text-align:center;margin:4px 0 14px}
@@ -36556,6 +36558,7 @@ function login(){
         '<label class="zxg-inp"><span>密码</span><input id="zxgPw" type="password" autocomplete="current-password" placeholder="输入密码"><button type="button" class="zxg-eye" data-eye>'+I.eye+'</button></label>'+
         '<div class="zxg-err" id="zxgErr">'+E(V.err||'')+'</div>'+
         '<button type="button" class="zxg-go" id="zxgGo"><span>登录</span>'+I.arrow+'</button>'+
+        '<button type="button" class="zxg-quick" id="zxgQuick">一键进入「'+E(a.nick||a.login)+'」</button>'+
       '</div>'+
       '<div class="zxg-links"><button type="button" data-a="switch">切换账号</button><button type="button" data-a="forgot">忘记密码</button><button type="button" data-a="new">新建账号</button></div>'
     );
@@ -36573,6 +36576,7 @@ function login(){
     welcome(ac);
   };
   r.querySelector('#zxgGo').onclick=go;
+  r.querySelector('#zxgQuick').onclick=()=>{G.fails=0;G.last=a.id;a.lastLogin=Date.now();save();welcome(a);};
   r.querySelector('#zxgPw').onkeydown=e=>{if(e.key==='Enter')go();};
   r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==='switch')picker();if(k==='forgot')forgot();if(k==='new')register();});
   setTimeout(()=>{const p=r.querySelector('#zxgLogin');const pw=r.querySelector('#zxgPw');(p&&!p.value?p:pw)&&(p&&!p.value?p:pw).focus();},380);
