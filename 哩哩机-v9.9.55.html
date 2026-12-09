@@ -31299,7 +31299,7 @@ function lockLight(u){return u.lockColor==='light'?true:u.lockColor==='dark'?fal
 function notifs(c){
   const x=ctx(c);const out=[];
   const ch=x.ch;if(ch&&ch.msgs&&ch.msgs.length){const lm=[...ch.msgs].reverse().find(m=>!m.sys&&!m.in&&m.text);if(lm)out.push({a:'微信',from:x.un,text:lm.text,t:ch.time||'刚刚'});}
-  try{const w=data(c,'wechat');(w.chats||[]).filter(h=>h.unread).slice(0,2).forEach(h=>{const lm=[...(h.msgs||[])].reverse().find(m=>!m.me);if(lm)out.push({a:'微信',from:h.name,text:lm.text,t:h.time});});}catch(e){}
+  try{const w=data(c,'wechat');(w.chats||[]).filter(h=>h.unread&&!(cs(c.id).wxRead||{})[h.name]).slice(0,2).forEach(h=>{const lm=[...(h.msgs||[])].reverse().find(m=>!m.me);if(lm)out.push({a:'微信',from:h.name,text:lm.text,t:h.time});});}catch(e){}
   try{const sm=data(c,'sms').sms||[];const s0=sm.find(s=>s.from!=='草稿');if(s0)out.push({a:'信息',from:s0.from,text:s0.text,t:s0.time});}catch(e){}
   try{const ev=(data(c,'calendar').events||[]).filter(e=>e.date>=dateKey(new Date())).sort((a,b)=>a.date<b.date?-1:1)[0];if(ev)out.push({a:'日历',from:ev.title,text:(ev.date.slice(5).replace('-','月')+'日 ')+(ev.time||'')+(ev.loc?' · '+ev.loc:''),t:'即将到来'});}catch(e){}
   return out.slice(0,4);
@@ -31342,7 +31342,7 @@ function iconHtml(a,u,cid){
 }
 function lum(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');if(h.length!==6)return 1;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)/255;}
 function badgeFor(c,a){
-  if(a.k==='wechat'){let n=0;try{(data(c,'wechat').chats||[]).forEach(h=>n+=(+h.unread||0));}catch(e){}return n;}
+  if(a.k==='wechat'){let n=0;try{const rd=cs(c.id).wxRead||{};(data(c,'wechat').chats||[]).forEach(h=>{if(!rd[h.name])n+=(+h.unread||0);});}catch(e){}return n;}
   if(a.k==='sms')return 2;if(a.k==='phone')return 1;return 0;
 }
 function cusApp(id){const c=curChar();return cs(c.id).custom.find(a=>a.id===id);}
@@ -31455,7 +31455,7 @@ function wxList(c,x,d){
   const o=cs(c.id);const L=[];
   const ch=x.ch;const lm=ch&&ch.msgs?[...ch.msgs].reverse().find(m=>!m.sys):null;
   L.push({key:'u',name:x.un,av:x.uav,time:(ch&&ch.time)||'',last:lm?(lm.in?'':'')+msgText(lm):'',unread:0,pin:true});
-  (d.chats||[]).forEach((h,i)=>{const add=o.wxAdd[h.name]||[];const ms=(h.msgs||[]).concat(add);const l=ms[ms.length-1];L.push({key:'g'+i,name:h.name,time:add.length?'刚刚':h.time,last:l?l.text:'',unread:add.length?0:(+h.unread||0)});});
+  (d.chats||[]).forEach((h,i)=>{const add=o.wxAdd[h.name]||[];const ms=(h.msgs||[]).concat(add);const l=ms[ms.length-1];L.push({key:'g'+i,name:h.name,time:add.length?'刚刚':h.time,last:l?l.text:'',unread:(add.length||(o.wxRead&&o.wxRead[h.name]))?0:(+h.unread||0)});});
   o.wxNew.forEach(n=>{if(!L.some(l=>l.name===n)){const ms=o.wxAdd[n]||[];const l=ms[ms.length-1];L.push({key:'n:'+n,name:n,time:ms.length?'刚刚':'',last:l?l.text:'',unread:0});}});
   return L;
 }
@@ -31471,7 +31471,8 @@ function wxName(c,x,d,key){if(key==='u')return x.un;if(key.startsWith('g'))retur
 R.wechat=(x,d,t,anim)=>{
   const c=x.c;const tab=t.tab||'chats';
   if(t.chat){
-    const key=t.chat;const name=wxName(c,x,d,key);const ms=wxMsgs(c,x,d,key);
+    const key=t.chat;const name=wxName(c,x,d,key);
+    try{if(key!=='u'&&name){const o_=cs(c.id);o_.wxRead=o_.wxRead||{};if(!o_.wxRead[name]){o_.wxRead[name]=1;save();}}}catch(e){}const ms=wxMsgs(c,x,d,key);
     const oav=key==='u'?x.uav:'';
     const body='<div class="cp2-msgs" id="cp2Msgs">'+(ms.length?ms.map(m=>m.sys?'<div class="cp2-sys">'+E(m.text)+'</div>':'<div class="cp2-m '+(m.me?'me':'')+(m.spoof?' spf':'')+'">'+(m.me?avHtml(x.cn,c.av):avHtml(name,oav))+'<div class="cp2-bub">'+E(m.text)+'</div>'+(m.spoof?'<span class="spfl">你代发的</span>':'')+'</div>').join(''):'<div class="cp2-sys">还没有聊天记录 · 以 '+E(x.cn)+' 的身份打个招呼？</div>')+'</div>';
     const foot='<div class="cp2-spoof">⚠︎ 以「'+E(x.cn)+'」的身份发送 · TA 迟早会发现</div><div class="cp2-input"><input id="cp2WxIn" placeholder="替 TA 说点什么…" data-enter="wxsend"><button data-a="wxsend">发送</button></div>';
@@ -31778,7 +31779,7 @@ function menuAct(a,v){
   else if(a==='putback'){o.risk=Math.max(0,risk(c)-30);o.riskAt=Date.now();save();V.view='pick';V.scr='lock';render();}
   else if(a==='rev')triggerReversePhoneCheck(c);
   else if(a==='clear'){o.gen={};o.tried={};save();toast('已清空，重新打开应用时会再生成');renderScreen('');}
-  else if(a==='force'){const ok=Math.random()<.4;addRisk(20,'试密码解锁「'+v+'」');if(ok){V.forced=V.forced||{};V.forced[c.id+v]=true;toast('🔓 居然试对了');V.scr='app';V.app=v;V.st=[{}];renderScreen('open');}else toast('密码错误……');}
+  else if(a==='force'){o.forceTry=o.forceTry||{};const n=(o.forceTry[v]||0)+1;o.forceTry[v]=n;const ok=!!st.knownPass||n>=3||Math.random()<(n===1?.45:.7);addRisk(20,'试密码解锁「'+v+'」');if(ok){o.forceTry[v]=0;save();V.forced=V.forced||{};V.forced[c.id+v]=true;toast('🔓 居然试对了');V.scr='app';V.app=v;V.st=[{}];renderScreen('open');}else{save();toast('密码错误……再试一次？（'+n+'/3）');setTimeout(()=>lockedSheet(v),700);}}
 }
 
 /* ---- note writing ---- */
@@ -42636,13 +42637,13 @@ function silentUrl(){
   const sr=8000,n=sr;const buf=new ArrayBuffer(44+n*2);const v=new DataView(buf);
   const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round((Math.random()*2-1)*6),true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,0,true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 function bgStart(){
   if(!OPT.bgGen)return;
   clearTimeout(stopT);
-  try{if(!au){au=new Audio(silentUrl());au.loop=true;au.setAttribute('playsinline','');}if(au.paused){const p=au.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
+  try{if(!au){au=new Audio(silentUrl());au.loop=true;au.volume=0.01;au.setAttribute('playsinline','');}if(au.paused){const p=au.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{if('wakeLock' in navigator&&!wl&&!document.hidden){navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>{wl=null;});}).catch(()=>{});}}catch(e){}
 }
 function bgMaybeStop(){
