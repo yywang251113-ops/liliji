@@ -8187,7 +8187,7 @@ function renderWxApp(){
         const hasInteract=(m.likes>0||m.liked||cmts.length>0);
         const likeNames=[];
         if(m.liked)likeNames.push(myInfo.name||'我');
-        if(m.likes>0&&likeNames.length<m.likes)likeNames.push(m.likes+'人觉得很赞');
+        if(window.zlLikers)likeNames.push(...zlLikers(m,likeNames));else if(m.likes>0&&likeNames.length<m.likes)likeNames.push(m.likes+'人觉得很赞');
         return '<div class="wx-mom-row">'+
           '<div class="wx-mom-row-av">'+avHtml+'</div>'+
           '<div class="wx-mom-row-body">'+
@@ -8200,7 +8200,7 @@ function renderWxApp(){
             '<div class="wx-mom-row-meta">'+
               '<span class="wx-mom-row-time">'+escHtml(m.time)+'</span>'+
               '<button type="button" class="wx-mom-dots-btn" data-mom-dots="'+m.id+'">••</button>'+
-              (popOpen?'<div class="wx-mom-pop"><button type="button" data-like-moment="'+m.id+'">'+(m.liked?'♥︎ 取消':'♡ 赞')+'</button><button type="button" data-mom-open-rep="'+m.id+'">✎ 评论</button><button type="button" data-mom-aicomment="'+m.id+'">✦ AI评论</button></div>':'')+
+              (popOpen?'<div class="wx-mom-pop"><button type="button" data-like-moment="'+m.id+'">'+(m.liked?'♥︎ 取消':'♡ 赞')+'</button><button type="button" data-mom-open-rep="'+m.id+'">✎ 评论</button><button type="button" data-mom-aicomment="'+m.id+'">✦ AI评论</button><button type="button" data-mom-share="'+m.id+'">↗ 分享</button></div>':'')+
             '</div>'+
             (hasInteract?'<div class="wx-mom-interact">'+
               (likeNames.length?'<div class="wx-mom-likes">♡ '+escHtml(likeNames.join('，'))+'</div>':'')+
@@ -49309,6 +49309,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
   function pickForPrompt(L,per){
     const by={};L.forEach(x=>{(by[x.app]=by[x.app]||[]).push(x);});
     const out=[];Object.keys(by).forEach(a=>{const arr=by[a].slice().sort((p,q)=>rank(q)-rank(p));
+      if(a==='朋友圈'){const ch=arr.filter(x=>x.by==='char').slice(0,3),me=arr.filter(x=>x.by==='me').slice(0,3),ot=arr.filter(x=>x.by!=='char'&&x.by!=='me');const t=ch.concat(me);if(ot.length)t.push(ot[Math.floor(Math.random()*ot.length)]);if(t.length){out.push([a,t]);return;}}
       const top=arr.slice(0,Math.max(1,per-1));const rest=arr.slice(top.length);if(rest.length)top.push(rest[Math.floor(Math.random()*rest.length)]);out.push([a,top]);});
     return out;
   }
@@ -49440,7 +49441,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
       let rule='';
       try{const L=await collect(chat);LAST[chat.id]=L;const g=pickForPrompt(L,cfg().per);
         if(g.length)rule='\n【你能看到并分享的手机内容】（用户手机里各个 App 已有的东西，编号在前）\n'+invText(g)+
-          '\n想把其中某条分享给用户时（安利、吐槽、想起TA、给TA看你写的/发的东西），单独一行写 [分享:编号]，例如 [分享:'+g[0][1][0].code+']，前后可以再配一句话。编号只能用上面列出的，别编；不用每次都分享，自然的时候偶尔用，一次最多一条。';}catch(e){console.warn('zt56 collect',e);}
+          '\n想把其中某条分享给用户时（安利、吐槽、想起TA、给TA看你写的/发的东西，也可以把你自己发的朋友圈、或者用户发的朋友圈转给TA看、调侃TA），单独一行写 [分享:编号]，例如 [分享:'+g[0][1][0].code+']，前后可以再配一句话。编号只能用上面列出的，别编；不用每次都分享，自然的时候偶尔用，一次最多一条。';}catch(e){console.warn('zt56 collect',e);}
       const old=setState.sysPrompt||'';if(rule)setState.sysPrompt=old+rule;
       try{return await o.apply(this,arguments);}finally{if(rule&&setState.sysPrompt===old+rule)setState.sysPrompt=old;}
     };
@@ -51052,13 +51053,13 @@ function openMoments(id,back){
       '<div class="wx-mom-me-sig">'+E(c.sig||'')+'</div>'+
       '<div class="wx-mom-feed">'+(ps.length?ps.map(m=>{
         const cm=Array.isArray(m.comments)?m.comments:[];
-        const likes=[];if(m.liked)likes.push(me);if(m.likes>0&&likes.length<m.likes)likes.push(m.likes+'人觉得很赞');
+        const likes=[];if(m.liked)likes.push(me);if(window.zlLikers)likes.push(...zlLikers(m,likes));else if(m.likes>0&&likes.length<m.likes)likes.push(m.likes+'人觉得很赞');
         return '<div class="wx-mom-row"><div class="wx-mom-row-av" style="background:'+E(c.bg||'#e4e4e7')+'">'+avHtml(c)+'</div><div class="wx-mom-row-body">'+
           '<div class="wx-mom-row-name">'+E(dname(c))+'</div>'+
           (m.text?'<div class="wx-mom-row-txt">'+E(m.text)+'</div>':'')+
           (m.img?'<img class="wx-mom-row-img" src="'+E(m.img)+'" alt="">':'')+
           (m.loc?'<div class="wx-mom-row-loc">⌖ '+E(m.loc)+'</div>':'')+
-          '<div class="wx-mom-row-meta" style="display:flex;align-items:center"><span class="wx-mom-row-time">'+E(m.time||'')+'</span><button type="button" class="zwp-like'+(m.liked?' on':'')+'" data-like="'+E(m.id)+'">'+(m.liked?'♥ 已赞':'♡ 赞')+'</button></div>'+
+          '<div class="wx-mom-row-meta" style="display:flex;align-items:center"><span class="wx-mom-row-time">'+E(m.time||'')+'</span><button type="button" class="zwp-like'+(m.liked?' on':'')+'" data-like="'+E(m.id)+'">'+(m.liked?'♥ 已赞':'♡ 赞')+'</button><button type="button" class="zwp-like" data-mom-share="'+E(m.id)+'">↗ 分享</button></div>'+
           ((likes.length||cm.length)?'<div class="wx-mom-interact">'+(likes.length?'<div class="wx-mom-likes">♡ '+E(likes.join('，'))+'</div>':'')+(cm.length?'<div class="wx-mom-cmts-list">'+cm.map(x=>'<div class="wx-mom-cmt-line"><b>'+E(x.who||x.name||'')+'：</b>'+E(x.text)+'</div>').join('')+'</div>':'')+'</div>':'')+
         '</div></div>';}).join(''):'<div class="zwp-empty">TA 还没有发过朋友圈</div>')+'</div>'+
     '</div>';
@@ -55777,6 +55778,50 @@ window.zlDeskOpen=openSub;
 setInterval(()=>{try{inject()}catch(e){}},700);
 if(typeof renderSettingsApp==='function'){const o=renderSettingsApp;renderSettingsApp=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r};}
 loadFont();apply();obs();drag();
+})();
+</script>
+<style id="zlMomCss">
+.wx-mom-pop button{padding:7px 10px!important}
+.wx-mom-likes{color:#576b95!important;line-height:1.55}
+.wx-mom-likes .zl-lk{color:#576b95;font-weight:500}
+</style>
+<script id="zlMomJs">
+(function(){
+const NPC=['小雨','阿鹿','momo','橙子','Kiki','十一','温酒','南风','七七','柚子','阿九','栗子','小满','Lynn','卷卷','鲸鱼','白桃','阿宁'];
+function myName(){try{return getMyChatInfo().name||'我'}catch(e){return '我'}}
+function hash(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
+function pool(m){
+  const me=myName(),out=[],seen=new Set([m.name,me,'我']);
+  const push=n=>{n=String(n||'').trim();if(n&&!seen.has(n)){seen.add(n);out.push(n)}};
+  (Array.isArray(m.comments)?m.comments:[]).forEach(c=>push(c.who||c.name));
+  let cs=[];try{cs=(wxData.contacts||[]).filter(c=>c&&!c.isGroup&&!(typeof isGroupContact==='function'&&isGroupContact(c))).map(c=>c.remark||c.name)}catch(e){}
+  const h=hash(m.id||m.text||'');cs=cs.map((n,i)=>[n,hash(n+h)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  cs.forEach(push);
+  NPC.map((n,i)=>[n,hash(n+h)]).sort((a,b)=>a[1]-b[1]).forEach(x=>push(x[0]));
+  return out;
+}
+/* 返回要追加在「我」后面的点赞人名字（存进 m.likers，之后固定不变） */
+window.zlLikers=function(m,already){
+  const n=Math.max(0,Math.round(+m.likes||0));
+  const me=myName();
+  if(!Array.isArray(m.likers))m.likers=[];
+  m.likers=m.likers.filter(x=>x&&x!==me&&x!=='我'&&x!==m.name);
+  if(m.likers.length<n){const p=pool(m).filter(x=>m.likers.indexOf(x)<0);while(m.likers.length<n&&p.length)m.likers.push(p.shift());}
+  let L=m.likers.slice(0,Math.max(n,0)).filter(x=>(already||[]).indexOf(x)<0);
+  const max=30;if(L.length>max){const more=L.length-max;L=L.slice(0,max);L.push('等'+(n+(already||[]).length)+'人');}
+  return L;
+};
+/* 分享朋友圈 */
+function code(m){const id=m.id||m.text;let h=5381;const s='朋友圈|'+id;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'pyq-'+h.toString(36).slice(-4)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-mom-share]');if(!b)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  let m=null;try{m=(wxData.moments||[]).find(x=>String(x.id)===b.dataset.momShare)}catch(er){}
+  if(!m){try{showWxToast('找不到这条朋友圈')}catch(er){}return}
+  try{window._wxMomPopId=null;if(document.getElementById('wxApp')&&typeof renderWxApp==='function'&&!b.closest('#zwpMom'))renderWxApp()}catch(er){}
+  if(window.__zt56s&&__zt56s.appShare)__zt56s.appShare('朋友圈',code(m));
+  else{try{showWxToast('分享功能还没加载好，稍等一下再试')}catch(er){}}
+},true);
 })();
 </script>
 </body>
