@@ -52959,7 +52959,10 @@ function renderMirror(chat,idxs){
     window.getChatPartnerInfo=oP;window.getMyChatInfo=oM;try{wxMultiMode=oMulti;}catch(e){}
     const k=wxData.chats.indexOf(fake);if(k>=0)wxData.chats.splice(k,1);
   }
-  const restore=()=>{try{host.remove();}catch(e){}if(live&&par){par.insertBefore(live,nxt&&nxt.parentNode===par?nxt:null);const ol=live.querySelector('#wxRoomMsgs');if(ol)ol.scrollTop=st;}};
+  /* 马上把真聊天室放回去：等图片加载的那几十毫秒里，别的重画会找 #wxRoom，不能让它画进截图用的假聊天室 */
+  let back=false;const putBack=()=>{if(back)return;back=true;if(live&&par){par.insertBefore(live,nxt&&nxt.parentNode===par?nxt:(host.parentNode===par?host:null));const ol=live.querySelector('#wxRoomMsgs');if(ol)ol.scrollTop=st;}};
+  putBack();
+  const restore=()=>{try{host.remove();}catch(e){}putBack();};
   return {room,host,W,restore,title:me.name};
 }
 async function takeShot(chat,maxRows,sel,endIdx){
