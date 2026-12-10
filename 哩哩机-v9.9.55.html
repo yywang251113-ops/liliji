@@ -11903,7 +11903,7 @@ function renderWxRoom(chatId){
     (chat.isGroup&&chat.group&&chat.group.announcement?'<div class="wx-grp-ann" id="wxGrpAnnBanner"><b>⚑ 群公告</b><span>'+escHtml(chat.group.announcement)+'</span><span style="flex:0;color:#888">›</span></div>':'')+
     (listenTogether.active&&listenTogether.charId===chat.cid?'<div class="wx-lt-banner" id="wxLtBanner"><span>♫ 正在一起听《'+escHtml((musTracks[musState.idx]||musTracks[0]).title)+'》· '+fmtLtDur()+'</span><span>进入 ›</span></div>':'')+(chat.longDist&&chat.longDist.enabled?'<div class="wx-ld-banner" id="wxLdBanner"><span>'+escHtml(getLongDistBannerText(chat))+'</span><span style="color:#888">异地设置 ›</span></div>':'')+
     '<div class="wx-room-msgs" id="wxRoomMsgs">'+chat.msgs.map((m,mi)=>{
-      {const zw=chat._zxWin||60;const cut=chat.msgs.length-zw;if(mi<cut)return mi===0?'<div class="wx-sys-msg zx-older" data-zx-older="1" style="cursor:pointer;text-decoration:underline">查看更早的消息（还有 '+cut+' 条）</div>':'';}
+      {const zw=chat._zxWin||30;const cut=chat.msgs.length-zw;if(mi<cut)return mi===0?'<div class="wx-sys-msg zx-older" data-zx-older="1" style="cursor:pointer;text-decoration:underline">查看更早的消息（还有 '+cut+' 条）</div>':'';}
       if(m.sys)return '<div class="wx-sys-msg">'+escHtml(m.text)+(m.recalled?'<span class="zl-rcv" data-rcv="'+mi+'">'+(m.rcvOpen?'收起':'查看')+'</span>'+(m.rcvOpen?'<div class="zl-rcv-t">'+escHtml(m.recalled)+'</div>':''):'')+'</div>';
       if(m.type==='theater'&&m.theater)return renderTheaterCard(m.theater,mi,true);
       const bStyle=getBubbleInlineStyle(m.in,cb);
@@ -40943,7 +40943,7 @@ function hookScroll(){
     const room=document.getElementById('wxRoom');const old=document.getElementById('wxRoomMsgs');
     const chat=$chat(chatId);
     const same=!!(room&&room.classList.contains('on')&&old&&zsLast===chatId);
-    if(chat&&!same)chat._zxWin=60;
+    if(chat&&!same)chat._zxWin=30;
     let dist=0;if(same)dist=old.scrollHeight-old.scrollTop-old.clientHeight;
     const prevLen=zsLen;
     const o=_r.apply(this,arguments);
@@ -40955,7 +40955,7 @@ function hookScroll(){
         if(!mine)nl.scrollTop=Math.max(0,nl.scrollHeight-nl.clientHeight-dist);
       }
       const ob=nl&&nl.querySelector('[data-zx-older]');
-      if(ob)ob.onclick=e=>{e.stopPropagation();chat._zxWin=(chat._zxWin||60)+60;w(chatId);};
+      if(ob)ob.onclick=e=>{e.stopPropagation();chat._zxWin=(chat._zxWin||30)+30;w(chatId);};
     }catch(e){}
     try{zkBars(chatId);}catch(e){console.warn('zk bars',e);}
     return o;
@@ -47133,11 +47133,14 @@ body.zl-inroom #floatOrbWrap:active,body.zl-inroom #floatOrbWrap.open{opacity:1}
 (function(){
 'use strict';
 /* 1. 输入框里有焦点（正在打字/拼音输入中）时来了新消息：只换消息列表，不重画输入栏 */
-const seen={};let depth=0;
+const seen={};let depth=0;const sigs={};window.__zlSoft={soft:0,full:0,why:[]};
+const VOL={msgs:1,time:1,unread:1,_isTyping:1,lastTs:1,preview:1};
+function barSig(c){try{if(!c)return'';const p=[];for(const k in c){if(VOL[k]||k.charAt(0)==='_')continue;const v=c[k];p.push(k+':'+(v&&typeof v==='object'?JSON.stringify(v):v));}
+  return p.join('|')+'#'+[typeof wxRoomMode!=='undefined'?wxRoomMode:'',typeof wxRoomPanel!=='undefined'?wxRoomPanel:'',typeof wxStkActiveGroup!=='undefined'?wxStkActiveGroup:'',typeof wxQuoteMsg!=='undefined'&&wxQuoteMsg?(wxQuoteMsg.text||'x'):''].join('~');}catch(e){return 'e'+Math.random();}}
 function hookKeep(){
   const _r=window.renderWxRoom;if(!_r||_r._zlKeep||window.__zlNoKeep)return;
   const w=function(chatId){
-    let live=null,clone=null;
+    let live=null,clone=null,us=false,lastM=null;
     try{
       live=document.getElementById('wxRoom');const el=live&&live.querySelector('#wxMsgInput');
       const c=wxData.chats.find(x=>x.id===chatId);
@@ -47145,7 +47148,10 @@ function hookKeep(){
       const last=c&&c.msgs&&c.msgs[len-1];
       const userSent=len>prev&&last&&!last.in&&!last.sys;
       seen[chatId]=len;window.__zlLastUserSent=!!userSent;
-      const soft=!depth&&!first&&el&&document.activeElement===el&&!userSent&&chatId===wxActiveChatId&&live.querySelector('#wxRoomMsgs')&&!document.querySelector('#wxRoomSet.on');
+      us=userSent;lastM=last;
+      const sg=barSig(c);
+      const soft=!depth&&!first&&el&&sigs[chatId]===sg&&live.classList.contains('on')&&live.getAttribute('data-zx-chat')===String(chatId)&&chatId===wxActiveChatId&&live.querySelector('#wxRoomMsgs')&&!document.querySelector('#wxRoomSet.on');
+      if(!soft&&window.__zlSoft.why.length<30)window.__zlSoft.why.push([!!depth,!!first,!!el,sigs[chatId]===sg,live.classList.contains('on'),live.getAttribute('data-zx-chat'),String(chatId)]);
       if(soft){
         clone=document.createElement('div');clone.className=live.className;clone.style.cssText='position:fixed;left:-9999px;top:0;width:'+live.offsetWidth+'px;height:'+live.offsetHeight+'px;visibility:hidden;pointer-events:none';
         live.id='wxRoomLive';clone.id='wxRoom';(live.parentNode||document.body).appendChild(clone);
@@ -47153,6 +47159,7 @@ function hookKeep(){
     }catch(e){clone=null;if(live)live.id='wxRoom';}
     if(!clone){
       depth++;let o;try{o=_r.apply(this,arguments);}finally{depth--;}
+      window.__zlSoft.full++;try{sigs[chatId]=barSig(wxData.chats.find(x=>x.id===chatId));}catch(e){}
       try{const c=wxData.chats.find(x=>x.id===chatId);const last=c&&c.msgs&&c.msgs[c.msgs.length-1];
         if(last&&!last.in&&!last.sys&&typeof last.text==='string'&&seen.__sentAt!==last){
           const clr=()=>{const ni=document.querySelector('#wxRoom #wxMsgInput');if(ni&&ni.value.trim()&&ni.value.trim()===last.text.trim()){ni.value='';try{ni.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}};
@@ -47171,7 +47178,8 @@ function hookKeep(){
         if(ol&&nl){ol.replaceWith(nl);nl.scrollTop=atBottom?nl.scrollHeight:st;requestAnimationFrame(()=>{if(atBottom)nl.scrollTop=nl.scrollHeight;});}
         try{if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(chatId);}catch(e){}
       }catch(e){console.warn('zl soft render',e);}
-      clone.remove();live.id='wxRoom';
+      clone.remove();live.id='wxRoom';window.__zlSoft.soft++;
+      try{if(us&&lastM&&typeof lastM.text==='string'){const ni=live.querySelector('#wxMsgInput');if(ni&&ni.value.trim()&&ni.value.trim()===lastM.text.trim()){ni.value='';try{ni.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}}}catch(e){}
     }
     return o;
   };
@@ -51555,7 +51563,7 @@ btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 let target=null;
 btn.addEventListener('click',e=>{e.stopPropagation();if(target&&target.isConnected){target.click();}btn.classList.remove('on');setTimeout(tick,120);});
 function sat(){const p=document.createElement('div');p.style.cssText='position:fixed;top:0;height:var(--llj-sat,0px);width:1px;visibility:hidden';document.body.appendChild(p);const h=p.getBoundingClientRect().height;p.remove();return h||0;}
-let SAT=0;
+let SAT=-1;
 const SEL='[id$="Back"],[id$="back"],[id$="BackBtn"],[data-act="back"],[data-zwk-back],.wx-circle-btn,[class*="back"],[class*="Back"],button';
 function isBack(b){
   if(b===btn||!b||b.closest('#zbkBtn'))return false;
@@ -51588,7 +51596,7 @@ function findBack(){
 }
 function tick(){
   if(document.hidden)return;
-  if(!SAT)SAT=sat();
+  if(SAT<0)SAT=sat();
   const b=findBack();target=b;
   let show=false;
   if(b&&b.isConnected){const r=b.getBoundingClientRect();const off=r.bottom<=SAT+4||r.top>=innerHeight||!visible(b);show=off;}
