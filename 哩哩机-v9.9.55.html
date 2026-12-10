@@ -48567,7 +48567,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     const base=chat.msgs.length,t0=Date.now();chat._zt40Stop=t0;
     clearInterval(chat._zt40T);
     chat._zt40T=setInterval(()=>{
-      const c=(wxData.chats||[]).find(x=>x.id===chat.id)||chat;
+      const c=(wxData.chats||[]).find(x=>x.id===chat.id)||chat;if(chat._zt40Stop!==t0&&c._zt40Stop!==t0){clearInterval(chat._zt40T);clearInterval(c._zt40T);return;}
       let cut=false;for(let i=c.msgs.length-1;i>=base;i--){const m=c.msgs[i];if(m&&m.in&&!m.sys){c.msgs.splice(i,1);cut=true;}}
       if(cut){try{saveWx();}catch(e){}try{if(wxActiveChatId===c.id)renderWxRoom(c.id);}catch(e){}}
       if(c._isTyping||liveFor(c))c._zt41Q=Date.now();
@@ -56705,7 +56705,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const t=window.triggerCharacterReply;if(typeof t!=='function'||t._zty)return;
     const w=function(chat){
       let on=false;
-      try{if(chat&&chat.id!=null&&!chat.isGroup&&typingOn(chat)){chat._ztyN=(chat._ztyN||0)+1;chat._zt41Grace=Date.now()+180000;chat._zt40Stop=0;on=true;}}catch(e){}
+      try{if(chat&&chat.id!=null&&!chat.isGroup&&typingOn(chat)){chat._ztyN=(chat._ztyN||0)+1;chat._zt41Grace=Date.now()+180000;chat._zt40Stop=0;clearInterval(chat._zt40T);on=true;}}catch(e){}
       const done=()=>{if(!on)return;on=false;try{chat._ztyN=Math.max(0,(chat._ztyN||1)-1);if(!chat._ztyN)chat._zt41Grace=0;}catch(e){}};
       let r;
       try{r=t.apply(this,arguments);}catch(e){done();throw e;}
@@ -56804,7 +56804,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261210180500*/
+<script id="zStkClean">/*ZBUILD:20261210190500*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
