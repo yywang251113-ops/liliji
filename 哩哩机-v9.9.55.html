@@ -48455,7 +48455,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     const room=document.getElementById('wxRoom');if(!room)return;
     const wt=room.querySelector('.wx-title');
     const base=wt?(wt.querySelector('.zt41-typ')?(wt.dataset.zt41h||''):wt.innerHTML):'';
-    const typ='<span class="zt41-typ">对方正在输入<i>.</i><i>.</i><i>.</i></span>';
+    const typ='<span class="zt41-typ">对方正在输入…</span>';
     room.querySelectorAll('.wx-title,.zk-top .zk-name').forEach(t=>{
       const has=!!t.querySelector('.zt41-typ');
       if(on&&!has){let h=t.innerHTML;if(/正在输入/.test(h))h=base+(t.querySelector('i:not(.zt41-typ i)')&&/›/.test(h)?'<i>›</i>':'');t.dataset.zt41h=h;t.innerHTML=typ+(/<i>›<\/i>/.test(h)?'<i>›</i>':'');}
@@ -48471,7 +48471,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
       if(!b.classList.contains('zt40-stop')){b.dataset.zt40h=b.innerHTML;b.classList.add('zt40-stop');b.innerHTML=/<svg/i.test(b.innerHTML)?'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg>':'暂停';}}
     else if(b.classList.contains('zt40-stop')){b.classList.remove('zt40-stop');b.innerHTML=b.dataset.zt40h||'发送';if(f){f.classList.remove('zt40-on');if(!(inp&&inp.value.trim()))f.classList.remove('zk-has');}}
   }
-  setInterval(()=>{const r=document.getElementById('wxRoom');if(r&&r.classList.contains('on'))sync();},250);
+  setInterval(()=>{const r=document.getElementById('wxRoom');if(r&&r.classList.contains('on'))sync();},250);window.__zt41sync=sync;
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='wxMsgInput')enterT=Date.now();},true);
   document.addEventListener('click',e=>{
     const b=e.target&&e.target.closest&&e.target.closest('#wxRoom #wxActBtn');if(!b)return;
@@ -55173,14 +55173,14 @@ let t=0;
 /* 聊天页没人动、消息也没变时，后台反复重画聊天页会让列表跳一下：这种重画直接跳过 */
 (function(){
   var lastAct=0;
-  ['pointerdown','touchstart','keydown','input','click','compositionend'].forEach(function(t){document.addEventListener(t,function(){lastAct=Date.now();},true);});
+  ['pointerdown','pointerup','touchstart','touchend','keydown','input','click','compositionend'].forEach(function(t){document.addEventListener(t,function(){lastAct=Date.now();},true);});
   function cut(k,v){if(typeof v==='string'&&v.length>200)return v.length+':'+v.slice(0,40)+v.slice(-40);return v;}
   function sig(id){
     try{
       var c=wxData.chats.find(function(x){return x.id===id;});if(!c)return null;
       var ms=c.msgs||[],tail=ms.slice(-15),rest={};
       Object.keys(c).forEach(function(k){if(k!=='msgs'&&k.charAt(0)!=='_')rest[k]=c[k];});
-      var pn='';try{pn=String(wxRoomPanel||'');}catch(e){}
+      var pn='';try{pn=String(wxRoomPanel||'');}catch(e){}try{pn+='|'+JSON.stringify(typeof wxQuoteMsg!=='undefined'?wxQuoteMsg:null,cut);}catch(e){}try{pn+='|'+(typeof wxMultiMode!=='undefined'&&wxMultiMode?1:0);}catch(e){}
       return id+'#'+ms.length+'#'+pn+'#'+JSON.stringify(tail,cut)+'#'+JSON.stringify(rest,cut);
     }catch(e){return null;}
   }
@@ -56655,5 +56655,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setInterval(function(){try{(wxData.chats||[]).forEach(function(c){var ms=c.msgs||[];for(var i=ms.length-1;i>=0&&i>=ms.length-6;i--){var m=ms[i];if(m&&m.in&&m.type==='sticker'&&m.img&&!m._zsn){m._zsn=1;var nm=nameOf(m.img);if(nm&&(!m.text||m.text==='[表情]'||norm(m.text)!==norm(nm)))m.text=nm;}}});}catch(e){}},1500);
 })();
 </script>
+<style id="zTypQuietCss">
+/* 「对方正在输入」只留几个字：不要跳动的点、不要列表里的输入气泡 */
+#wxRoom .zt41-typ i{animation:none!important;opacity:1!important}
+#wxRoom #wxLiveTypingRow,#wxRoom #rcTypingRow,#wxRoom .wx-typing-row,#wxRoom .rc-typing{display:none!important}
+#wxRoom .wx-status-dot.typing{animation:none!important}
+</style>
+<script id="zTypQuiet">
+/* 重画聊天页后立刻把「对方正在输入」补回顶栏，不留一帧名字（之前每条消息闪一下） */
+(function(){
+  function inst(){var o=window.renderWxRoom;if(typeof o!=='function'||o._ztq)return;
+    var w=function(){var r=o.apply(this,arguments);try{if(window.__zt41sync)window.__zt41sync();}catch(e){}return r;};
+    Object.keys(o).forEach(function(k){try{w[k]=o[k];}catch(e){}});w._ztq=1;window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}}
+  setTimeout(inst,9500);setTimeout(inst,15000);
+})();
+</script>
+<style id="zWxNoAnim">
+/* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
+#wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
+</style>
 </body>
 </html>
