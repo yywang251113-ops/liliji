@@ -56569,6 +56569,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(window.__zt56e)return;window.__zt56e=1;
   const cur=()=>{try{return wxData.chats.find(c=>c.id===wxActiveChatId)||null;}catch(e){return null;}};
   const toastX=t=>{try{showWxToast(t);}catch(e){try{toast(t);}catch(_){}}};
+  /* ---- 1. 等 TA 回复的整段时间都显示「对方正在输入」 ---- */
+  const typingOn=c=>{try{const v=ZX.chatcfg&&ZX.chatcfg(c.id);return !v||v.typing!==false;}catch(e){return true;}};
+  function wrapT(){
+    const t=window.triggerCharacterReply;if(typeof t!=='function'||t._zty)return;
+    const w=function(chat){
+      let on=false;
+      try{if(chat&&chat.id!=null&&!chat.isGroup&&typingOn(chat)){chat._ztyN=(chat._ztyN||0)+1;chat._zt41Grace=Date.now()+180000;chat._zt40Stop=0;on=true;}}catch(e){}
+      const done=()=>{if(!on)return;on=false;try{chat._ztyN=Math.max(0,(chat._ztyN||1)-1);if(!chat._ztyN)chat._zt41Grace=0;}catch(e){}};
+      let r;
+      try{r=t.apply(this,arguments);}catch(e){done();throw e;}
+      if(r&&typeof r.then==='function')r.then(done,done);else done();
+      return r;
+    };
+    Object.keys(t).forEach(k=>{try{w[k]=t[k];}catch(e){}});w._zty=1;
+    window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
+  }
+  wrapT();setInterval(wrapT,1500);
   /* ---- 2. 长按菜单加「编辑」 ---- */
   let lastMi=-1;
   const rec=e=>{const r=e.target&&e.target.closest&&e.target.closest('#wxRoom .wx-msg-row[data-msg-idx]');if(r)lastMi=+r.dataset.msgIdx;};
