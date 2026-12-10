@@ -57195,5 +57195,34 @@ var n=0;(function tick(){try{install()}catch(e){}if(++n<40)setTimeout(tick,400);
 setTimeout(function(){try{renderAll()}catch(e){}},1500);
 })();
 </script>
+<script>
+/* ---- 文件夹小图标用自己换的图标图 ---- */
+(function(){
+function mini(a){
+  try{var c=setState.customIcons&&setState.customIcons[a];
+    if(c&&c.img)return '<img src="'+c.img+'" alt="">';
+    if(c&&c.text)return escHtml(c.text);}catch(e){}
+  try{return getAppGlyph(a)}catch(e){return ''}
+}
+function hook(){
+  if(typeof makeItemEl!=='function'||makeItemEl._fd)return;
+  var _m=makeItemEl;
+  var w=function(id){
+    var b=_m.apply(this,arguments);
+    try{
+      if(b&&b.dataset.kind==='folder'&&state.folders[id]){
+        var box=b.querySelector('.folder-ic');
+        if(box)box.innerHTML=state.folders[id].items.slice(0,4).map(function(a){return '<div class="mini-ic">'+mini(a)+'</div>'}).join('');
+      }
+    }catch(e){}
+    return b;
+  };
+  Object.keys(_m).forEach(function(k){try{w[k]=_m[k]}catch(e){}});w._fd=1;
+  try{makeItemEl=w}catch(e){}window.makeItemEl=w;
+}
+var n=0;(function t(){try{hook()}catch(e){}if(++n<40)setTimeout(t,400);})();
+setTimeout(function(){try{renderAll()}catch(e){}},1600);
+})();
+</script>
 </body>
 </html>
