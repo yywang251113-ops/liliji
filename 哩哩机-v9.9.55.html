@@ -11660,7 +11660,7 @@ async function triggerCharacterReply(chat,userLastText,isProactive){
     try{
       const cb=getChatBeauty(chat);
       const wantThought=cb.thought&&cb.thought.enabled;
-      const proNote=isProactive?('现在请你主动给用户发一条消息（触发设定：'+(chat.proactive?.prompt||'日常想念/分享生活')+'）。'):'';
+      const proNote=isProactive?('现在请你主动给用户发一条消息（触发设定：'+(chat.proactive?.prompt||'日常想念/分享生活')+'）。这次聊你自己的生活：按你的人设和现在的时间，分享一件你此刻正在做、刚遇到或看到的具体小事，可以顺口问问对方。不要接着之前聊天的话题或梗继续说，不要复述或引用对方说过的话，不要重复你以前发过的内容。'):'';
       const thPool=getEnabledTheaterPool().filter(x=>x.kind==='builtin');
       const wantTheater=theaterStore.autoEnabled&&(chat.theaterAuto!==false)&&!isProactive&&thPool.length&&Math.random()<(theaterStore.autoChance||0.28);
       const thObjPick=thPool.length?thPool[Math.floor(Math.random()*thPool.length)]:null;
@@ -39589,7 +39589,7 @@ function drawPro(chatId){
     )+'</div>'+
     '<div class="set-field"><label>勿扰时段（你睡觉的时候不找你）</label>'+tg('quietOn','开启勿扰',p.quietOn)+'<div class="zpr-row"><input type="time" id="zprQf" value="'+E(p.quietFrom)+'"><em>到</em><input type="time" id="zprQt" value="'+E(p.quietTo)+'"></div></div>'+
     '<div class="set-field"><label>主动消息触发场景 / 提示词</label><textarea id="rsProPrompt" rows="3">'+E(p.prompt||'')+'</textarea></div>'+
-    '<div class="set-field"><label>后台保活</label>'+tg('ka','后台运行与状态保持',kaOn())+'<p class="zpr-tip">网页切到后台或锁屏后，浏览器会暂停计时器，主动消息就会卡住。开启后会循环播放一段几乎听不见的声音、并在通知栏显示播放卡片，让浏览器把这页当成“正在播放”而不冻结。回到页面时，错过的主动消息也会马上补发。</p></div>'+
+    '<div class="set-field"><label>后台保活</label>'+tg('ka','后台运行与状态保持',kaOn())+'<p class="zpr-tip">现在不会再播放任何声音了。开着时只让屏幕在前台不休眠；切到后台、清后台都没关系，主动消息由服务器代发。</p></div>'+
     '<div class="zpr-btns"><button type="button" class="set-btn" id="rsSavePro">保存</button><button type="button" class="set-btn ghost" id="rsFirePro">立即发一条</button></div>'+
     (p.mode==='auto'?'<button type="button" class="set-btn ghost" id="zprRedecide" style="margin-top:8px">让 TA 重新决定时间</button>':'');
   const q=s=>sc.querySelector(s);
@@ -39628,14 +39628,7 @@ function noiseWav(){
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 function kaStart(){
-  if(!au){au=new Audio(noiseWav());au.loop=true;au.volume=0;au.muted=true;au.setAttribute('playsinline','');au.preload='auto';}
-  const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});
-  try{
-    if('mediaSession' in navigator){
-      navigator.mediaSession.metadata=new MediaMetadata({title:'哩哩机 正在后台运行',artist:'保持主动消息与通话在线',album:'哩哩'});
-      navigator.mediaSession.setActionHandler('pause',()=>{});navigator.mediaSession.setActionHandler('stop',()=>{});
-    }
-  }catch(e){}
+  /* 不再播放任何音频（蓝牙耳机/扬声器会有沙沙底噪），主动消息交给服务器代发 */
   wakeLock();
 }
 function kaStop(){try{if(au){au.pause();}}catch(e){}try{if(navigator.mediaSession)navigator.mediaSession.metadata=null;}catch(e){}try{if(wl){wl.release();wl=null;}}catch(e){}}
@@ -42644,7 +42637,7 @@ function silentUrl(){
 function bgStart(){
   if(!OPT.bgGen)return;
   clearTimeout(stopT);
-  try{if(!au){au=new Audio(silentUrl());au.loop=true;au.volume=0;au.muted=true;au.setAttribute('playsinline','');}if(au.paused){const p=au.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
+  /* 不播放任何音频，避免沙沙声 */
   try{if('wakeLock' in navigator&&!wl&&!document.hidden){navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>{wl=null;});}).catch(()=>{});}}catch(e){}
 }
 function bgMaybeStop(){
