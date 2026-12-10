@@ -38043,7 +38043,7 @@ async function storagePage(){
   const NAME={zhili_wx:'微信',zhili_diary:'日记',zhili_offline:'线下',zhili_shop:'商店',zhili_memo:'备忘录',zhili_twitter:'推特',zhili_pc2:'查手机',zhili_community:'社区',zhili_memory:'记忆',zx_tel:'电话 / 信息',zx_net:'联机',zx_gate:'开机账号',zx_wx_auth:'微信账号',zx_studio:'UI 工坊',zx_motion:'动效'};
   const nm=k=>{const f=Object.keys(NAME).find(p=>k.indexOf(p)===0);return f?NAME[f]:k;};
   const mb=n=>(n/1048576).toFixed(2)+' MB';
-  page('存储与数据','<div class="zxo-meter"><div><b>'+mb(tot+(est&&est.usage||0))+' / 10 GB</b><span>本机存储 · 共 10 GB（文字 '+mb(tot)+' · 图片与大数据 '+mb(est&&est.usage||0)+'）</span></div><i><em style="width:'+Math.max(1,Math.min(100,(tot+(est&&est.usage||0))/107374182.4))+'%"></em></i>'+(est?'<span>图片与大数据（IndexedDB）共用 '+mb(est.usage||0)+'</span>':'')+'</div>'+
+  const U=est&&est.usage||0,Q=est&&est.quota||0,lc=tot/2,LQ=5242880,gb=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':mb(n);const bar=(a,b)=>'<i><em style="width:'+(b?Math.max(1,Math.min(100,a/b*100)):1)+'%"></em></i>';page('存储与数据','<div class="zxo-meter"><div><b>大容量区 '+gb(U)+' / '+(Q?gb(Q):'未知')+'</b><span>手机实际给的上限，跟剩余空间走（微信聊天、表情包、收藏、商店、图片放这里）</span></div>'+bar(U,Q)+'</div>'+'<div class="zxo-meter"><div><b>小格子 '+(lc/1048576).toFixed(2)+' MB / 5 MB</b><span>其他 App 的文字数据都存这里'+(lc/LQ>0.85?'，快满了':'')+'</span></div>'+bar(lc,LQ)+'</div>'+
     '<div class="zxo-lbl">占用最多</div><div class="zxo-card">'+items.slice(0,12).map(([k,n])=>row(E(nm(k)),E(k),'<span class="zxo-sz">'+mb(n)+'</span>')).join('')+'</div>'+
     '<div class="zxo-btns"><button type="button" class="zx-pill" data-exp>导出全部数据</button><button type="button" class="zx-pill ghost" data-imp>导入备份</button><button type="button" class="zx-pill ghost" data-img>清理生图缓存</button></div>',
   b=>{
