@@ -11903,7 +11903,7 @@ function renderWxRoom(chatId){
     (chat.isGroup&&chat.group&&chat.group.announcement?'<div class="wx-grp-ann" id="wxGrpAnnBanner"><b>⚑ 群公告</b><span>'+escHtml(chat.group.announcement)+'</span><span style="flex:0;color:#888">›</span></div>':'')+
     (listenTogether.active&&listenTogether.charId===chat.cid?'<div class="wx-lt-banner" id="wxLtBanner"><span>♫ 正在一起听《'+escHtml((musTracks[musState.idx]||musTracks[0]).title)+'》· '+fmtLtDur()+'</span><span>进入 ›</span></div>':'')+(chat.longDist&&chat.longDist.enabled?'<div class="wx-ld-banner" id="wxLdBanner"><span>'+escHtml(getLongDistBannerText(chat))+'</span><span style="color:#888">异地设置 ›</span></div>':'')+
     '<div class="wx-room-msgs" id="wxRoomMsgs">'+chat.msgs.map((m,mi)=>{
-      {const zw=chat._zxWin||30;const cut=chat.msgs.length-zw;if(mi<cut)return mi===0?'<div class="wx-sys-msg zx-older" data-zx-older="1" style="cursor:pointer;text-decoration:underline">查看更早的消息（还有 '+cut+' 条）</div>':'';}
+      {const zw=chat._zxWin||60;const cut=chat.msgs.length-zw;if(mi<cut)return mi===0?'<div class="wx-sys-msg zx-older" data-zx-older="1" style="cursor:pointer;text-decoration:underline">查看更早的消息（还有 '+cut+' 条）</div>':'';}
       if(m.sys)return '<div class="wx-sys-msg">'+escHtml(m.text)+(m.recalled?'<span class="zl-rcv" data-rcv="'+mi+'">'+(m.rcvOpen?'收起':'查看')+'</span>'+(m.rcvOpen?'<div class="zl-rcv-t">'+escHtml(m.recalled)+'</div>':''):'')+'</div>';
       if(m.type==='theater'&&m.theater)return renderTheaterCard(m.theater,mi,true);
       const bStyle=getBubbleInlineStyle(m.in,cb);
@@ -32373,7 +32373,7 @@ function buildHistory(chat,userText){
   if(userText){
     var last=out[out.length-1];
     if(!last||last.role!=='user')out.push({role:'user',content:userText});
-    else if(last.content.split('\n').pop()!==userText&&last.content.indexOf(userText)<0)last.content+='\n'+userText;
+    else{var __bare=String(userText).replace(/^\[引用 [\s\S]*?的消息：“[\s\S]*?”[^\]]*\]\s*/,'');if(last.content.split('\n').pop()!==userText&&last.content.indexOf(userText)<0&&!(__bare!==userText&&__bare&&last.content.indexOf(__bare)>=0))last.content+='\n'+userText;}
   }
   while(out.length&&out[0].role==='assistant'&&out.length>1&&false)out.shift();
   return out;
@@ -41109,7 +41109,7 @@ function hookScroll(){
         if(!mine)nl.scrollTop=Math.max(0,nl.scrollHeight-nl.clientHeight-dist);
       }
       const ob=nl&&nl.querySelector('[data-zx-older]');
-      if(ob)ob.onclick=e=>{e.stopPropagation();chat._zxWin=(chat._zxWin||30)+30;w(chatId);};
+      if(ob)ob.onclick=e=>{e.stopPropagation();chat._zxWin=(chat._zxWin||60)+30;w(chatId);};
     }catch(e){}
     try{zkBars(chatId);}catch(e){console.warn('zk bars',e);}
     return o;
@@ -42663,6 +42663,7 @@ function stolenList(chat){if(!Array.isArray(chat.zlStolen))chat.zlStolen=[];retu
 function stolenResolve(it){
   let img=it.img||'';
   if(!img&&it.sid){try{const s=wxStickers.find(x=>x.id===it.sid);if(s)img=s.img||'';}catch(e){}}
+  if(img&&window.__zStkBadSrc&&window.__zStkBadSrc[img])return '';
   return img;
 }
 function maybeSteal(chat){
@@ -42714,9 +42715,9 @@ function promptAdd(chat){
     let names=[];
     const r=partnerR(chat);const allowed=r&&Array.isArray(r.stickerGroups)&&r.stickerGroups.length?r.stickerGroups:null;
     wxStickers.forEach(s=>{if(!allowed||allowed.includes(s.group||'默认'))names.push(s.name);});
-    if(chat.zlUseStolen!==false&&Array.isArray(chat.zlStolen))chat.zlStolen.forEach(it=>names.unshift(it.name));
+    if(chat.zlUseStolen!==false&&Array.isArray(chat.zlStolen))chat.zlStolen.forEach(it=>{if(stolenResolve(it))names.unshift(it.name);});
     names=[...new Set(names.filter(Boolean))].slice(0,40);
-    if(names.length)parts.push('【表情包】你能发的表情包有：'+names.join('、')+'。想发时单独一行写 [表情包:名字]。'+(chat.zlStolen&&chat.zlStolen.length&&chat.zlUseStolen!==false?'其中一部分是你从对方那里偷偷存下来的表情包，可以拿来回敬对方。':''));
+    if(names.length)parts.push('【表情包】你能发的表情包有：'+names.join('、')+'。想发时单独一行写 [表情包:名字]。'+(chat.zlStolen&&chat.zlStolen.some(it=>stolenResolve(it))&&chat.zlUseStolen!==false?'其中一部分是你从对方那里偷偷存下来的表情包，可以拿来回敬对方。':''));
   }catch(e){}
   if(chat._zlJustStole&&chat._zlJustStole.length)parts.push('（你刚刚偷偷存下了对方发的表情包：'+chat._zlJustStole.join('、')+'，可以假装不知道，也可以之后拿来用。）');
   return parts.length?'\n'+parts.join('\n'):'';
@@ -56835,7 +56836,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261210174000*/
+<script id="zStkClean">/*ZBUILD:20261210175500*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
@@ -56881,6 +56882,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     im.dataset.zstkBad='1';
     try{var b=JSON.parse(localStorage.getItem('zx_stk_bad')||'[]');if(b.indexOf(st.id)<0){b.push(st.id);localStorage.setItem('zx_stk_bad',JSON.stringify(b.slice(-200)));}}catch(e){}
   },true);
+})();
+</script>
+<script id="zStkDead">
+(function(){
+  try{window.__zStkBadSrc=JSON.parse(localStorage.getItem('zx_stk_badsrc')||'{}')||{};}catch(e){window.__zStkBadSrc={};}
+  function mark(src,name){
+    var B=window.__zStkBadSrc;B[src]=1;try{var ks=Object.keys(B);if(ks.length>300)ks.slice(0,ks.length-300).forEach(function(k){delete B[k];});localStorage.setItem('zx_stk_badsrc',JSON.stringify(B));}catch(e){}
+    var ch=false;
+    try{(wxData.chats||[]).forEach(function(c){
+      if(Array.isArray(c.zlStolen)){var n=c.zlStolen.length;c.zlStolen=c.zlStolen.filter(function(it){return it.img!==src;});if(c.zlStolen.length!==n)ch=true;}
+      (c.msgs||[]).forEach(function(m){if(m&&m.type==='sticker'&&m.img===src){m.type='text';m.text='['+(name||String(m.text||'表情包').replace(/^\[|\]$/g,''))+']';delete m.img;ch=true;}});
+    });}catch(e){}
+    if(ch){try{saveWx();}catch(e){}}
+  }
+  setInterval(function(){
+    if(navigator.onLine===false)return;var box=document.querySelector('#wxRoom #wxRoomMsgs');if(!box)return;
+    box.querySelectorAll('img').forEach(function(im){
+      if(im.dataset.zbt||im.closest('.wx-msg-av,.wx-av'))return;
+      var src=im.dataset.zo||im.getAttribute('src')||'';
+      var broken=(im.dataset.zdead==='1'&&(!/^https?:/i.test(src)||+(im.dataset.zr||0)>=4))||(!/^https?:/i.test(src)&&im.complete&&im.naturalWidth===0&&(im.getAttribute('src')||'')!=='');
+      if(!broken&&im.complete&&im.naturalWidth===0&&im.getAttribute('src')){var t=+(im.dataset.zbs||0);if(!t){im.dataset.zbs=Date.now();return;}if(Date.now()-t>40000)broken=true;}
+      if(!broken)return;
+      im.dataset.zbt='1';
+      var nm=String(im.getAttribute('alt')||'').replace(/^\[|\]$/g,'').replace(/^表情包[:：]?/,'');
+      if(src)mark(src,nm);
+      var sp=document.createElement('span');sp.textContent='['+(nm||'表情包')+']';sp.style.cssText='display:inline-block;padding:8px 12px;font-size:15px;line-height:1.5;color:inherit';
+      try{im.replaceWith(sp);}catch(e){}
+    });
+  },1500);
 })();
 </script>
 </body>
