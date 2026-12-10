@@ -55009,7 +55009,7 @@ window.ncmHdMenu=function(root,importFn){
       const l0=document.querySelector('#wxRoom #wxRoomMsgs');const wasB=l0?isB(l0):true;const st0=l0?l0.scrollTop:0;
       const r=o.apply(this,arguments);
       try{const l=document.querySelector('#wxRoom #wxRoomMsgs');if(l){reserve(l);if(l!==el)attach();
-        if(wasB){atBottom=true;pinUntil=Math.max(pinUntil,Date.now()+1500);toB(l)}else if(l!==l0)l.scrollTop=st0;}}catch(e){}
+        if(wasB||(window.__zPinRO&&window.__zPinRO.want)){atBottom=true;pinUntil=Math.max(pinUntil,Date.now()+1500);toB(l)}else if(l!==l0)l.scrollTop=st0;}}catch(e){}
       return r;};
     Object.keys(o).forEach(k=>{try{w[k]=o[k]}catch(e){}});w._zPinW=1;
     window.renderWxRoom=w;try{renderWxRoom=w}catch(e){}
@@ -55241,7 +55241,7 @@ let t=0;
   document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#wxRoom #wxActBtn,#zmcNew'))want=true;},true);
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='wxMsgInput')want=true;},true);
   var lastChat=null;setInterval(function(){var id=null;try{id=wxActiveChatId;}catch(e){}if(id!==lastChat){lastChat=id;want=true;pin();}},300);
-  window.__zPinRO={pin:pin,get want(){return want;}};
+  (function guard(){try{if(list&&want&&!userish()&&list.isConnected&&list.clientHeight&&dist(list)>1)list.scrollTop=list.scrollHeight;}catch(e){}requestAnimationFrame(guard);})();window.__zPinRO={pin:pin,get want(){return want;}};
 })();
 </script>
 <script id="llActGate">
