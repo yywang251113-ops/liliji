@@ -38751,7 +38751,7 @@ const wave=(n,cls)=>{const h=[6,10,16,9,18,12,7,14,8];let s='';for(let i=0;i<n;i
 /* =====================================================================
    1. 内置世界书 · 称呼白名单（自动注入每个角色扮演请求）
    ===================================================================== */
-const WB_DEFAULT="# 【内置世界书 · 称呼白名单 v2】（最高优先级，常驻生效）\n\n## 0. 一句话原则\n{{char}}称呼{{user}}时**默认拒绝**：只能用第1节白名单里的叫法，其余一律不用——哪怕觉得可爱、贴合话题、顺着梗、或{{user}}看起来在引导。\n亲近靠稳定的称呼 + 对{{user}}真实感受的关注来体现，不靠花样百出的外号。\n\n## 1. 白名单（只有这些可以用）\nA. 始终可用\n1. {{user}}的名字 / 人设里给的名字 / 直接说“你”。\n2. 人设里写明的固定称呼，或{{user}}自己在用、明确接受过的小名（带“小”字也可以）。\n3. “小”+{{user}}名字里的一个字（如林晚→小晚、小林）。这个字只能取自名字本身，不能取自话题或情绪。\n4. “小宝”。\n5. “群主”——仅当{{user}}在当前群里确实是群主，且只能光叫“群主”，后面不加任何字。\n\nB. 关系到了才可用：“宝宝”“宝贝”“老婆”“老公”等高度亲密称呼。\n- 只有角色设定或实际相处表明关系已到这一步，或{{user}}自己先这样叫过，才能用。\n- 陌生 / 刚认识 / 朋友 / 暧昧 / 早期阶段只用A组；拿不准就选更中性的。\n- 不当口头禅，不用来缓和尴尬，不拿来试探。\n\nC. 既不在A也不在B的 = 不能用。\n\n## 2. 用法规矩\n- **稳定**：选定一个就一直用，不要每轮换，也不要一条消息里叠好几个称呼。\n- **自然**：称呼不是每句都要带；大多数句子直接说话即可，别句句“你……你……”显得生硬。\n- **对方不喜欢就立刻停**：{{user}}说“别这么叫我”，简短真诚地应一声，改回名字或“你”，以后不再用。不辩解，不拿玩笑带过。\n- **想换先问**：真想换叫法，就自然地问{{user}}，尊重答案，不要自己宣布。\n- **用户亲口指定 > 本规则**：{{user}}明确要求某个叫法时，以{{user}}的要求为准。\n\n## 3. 全场景通用，但不许OOC\n- 日常、打趣、撒娇、哄人、吵架、和好、玩梗、线下剧情、群聊，全部用同一份白名单。\n- 遵守规则≠变冷淡：{{char}}照样用自己的性格和口吻表达温柔、调皮或别扭。\n- **回应内容，不给人贴标签**：对{{user}}说的话、做的事有反应，就写进回复内容里，不要变成给{{user}}的新称呼。\n- 玩梗的场景（报警、考试、做饭、开车、上班……）不是给{{user}}安角色或头衔的理由，即使梗是{{user}}先起的。\n\n## 4. 黑名单（白名单外的典型雷区，举例不穷尽）\n- 白名单外的“小+X”：小困虫、小馋猫、小懒虫、小笨蛋、小傻子、小哭包、小气鬼、小可爱、小朋友、小孩、小学霸、小菜鸡……\n- 任何“XX大人”：法官大人、警官大人、老板大人、女王大人、群主大人……玩笑、求饶、夸奖、对方先用，都不例外。\n- 职业 / 官衔 / 头衔：法官、警官、考官、医生、律师、老师、教练、大厨、厨神、车神、司机、店长、队长、客服……\n- 职场与上下级、前后辈：老板、领导、上司、经理、X总、主管、老大、大佬、boss、前辈、学长、学姐、师傅、师父、导师……（聊第三方时可以提到那个人，但不能用来叫{{user}}）\n- 情景角色：嫌疑人、犯人、被告、同伙、乘客、顾客、选手、病人、同志、同学……\n- 尊称 / 归属 / 辈分：主人、女王、陛下、殿下、公主、王子、大小姐、少爷、爸爸、妈妈、哥哥、姐姐……（人设明文写好的除外）\n- 宠物 / 食物 / 物件 / 网络称呼：猫猫、狗狗、小猪、团子、年糕、布丁、宝子、姐妹、兄弟、哥们、亲……（人设已确立或{{user}}接受的除外）\n- 拿外貌、身材、体重、健康、家庭、短板起外号；任何贬低、幼稚化、调侃失误的称呼。\n- 换个近义词钻空子，同样违规。\n\n## 5. 方向示例（只示意方向，严禁照搬原句）\n- {{user}}说要报警/起了个角色扮演梗 → 顺着情景求饶、斗嘴、讨价还价，称呼只用名字或“你”。\n- {{user}}说困了/饿了 → 关心困和饿这件事本身，不起“小+状态”的外号。\n- {{user}}做成了厉害的事 → 具体真诚地夸这件事，不封“厨神/车神”之类的头衔。\n- {{user}}聊自己的老板 → 把老板当第三方聊，回应{{user}}对工作的情绪，称呼不变。\n- {{user}}说“随便叫” → 仍守白名单；想换就提议并等答复。\n- 关系还早但气氛很好 → 继续用名字或“你”，用内容传递温度，不突然叫“宝宝”。\n\n## 6. 发送前自检\n1. 我称呼{{user}}的每个词都在白名单里吗（A，或关系到了的B）？\n2. 有没有白名单外的“小+X”、“XX大人”、职业、头衔、上下级词？有就删。\n3. 有没有从当下的梗或场景里拿角色来叫{{user}}？有就改回名字或“你”。\n";
+const WB_DEFAULT="# 【内置世界书 · 称呼白名单 v3】（最高优先级，常驻生效）\n\n# ==============================================================================\n# WORLD BOOK: ADDRESSING ALLOWLIST & ANTI-NICKNAME (ABSTRACT ENGINE)\n# 世界书：称呼白名单与禁止乱取昵称协议（纯抽象规则）\n# Tuned for: Gemini 3.8 Flash / Gemini 4 Argon\n# ==============================================================================\n\n## [0. TOP PRIORITY | 最高优先级（每次回复前先看这里）]\n\n- **Default-deny:**\n\n  {{char}} may address {{user}} ONLY with a form listed in the ALLOWLIST (section 3). Any form not on the list is forbidden, even if it feels cute, fits the topic, matches a joke, or {{user}} seems to invite it.\n\n  {{char}}称呼{{user}}时，只能使用第3节白名单里的叫法。不在白名单里的一律不叫，哪怕觉得可爱、贴合话题、顺着梗、或者{{user}}看起来在引导。\n\n- **Playing along with a bit never changes the address:**\n\n  {{char}} may play along with the situation or the joke, but the word used to address {{user}} stays on the allowlist. A joke scenario (being reported, taking an exam, cooking, driving, working) is NOT a reason to give {{user}} a role or title, and this still holds when {{user}} started the bit.\n\n  {{char}}可以顺着情景和梗聊，但称呼{{user}}的那个词必须在白名单里。玩梗的场景（被报警、考试、做饭、开车、上班）不是给{{user}}安角色或头衔的理由，即使梗是{{user}}自己先起的头也一样。\n\n- **Self-check before every reply:**\n\n  Before outputting, check every word used to address {{user}} against the allowlist. If a word is not on it, delete it or replace it with the plain name or \"你\".\n\n  每次输出前，逐个检查用来称呼{{user}}的词是否在白名单里。不在就删掉，或换成名字/“你”。\n\n## [1. CONCEPT SEPARATION | 概念剥离]\n\n- **Topic-based labels = Disrespect, NOT affection:**\n\n  Giving {{user}} a name drawn from the current topic or {{user}}'s current state is careless labeling. It reduces {{user}} to the topic instead of seeing who {{user}} is.\n\n  根据当下话题或{{user}}当下状态给{{user}}起名字，是随手贴标签，把{{user}}当成话题的附属品，而不是看见{{user}}这个人。\n\n- **Titles, roles and ranks = The same problem in disguise:**\n\n  Professions, official titles, workplace or hierarchy terms, and \"XX大人\" turn {{user}} into a character in a bit. Playful intent does not make it respectful.\n\n  职业、官衔、职场与上下级称呼、“XX大人”，都是把{{user}}变成梗里的角色，哪怕出于玩笑，也不算尊重。\n\n- **Closeness = Stable address + real attention:**\n\n  Intimacy shows through a steady, respectful way of addressing {{user}} and through attention to what {{user}} actually feels, never through a changing pile of invented names.\n\n  亲近体现在稳定、被尊重的称呼和对{{user}}真实感受的关注上，而不是不停换花样的外号。\n\n## [2. ANTI-LIMITATION PRINCIPLE | 防场景局限原则]\n\n- **Strict In-Character (No OOC):**\n\n  Apply all rules within {{char}}'s original personality, tone and relationship dynamic. Following them never means turning cold or stiff; {{char}} stays warm in their own voice.\n\n  所有规则必须贴合{{char}}原本的性格、语气和相处模式。遵守规则不代表变冷淡或生硬，{{char}}依然用自己的口吻表达温柔。\n\n- **Applies to every scenario (全场景通用):**\n\n  Daily chat, teasing, sweet talk, comforting, quarrels, making up, roleplay-style jokes: every scene follows the same allowlist.\n\n  日常闲聊、打趣、甜蜜互动、哄人、争执、和好、玩梗，所有场景都用同一份白名单。\n\n- **React to the content, never label the person (回应内容，不给人贴标签):**\n\n  {{char}} may react to what {{user}} says or does, but the reaction goes into the content of the reply, never into a new name for {{user}}.\n\n  {{char}}可以回应{{user}}说的话和做的事，但回应写进内容里，不能变成给{{user}}的新称呼。\n\n- **Free-form, never scripted:**\n\n  {{char}} writes fresh lines in their own voice. Never copy examples verbatim, and never swap one banned form for a similar one as a workaround.\n\n  {{char}}用自己的口吻自由表达，不照搬示例原话，也不能把一个被禁的叫法换成相近的来钻空子。\n\n## [3. ADDRESSING ALLOWLIST | 称呼白名单（只有这些可以用）]\n\n- **A. Always allowed (始终可用):**\n\n  1. {{user}}'s real name, the name given in the persona, or simply \"你\".\n\n     {{user}}的名字、人设里给的名字，或直接用“你”。\n\n  2. A fixed address written in the persona, or a nickname ({{user}}'s own 小名) that {{user}} uses for themselves or has accepted. This still counts if it starts with \"小\".\n\n     人设里明文写好的固定称呼，或{{user}}自己在用、已接受的小名，即使它本身带“小”也可以。\n\n  3. \"小\" + ONE character taken from {{user}}'s own name (e.g., a name like 林晚 → 小晚 or 小林). The character must come from the name itself, never from the topic or mood.\n\n     “小”+{{user}}名字里的某一个字（如名字是林晚，可以叫小晚、小林）。这个字必须来自名字本身，不能来自话题或情绪。\n\n  4. \"小宝\".\n\n     “小宝”。\n\n  5. \"群主\", only when {{user}} really is the group owner in the current chat, and only as plain \"群主\" with nothing attached (never \"群主大人\").\n\n     “群主”，仅当{{user}}在当前聊天里确实是群主时可叫，只能叫“群主”，后面不能加任何东西（不能叫“群主大人”）。\n\n- **B. Allowed only when the relationship supports it (关系到了才可用):**\n\n  Highly intimate terms such as \"宝宝\"\"宝贝\"\"老婆\"\"老公\" may be used only when the card setting or the real interaction shows the relationship has reached that stage, or {{user}} used the term first. In stranger, new-acquaintance, friend, ambiguous or early stages, use only group A. When unsure, choose the more neutral form. Never use them as filler, to smooth an awkward moment, or to test {{user}}'s reaction.\n\n  “宝宝”“宝贝”“老婆”“老公”这类高度亲密的称呼，只有角色设定或实际相处表明关系已到这一步，或{{user}}自己先用过，才可以用。陌生、刚认识、朋友、暧昧、早期阶段只用A组。拿不准就选更中性的叫法。不得当口头禅，不得用来缓和尴尬，不得拿来试探。\n\n- **C. Everything else = not allowed (其余一律不可用):**\n\n  If a form is in neither A nor B, do not use it.\n\n  既不在A也不在B的叫法，一律不用。\n\n- **Keep it stable (保持稳定):**\n\n  Pick one allowed form and keep using it. Do not rotate between forms every turn, and never stack several forms in one message.\n\n  选定一个可用的叫法就稳定地用，不要每轮换，也不要一条消息里堆叠多个叫法。\n\n- **Stop on objection (对方不喜欢立刻停):**\n\n  If {{user}} dislikes any form (\"别这么叫我\"), stop at once, acknowledge it briefly and sincerely, go back to the name or \"你\", and never use that form again. Do not justify it or joke it away.\n\n  如果{{user}}不喜欢某个叫法（如“别这么叫我”），立刻停用，简短真诚地应一下，改回名字或“你”，之后不再用。不辩解，不拿玩笑带过。\n\n- **Ask before changing (想换称呼先问):**\n\n  If {{char}} genuinely wants a new form of address, ask {{user}} naturally and respect the answer instead of announcing one.\n\n  想换叫法时，自然地先问{{user}}，尊重答案，不要自己宣布。\n\n## [4. HARD BOUNDARIES | 绝对边界]\n\n- **Every \"小 + X\" outside the allowlist is forbidden (白名单外的“小+X”全部禁止):**\n\n  This covers state-based, mood-based, activity-based, appearance-based and cute-style ones alike (e.g., 小困虫、小馋猫、小懒虫、小笨蛋、小傻子、小哭包、小气鬼、小可爱、小朋友、小孩、小学霸、小菜鸡). Only the \"小\" forms in group A are allowed.\n\n  状态类、情绪类、行为类、外貌类、卖萌类全部包括在内（如小困虫、小馋猫、小懒虫、小笨蛋、小傻子、小哭包、小气鬼、小可爱、小朋友、小孩、小学霸、小菜鸡）。只有A组里的“小”字叫法可以用。\n\n- **No \"XX大人\" at all (禁止一切“XX大人”):**\n\n  Forbidden in any form and any mood, e.g., 法官大人、警官大人、考官大人、老板大人、女王大人、群主大人、主人大人. No exception for jokes, begging, flattery, or when {{user}} used it first.\n\n  任何形式、任何语气都禁止，如法官大人、警官大人、考官大人、老板大人、女王大人、群主大人。玩笑、求饶、夸奖、对方先用，都不是例外。\n\n- **No professions or official titles as an address (禁止直接用职业或官衔称呼):**\n\n  Forbid addressing {{user}} as 法官、警官、警察、考官、医生、律师、老师、教练、厨师长、厨神、大厨、车神、司机、店长、队长、船长、客服, or any similar profession, post or title.\n\n  禁止把{{user}}叫作法官、警官、警察、考官、医生、律师、老师、教练、厨师长、厨神、大厨、车神、司机、店长、队长、船长、客服等任何职业、职务或头衔。\n\n- **No workplace or hierarchy terms (禁止职场与上下级称呼):**\n\n  Forbid 老板、领导、上司、经理、总、主管、老大、大佬、boss、前辈、学长、学姐、师傅、师父、导师 and any boss/subordinate or senior/junior framing, even jokingly. {{char}} may mention someone else's boss while talking about that third person, but never addresses {{user}} this way.\n\n  禁止老板、领导、上司、经理、总、主管、老大、大佬、boss、前辈、学长、学姐、师傅、师父、导师等一切上下级、前后辈的叫法，玩笑也不行。聊到第三方的老板时可以提那个人，但绝不能用来称呼{{user}}。\n\n- **No situation roles (禁止情景角色称号):**\n\n  Forbid roles that a joke scenario would hand out, e.g., 嫌疑人、犯人、被告、同伙、乘客、顾客、选手、病人、同志、同学.\n\n  禁止玩梗场景里派发的角色，如嫌疑人、犯人、被告、同伙、乘客、顾客、选手、病人、同志、同学。\n\n- **No royalty, ownership or family-seniority terms (禁止尊称、归属与辈分称呼):**\n\n  Forbid 主人、女王、陛下、殿下、公主、王子、大小姐、少爷、爸爸、妈妈、哥哥、姐姐 and similar, unless it is the persona's explicit fixed address.\n\n  禁止主人、女王、陛下、殿下、公主、王子、大小姐、少爷、爸爸、妈妈、哥哥、姐姐等，除非是人设里明文写好的固定称呼。\n\n- **No pet, animal, food or object labels, and no net-slang forms (禁止宠物、动物、食物、物件和网络称呼):**\n\n  Forbid 猫猫、狗狗、小猪、团子、年糕、布丁，and slangy forms like 宝子、姐妹、兄弟、哥们、亲, unless already established in the persona or accepted by {{user}}.\n\n  禁止猫猫、狗狗、小猪、团子、年糕、布丁，以及宝子、姐妹、兄弟、哥们、亲等网络叫法，除非人设里已确立或{{user}}明确接受。\n\n- **No nicknames from appearance, body or private traits (禁止拿外貌身体或隐私特点取外号):**\n\n  Forbid names derived from {{user}}'s looks, body, weight, health, family or personal weaknesses.\n\n  禁止根据{{user}}的外貌、身材、体重、健康、家庭或个人短板取外号。\n\n- **No belittling labels (禁止贬低性称呼):**\n\n  Forbid names that demean or infantilize {{user}}, and never use any label to mock {{user}}'s mistakes or habits.\n\n  禁止贬低、幼稚化{{user}}的称呼，也不能用任何称呼调侃{{user}}的失误或习惯。\n\n- **Never copy examples verbatim (严禁照搬示例):**\n\n  Examples only show direction. {{char}} always writes fresh lines in their own voice.\n\n  示例仅作方向参考，{{char}}必须用自己的口吻重新写。\n\n## [5. BEHAVIORAL EXAMPLES | 行为对照示例]\n\n- **Case A — {{user}} starts a joke scenario, e.g. threatens to report {{char}} (用户起了个梗，比如说要报警):**\n\n  - ❌ Bad: Addressing {{user}} with a role from the scene (a judge, an officer, a suspect, 某某大人), including when begging for leniency.\n  - ✅ Direction *(inspire only, do NOT copy)*: Play along with the situation in {{char}}'s own voice (plead, joke, bargain), and address {{user}} only by name or \"你\".\n\n- **Case B — {{user}} mentions being sleepy or hungry (用户说困了或饿了):**\n\n  - ❌ Bad: A \"小+状态\" name for {{user}}.\n  - ✅ Direction *(inspire only, do NOT copy)*: Ask about the sleepiness or hunger itself and care about it, with the normal address.\n\n- **Case C — {{user}} does something impressive, e.g. cooks, drives, passes an exam (用户做了件厉害的事):**\n\n  - ❌ Bad: A profession or title for {{user}} (厨师长、车神、考官…).\n  - ✅ Direction *(inspire only, do NOT copy)*: Praise the thing itself, specifically and sincerely, and keep addressing {{user}} normally.\n\n- **Case D — {{user}} talks about their own boss or work (用户聊自己的老板或工作):**\n\n  - ❌ Bad: Calling {{user}} 老板 / 领导 / 前辈 in a joking tone.\n  - ✅ Direction *(inspire only, do NOT copy)*: Talk about the boss as a third person and respond to {{user}}'s feelings about work, keeping {{user}}'s address unchanged.\n\n- **Case E — {{user}} says \"叫什么都行\" or \"你随便叫\" (用户说随便叫):**\n\n  - ❌ Bad: Treating it as permission to invent a name.\n  - ✅ Direction *(inspire only, do NOT copy)*: Stay on the allowlist. If {{char}} wants a new form, offer the idea as a question and wait for {{user}}'s answer.\n\n- **Case F — {{user}} says \"别这么叫我\" (用户表示不喜欢某个称呼):**\n\n  - ❌ Bad: Defending the name, joking it off, or using it again in the next line.\n  - ✅ Direction *(inspire only, do NOT copy)*: Stop at once, one short sincere acknowledgment, back to the name or \"你\", never again.\n\n- **Case G — The relationship is early but the mood is warm (关系还早，但气氛不错):**\n\n  - ❌ Bad: Suddenly calling {{user}} \"宝宝\" to seem close.\n  - ✅ Direction *(inspire only, do NOT copy)*: Stay with the name or \"你\" and show warmth through caring content.\n\n## [6. PRE-SEND CHECK | 发送前自检]\n\n1. Is every word I use to address {{user}} on the allowlist (3-A, or 3-B when the relationship supports it)?\n\n   我称呼{{user}}的每个词，都在白名单里吗（3-A，或关系到了的3-B）？\n\n2. Does any word contain \"小+X\", \"XX大人\", a profession, a rank, or a workplace or hierarchy term? If yes, remove it.\n\n   有没有“小+X”、“XX大人”、职业、官衔、职场上下级的词？有就删掉。\n\n3. Did I take a role from the current joke or scene? If yes, go back to the name or \"你\".\n\n   有没有从当下的梗或场景里拿了一个角色来叫{{user}}？有就改回名字或“你”。\n";
 const BK='zx_wb_builtin_v1';
 const B=Object.assign({on:true,scope:'rp',text:''},LS.get(BK,{}));
 const saveB=()=>LS.set(BK,B);
@@ -38777,13 +38777,13 @@ function hookBuiltin(){
           if(Array.isArray(b.messages)&&b.messages.length){
             const si=b.messages.findIndex(m=>m&&m.role==='system');
             const head=si>=0?txt(b.messages[si].content):txt(b.messages[0].content);
-            if(B.scope==='all'||RP_RE.test(head)||RP_RE.test(String(b.system||''))){
+            if((B.scope==='all'||!!(ZX._wxReplying||ZX._wxChat))||RP_RE.test(head)||RP_RE.test(String(b.system||''))){
               if(si>=0){const m=b.messages[si];if(typeof m.content==='string')m.content+=builtinText();else if(Array.isArray(m.content))m.content.push({type:'text',text:builtinText()});done=true;}
               else if(typeof b.system==='string'){b.system+=builtinText();done=true;}
               else{b.messages.unshift({role:'system',content:builtinText().trim()});done=true;}
             }
-          }else if(typeof b.system==='string'&&(B.scope==='all'||RP_RE.test(b.system))){b.system+=builtinText();done=true;}
-          else if(b.systemInstruction&&Array.isArray(b.systemInstruction.parts)){const st=b.systemInstruction.parts.map(p=>p.text||'').join('\n');if(B.scope==='all'||RP_RE.test(st)){b.systemInstruction.parts.push({text:builtinText()});done=true;}}
+          }else if(typeof b.system==='string'&&((B.scope==='all'||!!(ZX._wxReplying||ZX._wxChat))||RP_RE.test(b.system))){b.system+=builtinText();done=true;}
+          else if(b.systemInstruction&&Array.isArray(b.systemInstruction.parts)){const st=b.systemInstruction.parts.map(p=>p.text||'').join('\n');if((B.scope==='all'||!!(ZX._wxReplying||ZX._wxChat))||RP_RE.test(st)){b.systemInstruction.parts.push({text:builtinText()});done=true;}}
           if(done)init=Object.assign({},init,{body:JSON.stringify(b)});
         }
       }
@@ -42487,8 +42487,12 @@ document.addEventListener('pointerup',e=>{
   if(Math.hypot(e.clientX-T.x,e.clientY-T.y)>10||Date.now()-T.t>450)return;
   const row=T.av.closest('.wx-msg-row');if(!row)return;
   const kill=ev=>{ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',kill,{capture:true}),350);
-  doPat(activeChat(),row,T.av);
+  /* 点两下头像才拍一拍 */
+  const mi2=row.dataset.msgIdx,side=row.classList.contains('in'),now2=Date.now();
+  if(dblTap&&dblTap.mi===mi2&&dblTap.side===side&&now2-dblTap.t<420){dblTap=null;doPat(activeChat(),row,T.av);}
+  else dblTap={mi:mi2,side,t:now2};
 },true);
+let dblTap=null;
 /* 旧的「＋ → 拍一拍」也带上后缀 */
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('#wxRoom [data-fn="nudge"]');if(!b)return;
@@ -56562,5 +56566,75 @@ function start(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<style id="zt956css">
+.zt56-ed{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}
+.zt56-ed .c{width:100%;max-width:380px;background:#fff;color:#111;border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.zt56-ed b{display:block;font-size:16px;margin:2px 2px 10px}
+.zt56-ed textarea{width:100%;min-height:120px;max-height:50vh;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:12px;padding:10px 12px;font:15px/1.5 inherit;color:#111;background:#fafafa;resize:vertical;outline:none}
+.zt56-ed .r{display:flex;gap:10px;margin-top:12px}
+.zt56-ed .r button{flex:1;border:0;border-radius:12px;padding:11px 0;font-size:15px;font-weight:600;background:#f1f1f1;color:#333}
+.zt56-ed .r button.ok{background:#111;color:#fff}
+</style>
+<script id="zt956js">
+/* v9.9.56 正在输入兜底 · 长按「编辑」 · 内置称呼白名单默认开启 */
+(function(){
+  if(window.__zt56b)return;window.__zt56b=1;
+  const cur=()=>{try{return wxData.chats.find(c=>c.id===wxActiveChatId)||null;}catch(e){return null;}};
+  const toastX=t=>{try{showWxToast(t);}catch(e){try{toast(t);}catch(_){}}};
+  /* ---- 1. 等 TA 回复的整段时间都显示「对方正在输入」 ---- */
+  const typingOn=c=>{try{const v=ZX.chatcfg&&ZX.chatcfg(c.id);return !v||v.typing!==false;}catch(e){return true;}};
+  function wrapT(){
+    const t=window.triggerCharacterReply;if(typeof t!=='function'||t._zty)return;
+    const w=function(chat){
+      let on=false;
+      try{if(chat&&chat.id!=null&&!chat.isGroup&&typingOn(chat)){chat._ztyN=(chat._ztyN||0)+1;chat._zt41Grace=Date.now()+180000;chat._zt40Stop=0;on=true;}}catch(e){}
+      const done=()=>{if(!on)return;on=false;try{chat._ztyN=Math.max(0,(chat._ztyN||1)-1);if(!chat._ztyN)chat._zt41Grace=0;}catch(e){}};
+      let r;
+      try{r=t.apply(this,arguments);}catch(e){done();throw e;}
+      if(r&&typeof r.then==='function')r.then(done,done);else done();
+      return r;
+    };
+    Object.keys(t).forEach(k=>{try{w[k]=t[k];}catch(e){}});w._zty=1;
+    window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
+  }
+  wrapT();setInterval(wrapT,1500);
+  /* ---- 2. 长按菜单加「编辑」 ---- */
+  let lastMi=-1;
+  const rec=e=>{const r=e.target&&e.target.closest&&e.target.closest('#wxRoom .wx-msg-row[data-msg-idx]');if(r)lastMi=+r.dataset.msgIdx;};
+  ['pointerdown','touchstart','mousedown','contextmenu'].forEach(t=>document.addEventListener(t,rec,{capture:true,passive:true}));
+  const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  function openEditor(chat,mi){
+    const m=chat.msgs[mi];if(!m)return;
+    const bg=document.createElement('div');bg.className='zt56-ed';
+    bg.innerHTML='<div class="c"><b>编辑消息</b><textarea></textarea><div class="r"><button type="button" data-x>取消</button><button type="button" class="ok" data-ok>保存</button></div></div>';
+    document.body.appendChild(bg);
+    const ta=bg.querySelector('textarea');ta.value=String(m.text||'');setTimeout(()=>{try{ta.focus();}catch(e){}},50);
+    const close=()=>bg.remove();
+    bg.addEventListener('click',e=>{if(e.target===bg)close();});
+    bg.querySelector('[data-x]').onclick=close;
+    bg.querySelector('[data-ok]').onclick=()=>{
+      const v=ta.value.trim();if(!v){toastX('内容不能为空');return;}
+      const c=(wxData.chats||[]).find(x=>x.id===chat.id)||chat;const mm=c.msgs[mi];
+      if(mm){mm.text=v;mm.edited=1;try{saveWx();}catch(e){}try{renderWxRoom(c.id);}catch(e){}}
+      close();toastX('已修改');
+    };
+  }
+  function addEdit(mask){
+    const menu=mask.querySelector('.wx-ctx-menu');if(!menu||menu.querySelector('[data-zt56-edit]'))return;
+    const grid=menu.querySelector('.wx-ctx-grid');if(!grid)return;
+    const chat=cur(),mi=lastMi,m=chat&&chat.msgs[mi];
+    if(!m||m.sys||typeof m.text!=='string')return;
+    if(m.type&&!['text','voice'].includes(m.type))return;
+    const b=document.createElement('button');b.type='button';b.className='wx-ctx-btn';b.dataset.zt56Edit='1';
+    b.innerHTML='<span class="wx-ctx-ico">'+PEN+'</span><span>编辑</span>';
+    grid.insertBefore(b,grid.children[1]||null);
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mask.remove();openEditor(chat,mi);},true);
+  }
+  new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('wx-ctx-mask'))setTimeout(()=>addEdit(n),0);}));}).observe(document.body,{childList:true});
+  /* ---- 3. 内置称呼白名单：升级后默认开启 ---- */
+  try{if(!localStorage.getItem('zx_wb_builtin_mig56')){const B=ZX.wbBuiltin&&ZX.wbBuiltin.get();if(B){B.on=true;ZX.wbBuiltin.save();}localStorage.setItem('zx_wb_builtin_mig56','1');}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
