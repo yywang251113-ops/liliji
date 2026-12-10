@@ -56636,5 +56636,309 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<script id="zt957js">
+/* v9.9.57 记忆库：每满 N 条自动总结写入 · 线上线下记忆互通 · 回复不跑题 · 小剧场卡片一键关闭 */
+(function(){
+  if(window.__zt957)return;window.__zt957=1;
+  const MEM_KEY='zhili_memory_v1',CFK='zt957_mem',OLK='zhili_offline_v1',OLAT='zt957_olat';
+  const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}};
+  const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const C=()=>Object.assign({on:true,n:30},jget(CFK,{}));
+  const toastX=t=>{try{showWxToast(t);}catch(e){}};
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const chats=()=>{try{return (wxData&&wxData.chats)||[];}catch(e){return [];}};
+  const partner=ch=>{try{return getChatPartnerInfo(ch)||{};}catch(e){return {};}};
+  /* 任意 id / 名字 → 对应的微信聊天 */
+  function findChat(id,name){
+    const L=chats().filter(c=>c&&!c.isGroup);
+    let c=L.find(c=>id!=null&&(c.id===id||c.cid===id||c.rosterId===id));
+    if(!c&&id!=null)c=L.find(c=>{const p=partner(c);return p.r&&p.r.id===id;});
+    if(!c&&name)c=L.find(c=>c.name===name);
+    return c||null;
+  }
+  function keysOf(chat,id,name){
+    const k=new Set();if(id!=null)k.add(id);
+    if(chat){k.add(chat.id);if(chat.cid)k.add(chat.cid);if(chat.rosterId)k.add(chat.rosterId);const p=partner(chat);if(p.r&&p.r.id)k.add(p.r.id);}
+    const n=new Set();if(name)n.add(name);if(chat&&chat.name)n.add(chat.name);
+    try{const p=chat&&partner(chat);if(p&&p.r&&p.r.name)n.add(p.r.name);}catch(e){}
+    return {k,n};
+  }
+  const memIdOf=chat=>{const p=partner(chat);return (p.r&&p.r.id)||chat.rosterId||chat.id;};
+  function readMem(){const s=jget(MEM_KEY,{items:[]});if(!s||!Array.isArray(s.items))return {items:[]};return s;}
+  function saveMem(s){jset(MEM_KEY,s);try{const a=document.getElementById('memoryApp');if(a&&a.isConnected&&typeof window.renderMemoryApp==='function')window.renderMemoryApp();}catch(e){}}
+  /* 修复：线下写进来的记忆只有 text 没有 content / 角色名，线上读不到 */
+  function migrate(){
+    const s=readMem();let ch=0;
+    s.items.forEach(m=>{
+      if(!m)return;
+      if(!m.content&&m.text){m.content=String(m.text);ch=1;}
+      if(!m.title&&m.content){m.title=/^【线下】/.test(m.content)?'线下剧情':String(m.content).replace(/^【[^】]*】/,'').slice(0,12);ch=1;}
+      if(!m.cat){m.cat='共同回忆';ch=1;}
+      if(m.enabled===undefined){m.enabled=true;ch=1;}
+      if(!m.charName&&m.charId&&m.charId!=='global'){const c=findChat(m.charId);if(c){m.charName=c.name;m.charId=memIdOf(c);ch=1;}}
+    });
+    if(ch)saveMem(s);
+  }
+  window.addCharMemory=function(charId,text,extra){
+    const c=findChat(charId);const s=readMem();
+    s.items.unshift(Object.assign({id:'mem_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),title:'线下剧情',content:'【线下】'+String(text||'').trim(),cat:'共同回忆',charId:c?memIdOf(c):charId,charName:c?c.name:'',importance:3,pinned:false,enabled:true,source:'线下',ts:Date.now()},extra||{}));
+    saveMem(s);
+  };
+  /* ---- 线下剧情摘录（给线上用） ---- */
+  function offlineCtx(chat){
+    try{
+      const S=jget(OLK,{});const st=S&&S.stories;if(!st)return '';
+      const {k}=keysOf(chat);let story=null;k.forEach(x=>{if(!story&&st[x]&&Array.isArray(st[x].turns)&&st[x].turns.length)story=st[x];});
+      if(!story)return '';
+      const me=(()=>{try{return getMyChatInfo().name||'我';}catch(e){return '我';}})();
+      const t=story.turns.slice(-4).map(x=>(x.role==='me'?me:chat.name)+'：'+String(x.text||'').replace(/\s+/g,' ').slice(0,220)).join('\n');
+      return '\n【你们最近一次线下见面发生的事】（这是真实发生过的，你都记得，可以自然提起）\n'+(story.scene?'场景：'+String(story.scene).slice(0,120)+'\n':'')+t;
+    }catch(e){return '';}
+  }
+  function wxCtx(chat){
+    try{
+      const c=ZX.chatcfg?ZX.chatcfg(chat.id):{};let out='';
+      if(c&&c.sum)out+='\n【你们在微信上的前情提要】（你都记得）\n'+String(c.sum).slice(0,1500);
+      const me=(()=>{try{return getMyChatInfo().name||'我';}catch(e){return '我';}})();
+      const L=(chat.msgs||[]).filter(m=>m&&!m.sys&&m.type!=='theater'&&m.text).slice(-16).map(m=>(m.in?chat.name:me)+'：'+String(m.text).replace(/\s+/g,' ').slice(0,120));
+      if(L.length)out+='\n【你们最近的微信聊天】\n'+L.join('\n');
+      return out;
+    }catch(e){return '';}
+  }
+  /* ---- 记忆注入（线上、线下、其他功能共用） ---- */
+  window.getCharMemoryPrompt=function(charId,charName){
+    try{
+      const online=!!(window.ZX&&(ZX._wxChat||ZX._wxReplying));
+      const chat=(online&&ZX._wxChat)||findChat(charId,charName);
+      let out='';
+      const memOff=typeof setState!=='undefined'&&setState.tools&&setState.tools.memory===false;
+      if(!memOff){
+        const {k,n}=keysOf(chat,charId,charName);
+        const items=readMem().items.filter(m=>m&&m.enabled!==false&&(m.content||m.text)&&(m.charId==='global'||k.has(m.charId)||(m.charName&&n.has(m.charName))));
+        items.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||((b.ts||0)-(a.ts||0)));
+        const pick=items.slice(0,24).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||((a.ts||0)-(b.ts||0)));
+        if(pick.length){
+          out+='【长期记忆】（都是你们之间真实发生过的事，你必须记得：聊到相关的事要用上，对方问起要答对，不能说不记得或说错；不用生硬复述）\n'+
+            pick.map(m=>'- '+(m.pinned?'[核心]':'')+'['+(m.cat||'记忆')+'] '+(m.title?m.title+'：':'')+String(m.content||m.text)).join('\n');
+        }
+      }
+      if(chat){
+        if(online)out+=offlineCtx(chat);
+        else out+=wxCtx(chat);
+      }
+      if(online&&!ZX._zt957Pro)out+='\n【回复要求】先直接接住对方刚发的那句话再说别的；每一条消息都围绕现在聊的事，不要东拉西扯、不要突然换到无关的话题，不要编造你们之间没发生过的事。';
+      return out.trim();
+    }catch(e){return '';}
+  };
+  /* ---- AI 提炼 ---- */
+  async function aiExtract(name,lines,kind){
+    const api=(typeof setState!=='undefined'&&setState.api)||{};
+    if(!api.base||!api.key||!api.model)return null;
+    const prompt='下面是「我」和「'+name+'」的'+(kind==='ol'?'线下见面剧情':'微信聊天')+'记录。请提炼出 1~3 条以后需要长期记住的事（发生了什么、约定和计划、喜好习惯、对方说过的重要的事、关系变化、雷区），每条写具体事实，带上大概时间。没价值的寒暄不要。\n严格只返回 JSON 数组，每项：{"title":"不超过12字","cat":"重要约定|喜好习惯|共同回忆|关系里程碑|雷区禁忌","content":"不超过80字","importance":1到5}\n\n'+lines;
+    const raw=window.__zlRawFetch||fetch;
+    const res=await raw(api.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.key},body:JSON.stringify({model:api.model,messages:[{role:'user',content:prompt}],temperature:0.3,max_tokens:700})});
+    const jd=await res.json();
+    let t=(jd&&jd.choices&&jd.choices[0]&&jd.choices[0].message&&jd.choices[0].message.content)||'';
+    const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)return [];
+    try{const arr=JSON.parse(t.slice(a,b+1));return Array.isArray(arr)?arr.filter(x=>x&&x.content):[];}catch(e){return [];}
+  }
+  const CATS=['重要约定','喜好习惯','共同回忆','关系里程碑','雷区禁忌'];
+  function addItems(chat,arr,src){
+    if(!arr||!arr.length)return 0;
+    const s=readMem();const id=memIdOf(chat);
+    const norm=x=>String(x||'').replace(/【[^】]*】|\s|[，。！？,.!?、：:；;]/g,'');
+    const have=new Set(s.items.filter(m=>m&&(m.charId===id||m.charName===chat.name)).map(m=>norm(m.content||m.text)));
+    const haveT=new Set(s.items.filter(m=>m&&(m.charId===id||m.charName===chat.name)).map(m=>norm(m.title)));
+    arr=arr.filter(it=>{const c=norm(it.content),t=norm(it.title);if(have.has(c)||(t&&haveT.has(t)))return false;have.add(c);if(t)haveT.add(t);return true;});
+    if(!arr.length)return 0;
+    arr.slice(0,3).forEach((it,i)=>{
+      const imp=Math.min(5,Math.max(1,Number(it.importance)||3));
+      s.items.unshift({id:'mem_'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,6),title:String(it.title||'聊天记忆').slice(0,24),content:(src==='线下'?'【线下】':'')+String(it.content).trim().slice(0,200),cat:CATS.includes(it.cat)?it.cat:'共同回忆',charId:id,charName:chat.name,importance:imp,pinned:false,enabled:true,source:'自动总结·'+src,ts:Date.now()});
+    });
+    saveMem(s);return Math.min(3,arr.length);
+  }
+  const busy={};
+  const hist=chat=>(chat.msgs||[]).filter(m=>m&&!m.sys&&m.type!=='theater');
+  const me=()=>{try{return getMyChatInfo().name||'我';}catch(e){return '我';}};
+  const txt=m=>{let t='';try{if(m.type&&m.type!=='text'&&ZX.msgX)t=ZX.msgX(m)||'';}catch(e){}return String(t||m.text||'[图片/语音]').replace(/\s+/g,' ').slice(0,200);};
+  async function wxCheck(chat,force){
+    const c=C();if(!chat||chat.isGroup||(!c.on&&!force)||busy['w'+chat.id])return 0;
+    const N=Math.max(5,+c.n||30);const H=hist(chat);
+    if(chat._zt957At==null||chat._zt957At>H.length)chat._zt957At=Math.max(0,H.length-N);
+    if(!force&&H.length-chat._zt957At<N)return 0;
+    const from=force?Math.max(0,H.length-N):chat._zt957At;const seg=H.slice(from);if(seg.length<2)return 0;
+    busy['w'+chat.id]=1;
+    try{
+      const lines=seg.map(m=>(m.in?chat.name:me())+'：'+txt(m)).join('\n');
+      const arr=await aiExtract(chat.name,lines,'wx');if(arr==null)return 0;
+      chat._zt957At=H.length;try{saveWx();}catch(e){}
+      const n=addItems(chat,arr,'线上');
+      if(n)toastX('已为「'+chat.name+'」写入 '+n+' 条记忆');
+      return n;
+    }catch(e){return 0;}finally{busy['w'+chat.id]=0;}
+  }
+  async function olCheck(force){
+    const c=C();if(!c.on&&!force)return 0;
+    const S=jget(OLK,{});const st=S&&S.stories;if(!st)return 0;
+    const at=jget(OLAT,{});const M=Math.max(2,Math.round((+c.n||30)/5));let tot=0;
+    for(const key of Object.keys(st)){
+      const turns=(st[key]&&st[key].turns)||[];if(!turns.length||busy['o'+key])continue;
+      if(at[key]==null||at[key]>turns.length){at[key]=Math.max(0,turns.length-M);jset(OLAT,at);}
+      if(!force&&turns.length-at[key]<M)continue;
+      const chat=findChat(key);if(!chat)continue;
+      const seg=turns.slice(force?Math.max(0,turns.length-M):at[key]);if(!seg.length)continue;
+      busy['o'+key]=1;
+      try{
+        const lines=seg.map(t=>(t.role==='me'?me():chat.name)+'：'+String(t.text||'').replace(/\s+/g,' ').slice(0,500)).join('\n');
+        const arr=await aiExtract(chat.name,lines,'ol');if(arr==null)continue;
+        at[key]=turns.length;jset(OLAT,at);
+        const n=addItems(chat,arr,'线下');tot+=n;
+        if(n)toastX('线下剧情已写入 '+n+' 条记忆');
+      }catch(e){}finally{busy['o'+key]=0;}
+    }
+    return tot;
+  }
+  window.__zt957={wxCheck,olCheck,C};
+  /* ---- 包一层回复：记下是否主动消息；回复完检查是否满 N 条 ---- */
+  function wrapT(){
+    const t=window.triggerCharacterReply;if(typeof t!=='function'||t._zt957)return;
+    const w=function(chat,u,isPro){
+      const prev=window.ZX&&ZX._zt957Pro;try{ZX._zt957Pro=!!isPro;}catch(e){}
+      let r;
+      const fin=()=>{try{ZX._zt957Pro=prev;}catch(e){}try{if(chat&&!chat.isGroup)setTimeout(()=>{wxCheck(chat).catch(()=>{});},1200);}catch(e){}};
+      try{r=t.apply(this,arguments);}catch(e){fin();throw e;}
+      if(r&&typeof r.then==='function')r.then(fin,fin);else fin();
+      return r;
+    };
+    Object.keys(t).forEach(k=>{try{w[k]=t[k];}catch(e){}});w._zt957=1;
+    window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
+  }
+  wrapT();setInterval(wrapT,1500);
+  setInterval(()=>{if(!document.hidden)olCheck().catch(()=>{});},20000);
+  setTimeout(migrate,2500);setInterval(()=>{try{migrate();}catch(e){}},30000);
+  /* ---- 记忆 App 里的设置卡片 ---- */
+  const st=document.createElement('style');
+  st.textContent='.zt957-card{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#444}.zt957-card .r{display:flex;align-items:center;justify-content:space-between;gap:8px}.zt957-card b{color:#111;font-size:12.5px}.zt957-card .s{font-size:11px;color:#7c7c85;margin-top:2px}.zt957-card .r2{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.zt957-card input{width:58px;height:28px;border:1px solid rgba(0,0,0,.12);border-radius:8px;text-align:center;font-size:13px}.zt957-card .ch{border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:999px;padding:4px 9px;font-size:11.5px}.zt957-card .ch.on{background:#111;color:#fff;border-color:#111}.zt957-card .go{margin-left:auto;border:none;background:#111;color:#fff;border-radius:999px;padding:5px 10px;font-size:11.5px}.zt957-off{border:1px solid rgba(0,0,0,.12);background:#fff;color:#888;border-radius:999px;font-size:11px;padding:2px 8px;margin-right:4px}';
+  document.head.appendChild(st);
+  function cardHtml(){
+    const c=C();
+    return '<div class="r"><div><b>自动写入记忆</b><div class="s">线上聊天每满 N 条、线下剧情每满 '+Math.max(2,Math.round(c.n/5))+' 段，自动总结进记忆库；线上线下共用</div></div><button type="button" class="mem-switch'+(c.on?' on':'')+'" data-zt957="sw"></button></div>'+
+      '<div class="r2">每满<input type="number" min="5" max="500" value="'+c.n+'" data-zt957="n">条 '+[20,30,50,100].map(v=>'<button type="button" class="ch'+(c.n===v?' on':'')+'" data-zt957v="'+v+'">'+v+'</button>').join('')+'<button type="button" class="go" data-zt957="now">现在总结一次</button></div>';
+  }
+  function inject(){
+    const app=document.getElementById('memoryApp');if(!app)return;
+    const sc=app.querySelector('.mem-scroll');if(!sc||sc.querySelector('.zt957-card'))return;
+    if(!inject._m){inject._m=1;setTimeout(()=>{inject._m=0;},5000);try{migrate();}catch(e){}}
+    const d=document.createElement('div');d.className='zt957-card';d.innerHTML=cardHtml();
+    const bar=sc.querySelector('.mem-status-bar');if(bar&&bar.nextSibling)sc.insertBefore(d,bar.nextSibling);else sc.insertBefore(d,sc.firstChild);
+  }
+  new MutationObserver(()=>inject()).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest&&e.target.closest('[data-zt957],[data-zt957v]');if(!b)return;
+    const card=b.closest('.zt957-card');const c=C();
+    if(b.dataset.zt957v){c.n=+b.dataset.zt957v;jset(CFK,c);}
+    else if(b.dataset.zt957==='sw'){c.on=!c.on;jset(CFK,c);toastX(c.on?'已开启自动写入记忆':'已关闭自动写入记忆');}
+    else if(b.dataset.zt957==='now'){
+      if(typeof setState==='undefined'||!setState.api||!setState.api.key){toastX('先在设置里填好 API');return;}
+      b.disabled=true;b.textContent='总结中…';
+      let n=0;
+      try{
+        const L=chats().filter(x=>x&&!x.isGroup&&hist(x).length>=4).sort((a,b)=>(hist(b).length?1:0)-(hist(a).length?1:0));
+        for(const ch of L.slice(0,8)){if(ch._zt957At==null||hist(ch).length-ch._zt957At>=4)n+=await wxCheck(ch,true);}
+        n+=await olCheck(true);
+      }catch(e){}
+      toastX(n?('共写入 '+n+' 条记忆'):'没有新的可写入记忆');
+      if(card&&card.isConnected){b.disabled=false;b.textContent='现在总结一次';}
+      return;
+    }
+    if(card&&card.isConnected)card.innerHTML=cardHtml();
+  },true);
+  document.addEventListener('change',e=>{
+    const i=e.target.closest&&e.target.closest('[data-zt957="n"]');if(!i)return;
+    const c=C();c.n=Math.max(5,Math.min(500,Math.round(+i.value||30)));jset(CFK,c);
+    const card=i.closest('.zt957-card');if(card)card.innerHTML=cardHtml();toastX('每满 '+c.n+' 条自动写入记忆');
+  },true);
+  /* ---- 聊天里的小剧场卡片：加「关闭」按钮 ---- */
+  function wrapCard(){
+    const f=window.renderTheaterCard;if(typeof f!=='function'||f._zt957)return;
+    const w=function(){
+      let h=f.apply(this,arguments);
+      if(typeof h==='string'&&h.indexOf('data-zt957off')<0){
+        const k=h.indexOf('<button type="button" class="wx-theater-reroll"');
+        if(k>=0)h=h.slice(0,k)+'<button type="button" class="zt957-off" data-zt957off="1">关闭</button>'+h.slice(k);
+      }
+      return h;
+    };
+    Object.keys(f).forEach(k=>{try{w[k]=f[k];}catch(e){}});w._zt957=1;
+    window.renderTheaterCard=w;try{renderTheaterCard=w;}catch(e){}
+  }
+  wrapCard();setInterval(wrapCard,1500);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-zt957off]');if(!b)return;
+    e.stopPropagation();e.preventDefault();
+    try{
+      const on=theaterStore.autoEnabled!==false;
+      if(!on){toastX('随机小剧场已经是关闭的');return;}
+      theaterStore.autoEnabled=false;saveTheaterStore();
+      toastX('已关闭聊天里的随机小剧场（剧场 App →「随机触发」可再打开）');
+    }catch(err){toastX('关闭失败');}
+  },true);
+  /* ---- 发消息时聊天室「抽搐」：重绘后时间分隔线、状态胶囊是延迟补上的，导致整屏跳一下。改成重绘当下同步补齐 ---- */
+  function wrapRoom(){
+    const f=window.renderWxRoom;if(typeof f!=='function'||f._zt957)return;
+    const w=function(){
+      const r=f.apply(this,arguments);
+      try{
+        if(typeof window.ZX_wxTimeApply==='function'){
+          const nl=document.querySelector('#wxRoom .wx-room-msgs');
+          const atB=nl&&(nl.scrollHeight-nl.scrollTop-nl.clientHeight<90);
+          window.ZX_wxTimeApply();
+          if(nl&&atB)nl.scrollTop=nl.scrollHeight;
+        }
+      }catch(e){}
+      return r;
+    };
+    Object.keys(f).forEach(k=>{try{w[k]=f[k];}catch(e){}});w._zt957=1;
+    window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}
+  }
+  wrapRoom();setInterval(wrapRoom,1500);
+  /* ---- 关掉 TA 主动来电（聊天里的来电记录旁加「关来电」） ---- */
+  function autoInOn(){try{const c=JSON.parse(localStorage.getItem('zwc_cfg_v1')||'{}');return c.autoIn!==false;}catch(e){return true;}}
+  function offCalls(chatId){
+    let done=false;
+    try{
+      if(typeof window.zwcOpenCallSheet==='function'&&autoInOn()){
+        window.zwcOpenCallSheet(chatId);
+        const b=document.querySelector('#wxCallSheetBg [data-zs="auto"]');
+        if(b&&b.classList.contains('on')){b.click();done=true;}
+        const bg=document.getElementById('wxCallSheetBg');if(bg)bg.classList.remove('on');
+      }
+    }catch(e){}
+    try{const c=JSON.parse(localStorage.getItem('zwc_cfg_v1')||'{}');c.autoIn=false;localStorage.setItem('zwc_cfg_v1',JSON.stringify(c));}catch(e){}
+    try{if(ZX.tel&&ZX.tel.data){const T=ZX.tel.data;if(T&&T.set&&T.set.incoming){T.set.incoming=false;ZX.tel.save();}}}catch(e){}
+    return done;
+  }
+  window.__zt957.offCalls=offCalls;
+  function markCalls(){
+    const room=document.getElementById('wxRoom');if(!room||!room.classList.contains('on'))return;
+    if(!autoInOn()){room.querySelectorAll('.zt957-coff').forEach(x=>x.remove());return;}
+    room.querySelectorAll('.wx-msg-row.in .zwc-rec-in').forEach(el=>{
+      const row=el.closest('.wx-msg-row');if(!row||row.querySelector('.zt957-coff'))return;
+      const b=document.createElement('button');b.type='button';b.className='zt957-off zt957-coff';b.textContent='关来电';b.style.cssText='align-self:center;margin-left:6px;flex:none';
+      b.dataset.zt957coff='1';el.closest('.wx-msg').insertAdjacentElement('afterend',b);
+    });
+  }
+  setInterval(markCalls,1200);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-zt957coff]');if(!b)return;
+    e.stopPropagation();e.preventDefault();
+    let cid=null;try{cid=wxActiveChatId;}catch(_){}
+    offCalls(cid);
+    document.querySelectorAll('.zt957-coff').forEach(x=>x.remove());
+    toastX('已关闭 TA 主动来电（点聊天顶上的电话图标可再打开）');
+  },true);
+})();
+
+</script>
 </body>
 </html>
