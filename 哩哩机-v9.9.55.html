@@ -56949,6 +56949,43 @@ function hookEd(){
   try{openWidgetEditDlg=w}catch(e){}window.openWidgetEditDlg=w;
 }
 
+
+/* ---- ⑥ 桌面格子像真手机：固定行高，2×2 组件占两行，右边两格能放图标 ---- */
+var st4=document.createElement('style');
+st4.textContent=
+'.home .grid{grid-auto-rows:var(--lv-rh,84px)!important;grid-auto-flow:row dense!important}'+
+'.home .grid>.slot.w-slot-sm,.home .grid>.slot.w-slot-sq{grid-column:span 2!important;grid-row:span 2!important}'+
+'.home .grid>.slot.w-slot-md{grid-column:span 4!important;grid-row:span 2!important}'+
+'.home .grid>.slot.w-slot-lg{grid-column:span 4!important;grid-row:span 4!important}'+
+'.home .grid>.slot[class*="w-slot-"]{min-height:0;display:flex;align-items:stretch}'+
+'.home .grid>.slot[class*="w-slot-"]>.w-card{width:100%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}'+
+'.home .grid>.slot[class*="w-slot-"]>.w-card.w3-card{height:calc(100% - 40px)!important}';
+document.head.appendChild(st4);
+function measureRow(){
+  try{
+    var a=document.querySelector('#pagesTrack .slot>.app,#pagesTrack .slot>.folder,#pagesTrack .slot>*:not(.w-card)');
+    if(!a)return;
+    var h=Math.round(a.getBoundingClientRect().height);
+    if(h>40&&h<160)document.documentElement.style.setProperty('--lv-rh',h+'px');
+  }catch(e){}
+}
+function hookCost2(){
+  if(typeof widgetCellCost!=='function'||widgetCellCost._lv)return;
+  var _c=widgetCellCost;
+  var w=function(id){
+    if(id&&(id==='w1'||id==='w2'||id==='w3'||(String(id).indexOf('w_')===0&&String(id).indexOf('w_k')!==0))){
+      var c=(typeof EXTRA_WIDGET_CATALOG!=='undefined'&&EXTRA_WIDGET_CATALOG.find(function(x){return x.id===id}))||null;
+      var d=c?(c.cat==='1x1'?'sm':c.cat==='2x2'?'lg':'md'):'md';
+      var sz=(wState.size&&wState.size[id])||d;
+      return sz==='sm'||sz==='sq'?4:sz==='lg'?16:8;
+    }
+    return _c.apply(this,arguments);
+  };
+  Object.keys(_c).forEach(function(k){try{w[k]=_c[k]}catch(e){}});w._lv=1;
+  try{widgetCellCost=w}catch(e){}window.widgetCellCost=w;
+}
+window.addEventListener('resize',function(){clearTimeout(measureRow._t);measureRow._t=setTimeout(measureRow,200);});
+
 /* ---- ② SHARKyu 相册 ---- */
 function fixW2(el){
   try{
@@ -57009,9 +57046,9 @@ function hookPk(){
   Object.keys(_r).forEach(function(k){try{w[k]=_r[k]}catch(e){}});w._lv=1;
   try{renderWidgetPicker=w}catch(e){}window.renderWidgetPicker=w;
 }
-function install(){hookMk();hookPk();hookEd();purge();}
+function install(){hookMk();hookPk();hookEd();hookCost2();purge();measureRow();}
 var n=0;(function tick(){try{install()}catch(e){}if(++n<40)setTimeout(tick,400);})();
-setTimeout(function(){try{renderAll()}catch(e){}},1200);
+setTimeout(function(){try{hookCost2();renderAll();measureRow();}catch(e){}},1200);
 })();
 </script>
 </body>
