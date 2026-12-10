@@ -14427,8 +14427,10 @@ function setupWidgetGridDrag(card,wid){
           /* 跨页：目标空着就直接放；有东西就和它换位置 */
           const srcPg=state.pages[src.p];const occ=slots[targetSlotIdx];
           const after=pageUsedCells(slots)-(occ?widgetCellCost(occ):0)+widgetCellCost(wid);
-          if(after>PAGE_SLOTS){try{ZX.toast('这一页放不下这个组件了');}catch(e){}try{llPruneEmptyPages();}catch(e){}renderAll();return;}
+          if(widgetCellCost(wid)>PAGE_SLOTS){try{ZX.toast('这一页放不下这个组件了');}catch(e){}try{llPruneEmptyPages();}catch(e){}renderAll();return;}
           srcPg[src.i]=occ||null;slots[targetSlotIdx]=wid;
+          /* 放得下就放；格子不够时把这一页最后的小图标挤到别的页（zlNormPages 处理） */
+          if(after>PAGE_SLOTS){try{let g=0;while(pageUsedCells(slots)>PAGE_SLOTS&&g++<PAGE_SLOTS){let k=-1;for(let i=slots.length-1;i>=0;i--){if(slots[i]&&slots[i]!==wid&&widgetCellCost(slots[i])<=1){k=i;break;}}if(k<0)break;const ev=slots[k];slots[k]=null;let pg=state.pages.find(p=>p!==slots&&p.indexOf(null)>=0&&pageUsedCells(p)+1<=PAGE_SLOTS);if(!pg){pg=Array(PAGE_SLOTS).fill(null);state.pages.push(pg);}pg[pg.indexOf(null)]=ev;}}catch(e){}try{ZX.toast('挤不下的图标挪到后面一页了');}catch(e){}}
           try{llPruneEmptyPages();}catch(e){}
           saveLayout();renderAll();
           return;
