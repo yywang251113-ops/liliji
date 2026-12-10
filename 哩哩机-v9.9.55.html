@@ -56562,5 +56562,47 @@ function start(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<style id="zt956css"> .zt56-ed{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px} .zt56-ed .c{width:100%;max-width:380px;background:#fff;color:#111;border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.2)} .zt56-ed b{display:block;font-size:16px;margin:2px 2px 10px} .zt56-ed textarea{width:100%;min-height:120px;max-height:50vh;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:12px;padding:10px 12px;font:15px/1.5 inherit;color:#111;background:#fafafa;resize:vertical;outline:none} .zt56-ed .r{display:flex;gap:10px;margin-top:12px} .zt56-ed .r button{flex:1;border:0;border-radius:12px;padding:11px 0;font-size:15px;font-weight:600;background:#f1f1f1;color:#333} .zt56-ed .r button.ok{background:#111;color:#fff} </style>
+<script id="zt956js">
+/* v9.9.56 正在输入兜底 · 长按「编辑」 · 内置称呼白名单默认开启 */
+(function(){
+  if(window.__zt56e)return;window.__zt56e=1;
+  const cur=()=>{try{return wxData.chats.find(c=>c.id===wxActiveChatId)||null;}catch(e){return null;}};
+  const toastX=t=>{try{showWxToast(t);}catch(e){try{toast(t);}catch(_){}}};
+  /* ---- 2. 长按菜单加「编辑」 ---- */
+  let lastMi=-1;
+  const rec=e=>{const r=e.target&&e.target.closest&&e.target.closest('#wxRoom .wx-msg-row[data-msg-idx]');if(r)lastMi=+r.dataset.msgIdx;};
+  ['pointerdown','touchstart','mousedown','contextmenu'].forEach(t=>document.addEventListener(t,rec,{capture:true,passive:true}));
+  const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  function openEditor(chat,mi){
+    const m=chat.msgs[mi];if(!m)return;
+    const bg=document.createElement('div');bg.className='zt56-ed';
+    bg.innerHTML='<div class="c"><b>编辑消息</b><textarea></textarea><div class="r"><button type="button" data-x>取消</button><button type="button" class="ok" data-ok>保存</button></div></div>';
+    document.body.appendChild(bg);
+    const ta=bg.querySelector('textarea');ta.value=String(m.text||'');setTimeout(()=>{try{ta.focus();}catch(e){}},50);
+    const close=()=>bg.remove();
+    bg.addEventListener('click',e=>{if(e.target===bg)close();});
+    bg.querySelector('[data-x]').onclick=close;
+    bg.querySelector('[data-ok]').onclick=()=>{
+      const v=ta.value.trim();if(!v){toastX('内容不能为空');return;}
+      const c=(wxData.chats||[]).find(x=>x.id===chat.id)||chat;const mm=c.msgs[mi];
+      if(mm){mm.text=v;mm.edited=1;try{saveWx();}catch(e){}try{renderWxRoom(c.id);}catch(e){}}
+      close();toastX('已修改');
+    };
+  }
+  function addEdit(mask){
+    const menu=mask.querySelector('.wx-ctx-menu');if(!menu||menu.querySelector('[data-zt56-edit]'))return;
+    const grid=menu.querySelector('.wx-ctx-grid');if(!grid)return;
+    const chat=cur(),mi=lastMi,m=chat&&chat.msgs[mi];
+    if(!m||m.sys||typeof m.text!=='string')return;
+    if(m.type&&!['text','voice'].includes(m.type))return;
+    const b=document.createElement('button');b.type='button';b.className='wx-ctx-btn';b.dataset.zt56Edit='1';
+    b.innerHTML='<span class="wx-ctx-ico">'+PEN+'</span><span>编辑</span>';
+    grid.insertBefore(b,grid.children[1]||null);
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mask.remove();openEditor(chat,mi);},true);
+  }
+  new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('wx-ctx-mask'))setTimeout(()=>addEdit(n),0);}));}).observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>
