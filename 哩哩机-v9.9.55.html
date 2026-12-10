@@ -560,7 +560,7 @@ function isRP(msgs){try{const s=msgs.find(m=>m.role==='system');const c=s&&typeo
 try{
 const LS=window.localStorage,P=Storage.prototype,_set=P.setItem,_get=P.getItem,_rem=P.removeItem;
 const MK='zxbig:';
-const BIG=['zhili_wx_v1','zhili_wx_stickers_v1','zhili_wx_favs_v1','zhili_shop_v1'];
+const BIG=['zhili_wx_v1','zhili_wx_stickers_v1','zhili_wx_favs_v1','zhili_shop_v1','zhili_douyin_v2'];
 const cache={},pending=new Set();
 for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k&&k.indexOf(MK)===0)pending.add(k.slice(MK.length));}
 const dbp=new Promise(r=>{try{const q=indexedDB.open('zx_big',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});
@@ -17435,23 +17435,12 @@ let DV={
   bloggers:{}, // authorName -> {name,dyId,job,bio,fans,followed,isFriend,av,msgs:[]}
   orders:[]
 };
-function loadDV(){try{const p=JSON.parse(localStorage.getItem(DYV_KEY)||'{}');if(p){if(Array.isArray(p.videos)&&p.videos.length)DV.videos=p.videos;if(p.sparks)DV.sparks=p.sparks;if(p.bloggers)DV.bloggers=p.bloggers;if(Array.isArray(p.orders))DV.orders=p.orders;}}catch(e){}}
-function saveDV(){try{localStorage.setItem(DYV_KEY,JSON.stringify(DV))}catch(e){}}
+let dvStale=false;const dvAvRes=v=>{try{if(v.indexOf('~b:')===0){const b=BUILTIN_AVATARS[+v.slice(3)];return b&&b.url||''}if(v==='~me'){const m=getMe();return m&&m.av||''}if(v.indexOf('~ch:')===0){const n=v.slice(4);const c=getChars().find(x=>x.name===n);return c&&c.av||''}}catch(e){}return ''};const dvRev=(k,v)=>(k==='av'&&typeof v==='string'&&v.charAt(0)==='~')?dvAvRes(v):v; function loadDV(){try{dvStale=!!(window.__zxBig&&__zxBig.pending&&__zxBig.pending.has(DYV_KEY));const p=JSON.parse(localStorage.getItem(DYV_KEY)||'{}',dvRev);if(p){if(Array.isArray(p.videos)&&p.videos.length)DV.videos=p.videos;if(p.sparks)DV.sparks=p.sparks;if(p.bloggers)DV.bloggers=p.bloggers;if(Array.isArray(p.orders))DV.orders=p.orders;}}catch(e){}}
+function saveDV(){if(dvStale){loadDV();if(dvStale)return;}try{let cs=[],me=null,bm=null;try{cs=getChars();me=getMe();}catch(e){}localStorage.setItem(DYV_KEY,JSON.stringify(DV,function(k,v){if(k==='av'&&typeof v==='string'&&v.length>1500&&v.indexOf('data:')===0){if(me&&me.av===v)return '~me';const c=cs.find(x=>x.av===v);if(c)return '~ch:'+c.name;if(!bm){bm={};try{BUILTIN_AVATARS.forEach((b,i)=>{if(b&&b.url)bm[b.url]=i})}catch(e){}}if(bm[v]!=null)return '~b:'+bm[v];}return v}))}catch(e){}}
 loadDV();
 
 const getChars=()=>{try{return wxData.chats.filter(c=>!/群/.test(c.name)&&c.glyph!=='群').map(c=>{const i=getChatPartnerInfo(c);return{id:c.cid||c.id,name:c.name,av:i.av,glyph:i.glyph,chat:c,dyId:'dy_'+(i.r?.wxId||c.id).slice(-6),persona:(i.r&&typeof getRosterFullPersona==='function'?getRosterFullPersona(i.r):(i.r&&(i.r.persona||i.r.sig)))||''}})}catch(e){return[]}};
-const getMe=()=>{try{return getMyChatInfo()}catch(e){return{name:'我',av:'',glyph:'我'}}};
-const DYN_K='zhili_dy_ntf_v1';
-window.__dyN=window.__dyN||{all(){try{return JSON.parse(localStorage.getItem(DYN_K)||'[]')}catch(e){return[]}},add(n){const l=this.all();l.unshift(Object.assign({id:uid(),ts:Date.now(),read:false},n));if(l.length>80)l.length=80;try{localStorage.setItem(DYN_K,JSON.stringify(l))}catch(e){}},unread(ks){return this.all().filter(n=>!n.read&&(!ks||ks.indexOf(n.k)>=0)).length},readAll(){const l=this.all();l.forEach(n=>n.read=true);try{localStorage.setItem(DYN_K,JSON.stringify(l))}catch(e){}}};
-let _atN=null,_atT=0;const atHl=t=>{let h=esc(t);if(h.indexOf('@')<0)return h;if(!_atN||Date.now()-_atT>3000){_atT=Date.now();try{_atN=[...getChars().map(c=>c.name),getMe().name].filter(Boolean).sort((a,b)=>b.length-a.length)}catch(e){_atN=[]}}_atN.forEach(n=>{const k='@'+esc(n);if(h.indexOf(k)>=0)h=h.split(k).join('\u0001'+esc(n)+'\u0002')});return h.replace(/\u0001/g,'<span style="color:#3a6ea5;font-weight:600">@').replace(/\u0002/g,'</span>')};
-async function aiCmtReply(ch,cv,myTxt,why,me){
-  const ok=typeof setState!=='undefined'&&setState.api&&setState.api.base&&setState.api.key&&setState.api.model;
-  if(ok){try{
-    const r=await fetch(setState.api.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+setState.api.key},body:JSON.stringify({model:setState.api.model,messages:[{role:'user',content:'你是「'+ch.name+'」，人设：'+String(ch.persona||'').slice(0,300)+'\n你在刷抖音。一条视频（作者'+(cv.author||'')+'，文案「'+String(cv.cap||'').slice(0,60)+'」）的评论区里，'+(me.name||'我')+'（和你关系很近的人）'+why+'，ta写的是：“'+String(myTxt).slice(0,120)+'”\n请用你的口吻在评论区回复ta一句（8~35字，像真实抖音评论区的回复，口语化，可以带一个emoji，不要加引号），只输出回复内容。'}],temperature:.9,max_tokens:120})});
-    const j=await r.json();const out=(j.choices?.[0]?.message?.content||'').trim().replace(/^["“]|["”]$/g,'');if(out)return out.slice(0,80);
-  }catch(e){}}
-  return ['来了来了，马上来看','哈哈哈你怎么总能刷到这种','收到！一起去','这个我同意','笑死，你好懂我'][Math.floor(Math.random()*5)];
-}
+const getMe=()=>{try{return getMyChatInfo()}catch(e){return{name:'我',av:'',glyph:'我'}}}; const DYN_K='zhili_dy_ntf_v1'; window.__dyN=window.__dyN||{all(){try{return JSON.parse(localStorage.getItem(DYN_K)||'[]')}catch(e){return[]}},add(n){const l=this.all();l.unshift(Object.assign({id:uid(),ts:Date.now(),read:false},n));if(l.length>80)l.length=80;try{localStorage.setItem(DYN_K,JSON.stringify(l))}catch(e){}},unread(ks){return this.all().filter(n=>!n.read&&(!ks||ks.indexOf(n.k)>=0)).length},readAll(){const l=this.all();l.forEach(n=>n.read=true);try{localStorage.setItem(DYN_K,JSON.stringify(l))}catch(e){}}}; let _atN=null,_atT=0;const atHl=t=>{let h=esc(t);if(h.indexOf('@')<0)return h;if(!_atN||Date.now()-_atT>3000){_atT=Date.now();try{_atN=[...getChars().map(c=>c.name),getMe().name].filter(Boolean).sort((a,b)=>b.length-a.length)}catch(e){_atN=[]}}_atN.forEach(n=>{const k='@'+esc(n);if(h.indexOf(k)>=0)h=h.split(k).join('\u0001'+esc(n)+'\u0002')});return h.replace(/\u0001/g,'<span style="color:#3a6ea5;font-weight:600">@').replace(/\u0002/g,'</span>')}; async function aiCmtReply(ch,cv,myTxt,why,me){ const ok=typeof setState!=='undefined'&&setState.api&&setState.api.base&&setState.api.key&&setState.api.model; if(ok){try{ const r=await fetch(setState.api.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+setState.api.key},body:JSON.stringify({model:setState.api.model,messages:[{role:'user',content:'你是「'+ch.name+'」，人设：'+String(ch.persona||'').slice(0,300)+'\n你在刷抖音。一条视频（作者'+(cv.author||'')+'，文案「'+String(cv.cap||'').slice(0,60)+'」）的评论区里，'+(me.name||'我')+'（和你关系很近的人）'+why+'，ta写的是：“'+String(myTxt).slice(0,120)+'”\n请用你的口吻在评论区回复ta一句（8~35字，像真实抖音评论区的回复，口语化，可以带一个emoji，不要加引号），只输出回复内容。'}],temperature:.9,max_tokens:120})}); const j=await r.json();const out=(j.choices?.[0]?.message?.content||'').trim().replace(/^["“]|["”]$/g,'');if(out)return out.slice(0,80); }catch(e){}} return ['来了来了，马上来看','哈哈哈你怎么总能刷到这种','收到！一起去','这个我同意','笑死，你好懂我'][Math.floor(Math.random()*5)]; }
 const fmtCnt=n=>n>=10000?(n/10000).toFixed(1)+'万':String(n||0);
 
 
@@ -18224,28 +18213,11 @@ window.renderDouyinApp=function(){
         cv.cmts.unshift({id:uid(),who:ch.name,av:ch.av||dyAvFor(ch.name,0),tag:'好友',time:'刚刚',loc:'在线',txt,likes:1,liked:false,replies:[]});
         cmtTab='cmt';saveDV();draw();
       };
-      const dyReact=(cv,host,txt,parent)=>{
-        const vid=cv.id,hostId=host.id,body=txt.replace(/^回复 @(.+?)：/,''),seen={},tg=[];
-        cs.forEach(c=>{if(txt.indexOf('@'+c.name)>=0&&!seen[c.id]){seen[c.id]=1;tg.push([c,'在评论里@了你'])}});
-        if(parent){const pc=cs.find(c=>c.name===parent.who);if(pc&&!seen[pc.id]){seen[pc.id]=1;tg.push([pc,'回复了你的评论'])}}
-        const au=cs.find(c=>c.id===cv.authorId);
-        if(au&&!parent&&!seen[au.id]&&Math.random()<.6){seen[au.id]=1;tg.push([au,'在你发的作品下评论了'])}
-        const find=()=>{const v=DV.videos.find(x=>x.id===vid);return v&&(v.cmts||[]).find(x=>x.id===hostId)};
-        const redraw=()=>{if(cmtOpen&&app.isConnected)draw()};
-        if(au&&!parent&&Math.random()<.75)setTimeout(()=>{const h=find();if(!h||h.authorLiked)return;h.authorLiked=true;h.likes=(h.likes||0)+1;saveDV();__dyN.add({k:'like',who:au.name,av:au.av||'',txt:'赞了你的评论：'+String(h.txt||'').slice(0,24),vid});redraw()},1600+Math.random()*2400);
-        tg.slice(0,3).forEach((x,i)=>setTimeout(async()=>{const c=x[0];const r=await aiCmtReply(c,cv,body,x[1],me);const h=find();if(!h||!r)return;(h.replies=h.replies||[]).push({who:c.name,av:c.av||'',txt:r,to:me.name,tag:c.id===cv.authorId?'作者':'',time:'刚刚'});expCmts[hostId]=true;if(c.id===cv.authorId)h.authorLiked=true;saveDV();__dyN.add({k:r.indexOf('@'+me.name)>=0?'at':'reply',who:c.name,av:c.av||'',txt:r,vid});toast(c.name+' 回复了你的评论');redraw()},2600+i*2600+Math.random()*1600));
-      };
-      app.querySelector('#dyvCmtSend').onclick=()=>{
-        const inp=app.querySelector('#dyvCmtIn'),t=(inp?.value||'').trim();if(!t)return;
-        const m=t.match(/^回复 @(.+?)：/);let parent=null;
-        if(m){parent=(cv.cmts||[]).find(x=>x.id===repTo&&x.who===m[1])||(cv.cmts||[]).find(x=>x.who===m[1])||null}
-        repTo=null;let host;
-        if(parent&&t.replace(/^回复 @(.+?)：/,'').trim()){(parent.replies=parent.replies||[]).push({who:me.name,av:me.av||'',txt:t.replace(/^回复 @(.+?)：/,''),to:parent.who,tag:'我',time:'刚刚'});expCmts[parent.id]=true;host=parent}
-        else if(parent)return;
-        else{host={id:uid(),who:me.name,av:me.av||dyAvFor(me.name,0),tag:'我',time:'刚刚',loc:'本地',txt:t,likes:0,liked:false,replies:[]};(cv.cmts=cv.cmts||[]).unshift(host)}
-        cmtTab='cmt';saveDV();draw();
-        try{dyReact(cv,host,t,parent)}catch(e){}
-      };
+const dyReact=(cv,host,txt,parent)=>{ const vid=cv.id,hostId=host.id,body=txt.replace(/^回复 @(.+?)：/,''),seen={},tg=[]; cs.forEach(c=>{if(txt.indexOf('@'+c.name)>=0&&!seen[c.id]){seen[c.id]=1;tg.push([c,'在评论里@了你'])}}); if(parent){const pc=cs.find(c=>c.name===parent.who);if(pc&&!seen[pc.id]){seen[pc.id]=1;tg.push([pc,'回复了你的评论'])}} const au=cs.find(c=>c.id===cv.authorId); if(au&&!parent&&!seen[au.id]&&Math.random()<.6){seen[au.id]=1;tg.push([au,'在你发的作品下评论了'])} const find=()=>{const v=DV.videos.find(x=>x.id===vid);return v&&(v.cmts||[]).find(x=>x.id===hostId)}; const redraw=()=>{if(cmtOpen&&app.isConnected)draw()}; if(au&&!parent&&Math.random()<.75)setTimeout(()=>{const h=find();if(!h||h.authorLiked)return;h.authorLiked=true;h.likes=(h.likes||0)+1;saveDV();__dyN.add({k:'like',who:au.name,av:au.av||'',txt:'赞了你的评论：'+String(h.txt||'').slice(0,24),vid});redraw()},1600+Math.random()*2400); tg.slice(0,3).forEach((x,i)=>setTimeout(async()=>{const c=x[0];const r=await aiCmtReply(c,cv,body,x[1],me);const h=find();if(!h||!r)return;(h.replies=h.replies||[]).push({who:c.name,av:c.av||'',txt:r,to:me.name,tag:c.id===cv.authorId?'作者':'',time:'刚刚'});expCmts[hostId]=true;if(c.id===cv.authorId)h.authorLiked=true;saveDV();__dyN.add({k:r.indexOf('@'+me.name)>=0?'at':'reply',who:c.name,av:c.av||'',txt:r,vid});toast(c.name+' 回复了你的评论');redraw()},2600+i*2600+Math.random()*1600)); }; app.querySelector('#dyvCmtSend').onclick=()=>{ const inp=app.querySelector('#dyvCmtIn'),t=(inp?.value||'').trim();if(!t)return; const m=t.match(/^回复 @(.+?)：/);let parent=null; if(m){parent=(cv.cmts||[]).find(x=>x.id===repTo&&x.who===m[1])||(cv.cmts||[]).find(x=>x.who===m[1])||null} repTo=null;let host; if(parent&&t.replace(/^回复 @(.+?)：/,'').trim()){(parent.replies=parent.replies||[]).push({who:me.name,av:me.av||'',txt:t.replace(/^回复 @(.+?)：/,''),to:parent.who,tag:'我',time:'刚刚'});expCmts[parent.id]=true;host=parent} else if(parent)return; else{host={id:uid(),who:me.name,av:me.av||dyAvFor(me.name,0),tag:'我',time:'刚刚',loc:'本地',txt:t,likes:0,liked:false,replies:[]};(cv.cmts=cv.cmts||[]).unshift(host)} cmtTab='cmt';saveDV();draw(); try{dyReact(cv,host,t,parent)}catch(e){} };
+
+
+
+
     }
   };
   draw();
@@ -27888,8 +27860,7 @@ function openMeSheet(k){
   if(k==='cart'){const tot=D4.cart.reduce((s,c)=>s+GOODS[c.i][1]*c.n,0);return sheetOpen('购物车',D4.cart.length?D4.cart.map((c,j)=>'<div class="z4d-order"><span class="z4d-img sm" style="background:linear-gradient(135deg,'+GRAD[(c.i+3)%8]+')">'+GOODS[c.i][4]+'</span><div class="z4d-order-m"><b>'+esc(GOODS[c.i][0])+'</b><small>'+esc(c.spec)+' ×'+c.n+' · ¥'+GOODS[c.i][1]*c.n+'</small></div><button type="button" class="g" data-cd="'+j+'">移除</button></div>').join('')+'<button type="button" class="z4d-bigbtn" data-co="1">结算 ¥'+tot+'</button>':'<div class="z4d-empty">购物车空空的</div>',bd=>bd.addEventListener('click',e=>{const d=e.target.closest('[data-cd]');if(d){D4.cart.splice(+d.dataset.cd,1);saveD4();openMeSheet('cart');refreshDy();return}if(e.target.closest('[data-co]')){if(buy(D4.cart)){D4.cart=[];saveD4();bd.closest('.z4d-sh-bg').remove();refreshDy()}}}))}
   if(k==='coupons')return sheetOpen('我的券',D4.coupons.length?D4.coupons.map((c,j)=>'<div class="z4d-cpn'+(c.used?' used':'')+'"><div><b>'+esc(c.name)+'</b><small>券码 '+c.code+' · '+(c.used?'已核销':'到店出示即可使用')+'</small></div>'+(c.used?'<em>已使用</em>':'<button type="button" data-use="'+j+'">去核销</button>')+'</div>').join(''):'<div class="z4d-empty">还没有券，去团购抢一张</div>',bd=>bd.addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(b){D4.coupons[+b.dataset.use].used=true;saveD4();toast('核销成功，祝你玩得开心');openMeSheet('coupons')}}));
   if(k==='all')return sheetOpen('全部功能','<div class="z4d-allf">'+[['cart','◫','购物车'],['orders','⊞','订单'],['wallet','▣','钱包'],['coupons','◇','券包'],['hist','◷','观看历史'],['creator','✧','创作者中心'],['later','◔','稍后再看'],['set','⚙︎','设置']].map(f=>'<button type="button" data-af="'+f[0]+'"><i>'+f[1]+'</i>'+f[2]+'</button>').join('')+'</div>',bd=>bd.addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)return;const f=b.dataset.af;if(f==='later'||f==='set'){toast(f==='later'?'稍后再看列表为空':'设置：已开启护眼模式');return}openMeSheet(f)}));
-  if(k==='notif'&&window.__dyN&&__dyN.all().length){const L=__dyN.all();__dyN.readAll();const K={like:'赞了你',reply:'回复了你',at:'@了你'};const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'刚刚':m<60?m+'分钟前':m<1440?Math.floor(m/60)+'小时前':Math.floor(m/1440)+'天前'};const app0=document.getElementById('douyinApp');const em=app0&&app0.querySelector('.z4d-irow');if(em)em.querySelectorAll('em').forEach(x=>x.remove());return sheetOpen('互动消息',L.map(n=>'<div class="z4d-urow" data-dyn="'+esc(n.vid||'')+'" style="cursor:pointer">'+avHtml(n.av,n.who,'z4d-av-s')+'<div><b>'+esc(n.who)+' <span>'+(K[n.k]||'')+'</span></b><small>'+esc(String(n.txt||'').slice(0,40))+' · '+ago(n.ts)+'</small></div></div>').join(''),bd=>bd.addEventListener('click',e=>{const r=e.target.closest('[data-dyn]');if(r&&r.dataset.dyn){bd.closest('.z4d-sh-bg').remove();jumpTo(r.dataset.dyn);setTimeout(()=>{const b=document.querySelector('#douyinApp #dyvCmt');if(b)b.click()},350)}}))}
-  if(k==='notif'){const cs=castList(),vsm=vs.filter(v=>v.authorId==='me'||v.liked);const items=[];cs.forEach((c,i)=>{items.push([c,['赞了你的作品','关注了你','在评论里@了你','推荐了你的视频'][i%4],(vsm[i%Math.max(1,vsm.length)]||vs[0]).cap])});return sheetOpen('互动消息',items.length?items.map(x=>'<div class="z4d-urow">'+avHtml(x[0].av,x[0].glyph,'z4d-av-s')+'<div><b>'+esc(x[0].name)+' <span>'+x[1]+'</span></b><small>'+esc(String(x[2]||'').slice(0,26))+'</small></div></div>').join(''):'<div class="z4d-empty">暂无互动</div>')}
+  if(k==='notif'&&window.__dyN&&__dyN.all().length){const L=__dyN.all();__dyN.readAll();const K={like:'赞了你',reply:'回复了你',at:'@了你'};const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'刚刚':m<60?m+'分钟前':m<1440?Math.floor(m/60)+'小时前':Math.floor(m/1440)+'天前'};const app0=document.getElementById('douyinApp');const em=app0&&app0.querySelector('.z4d-irow');if(em)em.querySelectorAll('em').forEach(x=>x.remove());return sheetOpen('互动消息',L.map(n=>'<div class="z4d-urow" data-dyn="'+esc(n.vid||'')+'" style="cursor:pointer">'+avHtml(n.av,n.who,'z4d-av-s')+'<div><b>'+esc(n.who)+' <span>'+(K[n.k]||'')+'</span></b><small>'+esc(String(n.txt||'').slice(0,40))+' · '+ago(n.ts)+'</small></div></div>').join(''),bd=>bd.addEventListener('click',e=>{const r=e.target.closest('[data-dyn]');if(r&&r.dataset.dyn){bd.closest('.z4d-sh-bg').remove();jumpTo(r.dataset.dyn);setTimeout(()=>{const b=document.querySelector('#douyinApp #dyvCmt');if(b)b.click()},350)}}))} if(k==='notif'){const cs=castList(),vsm=vs.filter(v=>v.authorId==='me'||v.liked);const items=[];cs.forEach((c,i)=>{items.push([c,['赞了你的作品','关注了你','在评论里@了你','推荐了你的视频'][i%4],(vsm[i%Math.max(1,vsm.length)]||vs[0]).cap])});return sheetOpen('互动消息',items.length?items.map(x=>'<div class="z4d-urow">'+avHtml(x[0].av,x[0].glyph,'z4d-av-s')+'<div><b>'+esc(x[0].name)+' <span>'+x[1]+'</span></b><small>'+esc(String(x[2]||'').slice(0,26))+'</small></div></div>').join(''):'<div class="z4d-empty">暂无互动</div>')}
 }
 function closeOverlays(){const app=document.getElementById('douyinApp');if(!app)return;app.querySelectorAll('.z4d-ov,.z4d-sh-bg').forEach(x=>x.remove());clearInterval(Z4D.liveT)}
 function jumpTo(id){
@@ -37902,9 +37873,7 @@ const NPC=['草莓味的云','Momo今天也好困','一只小狗勾','柚子不�
 const myName=()=>X.me.nick||ZX.myName()||'我';
 const coverOf=n=>n.imgs&&n.imgs[0]?'<img src="'+n.imgs[0]+'" loading="lazy">':'<div class="zxr-tcover" style="background:'+COLORS[ZX.hash(n.id).charCodeAt(0)%COLORS.length]+'"><b>'+E(n.title)+'</b><span>'+E((n.tags||[]).slice(0,2).map(t=>'#'+t).join(' '))+'</span></div>';
 const fmtN=n=>n>=10000?(n/10000).toFixed(1)+'w':String(n);
-const myAvX=()=>{if(X.me.av)return X.me.av;try{const m=getMyChatInfo();if(m&&m.av)return m.av}catch(e){}try{return ZX.myAv?ZX.myAv():''}catch(e){return ''}};
-const chAvX=(c,nm)=>{let v=c&&(c.av||c.avatar)||'';if(!v){try{const k=(wxData.chats||[]).find(x=>(c&&(x.cid===c.id||x.id===c.id))||x.name===(c&&c.name||nm));if(k){const i=getChatPartnerInfo(k);v=i&&i.av||''}}catch(e){}}return v};
-function authorOf(n){if(n.by==='me')return {name:myName(),av:myAvX()};if(n.cid){const c=ZX.charById(n.cid);return {name:c?c.name:n.an,av:chAvX(c,n.an)};}return {name:n.an||'路人',av:n.aav||''};}
+const myAvX=()=>{if(X.me.av)return X.me.av;try{const m=getMyChatInfo();if(m&&m.av)return m.av}catch(e){}try{return ZX.myAv?ZX.myAv():''}catch(e){return ''}}; const chAvX=(c,nm)=>{let v=c&&(c.av||c.avatar)||'';if(!v){try{const k=(wxData.chats||[]).find(x=>(c&&(x.cid===c.id||x.id===c.id))||x.name===(c&&c.name||nm));if(k){const i=getChatPartnerInfo(k);v=i&&i.av||''}}catch(e){}}return v}; function authorOf(n){if(n.by==='me')return {name:myName(),av:myAvX()};if(n.cid){const c=ZX.charById(n.cid);return {name:c?c.name:n.an,av:chAvX(c,n.an)};}return {name:n.an||'路人',av:n.aav||''};}
 function seed(){
   if(X.seed)return;X.seed=true;
   const cs=ZX.chars();
@@ -42662,8 +42631,7 @@ function stkFor(m){
 function stolenList(chat){if(!Array.isArray(chat.zlStolen))chat.zlStolen=[];return chat.zlStolen;}
 function stolenResolve(it){
   let img=it.img||'';
-  if(!img&&it.sid){try{const s=wxStickers.find(x=>x.id===it.sid);if(s)img=s.img||'';}catch(e){}}
-  if(img&&window.__zStkBadSrc&&window.__zStkBadSrc[img])return '';
+  if(!img&&it.sid){try{const s=wxStickers.find(x=>x.id===it.sid);if(s)img=s.img||'';}catch(e){}} if(img&&window.__zStkBadSrc&&window.__zStkBadSrc[img])return '';
   return img;
 }
 function maybeSteal(chat){
@@ -56836,7 +56804,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261210175500*/
+<script id="zStkClean">/*ZBUILD:20261210180500*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
