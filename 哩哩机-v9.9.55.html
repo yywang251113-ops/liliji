@@ -56881,5 +56881,138 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   },1500);
 })();
 </script>
-<script id="zGlassWidgets">/* zGlassWidgets 20261210 — 磨砂玻璃组件（参考32325） */ (function(){ try{ var K='zx_gw_v1',G={};try{G=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){} G.cd=G.cd||[{t:'平安夜',d:'2026-12-24'},{t:'在一起',d:'2024-02-06',up:1}]; G.mu=G.mu||{t:'天亮以前说再见',a:'徐化文（四熹丸子）',c:''}; G.ph=G.ph||{};G.fd=G.fd||['微信','抖音','小红书','美化','设置','日历','相册','音乐']; function sv(){try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}} function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})} var st=document.createElement('style');st.textContent= '.gw{width:100%!important;max-width:none!important;background:rgba(255,255,255,.38)!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:26px!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.08)!important;color:#222!important;padding:14px!important;overflow:hidden;position:relative;height:100%;box-sizing:border-box}'+ '.gw.sz-sm{aspect-ratio:1/1;height:auto!important;min-height:0!important}.gw small{color:#666}.gw-hr{display:flex;justify-content:space-between;margin-top:8px;font-size:10.5px;text-align:center;color:#555}.gw-hr b{display:block;font-size:15px;margin:2px 0;font-weight:400}'+ '.gw-ev{border-left:3px solid #fff;background:rgba(255,255,255,.5);border-radius:6px;padding:3px 7px;margin-top:5px;font-size:11px;line-height:1.35}'+ '.gw-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.55);overflow:hidden}.gw-bar i{display:block;height:100%;background:#fff}'+ '.gw-cv{border-radius:10px;background:linear-gradient(135deg,#f4f4f4,#8e8e92);background-size:cover;background-position:center;flex:none}'+ '.gw-ph{padding:0!important;background-size:cover!important;background-position:center!important;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff!important}'+ '.gw-fd{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}.gw-fi{border-radius:14px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#555;aspect-ratio:1}'+ '.gw-fs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.gw-fs .gw-fi{font-size:9px;border-radius:7px}'; document.head.appendChild(st); var NEW=[  {id:'w_gwx',name:'玻璃天气',desc:'逐小时天气预报',cat:'2x1'},  {id:'w_gmu',name:'玻璃音乐',desc:'封面·进度·播放键',cat:'2x1'},  {id:'w_gbw',name:'电量·天气',desc:'真实电量和当前天气',cat:'2x1'},  {id:'w_gpl',name:'照片长条',desc:'放一张你的照片',cat:'2x1'},  {id:'w_gcal',name:'日历倒数日',desc:'日期·农历·倒数',cat:'1x1'},  {id:'w_gms',name:'小音乐卡',desc:'封面·Start the music',cat:'1x1'},  {id:'w_gps',name:'照片方块',desc:'放一张你的照片',cat:'1x1'},  {id:'w_gfd',name:'应用文件夹',desc:'3大+4小快捷入口',cat:'1x1'}]; NEW.forEach(function(n){if(!EXTRA_WIDGET_CATALOG.some(function(x){return x.id===n.id}))EXTRA_WIDGET_CATALOG.push(n)}); var IDS={};NEW.forEach(function(n){IDS[n.id]=1}); function wx(){try{return window.getMyWeatherObj?window.getMyWeatherObj():null}catch(e){return null}} var HR=null,HRt=0; function hourly(cb){var w=wx()||{lat:31.23,lon:121.47};if(HR&&Date.now()-HRt<1800000)return cb(HR);  fetch('https://api.open-meteo.com/v1/forecast?latitude='+w.lat+'&longitude='+w.lon+'&hourly=temperature_2m,weather_code&forecast_hours=7&timezone=auto').then(function(r){return r.json()}).then(function(j){  var h=j.hourly||{};HR=(h.time||[]).slice(1,7).map(function(t,i){return{t:t.slice(11,16),v:Math.round(h.temperature_2m[i+1]),c:h.weather_code[i+1]}});HRt=Date.now();cb(HR)}).catch(function(){})} function ico(c){return c===0?'☀︎':c<=3?'⛅︎':c<=48?'〰':c>=71&&c<=86&&!(c>=80&&c<=82)?'❄︎':c>=95?'⚡︎':c>=51?'☂':'☁︎'} function dd(s){return Math.round((new Date(s+'T00:00:00')-new Date(new Date().toDateString()))/864e5)} function lunar(){try{var p=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{day:'numeric'}).formatToParts(new Date());var d=Number((p.find(function(x){return x.type==='day'})||{}).value||1);var a=['初','十','廿','三'],n=['十','一','二','三','四','五','六','七','八','九'];return d===10?'初十':d===20?'二十':d===30?'三十':a[Math.floor(d/10)]+n[d%10]}catch(e){return ''}} function go(n){try{openApp(n)}catch(e){}} function build(id){  var w=document.createElement('div'),cat=(EXTRA_WIDGET_CATALOG.find(function(x){return x.id===id})||{}).cat;  w.className='w-card gw sz-'+(wState.size[id]||(cat==='1x1'?'sm':'md'));w.dataset.wid=id;  var W=wx()||{city:'上海',temp:20,cond:'☁︎ 多云',daily:[{hi:22,lo:14}]},d0=(W.daily&&W.daily[0])||{hi:'--',lo:'--'},cn=String(W.cond||'').split(' ').pop();  if(id==='w_gwx'){   w.innerHTML='<div style="display:flex;justify-content:space-between"><div><div style="font-size:12px">'+E(W.city)+' ➤</div><div style="font-size:34px;font-weight:300;line-height:1.1">'+W.temp+'°</div></div><div style="text-align:right;font-size:12px">'+E(String(W.cond).split(' ')[0])+'<div>'+E(cn)+'</div><div style="font-size:16px">'+d0.hi+'° / '+d0.lo+'°</div></div></div><div class="gw-hr">…</div>';   hourly(function(h){var el=w.querySelector('.gw-hr');if(el)el.innerHTML=h.map(function(x){return '<div>'+x.t+'<b>'+ico(x.c)+'</b>'+x.v+'°</div>'}).join('')});   w.onclick=function(){go('天气')};  }else if(id==='w_gbw'){   var b=(typeof realBat!=='undefined'&&realBat)?realBat:{pct:80};   w.innerHTML='<div style="display:flex;gap:16px;height:100%;align-items:center"><div style="flex:1"><b style="font-size:20px;font-weight:500">'+b.pct+'%'+(b.charging?' ⚡︎':'')+'</b><div style="font-size:12px">设备电量</div><div class="gw-bar" style="margin-top:8px"><i style="width:'+b.pct+'%"></i></div></div><div style="flex:1"><b style="font-size:20px;font-weight:500">'+E(String(W.cond).split(' ')[0])+' '+W.temp+'°</b><div style="font-size:12px">当前'+E(cn)+'</div><small style="font-size:11px">最高'+d0.hi+'° 最低'+d0.lo+'°</small></div></div>';  }else if(id==='w_gmu'){   var m=G.mu;w.innerHTML='<div style="display:flex;gap:10px;align-items:center"><div class="gw-cv" data-cv style="width:46px;height:46px;'+(m.c?'background-image:url('+m.c+')':'')+'"></div><div style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(m.t)+'</b><small style="font-size:12px">'+E(m.a)+'</small></div></div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-size:10px;color:#555">2:06<div class="gw-bar" style="flex:1"><i style="width:55%"></i></div>-1:47</div><div style="display:flex;justify-content:space-around;font-size:18px;color:#666">☆ ◀◀ ❚❚ ▶▶ ◎</div>';   w.querySelector('[data-cv]').onclick=function(e){e.stopPropagation();pickWidgetImage(function(u){G.mu.c=u;sv();renderAll()})};   w.onclick=function(){go('音乐')};  }else if(id==='w_gms'){   w.innerHTML='<div class="gw-cv" data-cv style="width:52px;height:52px;border-radius:12px;'+(G.mu.c?'background-image:url('+G.mu.c+')':'')+'"></div><span style="position:absolute;right:14px;top:12px;color:#e55">♫</span><div style="position:absolute;left:14px;bottom:12px"><b style="font-size:13px">音乐</b><div style="font-size:10.5px;color:#666">Start the music</div></div>';   w.querySelector('[data-cv]').onclick=function(e){e.stopPropagation();pickWidgetImage(function(u){G.mu.c=u;sv();renderAll()})};   w.onclick=function(){go('音乐')};  }else if(id==='w_gcal'){   var n=new Date(),wk='日一二三四五六'[n.getDay()];   w.innerHTML='<div style="display:flex;align-items:baseline;gap:5px"><b style="font-size:28px;font-weight:400">'+n.getDate()+'</b><span style="font-size:11px">'+lunar()+'</span><span style="font-size:12px;color:#e55">周'+wk+'</span></div><small style="font-size:10px">'+n.getFullYear()+'年'+(n.getMonth()+1)+'月</small>'+    G.cd.slice(0,2).map(function(c){var x=dd(c.d);return '<div class="gw-ev">'+E(c.t)+' '+(c.up||x<0?Math.abs(x)+'天':x+'天后')+'<br><small style="font-size:9.5px">'+E(c.d)+'</small></div>'}).join('');   w.onclick=function(){var s=prompt('倒数日（每行一个：名称 日期，日期写成 2026-12-24）',G.cd.map(function(c){return c.t+' '+c.d}).join('\n'));if(s==null)return;var a=[];s.split(/\n|；|;/).forEach(function(l){var mm=l.trim().match(/^(.+?)\s+(\d{4}-\d{1,2}-\d{1,2})$/);if(mm){var p=mm[2].split('-');var ds=p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2);a.push({t:mm[1],d:ds,up:dd(ds)<0?1:0})}});if(a.length){G.cd=a;sv();renderAll()}};  }else if(id==='w_gpl'||id==='w_gps'){   var u=G.ph[id];w.classList.add('gw-ph');w.style.backgroundImage=u?'url('+u+')':'linear-gradient(135deg,#ededef,#a9aaaf)';w.innerHTML=u?'':'点我放照片';   w.onclick=function(){pickWidgetImage(function(x){G.ph[id]=x;sv();renderAll()})};  }else if(id==='w_gfd'){   var f=G.fd;function fi(n,s){return '<div class="gw-fi" data-go="'+E(n)+'"'+(s?'':'')+'>'+E(n.slice(0,1))+'</div>'}   w.innerHTML='<div class="gw-fd">'+fi(f[0])+fi(f[1])+fi(f[2])+'<div class="gw-fs">'+f.slice(3,7).map(function(n){return fi(n,1)}).join('')+'</div></div>';   w.querySelectorAll('[data-go]').forEach(function(el){el.onclick=function(e){e.stopPropagation();go(el.dataset.go)}});   w.addEventListener('dblclick',function(){var s=prompt('文件夹里的应用（用空格隔开，前3个大，后4个小）',f.slice(0,7).join(' '));if(s){G.fd=s.trim().split(/\s+/).slice(0,7);while(G.fd.length<7)G.fd.push('设置');sv();renderAll()}});  }  try{setupWidgetGridDrag(w,id)}catch(e){}  return w; } var _mk=makeWidgetCardEl; makeWidgetCardEl=function(id){return IDS[id]?build(id):_mk.apply(this,arguments)}; }catch(e){console.warn('gw',e)} })(); </script></body>
+<script id="zGlassWidgets">/* zGlassWidgets 20261210 — 磨砂玻璃组件（参考32325） */ (function(){ try{ var K='zx_gw_v1',G={};try{G=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){} G.cd=G.cd||[{t:'平安夜',d:'2026-12-24'},{t:'在一起',d:'2024-02-06',up:1}]; G.mu=G.mu||{t:'天亮以前说再见',a:'徐化文（四熹丸子）',c:''}; G.ph=G.ph||{};G.fd=G.fd||['微信','抖音','小红书','美化','设置','日历','相册','音乐']; function sv(){try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}} function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})} var st=document.createElement('style');st.textContent= '.gw{width:100%!important;max-width:none!important;background:rgba(255,255,255,.38)!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:26px!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.08)!important;color:#222!important;padding:14px!important;overflow:hidden;position:relative;height:100%;box-sizing:border-box}'+ '.gw.sz-sm{aspect-ratio:1/1;height:auto!important;min-height:0!important}.gw small{color:#666}.gw-hr{display:flex;justify-content:space-between;margin-top:8px;font-size:10.5px;text-align:center;color:#555}.gw-hr b{display:block;font-size:15px;margin:2px 0;font-weight:400}'+ '.gw-ev{border-left:3px solid #fff;background:rgba(255,255,255,.5);border-radius:6px;padding:3px 7px;margin-top:5px;font-size:11px;line-height:1.35}'+ '.gw-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.55);overflow:hidden}.gw-bar i{display:block;height:100%;background:#fff}'+ '.gw-cv{border-radius:10px;background:linear-gradient(135deg,#f4f4f4,#8e8e92);background-size:cover;background-position:center;flex:none}'+ '.gw-ph{padding:0!important;background-size:cover!important;background-position:center!important;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff!important}'+ '.gw-fd{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}.gw-fi{border-radius:14px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#555;aspect-ratio:1}'+ '.gw-fs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.gw-fs .gw-fi{font-size:9px;border-radius:7px}'; document.head.appendChild(st); var NEW=[  {id:'w_gwx',name:'玻璃天气',desc:'逐小时天气预报',cat:'2x1'},  {id:'w_gmu',name:'玻璃音乐',desc:'封面·进度·播放键',cat:'2x1'},  {id:'w_gbw',name:'电量·天气',desc:'真实电量和当前天气',cat:'2x1'},  {id:'w_gpl',name:'照片长条',desc:'放一张你的照片',cat:'2x1'},  {id:'w_gcal',name:'日历倒数日',desc:'日期·农历·倒数',cat:'1x1'},  {id:'w_gms',name:'小音乐卡',desc:'封面·Start the music',cat:'1x1'},  {id:'w_gps',name:'照片方块',desc:'放一张你的照片',cat:'1x1'},  {id:'w_gfd',name:'应用文件夹',desc:'3大+4小快捷入口',cat:'1x1'}]; NEW.forEach(function(n){if(!EXTRA_WIDGET_CATALOG.some(function(x){return x.id===n.id}))EXTRA_WIDGET_CATALOG.push(n)}); var IDS={};NEW.forEach(function(n){IDS[n.id]=1}); function wx(){try{return window.getMyWeatherObj?window.getMyWeatherObj():null}catch(e){return null}} var HR=null,HRt=0; function hourly(cb){var w=wx()||{lat:31.23,lon:121.47};if(HR&&Date.now()-HRt<1800000)return cb(HR);  fetch('https://api.open-meteo.com/v1/forecast?latitude='+w.lat+'&longitude='+w.lon+'&hourly=temperature_2m,weather_code&forecast_hours=7&timezone=auto').then(function(r){return r.json()}).then(function(j){  var h=j.hourly||{};HR=(h.time||[]).slice(1,7).map(function(t,i){return{t:t.slice(11,16),v:Math.round(h.temperature_2m[i+1]),c:h.weather_code[i+1]}});HRt=Date.now();cb(HR)}).catch(function(){})} function ico(c){return c===0?'☀︎':c<=3?'⛅︎':c<=48?'〰':c>=71&&c<=86&&!(c>=80&&c<=82)?'❄︎':c>=95?'⚡︎':c>=51?'☂':'☁︎'} function dd(s){return Math.round((new Date(s+'T00:00:00')-new Date(new Date().toDateString()))/864e5)} function lunar(){try{var p=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{day:'numeric'}).formatToParts(new Date());var d=Number((p.find(function(x){return x.type==='day'})||{}).value||1);var a=['初','十','廿','三'],n=['十','一','二','三','四','五','六','七','八','九'];return d===10?'初十':d===20?'二十':d===30?'三十':a[Math.floor(d/10)]+n[d%10]}catch(e){return ''}} function go(n){try{openApp(n)}catch(e){}} function build(id){  var w=document.createElement('div'),cat=(EXTRA_WIDGET_CATALOG.find(function(x){return x.id===id})||{}).cat;  w.className='w-card gw sz-'+(wState.size[id]||(cat==='1x1'?'sm':'md'));w.dataset.wid=id;  var W=wx()||{city:'上海',temp:20,cond:'☁︎ 多云',daily:[{hi:22,lo:14}]},d0=(W.daily&&W.daily[0])||{hi:'--',lo:'--'},cn=String(W.cond||'').split(' ').pop();  if(id==='w_gwx'){   w.innerHTML='<div style="display:flex;justify-content:space-between"><div><div style="font-size:12px">'+E(W.city)+' ➤</div><div style="font-size:34px;font-weight:300;line-height:1.1">'+W.temp+'°</div></div><div style="text-align:right;font-size:12px">'+E(String(W.cond).split(' ')[0])+'<div>'+E(cn)+'</div><div style="font-size:16px">'+d0.hi+'° / '+d0.lo+'°</div></div></div><div class="gw-hr">…</div>';   hourly(function(h){var el=w.querySelector('.gw-hr');if(el)el.innerHTML=h.map(function(x){return '<div>'+x.t+'<b>'+ico(x.c)+'</b>'+x.v+'°</div>'}).join('')});   w.onclick=function(){go('天气')};  }else if(id==='w_gbw'){   var b=(typeof realBat!=='undefined'&&realBat)?realBat:{pct:80};   w.innerHTML='<div style="display:flex;gap:16px;height:100%;align-items:center"><div style="flex:1"><b style="font-size:20px;font-weight:500">'+b.pct+'%'+(b.charging?' ⚡︎':'')+'</b><div style="font-size:12px">设备电量</div><div class="gw-bar" style="margin-top:8px"><i style="width:'+b.pct+'%"></i></div></div><div style="flex:1"><b style="font-size:20px;font-weight:500">'+E(String(W.cond).split(' ')[0])+' '+W.temp+'°</b><div style="font-size:12px">当前'+E(cn)+'</div><small style="font-size:11px">最高'+d0.hi+'° 最低'+d0.lo+'°</small></div></div>';  }else if(id==='w_gmu'){   var m=G.mu;w.innerHTML='<div style="display:flex;gap:10px;align-items:center"><div class="gw-cv" data-cv style="width:46px;height:46px;'+(m.c?'background-image:url('+m.c+')':'')+'"></div><div style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(m.t)+'</b><small style="font-size:12px">'+E(m.a)+'</small></div></div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-size:10px;color:#555">2:06<div class="gw-bar" style="flex:1"><i style="width:55%"></i></div>-1:47</div><div style="display:flex;justify-content:space-around;font-size:18px;color:#666">☆ ◀◀ ❚❚ ▶▶ ◎</div>';   w.querySelector('[data-cv]').onclick=function(e){e.stopPropagation();pickWidgetImage(function(u){G.mu.c=u;sv();renderAll()})};   w.onclick=function(){go('音乐')};  }else if(id==='w_gms'){   w.innerHTML='<div class="gw-cv" data-cv style="width:52px;height:52px;border-radius:12px;'+(G.mu.c?'background-image:url('+G.mu.c+')':'')+'"></div><span style="position:absolute;right:14px;top:12px;color:#e55">♫</span><div style="position:absolute;left:14px;bottom:12px"><b style="font-size:13px">音乐</b><div style="font-size:10.5px;color:#666">Start the music</div></div>';   w.querySelector('[data-cv]').onclick=function(e){e.stopPropagation();pickWidgetImage(function(u){G.mu.c=u;sv();renderAll()})};   w.onclick=function(){go('音乐')};  }else if(id==='w_gcal'){   var n=new Date(),wk='日一二三四五六'[n.getDay()];   w.innerHTML='<div style="display:flex;align-items:baseline;gap:5px"><b style="font-size:28px;font-weight:400">'+n.getDate()+'</b><span style="font-size:11px">'+lunar()+'</span><span style="font-size:12px;color:#e55">周'+wk+'</span></div><small style="font-size:10px">'+n.getFullYear()+'年'+(n.getMonth()+1)+'月</small>'+    G.cd.slice(0,2).map(function(c){var x=dd(c.d);return '<div class="gw-ev">'+E(c.t)+' '+(c.up||x<0?Math.abs(x)+'天':x+'天后')+'<br><small style="font-size:9.5px">'+E(c.d)+'</small></div>'}).join('');   w.onclick=function(){var s=prompt('倒数日（每行一个：名称 日期，日期写成 2026-12-24）',G.cd.map(function(c){return c.t+' '+c.d}).join('\n'));if(s==null)return;var a=[];s.split(/\n|；|;/).forEach(function(l){var mm=l.trim().match(/^(.+?)\s+(\d{4}-\d{1,2}-\d{1,2})$/);if(mm){var p=mm[2].split('-');var ds=p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2);a.push({t:mm[1],d:ds,up:dd(ds)<0?1:0})}});if(a.length){G.cd=a;sv();renderAll()}};  }else if(id==='w_gpl'||id==='w_gps'){   var u=G.ph[id];w.classList.add('gw-ph');w.style.backgroundImage=u?'url('+u+')':'linear-gradient(135deg,#ededef,#a9aaaf)';w.innerHTML=u?'':'点我放照片';   w.onclick=function(){pickWidgetImage(function(x){G.ph[id]=x;sv();renderAll()})};  }else if(id==='w_gfd'){   var f=G.fd;function fi(n,s){return '<div class="gw-fi" data-go="'+E(n)+'"'+(s?'':'')+'>'+E(n.slice(0,1))+'</div>'}   w.innerHTML='<div class="gw-fd">'+fi(f[0])+fi(f[1])+fi(f[2])+'<div class="gw-fs">'+f.slice(3,7).map(function(n){return fi(n,1)}).join('')+'</div></div>';   w.querySelectorAll('[data-go]').forEach(function(el){el.onclick=function(e){e.stopPropagation();go(el.dataset.go)}});   w.addEventListener('dblclick',function(){var s=prompt('文件夹里的应用（用空格隔开，前3个大，后4个小）',f.slice(0,7).join(' '));if(s){G.fd=s.trim().split(/\s+/).slice(0,7);while(G.fd.length<7)G.fd.push('设置');sv();renderAll()}});  }  try{setupWidgetGridDrag(w,id)}catch(e){}  return w; } var _mk=makeWidgetCardEl; makeWidgetCardEl=function(id){return IDS[id]?build(id):_mk.apply(this,arguments)}; }catch(e){console.warn('gw',e)} })(); </script><script id="zWidgetFixLv">/* 组件修复：①组件库预览用真组件缩小显示，不再重复印名字 ②SHARKyu 相册三格等宽、空格可点放照片、不跟手横滑 */
+(function(){
+var st=document.createElement('style');
+st.textContent=
+'.wg-pk-prev.lv-prev{position:relative!important;overflow:hidden!important;padding:0!important}'+
+'.lv-fit{position:absolute;left:50%;top:50%;transform-origin:center center;pointer-events:none}'+
+'.lv-fit>.w-card{width:100%!important;max-width:none!important;margin:0!important;transform:none!important}'+
+'.w-card .w2-carousel{overflow:hidden}'+
+'.w-card .w2-track{overflow:hidden!important;touch-action:pan-y;padding-right:0!important;gap:8px!important}'+
+'.w-card .w2-item,.w-card .w2-item:first-child,.w-card.sz-sm .w2-item,.w-card.sz-sm .w2-item:first-child,.w-card.sz-lg .w2-item,.w-card.sz-lg .w2-item:first-child{flex:0 0 calc((100% - 16px)/3)!important;height:auto!important;aspect-ratio:1/1;background:linear-gradient(135deg,#ededef,#a9aaaf)!important}'+
+'.w-card .w2-item span{color:#fff!important;font-size:11px}.w-card .w2-item span:empty::after{content:"+ 照片"}'+
+'.w-card .w2-next{right:6px!important;width:32px!important;height:32px!important}';
+document.head.appendChild(st);
+
+
+/* ---- ③ 组件往上移：像真手机一样贴着状态栏 ---- */
+var st2=document.createElement('style');
+st2.textContent='.home>.clock{display:none!important}.home{padding-top:6px!important}';
+document.head.appendChild(st2);
+
+/* ---- ④ 删掉纯文字组件 ---- */
+var TEXT_ONLY=['w_sys','w_tog','w_bat','w_notes','w_todo','w_ideas','w_quote','w_search'];
+function purge(){
+  if(typeof EXTRA_WIDGET_CATALOG==='undefined')return;
+  for(var i=EXTRA_WIDGET_CATALOG.length-1;i>=0;i--)if(TEXT_ONLY.indexOf(EXTRA_WIDGET_CATALOG[i].id)>=0)EXTRA_WIDGET_CATALOG.splice(i,1);
+  var ch=false;
+  try{TEXT_ONLY.forEach(function(id){if(wState.show&&wState.show[id]){wState.show[id]=false;ch=true;}});
+    state.pages.forEach(function(pg){for(var i=0;i<pg.length;i++)if(TEXT_ONLY.indexOf(pg[i])>=0){pg[i]=null;ch=true;}});
+    if(state.dock)state.dock.forEach(function(x,i){if(TEXT_ONLY.indexOf(x)>=0){state.dock[i]=null;ch=true;}});
+  }catch(e){}
+  if(ch){try{saveWidgets();saveLayout();renderAll();}catch(e){}}
+}
+
+/* ---- ⑤ 每个组件都能换图 ---- */
+var BK='zx_wbg_v1',BG={};try{BG=JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){}
+function svBG(){try{localStorage.setItem(BK,JSON.stringify(BG))}catch(e){}}
+function applyBG(el,id){
+  var u=BG[id];if(!u||!el)return;
+  el.style.setProperty('background-image','url('+u+')','important');
+  el.style.setProperty('background-size','cover','important');
+  el.style.setProperty('background-position','center','important');
+  el.classList.add('lv-hasbg');
+}
+var st3=document.createElement('style');
+st3.textContent='.w-card.lv-hasbg{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}.w-card.lv-hasbg small,.w-card.lv-hasbg span{color:rgba(255,255,255,.88)!important}'+
+'.lv-ed{display:flex;gap:8px;margin:4px 0 10px}.lv-ed button{flex:1}.lv-ed i{width:38px;height:38px;border-radius:10px;background:#eee center/cover;flex:none}';
+document.head.appendChild(st3);
+function hookEd(){
+  if(typeof openWidgetEditDlg!=='function'||openWidgetEditDlg._lv)return;
+  var _o=openWidgetEditDlg;
+  var w=function(id){
+    var r=_o.apply(this,arguments);
+    try{
+      if(String(id).indexOf('w_k')===0)return r;   /* 模板组件自带换照片 */
+      var dlg=document.getElementById('wEditDlg');if(!dlg||dlg.querySelector('.lv-ed'))return r;
+      var box=document.createElement('div');box.className='lv-ed';
+      box.innerHTML='<i style="'+(BG[id]?'background-image:url('+BG[id]+')':'')+'"></i><button type="button" class="wx-btn-ghost" data-lv-pick>更换背景图</button><button type="button" class="wx-btn-ghost" data-lv-clr>恢复默认</button>';
+      var sv=dlg.querySelector('#weSave'),row=sv&&sv.parentNode;
+      if(row&&row.parentNode===dlg)dlg.insertBefore(box,row);else if(row)row.parentNode.insertBefore(box,row);else dlg.appendChild(box);
+      box.querySelector('[data-lv-pick]').onclick=function(){pickWidgetImage(function(u){BG[id]=u;svBG();box.querySelector('i').style.backgroundImage='url('+u+')';try{renderAll()}catch(e){}});};
+      box.querySelector('[data-lv-clr]').onclick=function(){delete BG[id];svBG();box.querySelector('i').style.backgroundImage='';try{renderAll()}catch(e){}};
+    }catch(e){console.warn('lv ed',e)}
+    return r;
+  };
+  Object.keys(_o).forEach(function(k){try{w[k]=_o[k]}catch(e){}});w._lv=1;
+  try{openWidgetEditDlg=w}catch(e){}window.openWidgetEditDlg=w;
+}
+
+/* ---- ② SHARKyu 相册 ---- */
+function fixW2(el){
+  try{
+    var tr=el.querySelector('.w2-track'),nx=el.querySelector('.w2-next');if(!tr)return;
+    if(nx)nx.onclick=function(e){e.stopPropagation();
+      if(tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-8)tr.scrollTo({left:0,behavior:'smooth'});
+      else tr.scrollBy({left:tr.clientWidth+8,behavior:'smooth'});};
+    el.querySelectorAll('[data-w2-idx]').forEach(function(it){
+      if(it.querySelector('img'))return;
+      it.onclick=function(e){
+        if(document.body.classList.contains('w-editing')||document.body.classList.contains('is-dragging'))return;
+        if(window._llDragEndAt&&Date.now()-window._llDragEndAt<400)return;
+        e.stopPropagation();var i=+it.dataset.w2Idx;
+        pickWidgetImage(function(u){wState.w2.imgs[i]=u;saveWidgets();renderAll();});
+      };
+    });
+  }catch(e){}
+}
+function hookMk(){
+  if(typeof makeWidgetCardEl!=='function'||makeWidgetCardEl._lv)return;
+  var _m=makeWidgetCardEl;
+  var w=function(id){var el=_m.apply(this,arguments);if(id==='w2'&&el)fixW2(el);try{applyBG(el,id)}catch(e){}return el;};
+  Object.keys(_m).forEach(function(k){try{w[k]=_m[k]}catch(e){}});w._lv=1;
+  try{makeWidgetCardEl=w}catch(e){}window.makeWidgetCardEl=w;
+}
+
+/* ---- ① 组件库真预览 ---- */
+function sizeOf(id){
+  var c=(typeof EXTRA_WIDGET_CATALOG!=='undefined'&&EXTRA_WIDGET_CATALOG.find(function(x){return x.id===id}))||{};
+  return c.cat==='1x1'?'sm':c.cat==='2x2'?'lg':'md';
+}
+function livePreviews(){
+  var sc=document.getElementById('wgPkScroll');if(!sc)return;
+  sc.querySelectorAll('.wg-pk-card').forEach(function(card){
+    var b=card.querySelector('[data-pk-toggle]'),p=card.querySelector('.wg-pk-prev');
+    if(!b||!p||p.dataset.lv)return;
+    var id=b.dataset.pkToggle,el=null;
+    var sz=sizeOf(id),oldSz=wState.size[id];
+    try{wState.size[id]=sz;el=makeWidgetCardEl(id);}catch(e){el=null}
+    if(oldSz===undefined)delete wState.size[id];else wState.size[id]=oldSz;
+    p.dataset.lv='1';
+    if(!el){p.innerHTML='';return;}            /* 失败也不再重复印名字 */
+    el.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});
+    var natW=sz==='sm'?170:350;
+    var f=document.createElement('div');f.className='lv-fit';f.style.width=natW+'px';
+    f.appendChild(el);p.innerHTML='';p.classList.add('lv-prev');p.appendChild(f);
+    requestAnimationFrame(function(){
+      var h=f.offsetHeight||natW/2;
+      var s=Math.min((p.clientWidth-12)/natW,(p.clientHeight-12)/h);
+      f.style.transform='translate(-50%,-50%) scale('+s+')';
+    });
+  });
+}
+function hookPk(){
+  if(typeof renderWidgetPicker!=='function'||renderWidgetPicker._lv)return;
+  var _r=renderWidgetPicker;
+  var w=function(){var r=_r.apply(this,arguments);try{livePreviews()}catch(e){console.warn('lv',e)}return r;};
+  Object.keys(_r).forEach(function(k){try{w[k]=_r[k]}catch(e){}});w._lv=1;
+  try{renderWidgetPicker=w}catch(e){}window.renderWidgetPicker=w;
+}
+function install(){hookMk();hookPk();hookEd();purge();}
+var n=0;(function tick(){try{install()}catch(e){}if(++n<40)setTimeout(tick,400);})();
+setTimeout(function(){try{renderAll()}catch(e){}},1200);
+})();
+</script>
+</body>
 </html>
