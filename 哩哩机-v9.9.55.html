@@ -56674,5 +56674,53 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
+<script id="zStkClean">/*ZBUILD:20261210154000*/
+(function(){
+  function probe(src,ms){return new Promise(function(res){
+    var done=false,im=new Image();
+    var t=setTimeout(function(){if(done)return;done=true;im.src='';res('slow');},ms);
+    im.referrerPolicy='no-referrer';
+    im.onload=function(){if(done)return;done=true;clearTimeout(t);res(im.naturalWidth>0&&im.naturalHeight>0?'ok':'bad');};
+    im.onerror=function(){if(done)return;done=true;clearTimeout(t);res('bad');};
+    try{im.src=src;}catch(e){done=true;clearTimeout(t);res('bad');}
+  });}
+  window.cleanInvalidStickers=async function(onProgress,onDone){
+    if(typeof wxStickers==='undefined'){if(onDone)onDone(0);return;}
+    if(navigator.onLine===false){try{showWxToast('现在没网，联网后再检测');}catch(e){}if(onDone)onDone(0);return;}
+    var targets=wxStickers.filter(function(s){return s&&(!s.img||typeof s.img!=='string'||s.img.trim()===''||true);});
+    var bad=new Set(),done=0,tot=targets.length;
+    async function one(st){
+      var src=st&&st.img;
+      var r;
+      if(!src){r=st&&st.text?'ok':'bad';}
+      else{r=await probe(src,12000);if(r==='slow')r=await probe(src,20000);}
+      if(r==='bad')bad.add(st);
+      done++;if(onProgress)onProgress(done,tot);
+    }
+    for(var i=0;i<targets.length;i+=8){await Promise.all(targets.slice(i,i+8).map(one));}
+    var withImg=targets.filter(function(s){return s&&s.img;}).length;
+    if(withImg>8&&bad.size>withImg*0.6){
+      try{showWxToast('失效太多（'+bad.size+'个），可能是网络问题，先不删，换个网络再试');}catch(e){}
+      if(onDone)onDone(0);return;
+    }
+    var before=wxStickers.length;
+    if(bad.size){wxStickers=wxStickers.filter(function(s){return !bad.has(s);});try{saveWxStickers();}catch(e){}}
+    try{localStorage.removeItem('zx_stk_bad');}catch(e){}
+    if(onDone)onDone(before-wxStickers.length);
+  };
+  // 聊天里图片加载失败的表情：改成显示文字，并记下来
+  document.addEventListener('error',function(ev){
+    var im=ev.target;
+    if(!im||im.tagName!=='IMG'||im.dataset.zstkBad)return;
+    var room=im.closest&&im.closest('#wxRoom,#wxApp');if(!room)return;
+    var src=im.getAttribute('src')||'';
+    if(typeof wxStickers==='undefined')return;
+    var st=null;for(var i=0;i<wxStickers.length;i++){if(wxStickers[i]&&wxStickers[i].img===src){st=wxStickers[i];break;}}
+    if(!st)return;
+    im.dataset.zstkBad='1';
+    try{var b=JSON.parse(localStorage.getItem('zx_stk_bad')||'[]');if(b.indexOf(st.id)<0){b.push(st.id);localStorage.setItem('zx_stk_bad',JSON.stringify(b.slice(-200)));}}catch(e){}
+  },true);
+})();
+</script>
 </body>
 </html>
