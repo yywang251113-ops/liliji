@@ -14315,7 +14315,7 @@ function setupWidgetGridDrag(card,wid){
     const ox=startX-r.left,oy=startY-r.top;
     const alreadyEditing=document.body.classList.contains('w-editing');
     let mode='pending',ghost=null,targetSlotIdx=getActiveSlots().indexOf(wid);
-    let cancelledEarly=false,longPressed=alreadyEditing;
+    let cancelledEarly=false,longPressed=alreadyEditing,lvT=null;
 
     function startDrag(cx,cy){
       if(mode!=='pending')return;
@@ -14354,6 +14354,7 @@ function setupWidgetGridDrag(card,wid){
         return;
       }
       ghost.style.transform='translate3d('+(ev.clientX-ox)+'px,'+(ev.clientY-oy)+'px,0) scale(1.03)';
+      if(window.LVG){const t=LVG.target(card,ev.clientX-ox,ev.clientY-oy);if(t){lvT=t;LVG.preview(t);}checkEdge(ev.clientX,ev.clientY);return;}
       [...grid.children].forEach(s=>s.classList.remove('drop-target'));
       const slot=findNearestSlot(ev.clientX,ev.clientY);
       if(slot){
@@ -14421,6 +14422,7 @@ function setupWidgetGridDrag(card,wid){
       if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);
       card.classList.remove('w-dragging');
       window._llDragEndAt=Date.now();
+      if(window.LVG){if(cancelled||!lvT){LVG.drop(wid,null);}else{const src=llLocate(wid);LVG.drop(wid,lvT,!!(src&&src.p!==currentPage));}return;}
 
       if(!cancelled&&targetSlotIdx>=0&&targetSlotIdx<PAGE_SLOTS){
         const slots=getActiveSlots();
@@ -57053,6 +57055,144 @@ function hookPk(){
 function install(){hookMk();hookPk();hookEd();hookCost2();purge();measureRow();}
 var n=0;(function tick(){try{install()}catch(e){}if(++n<40)setTimeout(tick,400);})();
 setTimeout(function(){try{hookCost2();renderAll();measureRow();}catch(e){}},1200);
+})();
+</script>
+<script>
+/* ---- 组件自由摆放：拖到哪格放哪格，图标绕开顺排，挤不下的去下一页 ---- */
+(function(){
+var KEY='lv_wpos_v1',POS={};
+try{POS=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){POS={}}
+function savePos(){try{localStorage.setItem(KEY,JSON.stringify(POS))}catch(e){}}
+function rows(){return Math.max(1,Math.round(PAGE_SLOTS/4));}
+function isW(slot){return /\bw-slot-|\bwk-slot\b/.test(slot.className);}
+function spanOf(slot){
+  if(!slot||!isW(slot))return {w:1,h:1};
+  var R=rows(),w=2,h=2;
+  if(slot.classList.contains('wk-slot')){
+    var mc=/span\s*(\d+)/.exec(slot.style.gridColumn||''),mr=/span\s*(\d+)/.exec(slot.style.gridRow||'');
+    w=mc?+mc[1]:2;h=mr?+mr[1]:2;
+  }else if(slot.classList.contains('w-slot-md')){w=4;h=2;}
+  else if(slot.classList.contains('w-slot-lg')){w=4;h=4;}
+  return {w:Math.max(1,Math.min(4,w)),h:Math.max(1,Math.min(R,h))};
+}
+function setP(el,k,v){if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');}
+/* 排一页：先放组件（有记住的位置就放那），再按顺序把图标填进空格 */
+function pack(gEl,force){
+  var p=+gEl.dataset.pageIndex,pg=state.pages[p];if(!pg)return [];
+  var R=rows(),occ=[],slots=[].slice.call(gEl.children),place=[],over=[];
+  for(var i=0;i<R*4;i++)occ.push(false);
+  function fits(r,c,w,h){if(r<0||c<0||c+w>4||r+h>R)return false;for(var y=r;y<r+h;y++)for(var x=c;x<c+w;x++)if(occ[y*4+x])return false;return true;}
+  function take(r,c,w,h){for(var y=r;y<r+h;y++)for(var x=c;x<c+w;x++)occ[y*4+x]=true;}
+  function first(w,h){for(var r=0;r<=R-h;r++)for(var c=0;c<=4-w;c++)if(fits(r,c,w,h))return {r:r,c:c};return null;}
+  if(force)take(force.r,force.c,force.w,force.h);
+  slots.forEach(function(s,i){
+    if(!isW(s))return;var id=pg[i],sp=spanOf(s),at=null;
+    if(force&&force.id===id){place[i]={r:force.r,c:force.c,w:sp.w,h:sp.h};return;}
+    var ps=POS[id];if(ps&&fits(ps.r,ps.c,sp.w,sp.h))at=ps;else at=first(sp.w,sp.h);
+    if(at){take(at.r,at.c,sp.w,sp.h);place[i]={r:at.r,c:at.c,w:sp.w,h:sp.h};}else over.push(id);
+  });
+  var free=0;occ.forEach(function(o){if(!o)free++;});
+  var icons=0;slots.forEach(function(s,i){if(!isW(s)&&pg[i])icons++;});
+  var holes=Math.max(0,free-icons);
+  slots.forEach(function(s,i){
+    if(isW(s))return;var id=pg[i];
+    if(!id){if(holes<=0)return;holes--;}
+    var at=first(1,1);
+    if(at){take(at.r,at.c,1,1);place[i]={r:at.r,c:at.c,w:1,h:1};}else if(id)over.push(id);
+  });
+  setP(gEl,'grid-template-rows','repeat('+R+',var(--lv-rh,84px))');
+  setP(gEl,'grid-auto-flow','row');
+  slots.forEach(function(s,i){
+    var q=place[i];
+    if(!q){setP(s,'display','none');return;}
+    if(s.style.getPropertyValue('display')==='none')s.style.removeProperty('display');
+    setP(s,'grid-row',(q.r+1)+' / span '+q.h);setP(s,'grid-column',(q.c+1)+' / span '+q.w);
+  });
+  return over;
+}
+function packAll(force){
+  var tr=document.getElementById('pagesTrack');if(!tr)return [];
+  var res=[];[].forEach.call(tr.querySelectorAll('.grid'),function(g){var o=pack(g,force&&+g.dataset.pageIndex===currentPage?force:null);if(o.length)res.push({p:+g.dataset.pageIndex,ids:o});});
+  return res;
+}
+/* 挤出来的放到下一页最前面 */
+function spill(list){
+  list.forEach(function(it){
+    var pg=state.pages[it.p];
+    it.ids.forEach(function(id){var k=pg.indexOf(id);if(k>=0)pg[k]=null;});
+    var nx=state.pages[it.p+1];if(!nx){nx=Array(PAGE_SLOTS).fill(null);state.pages.splice(it.p+1,0,nx);}
+    it.ids.slice().reverse().forEach(function(id){nx.unshift(id);});
+    for(var i=nx.length-1;i>=0&&nx.length>PAGE_SLOTS;i--)if(!nx[i])nx.splice(i,1);
+  });
+}
+var busy=false;
+function hookRender(){
+  if(typeof renderAll!=='function'||renderAll._fr)return;
+  var _r=renderAll;
+  var w=function(){
+    var r=_r.apply(this,arguments);
+    if(busy)return r;busy=true;
+    try{
+      for(var n=0;n<8;n++){var o=packAll();if(!o.length)break;spill(o);try{saveLayout()}catch(e){}_r.apply(this,arguments);}
+    }catch(e){console.warn('fr',e)}
+    busy=false;
+    requestAnimationFrame(function(){try{packAll()}catch(e){}});
+    return r;
+  };
+  Object.keys(_r).forEach(function(k){try{w[k]=_r[k]}catch(e){}});w._fr=1;
+  try{renderAll=w}catch(e){}window.renderAll=w;
+}
+/* 隐藏的空格不当落点 */
+function hookNearest(){
+  if(typeof findNearestSlot!=='function'||findNearestSlot._fr)return;
+  var w=function(x,y){
+    var best=null,bd=Infinity;
+    for(var s of grid.children){var r=s.getBoundingClientRect();if(!r.width)continue;var d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<bd){bd=d;best=s;}}
+    return best;
+  };
+  w._fr=1;try{findNearestSlot=w}catch(e){}window.findNearestSlot=w;
+}
+/* 拖动时：按组件左上角算它落在哪格，实时让位 */
+function target(card,ghostL,ghostT){
+  var g=grid;if(!g)return null;var slot=card.parentElement,sp=spanOf(slot),R=rows();
+  var gr=g.getBoundingClientRect(),cs=getComputedStyle(g);
+  var cg=parseFloat(cs.columnGap)||0,rg=parseFloat(cs.rowGap)||0;
+  var rh=parseFloat((cs.gridTemplateRows||'').split(' ')[0])||84;
+  var cw=(gr.width+cg)/4,ch=rh+rg;
+  var c=Math.round((ghostL-gr.left)/cw),r=Math.round((ghostT-gr.top)/ch);
+  c=Math.max(0,Math.min(4-sp.w,c));r=Math.max(0,Math.min(R-sp.h,r));
+  return {id:card.dataset.wid,r:r,c:c,w:sp.w,h:sp.h};
+}
+var lastKey='';
+function preview(t){
+  var k=t?currentPage+':'+t.r+':'+t.c:'';if(k===lastKey)return;lastKey=k;
+  try{packAll(t)}catch(e){}
+}
+function drop(wid,t,cross){
+  lastKey='';
+  if(!t){renderAll();return;}
+  POS[wid]={r:t.r,c:t.c};savePos();
+  if(cross){
+    var src=null;for(var p=0;p<state.pages.length;p++){var i=state.pages[p].indexOf(wid);if(i>=0){src={p:p,i:i};break;}}
+    if(src&&src.p!==currentPage){
+      state.pages[src.p][src.i]=null;
+      var pg=state.pages[currentPage],e=pg.lastIndexOf(null);
+      if(e>=0)pg[e]=wid;else pg.push(wid);
+    }
+  }
+  try{llPruneEmptyPages()}catch(e){}
+  try{saveLayout()}catch(e){}
+  renderAll();
+}
+window.LVG={target:target,preview:preview,drop:drop,pack:packAll,POS:POS};
+var tr0=null;
+function observe(){
+  var tr=document.getElementById('pagesTrack');if(!tr||tr0===tr)return;tr0=tr;
+  var t=null;new MutationObserver(function(){if(document.body.classList.contains('is-dragging'))return;clearTimeout(t);t=setTimeout(function(){try{packAll()}catch(e){}},30);}).observe(tr,{subtree:true,attributes:true,attributeFilter:['style','class'],childList:true});
+}
+function install(){hookRender();hookNearest();observe();}
+var n=0;(function tick(){try{install()}catch(e){}if(++n<40)setTimeout(tick,400);})();
+setTimeout(function(){try{renderAll()}catch(e){}},1500);
 })();
 </script>
 </body>
