@@ -14324,6 +14324,8 @@ function setupWidgetGridDrag(card,wid){
       ghost=card.cloneNode(true);
       ghost.classList.add('w-drag-ghost');
       ghost.style.width=r.width+'px';
+      /* 拖动时跟组件一样大，不再外扩一层 */
+      ['width','min-width','max-width'].forEach(p=>ghost.style.setProperty(p,r.width+'px','important'));['height','min-height','max-height'].forEach(p=>ghost.style.setProperty(p,r.height+'px','important'));ghost.style.setProperty('margin','0','important');ghost.style.setProperty('aspect-ratio','auto','important');ghost.style.setProperty('box-sizing','border-box','important');ghost.style.setProperty('overflow','hidden','important');
       ghost.style.transform='translate3d('+(cx-ox)+'px,'+(cy-oy)+'px,0) scale(1.03)';
       document.body.appendChild(ghost);
       card.classList.add('w-dragging');
