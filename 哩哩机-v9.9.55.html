@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>哩哩机</title>
+<script id="zPerfPatch">
+/* 性能补丁：把所有 MutationObserver 的回调合并成 60ms 一批，避免 DOM 一动就全页面监听器连环触发 */
+(function(){var MO=window.MutationObserver;if(!MO||MO.__zp)return;
+function P(cb){var self=this,q=[],t=0;
+var ob=new MO(function(ms){for(var i=0;i<ms.length;i++)q.push(ms[i]);if(t)return;
+t=setTimeout(function(){t=0;var b=q;q=[];if(!b.length)return;try{cb.call(self,b,self)}catch(e){try{console.error(e)}catch(_){}}},60);});
+this.observe=function(n,o){return ob.observe(n,o)};
+this.disconnect=function(){clearTimeout(t);t=0;q=[];ob.disconnect()};
+this.takeRecords=function(){var r=q.concat(ob.takeRecords());q=[];return r};}
+P.__zp=1;P.prototype=MO.prototype;window.MutationObserver=P;})();
+</script>
+<style id="zPerfCss">
+/* 性能补丁：去掉全页面毛玻璃（iPhone 上最吃性能的一项） */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 <script id="zLagProbe">
 /* 卡顿诊断：记下开机后哪段代码跑得最久、画面停了多久；卡过就在底部出一个「卡顿报告」，截图发给开发者 */
 (function(){
