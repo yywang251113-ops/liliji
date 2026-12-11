@@ -37028,7 +37028,7 @@ const ZX=window.ZX,E=ZX.esc,I=ZX.ic;
 const KEY='zx_gate_v1';
 let G=ZX.ls.get(KEY,null);
 if(!G||typeof G!=='object')G={};
-G=Object.assign({accounts:[],last:'',splash:true,require:true,autoLock:0,lockOnHide:false,photos:6,fails:0},G);
+G=Object.assign({accounts:[],last:'',splash:true,require:true,autoLock:0,lockOnHide:false,photos:6,fails:0},G);G.splash=false;
 const save=()=>ZX.ls.set(KEY,G);
 const gate=ZX.gate={get data(){return G;},save};
 
@@ -46038,8 +46038,8 @@ async function show(isBoot,keep){
   el.innerHTML='<div class="lk-wp" style="'+(u?'background-image:url(\''+String(u).replace(/'/g,'%27')+'\');':'')+(L.blur?'filter:blur('+L.blur+'px);':'')+'"></div><div class="lk-dim" style="opacity:'+(L.dim/30)+'"></div><div class="lk-torch"></div>'+
     '<div class="lk-in"><div class="lk-top">'+(L.pin?IC.lock:IC.unlock)+'</div><div class="lk-clock"><div class="d" id="lkD"></div><div class="t" id="lkT"></div></div>'+(L.sign?'<div class="lk-sign">'+E(L.sign)+'</div>':'')+
     '<div class="lk-nt" id="lkNt"></div>'+
-    '<div class="lk-bot"><button type="button" class="lk-rb" data-a="torch">'+IC.torch+'</button>'+(L.fp===false?'':'<button type="button" class="lk-fp" data-a="fp" aria-label="指纹解锁"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7.5 4.6A9 9 0 0 1 20 9.5"/><path d="M4 9.5a9 9 0 0 1 1.6-3"/><path d="M6.5 19a14 14 0 0 1-1-5.5 6.5 6.5 0 0 1 13 0v1"/><path d="M9.5 20.5a11 11 0 0 1-1-5V13.5a3.5 3.5 0 0 1 7 0v1.5a8 8 0 0 0 1 4"/><path d="M12 13.5v2a11 11 0 0 0 1.5 5.5"/></svg></button>')+'<button type="button" class="lk-rb" data-a="cam">'+IC.cam+'</button></div>'+
-    '<div class="lk-hint">'+(L.fp===false?(L.pin?'上滑输入密码':'上滑解锁'):'按住指纹或上滑解锁')+' · 长按换壁纸</div><div class="lk-bar"></div></div>';
+    '<div class="lk-bot"><button type="button" class="lk-rb" data-a="torch">'+IC.torch+'</button>'+(true?'':'<button type="button" class="lk-fp" data-a="fp" aria-label="指纹解锁"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7.5 4.6A9 9 0 0 1 20 9.5"/><path d="M4 9.5a9 9 0 0 1 1.6-3"/><path d="M6.5 19a14 14 0 0 1-1-5.5 6.5 6.5 0 0 1 13 0v1"/><path d="M9.5 20.5a11 11 0 0 1-1-5V13.5a3.5 3.5 0 0 1 7 0v1.5a8 8 0 0 0 1 4"/><path d="M12 13.5v2a11 11 0 0 0 1.5 5.5"/></svg></button>')+'<button type="button" class="lk-rb" data-a="cam">'+IC.cam+'</button></div>'+
+    '<div class="lk-hint">'+(true?(L.pin?'上滑输入密码':'上滑解锁'):'按住指纹或上滑解锁')+' · 长按换壁纸</div><div class="lk-bar"></div></div>';
   document.body.appendChild(el);document.documentElement.classList.add('zl-lk-on');
   const upd=()=>{const d=new Date();const t=el&&el.querySelector('#lkT');if(!t)return;t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');el.querySelector('#lkD').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+wd(d);};
   upd();clearInterval(tick);tick=setInterval(upd,5000);
@@ -58213,7 +58213,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211131552*/
+<script id="zStkClean">/*ZBUILD:20261211132722*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
@@ -64589,6 +64589,6 @@ setInterval(()=>{try{if(document.getElementById('zlgView'))inject();}catch(e){}}
 })();
 </script>
 
-</template>
+<style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
 </body>
 </html>
