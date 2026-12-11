@@ -4,6 +4,86 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>哩哩机</title>
+<script id="zLagProbe">
+/* 卡顿诊断：记下开机后哪段代码跑得最久、画面停了多久；卡过就在底部出一个「卡顿报告」，截图发给开发者 */
+(function(){
+try{
+var W=window,D=document,PF=W.performance;if(!PF||W.__zlag)return;
+var off=false;try{off=/(^|; )zlag_off=1/.test(D.cookie);}catch(e){}
+if(off)return;
+var now=function(){return PF.now();};
+var A={},G=[],L=W.__zlag={A:A,G:G};
+var cur=null;
+function lab(fn,kind){
+  try{if(fn.__zl)return fn.__zl;var s=String(fn).replace(/\s+/g,' ');var n=fn.name||'';fn.__zl=kind+' '+(n?n+' ':'')+s.slice(0,70);return fn.__zl;}catch(e){return kind;}
+}
+function rec(label,ms){var a=A[label];if(!a)a=A[label]={n:0,t:0,m:0};a.n++;a.t+=ms;if(ms>a.m)a.m=ms;}
+function wrap(fn,kind){
+  if(typeof fn!=='function')return fn;
+  if(fn.__zw)return fn.__zw;
+  var w=function(){
+    if(cur)return fn.apply(this,arguments);
+    var t=now();cur=1;
+    try{return fn.apply(this,arguments);}
+    finally{cur=null;var d=now()-t;if(d>40)rec(lab(fn,kind),d);}
+  };
+  try{Object.defineProperty(fn,'__zw',{value:w});}catch(e){}
+  return w;
+}
+var st=W.setTimeout,si=W.setInterval,ra=W.requestAnimationFrame;
+W.setTimeout=function(f){var a=[].slice.call(arguments);a[0]=wrap(f,'定时');return st.apply(W,a);};
+W.setInterval=function(f){var a=[].slice.call(arguments);a[0]=wrap(f,'循环');return si.apply(W,a);};
+if(ra)W.requestAnimationFrame=function(f){return ra.call(W,wrap(f,'动画'));};
+var MO=W.MutationObserver;
+if(MO){var NM=function(cb){return new MO(wrap(cb,'监听'));};NM.prototype=MO.prototype;W.MutationObserver=NM;}
+var ET=EventTarget.prototype,ae=ET.addEventListener,re=ET.removeEventListener;
+ET.addEventListener=function(t,f,o){return ae.call(this,t,typeof f==='function'?wrap(f,'事件:'+t):f,o);};
+ET.removeEventListener=function(t,f,o){return re.call(this,t,(typeof f==='function'&&f.__zw)||f,o);};
+/* onxxx 属性（IndexedDB 回调等） */
+/* 每段脚本执行用时 */
+var NP=Node.prototype;
+['appendChild','replaceChild','insertBefore'].forEach(function(k){var o=NP[k];NP[k]=function(n){
+  if(n&&n.tagName==='SCRIPT'&&!n.src&&!(n.type&&n.type!=='text/javascript'&&n.type!=='module')){var t=now();try{return o.apply(this,arguments);}finally{var d=now()-t;if(d>40)rec('脚本 #'+(n.id||String(n.textContent||'').replace(/\s+/g,' ').slice(0,50)),d);}}
+  return o.apply(this,arguments);};});
+/* 画面停顿 */
+var last=now(),t0=now();
+function fr(t){var g=t-last;if(g>300)G.push([Math.round(last/100)/10,Math.round(g)]);last=t;if(t-t0<120000)ra.call(W,fr);}
+if(ra)ra.call(W,fr);
+/* 报告 */
+function txt(){
+  var rows=Object.keys(A).map(function(k){return [k,A[k]];}).sort(function(a,b){return b[1].t-a[1].t;}).slice(0,14);
+  var mg=G.reduce(function(m,x){return Math.max(m,x[1]);},0),tg=G.reduce(function(s,x){return s+x[1];},0);
+  var mem='';try{if(PF.memory)mem=' 内存'+Math.round(PF.memory.usedJSHeapSize/1048576)+'MB';}catch(e){}
+  var db='';try{var z=W.__zidb;if(z&&z.bytes)db=' 数据'+Math.round(z.bytes()/1048576)+'MB';}catch(e){}
+  return '画面停顿 '+G.length+' 次，共 '+(tg/1000).toFixed(1)+' 秒，最长 '+(mg/1000).toFixed(1)+' 秒'+mem+db+'\n'+
+    '停顿（第几秒:多少毫秒）：'+G.slice(0,12).map(function(x){return x[0]+':'+x[1];}).join(' ')+'\n'+
+    rows.map(function(r){return Math.round(r[1].t)+'ms ×'+r[1].n+' 最长'+Math.round(r[1].m)+' | '+r[0];}).join('\n');
+}
+L.text=txt;L.wrap=wrap;
+function show(){
+  var mg=G.reduce(function(m,x){return Math.max(m,x[1]);},0);
+  if(mg<800&&!Object.keys(A).some(function(k){return A[k].m>800;}))return;
+  if(D.getElementById('zLagPill'))return;
+  var p=D.createElement('div');p.id='zLagPill';p.textContent='卡顿报告';
+  p.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);z-index:2147483646;padding:6px 14px;border-radius:999px;background:rgba(20,20,22,.82);color:#fff;font:12px -apple-system,sans-serif;';
+  p.onclick=function(){
+    var b=D.getElementById('zLagBox');if(b){b.remove();return;}
+    b=D.createElement('div');b.id='zLagBox';
+    b.style.cssText='position:fixed;left:10px;right:10px;top:60px;bottom:60px;z-index:2147483646;background:#fff;color:#222;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;font:11px/1.5 ui-monospace,Menlo,monospace;';
+    var pre=D.createElement('pre');pre.style.cssText='flex:1;overflow:auto;margin:0;padding:14px;white-space:pre-wrap;word-break:break-all;color:#222';pre.textContent='请截图发给开发者\n\n'+txt();
+    var bar=D.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:10px;border-top:1px solid #eee';
+    function bt(t,f){var x=D.createElement('div');x.textContent=t;x.style.cssText='flex:1;text-align:center;padding:9px 0;border-radius:10px;background:#f2f2f4;font:13px -apple-system,sans-serif;color:#222';x.onclick=f;bar.appendChild(x);}
+    bt('复制',function(){try{navigator.clipboard.writeText(txt());}catch(e){}});
+    bt('关闭',function(){b.remove();});
+    bt('不再显示',function(){try{D.cookie='zlag_off=1; max-age=31536000; path=/';}catch(e){}b.remove();p.remove();});
+    b.appendChild(pre);b.appendChild(bar);D.body.appendChild(b);
+  };
+  D.body.appendChild(p);
+}
+st.call(W,show,25000);st.call(W,show,60000);st.call(W,show,120000);
+}catch(e){}
+})();
+</script>
 <script id="zIdbBoot">
 /* 哩哩机 · 全部数据存大容量区（IndexedDB），不再用 5MB 的 localStorage。
    开机：先把数据整份读进内存 → 再启动整个页面（页面放在 <template> 里），所以所有同步读取都照常能用。
@@ -61,17 +141,27 @@ function boot(){
   var th=D.getElementById('lljHead'),tb=D.getElementById('lljBody');
   var hk=th?[].slice.call(th.content.childNodes):[],bk=tb?[].slice.call(tb.content.childNodes):[];
   if(th)th.remove();if(tb)tb.remove();
-  hk.forEach(function(n){try{put(D.head,n);}catch(e){console.warn('boot head',e);}});
-  bk.forEach(function(n){try{put(D.body,n);}catch(e){console.warn('boot body',e);}});
-  rs='interactive';
-  qD.forEach(function(x){try{x[1].call(x[0],new Event('DOMContentLoaded'));}catch(e){console.error(e);}});
+  var Q=[];hk.forEach(function(n){Q.push([D.head,n]);});bk.forEach(function(n){Q.push([D.body,n]);});
+  var mc=null,cb=null;try{mc=new MessageChannel();mc.port1.onmessage=function(){var f=cb;cb=null;f&&f();};}catch(e){}
+  var yld=function(f){if(mc){cb=f;mc.port2.postMessage(0);}else setTimeout(f,0);};
   var fin=function(){
     rs='complete';
     try{delete D.readyState;}catch(e){}
     EventTarget.prototype.addEventListener=ael;
-    qL.forEach(function(x){try{x[1].call(x[0],new Event('load'));}catch(e){console.error(e);}});
+    qL.forEach(function(x){try{(window.__zlag?window.__zlag.wrap(x[1],'开机:load'):x[1]).call(x[0],new Event('load'));}catch(e){console.error(e);}});
   };
-  if(rsd&&rsd.get.call(D)==='complete')setTimeout(fin,0);else ael.call(W,'load',function(){setTimeout(fin,0);});
+  var waitLoad=function(){if(rsd&&rsd.get.call(D)==='complete')setTimeout(fin,0);else ael.call(W,'load',function(){setTimeout(fin,0);});};
+  var di=0;
+  var runD=function(){var t0=performance.now();
+    while(di<qD.length){var x=qD[di++];try{(window.__zlag?window.__zlag.wrap(x[1],'开机:DOMContentLoaded'):x[1]).call(x[0],new Event('DOMContentLoaded'));}catch(e){console.error(e);}
+      if(performance.now()-t0>40&&di<qD.length){yld(runD);return;}}
+    waitLoad();};
+  var qi=0;
+  var step=function(){var t0=performance.now();
+    while(qi<Q.length){var x=Q[qi++];try{put(x[0],x[1]);}catch(e){console.warn('boot',e);}
+      if(performance.now()-t0>40&&qi<Q.length){yld(step);return;}}
+    rs='interactive';yld(runD);};
+  step();
 }
 function zRes(){try{var r=null;try{r=JSON.parse(W.localStorage.getItem('zresume_v1')||'null');}catch(e){}try{var r2=W.__zRawGet?JSON.parse(W.__zRawGet('zresume_v1')||'null'):null;if(r2&&(!r||(r2.w||0)>(r.w||0)))r=r2;}catch(e){}var d=Date.now()-(r&&r.t||0);if(r&&r.t>0&&d>=0&&d<600000)W.__zSkipBoot=r;}catch(e){}}
 function start(){zRes();if(D.readyState!=='loading'&&D.getElementById('lljBody'))boot();else ael0.call(D,'DOMContentLoaded',boot);}
@@ -125,7 +215,7 @@ try{
     var keys=function(){var a=[];M.forEach(function(v,k){if(k!==MIG&&k!==APKMIG)a.push(k);});return a;};
     var order=keys();
     P.getItem=function(k){if(this!==LS)return _g.apply(this,arguments);k=String(k);if(k===MIG||k===APKMIG)return null;var v=M.get(k);return v===undefined?null:v;};
-    P.setItem=function(k,v){if(this!==LS)return _s.apply(this,arguments);k=String(k);v=String(v);if(k===MIG||k===APKMIG)return;if(!M.has(k))order.push(k);M.set(k,v);dirty.set(k,v);sched(v.length>300000?600:250);};
+    P.setItem=function(k,v){if(this!==LS)return _s.apply(this,arguments);k=String(k);v=String(v);if(k===MIG||k===APKMIG)return;if(!M.has(k))order.push(k);M.set(k,v);dirty.set(k,v);sched(v.length>300000?5000:1000);};
     P.removeItem=function(k){if(this!==LS)return _r.apply(this,arguments);k=String(k);if(!M.has(k))return;M.delete(k);var j=order.indexOf(k);if(j>=0)order.splice(j,1);dirty.set(k,null);sched(250);};
     P.key=function(i){if(this!==LS)return _k.apply(this,arguments);i=+i;return i>=0&&i<order.length?order[i]:null;};
     P.clear=function(){if(this!==LS)return _c.apply(this,arguments);order.slice().forEach(function(k){P.removeItem.call(LS,k);});};
@@ -45784,7 +45874,7 @@ function build(){
 }
 function apply(){
   document.documentElement.classList.toggle('zl-noblur',!!P.noblur);
-  if(P.noblur){if(!st){st=document.createElement('style');st.id='zlNoBlur';document.head.appendChild(st);}st.textContent=build();}
+  if(P.noblur){if(!st){st=document.createElement('style');st.id='zlNoBlur';document.head.appendChild(st);}if(!st.textContent)st.textContent='html.zl-noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';clearTimeout(window.__znbT);window.__znbT=setTimeout(function(){var go=function(){if(document.documentElement.classList.contains('zl-noblur'))st.textContent=build();};window.requestIdleCallback?requestIdleCallback(go,{timeout:3000}):go();},4000);}
 }
 apply();
 document.addEventListener('DOMContentLoaded',()=>setTimeout(apply,50));
@@ -58123,7 +58213,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211122653*/
+<script id="zStkClean">/*ZBUILD:20261211131552*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
