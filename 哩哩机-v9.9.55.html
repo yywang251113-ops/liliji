@@ -20,86 +20,6 @@ P.__zp=1;P.prototype=MO.prototype;window.MutationObserver=P;})();
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 
-<script id="zLagProbe">
-/* 卡顿诊断：记下开机后哪段代码跑得最久、画面停了多久；卡过就在底部出一个「卡顿报告」，截图发给开发者 */
-(function(){
-try{
-var W=window,D=document,PF=W.performance;if(!PF||W.__zlag)return;
-var off=false;try{off=/(^|; )zlag_off=1/.test(D.cookie);}catch(e){}
-if(off)return;
-var now=function(){return PF.now();};
-var A={},G=[],L=W.__zlag={A:A,G:G};
-var cur=null;
-function lab(fn,kind){
-  try{if(fn.__zl)return fn.__zl;var s=String(fn).replace(/\s+/g,' ');var n=fn.name||'';fn.__zl=kind+' '+(n?n+' ':'')+s.slice(0,70);return fn.__zl;}catch(e){return kind;}
-}
-function rec(label,ms){var a=A[label];if(!a)a=A[label]={n:0,t:0,m:0};a.n++;a.t+=ms;if(ms>a.m)a.m=ms;}
-function wrap(fn,kind){
-  if(typeof fn!=='function')return fn;
-  if(fn.__zw)return fn.__zw;
-  var w=function(){
-    if(cur)return fn.apply(this,arguments);
-    var t=now();cur=1;
-    try{return fn.apply(this,arguments);}
-    finally{cur=null;var d=now()-t;if(d>40)rec(lab(fn,kind),d);}
-  };
-  try{Object.defineProperty(fn,'__zw',{value:w});}catch(e){}
-  return w;
-}
-var st=W.setTimeout,si=W.setInterval,ra=W.requestAnimationFrame;
-W.setTimeout=function(f){var a=[].slice.call(arguments);a[0]=wrap(f,'定时');return st.apply(W,a);};
-W.setInterval=function(f){var a=[].slice.call(arguments);a[0]=wrap(f,'循环');return si.apply(W,a);};
-if(ra)W.requestAnimationFrame=function(f){return ra.call(W,wrap(f,'动画'));};
-var MO=W.MutationObserver;
-if(MO){var NM=function(cb){return new MO(wrap(cb,'监听'));};NM.prototype=MO.prototype;W.MutationObserver=NM;}
-var ET=EventTarget.prototype,ae=ET.addEventListener,re=ET.removeEventListener;
-ET.addEventListener=function(t,f,o){return ae.call(this,t,typeof f==='function'?wrap(f,'事件:'+t):f,o);};
-ET.removeEventListener=function(t,f,o){return re.call(this,t,(typeof f==='function'&&f.__zw)||f,o);};
-/* onxxx 属性（IndexedDB 回调等） */
-/* 每段脚本执行用时 */
-var NP=Node.prototype;
-['appendChild','replaceChild','insertBefore'].forEach(function(k){var o=NP[k];NP[k]=function(n){
-  if(n&&n.tagName==='SCRIPT'&&!n.src&&!(n.type&&n.type!=='text/javascript'&&n.type!=='module')){var t=now();try{return o.apply(this,arguments);}finally{var d=now()-t;if(d>40)rec('脚本 #'+(n.id||String(n.textContent||'').replace(/\s+/g,' ').slice(0,50)),d);}}
-  return o.apply(this,arguments);};});
-/* 画面停顿 */
-var last=now(),t0=now();
-function fr(t){var g=t-last;if(g>300)G.push([Math.round(last/100)/10,Math.round(g)]);last=t;if(t-t0<120000)ra.call(W,fr);}
-if(ra)ra.call(W,fr);
-/* 报告 */
-function txt(){
-  var rows=Object.keys(A).map(function(k){return [k,A[k]];}).sort(function(a,b){return b[1].t-a[1].t;}).slice(0,14);
-  var mg=G.reduce(function(m,x){return Math.max(m,x[1]);},0),tg=G.reduce(function(s,x){return s+x[1];},0);
-  var mem='';try{if(PF.memory)mem=' 内存'+Math.round(PF.memory.usedJSHeapSize/1048576)+'MB';}catch(e){}
-  var db='';try{var z=W.__zidb;if(z&&z.bytes)db=' 数据'+Math.round(z.bytes()/1048576)+'MB';}catch(e){}
-  return '画面停顿 '+G.length+' 次，共 '+(tg/1000).toFixed(1)+' 秒，最长 '+(mg/1000).toFixed(1)+' 秒'+mem+db+'\n'+
-    '停顿（第几秒:多少毫秒）：'+G.slice(0,12).map(function(x){return x[0]+':'+x[1];}).join(' ')+'\n'+
-    rows.map(function(r){return Math.round(r[1].t)+'ms ×'+r[1].n+' 最长'+Math.round(r[1].m)+' | '+r[0];}).join('\n');
-}
-L.text=txt;L.wrap=wrap;
-function show(){
-  var mg=G.reduce(function(m,x){return Math.max(m,x[1]);},0);
-  if(mg<800&&!Object.keys(A).some(function(k){return A[k].m>800;}))return;
-  if(D.getElementById('zLagPill'))return;
-  var p=D.createElement('div');p.id='zLagPill';p.textContent='卡顿报告';
-  p.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);z-index:2147483646;padding:6px 14px;border-radius:999px;background:rgba(20,20,22,.82);color:#fff;font:12px -apple-system,sans-serif;';
-  p.onclick=function(){
-    var b=D.getElementById('zLagBox');if(b){b.remove();return;}
-    b=D.createElement('div');b.id='zLagBox';
-    b.style.cssText='position:fixed;left:10px;right:10px;top:60px;bottom:60px;z-index:2147483646;background:#fff;color:#222;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;font:11px/1.5 ui-monospace,Menlo,monospace;';
-    var pre=D.createElement('pre');pre.style.cssText='flex:1;overflow:auto;margin:0;padding:14px;white-space:pre-wrap;word-break:break-all;color:#222';pre.textContent='请截图发给开发者\n\n'+txt();
-    var bar=D.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:10px;border-top:1px solid #eee';
-    function bt(t,f){var x=D.createElement('div');x.textContent=t;x.style.cssText='flex:1;text-align:center;padding:9px 0;border-radius:10px;background:#f2f2f4;font:13px -apple-system,sans-serif;color:#222';x.onclick=f;bar.appendChild(x);}
-    bt('复制',function(){try{navigator.clipboard.writeText(txt());}catch(e){}});
-    bt('关闭',function(){b.remove();});
-    bt('不再显示',function(){try{D.cookie='zlag_off=1; max-age=31536000; path=/';}catch(e){}b.remove();p.remove();});
-    b.appendChild(pre);b.appendChild(bar);D.body.appendChild(b);
-  };
-  D.body.appendChild(p);
-}
-st.call(W,show,25000);st.call(W,show,60000);st.call(W,show,120000);
-}catch(e){}
-})();
-</script>
 <script id="zIdbBoot">
 /* 哩哩机 · 全部数据存大容量区（IndexedDB），不再用 5MB 的 localStorage。
    开机：先把数据整份读进内存 → 再启动整个页面（页面放在 <template> 里），所以所有同步读取都照常能用。
@@ -57522,7 +57442,7 @@ document.addEventListener('click',e=>{
 /* v9.9.58 设置页重新分类：原来的入口全部保留（隐藏），这里按分类重新排一份，点了等于点原来的 */
 (function(){
 const G=[
- ['外观与桌面','主题、字体、桌面和图标',['UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','悬浮快捷圆点（桌宠）']],
+ ['外观与桌面','主题、字体、桌面和图标',['UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
  ['锁屏与安全','',['锁屏与登录','锁屏','隐私与权限']],
  ['通知与操作','',['通知与声音','通知与后台运行','手势与动效']],
  ['AI 与聊天','模型、提示词和角色怎么说话',['模型与 API','提示词','真人模式聊天','扩展工具']],
@@ -57570,7 +57490,8 @@ function build(){
         return '<button type="button" class="set-row" data-zlg="'+(map.length-1)+'"><div class="set-row-l"><div class="set-row-ic">'+f.ic+'</div><span>'+E(name)+(sub?'<small class="zlg-sub">'+E(sub)+'</small>':'')+'</span></div><div class="set-row-r">'+f.right+'</div></button>';
       }).join('')+'</div>';
     });
-    view.innerHTML=html||'<div class="zlg-none">没有找到匹配的设置项</div>';
+    html=html||'<div class="zlg-none">没有找到匹配的设置项</div>';
+    if(view._zh!==html){view.innerHTML=html;view._zh=html;}
     view.querySelectorAll('[data-zlg]').forEach(b=>b.onclick=e=>{e.preventDefault();const el=map[+b.dataset.zlg];if(!el)return;
       const sw=el.querySelector('.zl-imm-sw,.zx-switch,input[type=checkbox]');
       if(sw&&sw.tagName==='INPUT'){sw.click();}else el.click();
@@ -58232,7 +58153,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211143104*/
+<script id="zStkClean">/*ZBUILD:20261211144735*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
@@ -64608,14 +64529,17 @@ const off=()=>{try{return localStorage.getItem(K)==='1';}catch(e){return false;}
 const apply=()=>{try{document.body.classList.toggle('zst-off',off());}catch(e){}};
 apply();document.addEventListener('DOMContentLoaded',apply);
 function inject(){
-  const view=document.getElementById('zlgView');if(!view||view.querySelector('#zStRow'))return;
-  const ref=[...view.querySelectorAll('.set-row')].find(x=>x.textContent.indexOf('沉浸式全屏')>=0);if(!ref)return;
-  const b=document.createElement('div');b.setAttribute('role','button');b.className='set-row';b.id='zStRow';b.style.cursor='pointer';
-  b.innerHTML='<div class="set-row-l"><div class="set-row-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="1"/></svg></div><span>聊天名字下的状态<small class="zlg-sub">比如「靠在床头刷手机」那一栏</small></span></div><div class="set-row-r"><span class="zl-sw'+(off()?'':' on')+'"></span></div>';
+  const wrap=document.getElementById('setGroupsWrap');if(!wrap||wrap.querySelector('#zStRow'))return;
+  const ref=[...wrap.querySelectorAll('button.set-row')].find(x=>x.textContent.indexOf('沉浸式全屏')>=0);if(!ref)return;
+  const b=document.createElement('button');b.type='button';b.className='set-row';b.id='zStRow';
+  b.innerHTML='<div class="set-row-l"><div class="set-row-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="1"/></svg></div><span>聊天名字下的状态<small>比如「靠在床头刷手机」那一栏</small></span></div><div class="set-row-r"><span class="zl-sw'+(off()?'':' on')+'"></span></div>';
   ref.parentNode.insertBefore(b,ref.nextSibling);
   b.onclick=e=>{e.stopPropagation();const v=!off();try{localStorage.setItem(K,v?'1':'0');}catch(_){}apply();b.querySelector('.zl-sw').classList.toggle('on',!v);try{showSetToast(v?'已隐藏状态':'已显示状态');}catch(_){}};
 }
-setInterval(()=>{try{if(document.getElementById('zlgView'))inject();}catch(e){}},500);
+function tick(){try{inject();}catch(e){}}
+try{const sh=document.getElementById('sheet');if(sh)new MutationObserver(()=>{if(document.getElementById('setGroupsWrap')&&!document.getElementById('zStRow'))setTimeout(tick,0);}).observe(sh,{childList:true});}catch(e){}
+document.addEventListener('click',()=>setTimeout(tick,60),true);
+setInterval(()=>{if(document.getElementById('setGroupsWrap')&&!document.getElementById('zStRow'))tick();},2000);
 })();
 </script>
 
