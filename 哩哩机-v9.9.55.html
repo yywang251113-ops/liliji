@@ -747,7 +747,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
    开机发现数据丢了（被清掉 / 上次没存上）自动从备份放回去并刷新一次 */
 (function(){
 try{
-  if(window.__zsafe)return;
+  if(window.__zsafe)return;if(window.__zidb&&window.__zidb.ready&&!window.__zidb.failed){window.__zsafe={flush:function(){},free:function(){return 0},used:function(){return 0},db:function(){return Promise.resolve(null)},restored:[],ready:Promise.resolve(),off:1};return;}
   var LS=window.localStorage,P=Storage.prototype,_set=P.setItem,_get=P.getItem,_rem=P.removeItem,_clr=P.clear;
   var rawSet=function(k,v){return _set.call(LS,k,v);};
   var NOBAK=/^(zcs_log_v1|zcs_api_v1|zxbig:|zl_diag_v1|zsafe_|zcs_placed|zph_placed)/;
@@ -910,7 +910,7 @@ try{
     return ds.set.call(this,v);}});
 }catch(e){}
 try{
-  var mo=new MutationObserver(function(ms){var _has=false;for(var _k in R){_has=true;break;}if(!_has)return;for(var i=0;i<ms.length;i++){var m=ms[i];
+  if(OFF)throw 0;var mo=new MutationObserver(function(ms){var _has=false;for(var _k in R){_has=true;break;}if(!_has)return;for(var i=0;i<ms.length;i++){var m=ms[i];
     if(m.type==='attributes'){var _t=m.target,_v=_t.getAttribute&&_t.getAttribute(m.attributeName);if(_v&&_v.indexOf('zimg:')>=0)fixEl(_t);}
     else if(m.type==='characterData'){var p=m.target.parentNode;if(p&&p.tagName==='STYLE')fixEl(p);}
     else{if(m.target&&m.target.tagName==='STYLE')fixEl(m.target);for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1)scan(n);}}}});
@@ -918,7 +918,7 @@ try{
   if(document.documentElement)go();
 }catch(e){}
 /* 开机：读回所有大图 */
-window.__zimg.ready=dbp.then(function(d){return new Promise(function(r){if(!d)return r();try{var st=d.transaction('kv').objectStore('kv'),c=st.openCursor();c.onsuccess=function(){var x=c.result;if(!x)return r();if(!R[x.key])R[x.key]=x.value;x.continue();};c.onerror=function(){r();};}catch(e){r();}});}).then(function(){
+window.__zimg.ready=OFF?(loaded=true,Promise.resolve()):dbp.then(function(d){return new Promise(function(r){if(!d)return r();try{var st=d.transaction('kv').objectStore('kv'),c=st.openCursor();c.onsuccess=function(){var x=c.result;if(!x)return r();if(!R[x.key])R[x.key]=x.value;x.continue();};c.onerror=function(){r();};}catch(e){r();}});}).then(function(){
   loaded=true;waiters.splice(0).forEach(function(f){try{f();}catch(e){}});
   var s=function(){scan(document);};if(document.readyState==='loading')addEventListener('DOMContentLoaded',s);else s();setTimeout(s,1500);
 }).catch(function(){loaded=true;});
@@ -58123,7 +58123,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261210200500*/
+<script id="zStkClean">/*ZBUILD:20261211122653*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
