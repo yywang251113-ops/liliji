@@ -1,6 +1,123 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>哩哩机</title>
+<script id="zIdbBoot">
+/* 哩哩机 · 全部数据存大容量区（IndexedDB），不再用 5MB 的 localStorage。
+   开机：先把数据整份读进内存 → 再启动整个页面（页面放在 <template> 里），所以所有同步读取都照常能用。
+   保存：写内存，马上排队写进 IndexedDB（切后台/关页面时立刻写完）。
+   第一次运行：把 localStorage 里的旧数据全部搬过去，确认写进去以后才清空 localStorage。
+   装了 APK 2.2.0（LLJ.kvVer）时不接管，用 APK 的手机文件存储。 */
+(function(){
+var D=document,W=window;
+var Z=W.__zidb={ready:false,est:null,persisted:null};
+function boot(){
+  /* ---- 页面重放：DOMContentLoaded / load 排队，最后补发 ---- */
+  var rs='loading',qD=[],qL=[];
+  var rsd=Object.getOwnPropertyDescriptor(Document.prototype,'readyState');
+  try{Object.defineProperty(D,'readyState',{configurable:true,get:function(){return rs;}});}catch(e){}
+  var ael=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(t,f,o){
+    if(rs!=='complete'&&f&&(this===D||this===W)){
+      if(t==='DOMContentLoaded'&&rs==='loading'){qD.push([this,f]);return;}
+      if(t==='load'&&this===W){qL.push([this,f]);return;}
+    }
+    return ael.apply(this,arguments);
+  };
+  function fresh(old){var s=D.createElement('script');for(var i=0;i<old.attributes.length;i++){var a=old.attributes[i];s.setAttribute(a.name,a.value);}s.text=old.textContent;return s;}
+  function put(parent,node){
+    if(node.nodeType===1&&node.tagName==='SCRIPT'){parent.appendChild(fresh(node));return;}
+    var n=D.importNode(node,true);
+    if(n.nodeType===1){
+      var ss=n.querySelectorAll('script');
+      if(ss.length){for(var i=0;i<ss.length;i++){ss[i].parentNode.replaceChild(D.createComment('s'),ss[i]);}}
+      parent.appendChild(n);
+      if(ss.length){var cs=[],w=D.createTreeWalker(n,128);while(w.nextNode())if(w.currentNode.nodeValue==='s')cs.push(w.currentNode);
+        cs.forEach(function(c,i){c.parentNode.replaceChild(fresh(ss[i]),c);});}
+    }else parent.appendChild(n);
+  }
+  var th=D.getElementById('lljHead'),tb=D.getElementById('lljBody');
+  var hk=th?[].slice.call(th.content.childNodes):[],bk=tb?[].slice.call(tb.content.childNodes):[];
+  if(th)th.remove();if(tb)tb.remove();
+  hk.forEach(function(n){try{put(D.head,n);}catch(e){console.warn('boot head',e);}});
+  bk.forEach(function(n){try{put(D.body,n);}catch(e){console.warn('boot body',e);}});
+  rs='interactive';
+  qD.forEach(function(x){try{x[1].call(x[0],new Event('DOMContentLoaded'));}catch(e){console.error(e);}});
+  var fin=function(){
+    rs='complete';
+    try{delete D.readyState;}catch(e){}
+    EventTarget.prototype.addEventListener=ael;
+    qL.forEach(function(x){try{x[1].call(x[0],new Event('load'));}catch(e){console.error(e);}});
+  };
+  if(rsd&&rsd.get.call(D)==='complete')setTimeout(fin,0);else ael.call(W,'load',function(){setTimeout(fin,0);});
+}
+function start(){if(D.body&&D.getElementById('lljBody'))boot();else ael0.call(D,'DOMContentLoaded',boot);}
+var ael0=EventTarget.prototype.addEventListener;
+
+try{
+  var N=W.LLJ;
+  if(N&&typeof N.kvVer==='function'){start();return;}
+  var LS=W.localStorage,P=Storage.prototype,_g=P.getItem,_s=P.setItem,_r=P.removeItem,_k=P.key,_c=P.clear;
+  var lenD=Object.getOwnPropertyDescriptor(P,'length');
+  var MIG='__llj_mig_v1';
+  var M=new Map(),dirty=new Map(),tm=0,db=null;
+  function openDB(){return new Promise(function(r,j){var q=indexedDB.open('llj_kv',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv');};q.onsuccess=function(){r(q.result);};q.onerror=function(){j(q.error);};q.onblocked=function(){j(new Error('blocked'));};});}
+  function readAll(d){return new Promise(function(r,j){var t=d.transaction('kv'),st=t.objectStore('kv'),c=st.openCursor(),o=new Map();c.onsuccess=function(){var x=c.result;if(!x)return r(o);o.set(String(x.key),x.value);x.continue();};c.onerror=function(){j(c.error);};});}
+  function writeMany(d,list){return new Promise(function(r,j){var t=d.transaction('kv','readwrite'),st=t.objectStore('kv');list.forEach(function(x){if(x[1]===null)st.delete(x[0]);else st.put(x[1],x[0]);});t.oncomplete=function(){r(true);};t.onerror=function(){j(t.error);};t.onabort=function(){j(t.error);};});}
+  function readOld(name,store){return new Promise(function(r){try{var q=indexedDB.open(name);q.onsuccess=function(){var d=q.result;if(!d.objectStoreNames.contains(store)){d.close();return r(new Map());}var c=d.transaction(store).objectStore(store).openCursor(),o=new Map();c.onsuccess=function(){var x=c.result;if(!x){d.close();return r(o);}o.set(String(x.key),x.value);x.continue();};c.onerror=function(){r(o);};};q.onerror=function(){r(new Map());};}catch(e){r(new Map());}});}
+  function flush(){
+    clearTimeout(tm);tm=0;if(!dirty.size||!db)return Promise.resolve();
+    var list=[];dirty.forEach(function(v,k){list.push([k,v]);});dirty.clear();
+    return writeMany(db,list).catch(function(e){list.forEach(function(x){if(!dirty.has(x[0]))dirty.set(x[0],x[1]);});if(!tm)tm=setTimeout(flush,3000);console.warn('zidb flush',e);});
+  }
+  function sched(ms){if(!tm)tm=setTimeout(flush,ms);}
+  Z.flush=flush;
+  openDB().then(function(d){db=d;return readAll(d);}).then(function(all){
+    all.forEach(function(v,k){if(typeof v==='string')M.set(k,v);});
+    /* localStorage 里还有的（第一次运行，或旧版本刚写的）→ 搬过来 */
+    var n=lenD.get.call(LS),take=[];
+    for(var i=0;i<n;i++){var k=_k.call(LS,i);if(k==null)continue;var v=_g.call(LS,k);if(v==null)continue;
+      take.push([k,v]);}
+    take.forEach(function(x){M.set(x[0],x[1]);});
+    /* 之前挪出去的大图编号 zimg:… 换回原图 */
+    var needImg=false;M.forEach(function(v){if(!needImg&&v.indexOf('zimg:')>=0)needImg=true;});
+    var pImg=needImg?readOld('llj_img','kv'):Promise.resolve(null);
+    return pImg.then(function(R){
+      if(R&&R.size){M.forEach(function(v,k){if(v.indexOf('zimg:')<0)return;var nv=v.replace(/zimg:[0-9a-z]+_[0-9a-z]+/g,function(id){return R.has(id)?R.get(id):id;});if(nv!==v){M.set(k,nv);take.push([k,nv]);}});}
+      if(!take.length&&M.has(MIG))return;
+      var list=take.slice();list.push([MIG,String(Date.now())]);M.set(MIG,list[list.length-1][1]);
+      return writeMany(db,list).then(function(){
+        /* 确认写进去了才清 localStorage */
+        try{for(var i=lenD.get.call(LS)-1;i>=0;i--){var k=_k.call(LS,i);if(k&&M.has(k))_r.call(LS,k);}}catch(e){}
+      });
+    });
+  }).then(function(){
+    var keys=function(){var a=[];M.forEach(function(v,k){if(k!==MIG)a.push(k);});return a;};
+    var order=keys();
+    P.getItem=function(k){if(this!==LS)return _g.apply(this,arguments);k=String(k);if(k===MIG)return null;var v=M.get(k);return v===undefined?null:v;};
+    P.setItem=function(k,v){if(this!==LS)return _s.apply(this,arguments);k=String(k);v=String(v);if(k===MIG)return;if(!M.has(k))order.push(k);M.set(k,v);dirty.set(k,v);sched(v.length>300000?600:250);};
+    P.removeItem=function(k){if(this!==LS)return _r.apply(this,arguments);k=String(k);if(!M.has(k))return;M.delete(k);var j=order.indexOf(k);if(j>=0)order.splice(j,1);dirty.set(k,null);sched(250);};
+    P.key=function(i){if(this!==LS)return _k.apply(this,arguments);i=+i;return i>=0&&i<order.length?order[i]:null;};
+    P.clear=function(){if(this!==LS)return _c.apply(this,arguments);order.slice().forEach(function(k){P.removeItem.call(LS,k);});};
+    Object.defineProperty(P,'length',{configurable:true,enumerable:true,get:function(){return this===LS?order.length:lenD.get.call(this);}});
+    ael0.call(W,'pagehide',function(){flush();});
+    ael0.call(D,'visibilitychange',function(){if(D.hidden)flush();});
+    Z.ready=true;Z.bytes=function(){var n=0;M.forEach(function(v,k){n+=(k.length+v.length)*2;});return n;};
+    try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(p){Z.persisted=true;return;}return navigator.storage.persist().then(function(x){Z.persisted=!!x;});}).catch(function(){});}}catch(e){}
+    try{var upd=function(){navigator.storage.estimate().then(function(e){Z.est=e;}).catch(function(){});};upd();setInterval(upd,30000);}catch(e){}
+    start();
+  }).catch(function(e){
+    /* IndexedDB 打不开：照旧用 localStorage，至少能开机 */
+    console.warn('zidb fallback',e);Z.failed=String(e&&e.message||e);start();
+  });
+}catch(e){console.warn('zidb',e);start();}
+})();
+</script>
+</head>
+<body>
+<template id="lljHead">
 <script id="zKvHead">
 /* 哩哩机 · APK 2.2.0+ 大容量存储：localStorage 的读写改走手机文件（LLJ.kv*），没有 5MB 上限。
    第一次运行把现有 localStorage 全部搬过去；在浏览器里打开（没有 LLJ.kvVer）时什么都不做。 */
@@ -656,7 +773,7 @@ try{
     catch(e){
       free();
       try{_set.call(LS,k,v);}
-      catch(e2){bak(k,v,true);warn(k);throw e2;}
+      catch(e2){if(JUNK.indexOf(k)>=0||NOBAK.test(k))return;bak(k,v,true);warn(k);throw e2;}
     }
     bak(k,v,false);
   };
@@ -709,6 +826,124 @@ try{
 }catch(e){try{console.warn('zsafe',e);}catch(_){}}
 })();
 </script>
+<script id="zImgStore">
+/* zImgStore 20261211 — 小格子(localStorage)里的大图挪到大容量区(IndexedDB)，小格子只留 zimg:编号；
+   界面/请求里出现 zimg:编号 自动换回原图。另：微信回复时把最近 3 张图真的发给模型看。 */
+(function(){
+try{
+if(window.__zimg)return;
+var LS=window.localStorage,P=Storage.prototype,_set=P.setItem,_get=P.getItem,OFF=!!(window.__zidb&&window.__zidb.ready);
+var MIN=8000,RE=/zimg:[0-9a-z]+_[0-9a-z]+/g;
+var SKIP=/^(zcs_log_v1|zcs_api_v1|zl_diag_v1|zxbig:|zsafe_|zhili_wx_v1$|zhili_wx_stickers_v1$|zhili_wx_favs_v1$|zhili_shop_v1$|zhili_douyin_v2$)/;
+var R={},loaded=false,waiters=[];
+var dbp=new Promise(function(r){try{var q=indexedDB.open('llj_img',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv');};q.onsuccess=function(){r(q.result);};q.onerror=function(){r(null);};}catch(e){r(null);}});
+function h(s){var a=0x811c9dc5,n=s.length,st=n>400000?Math.floor(n/400000)+1:1;for(var i=0;i<n;i+=st){a^=s.charCodeAt(i);a=(a+((a<<1)+(a<<4)+(a<<7)+(a<<8)+(a<<24)))>>>0;}return 'zimg:'+a.toString(36)+'_'+n.toString(36);}
+var Q={},qt=0;
+function flushQ(){qt=0;var ks=Object.keys(Q);if(!ks.length)return Promise.resolve(true);var items=Q;Q={};
+  return dbp.then(function(d){return new Promise(function(r){if(!d)return r(false);try{var t=d.transaction('kv','readwrite'),s=t.objectStore('kv');ks.forEach(function(k){s.put(items[k],k);});t.oncomplete=function(){r(true);};t.onerror=function(){r(false);};}catch(e){r(false);}});});}
+function out(v){ /* 把大图换成编号 */
+  if(typeof v!=='string'||v.length<MIN||v.indexOf('data:image')<0)return v;
+  return v.replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+/g,function(m){
+    if(m.length<MIN)return m;var id=h(m);if(!R[id]){R[id]=m;Q[id]=m;if(!qt)qt=setTimeout(flushQ,0);}return id;});
+}
+function fix(s){if(typeof s!=='string'||s.indexOf('zimg:')<0)return s;return s.replace(RE,function(id){return R[id]||id;});}
+window.__zimg={R:R,fix:fix,out:out,flush:flushQ,ready:null};
+/* 写：大图进 IndexedDB */
+if(!OFF)P.setItem=function(k,v){
+  if(this===LS&&!SKIP.test(String(k))){v=String(v);var nv=out(v);if(nv!==v)return _set.call(this,k,nv);}
+  return _set.apply(this,arguments);
+};
+/* 读：读得到就换回原图（导出备份也是完整的） */
+if(!OFF)P.getItem=function(k){var v=_get.apply(this,arguments);if(this===LS&&loaded&&v&&v.indexOf('zimg:')>=0)return fix(v);return v;};
+/* 第一次：把现有的大图挪出去（确认存进 IndexedDB 后才改小格子） */
+function migrate(){
+  var todo=[];
+  try{for(var i=0;i<LS.length;i++){var k=LS.key(i);if(!k||SKIP.test(k))continue;var v=_get.call(LS,k);if(v&&v.length>=MIN&&v.indexOf('data:image')>=0)todo.push([k,v]);}}catch(e){}
+  if(!todo.length)return;
+  var nv=todo.map(function(x){return out(x[1]);});
+  clearTimeout(qt);
+  flushQ().then(function(ok){if(!ok)return;todo.forEach(function(x,i){try{if(_get.call(LS,x[0])===x[1]&&nv[i]!==x[1])_set.call(LS,x[0],nv[i]);}catch(e){}});});
+}
+/* 界面：把 zimg:编号 换成图 */
+function fixEl(el){
+  if(!el||el.nodeType!==1)return;
+  ['src','style','href','poster','data-src'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf('zimg:')>=0){var f=fix(v);if(f!==v)el.setAttribute(a,f);}});
+  if(el.tagName==='STYLE'&&el.textContent.indexOf('zimg:')>=0){var t=fix(el.textContent);if(t!==el.textContent)el.textContent=t;}
+}
+function scan(root){try{fixEl(root);var all=(root||document).querySelectorAll?(root||document).querySelectorAll('[src*="zimg:"],[style*="zimg:"],[href*="zimg:"],[poster*="zimg:"],style'):[];for(var i=0;i<all.length;i++)fixEl(all[i]);}catch(e){}}
+try{
+  var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(d&&d.set)Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,(typeof v==='string'&&v.indexOf('zimg:')>=0)?fix(v):v);}});
+  var sa=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(n,v){if(typeof v==='string'&&v.indexOf('zimg:')>=0)v=fix(v);return sa.call(this,n,v);};
+  var ds=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+  if(ds&&ds.set)Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:ds.enumerable,get:ds.get,set:function(v){
+    var self=this;if(typeof v==='string'&&v.indexOf('zimg:')===0){var f=fix(v);if(f===v&&!loaded){waiters.push(function(){ds.set.call(self,fix(v));});return;}v=f;}
+    return ds.set.call(this,v);}});
+}catch(e){}
+try{
+  var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+    if(m.type==='attributes')fixEl(m.target);
+    else if(m.type==='characterData'){var p=m.target.parentNode;if(p&&p.tagName==='STYLE')fixEl(p);}
+    else{if(m.target&&m.target.tagName==='STYLE')fixEl(m.target);for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1&&n.outerHTML&&n.outerHTML.indexOf('zimg:')>=0)scan(n);}}}});
+  var go=function(){mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','style','href','poster']});};
+  if(document.documentElement)go();
+}catch(e){}
+/* 开机：读回所有大图 */
+window.__zimg.ready=dbp.then(function(d){return new Promise(function(r){if(!d)return r();try{var st=d.transaction('kv').objectStore('kv'),c=st.openCursor();c.onsuccess=function(){var x=c.result;if(!x)return r();if(!R[x.key])R[x.key]=x.value;x.continue();};c.onerror=function(){r();};}catch(e){r();}});}).then(function(){
+  loaded=true;waiters.splice(0).forEach(function(f){try{f();}catch(e){}});
+  var s=function(){scan(document);};if(document.readyState==='loading')addEventListener('DOMContentLoaded',s);else s();setTimeout(s,1500);
+}).catch(function(){loaded=true;});
+if(!OFF)setTimeout(migrate,2500);
+
+/* ---- 请求：zimg 编号换回原图；微信回复带上最近 3 张图 ---- */
+function shrink(src){return new Promise(function(res){
+  if(!/^data:image\/(png|jpe?g|webp|gif)/.test(src)){res(/^(https?:|data:image)/.test(src)&&src.indexOf('data:image/svg')!==0?src:'');return;}
+  if(src.length<180000){res(src);return;}
+  try{var im=new Image();im.onload=function(){try{var s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8));}catch(e){res(src);}};im.onerror=function(){res('');};im.src=src;}catch(e){res(src);}
+});}
+function hasHdr(init,k){try{var hd=init&&init.headers;if(!hd)return false;if(hd.get)return !!hd.get(k);return Object.keys(hd).some(function(x){return x.toLowerCase()===k.toLowerCase();});}catch(e){return false;}}
+async function withImgs(b){
+  var ZX=window.ZX||{},chat=ZX._wxChat;
+  if(!chat||!Array.isArray(chat.msgs)||!Array.isArray(b.messages))return null;
+  if(JSON.stringify(b.messages).indexOf('"image_url"')>=0)return null;
+  var msgs=chat.msgs.filter(function(m){return m&&!m.sys;}).slice(-20);
+  var picks=msgs.filter(function(m){return m.type==='img'&&typeof m.img==='string'&&m.img&&m.img.indexOf('data:image/svg')!==0&&!m.zxPrompt;}).slice(-3);
+  if(!picks.length)return null;
+  var parts=[],label=[];
+  for(var i=0;i<picks.length;i++){var u=await shrink(fix(picks[i].img));if(!u)continue;parts.push({type:'image_url',image_url:{url:u}});label.push('第'+parts.length+'张是'+(picks[i].in?'你（角色）自己发给我的':'我发给你的'));}
+  if(!parts.length)return null;
+  var L=-1;for(var j=b.messages.length-1;j>=0;j--){if(b.messages[j].role==='user'){L=j;break;}}
+  if(L<0)return null;
+  var m=b.messages[L],txt=typeof m.content==='string'?m.content:(Array.isArray(m.content)?m.content.filter(function(x){return x&&x.type==='text';}).map(function(x){return x.text;}).join('\n'):'');
+  var nb=JSON.parse(JSON.stringify(b));
+  nb.messages[L]={role:'user',content:[{type:'text',text:txt+'\n\n（附：聊天里最近的'+parts.length+'张图片，按时间先后，'+label.join('，')+'。这些是真实画面，聊到图片时照着画面说，别编造图里没有的东西。）'}].concat(parts)};
+  return nb;
+}
+var _f=window.fetch;
+var nf=async function(url,init){
+  try{
+    var u=typeof url==='string'?url:(url&&url.url)||'';
+    if(init&&typeof init.body==='string'){
+      if(init.body.indexOf('zimg:')>=0){await window.__zimg.ready;init=Object.assign({},init,{body:fix(init.body)});}
+      if(/\/chat\/completions/.test(u)&&!hasHdr(init,'X-ZX')){
+        var b=JSON.parse(init.body),nb=await withImgs(b);
+        if(nb){
+          var res=await _f.call(this,url,Object.assign({},init,{body:JSON.stringify(nb)}));
+          if(res.ok||res.status===401||res.status===429)return res;
+          try{console.warn('[zimg] 带图请求失败，改回纯文字',res.status);}catch(e){}
+        }
+      }
+    }
+  }catch(e){}
+  return _f.call(this,url,init);
+};
+Object.keys(_f).forEach(function(k){try{nf[k]=_f[k];}catch(e){}});
+window.fetch=nf;
+}catch(e){try{console.warn('zimg',e);}catch(_){}}
+})();
+</script>
+
 
 
 <meta charset="UTF-8">
@@ -3594,8 +3829,8 @@ html #sheet .ol-app [class^="ol-"],html.zx-theme #sheet .ol-app [class^="ol-"]{b
 .cm-x-nb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cm-x-nbdot{position:absolute;top:4px;right:6px;min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:9.5px;font-weight:700;display:grid;place-items:center}
 </style>
-</head>
-<body>
+</template>
+<template id="lljBody">
 <div class="os">
   <div id="wpImgLayer"></div>
   <button type="button" class="w-add-pill" id="wAddPill">+ 添加组件</button>
@@ -7097,7 +7332,7 @@ function openSetSub(id){
     let bytes=0;
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
     const kb=(bytes/1024).toFixed(1);
-    let zLim=10*1024*1024,zLab='/ 约 10 MB · 未扩容（需装 2.2.0 版 App）';try{if(window.LLJ&&LLJ.kvVer&&window.__zkv){const fr=+__zkv.free();zLim=fr>0?bytes+fr:1024*1024*1024;zLab='/ 已扩容'+(fr>0?' · 手机剩余 '+(fr/1073741824).toFixed(1)+' GB':'（不再受 5MB 限制）');}}catch(e){}const pct=Math.min(100,Math.max(4,Math.round(bytes/zLim*100)));
+    let zLim=10*1024*1024,zLab='/ 约 10 MB · 未扩容（需装 2.2.0 版 App）';try{const zi=window.__zidb;if(zi&&zi.ready&&!zi.failed){const q=zi.est&&zi.est.quota||0;zLim=q||1024*1024*1024;zLab='/ '+(q?(q/1048576).toFixed(0)+' MB':'')+' · 已扩容（大容量区'+(zi.persisted?'，已保护':'')+'）';}}catch(e){}try{if(window.LLJ&&LLJ.kvVer&&window.__zkv){const fr=+__zkv.free();zLim=fr>0?bytes+fr:1024*1024*1024;zLab='/ 已扩容'+(fr>0?' · 手机剩余 '+(fr/1073741824).toFixed(1)+' GB':'（不再受 5MB 限制）');}}catch(e){}const pct=Math.min(100,Math.max(4,Math.round(bytes/zLim*100)));
     let keyCnt=0;try{keyCnt=localStorage.length;}catch(e){}
     body='<div class="set-field"><label>本地存储占用（共 '+keyCnt+' 项数据）</label><div style="font-size:18px;font-weight:600">'+kb+' KB <span style="font-size:12px;color:var(--mute)">'+zLab+'</span></div><div class="set-bar-track"><div class="set-bar-fill" style="width:'+pct+'%"></div></div></div>'+
       '<div class="set-field"><label>全机数据备份与恢复（聊天 / 群聊 / 名册 / 设置 / API / 美化 / 日记等）</label>'+
@@ -38172,7 +38407,7 @@ async function storagePage(){
   const NAME={zhili_wx:'微信',zhili_diary:'日记',zhili_offline:'线下',zhili_shop:'商店',zhili_memo:'备忘录',zhili_twitter:'推特',zhili_pc2:'查手机',zhili_community:'社区',zhili_memory:'记忆',zx_tel:'电话 / 信息',zx_net:'联机',zx_gate:'开机账号',zx_wx_auth:'微信账号',zx_studio:'UI 工坊',zx_motion:'动效'};
   const nm=k=>{const f=Object.keys(NAME).find(p=>k.indexOf(p)===0);return f?NAME[f]:k;};
   const mb=n=>(n/1048576).toFixed(2)+' MB';
-  const U=est&&est.usage||0,Q=est&&est.quota||0,lc=tot/2,LQ=5242880,gb=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':mb(n);const bar=(a,b)=>'<i><em style="width:'+(b?Math.max(1,Math.min(100,a/b*100)):1)+'%"></em></i>';page('存储与数据','<div class="zxo-meter"><div><b>大容量区 '+gb(U)+' / '+(Q?gb(Q):'未知')+'</b><span>手机实际给的上限，跟剩余空间走（微信聊天、表情包、收藏、商店、图片放这里）</span></div>'+bar(U,Q)+'</div>'+'<div class="zxo-meter"><div><b>小格子 '+(lc/1048576).toFixed(2)+' MB / 5 MB</b><span>其他 App 的文字数据都存这里'+(lc/LQ>0.85?'，快满了':'')+'</span></div>'+bar(lc,LQ)+'</div>'+
+  const U=est&&est.usage||0,Q=est&&est.quota||0,lc=tot/2,LQ=5242880,gb=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':mb(n);const bar=(a,b)=>'<i><em style="width:'+(b?Math.max(1,Math.min(100,a/b*100)):1)+'%"></em></i>';const ZI=window.__zidb,ALL=ZI&&ZI.ready&&!ZI.failed;page('存储与数据','<div class="zxo-meter"><div><b>'+(ALL?'已用空间 ':'大容量区 ')+gb(U)+' / '+(Q?gb(Q):'未知')+(Q?' （'+(U/Q*100).toFixed(2)+'%）':'')+'</b><span>'+(ALL?'所有数据都存在这里，上限跟手机剩余空间走 · 数据持久化：'+(ZI.persisted?'已保护':'未开启（浏览器没给）'):'手机实际给的上限，跟剩余空间走（微信聊天、表情包、收藏、商店、图片放这里）')+'</span></div>'+bar(U,Q)+'</div>'+(ALL?'':'<div class="zxo-meter"><div><b>小格子 '+(lc/1048576).toFixed(2)+' MB / 5 MB</b><span>其他 App 的文字数据都存这里'+(lc/LQ>0.85?'，快满了':'')+'</span></div>'+bar(lc,LQ)+'</div>')+
     '<div class="zxo-lbl">占用最多</div><div class="zxo-card">'+items.slice(0,12).map(([k,n])=>row(E(nm(k)),E(k),'<span class="zxo-sz">'+mb(n)+'</span>')).join('')+'</div>'+
     '<div class="zxo-btns"><button type="button" class="zx-pill" data-exp>导出全部数据</button><button type="button" class="zx-pill ghost" data-imp>导入备份</button><button type="button" class="zx-pill ghost" data-img>清理生图缓存</button></div>',
   b=>{
@@ -57224,5 +57459,6 @@ var n=0;(function t(){try{hook()}catch(e){}if(++n<40)setTimeout(t,400);})();
 setTimeout(function(){try{renderAll()}catch(e){}},1600);
 })();
 </script>
+</template>
 </body>
 </html>
