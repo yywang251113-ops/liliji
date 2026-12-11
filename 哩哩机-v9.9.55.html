@@ -51376,6 +51376,7 @@ let popT=0,popLast=0;
 function pop(it){
   if(!cfg('pop',true))return;
   if(it.level!=='error'&&it.level!=='net')return;
+  if(it.level==='net'&&it.src!=='API')return; /* 后台普通网络失败只记日志不弹 */
   if(document.body&&document.body.dataset.zxApp==='console')return;
   const now=Date.now();if(now-popLast<6000)return;popLast=now;
   let el=document.getElementById('zcsPop');
@@ -58153,7 +58154,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211144735*/
+<script id="zStkClean">/*ZBUILD:20261211150359*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
