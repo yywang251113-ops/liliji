@@ -19,6 +19,7 @@ P.__zp=1;P.prototype=MO.prototype;window.MutationObserver=P;})();
 /* 性能补丁：去掉全页面毛玻璃（iPhone 上最吃性能的一项） */
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
+
 <script id="zLagProbe">
 /* 卡顿诊断：记下开机后哪段代码跑得最久、画面停了多久；卡过就在底部出一个「卡顿报告」，截图发给开发者 */
 (function(){
@@ -23138,15 +23139,18 @@ html.z-motion-off .sheet,html.z-motion-off .home,html.z-motion-off .ic{transitio
   // 3) 底部上滑回桌面（App 跟手缩小）
   const bar=document.createElement('div');bar.className='z-homebar';body.appendChild(bar);
   let g=null;
-  const EDGE=34;
+  const EDGE=22;
   document.addEventListener('touchstart',e=>{
     if(!sheet.classList.contains('on')||e.touches.length!==1)return;
     const t=e.touches[0];
     if(t.clientY<window.innerHeight-EDGE)return;
     g={y0:t.clientY,x0:t.clientX,t0:Date.now(),dy:0,dx:0,moved:false};
   },{passive:true,capture:true});
+  function zAbortG(){if(!g)return;g=null;bar.classList.remove('z-active');sheet.classList.remove('z-drag');sheet.style.transform='';sheet.style.clipPath='';sheet.style.transformOrigin='';if(sheet.classList.contains('on'))body.classList.add('z-app-open');}
+  document.addEventListener('scroll',()=>{if(g&&!g.moved)zAbortG();},true);
   document.addEventListener('touchmove',e=>{
     if(!g)return;
+    if(!e.cancelable){zAbortG();return;}
     const t=e.touches[0];
     g.dy=Math.max(0,g.y0-t.clientY);g.dx=t.clientX-g.x0;
     if(!g.moved&&g.dy<8)return;
@@ -23160,8 +23164,8 @@ html.z-motion-off .sheet,html.z-motion-off .home,html.z-motion-off .ic{transitio
     sheet.style.clipPath='inset(0 round '+(14+p*40)+'px)';
     body.classList.toggle('z-app-open',p<.45);
   },{passive:false,capture:true});
-  function endGesture(){
-    if(!g)return;
+  function endGesture(e){
+    if(!g){if(e&&e.touches&&e.touches.length===0&&sheet.style.transform&&!sheet.classList.contains('z-drag')){sheet.style.transform='';sheet.style.clipPath='';sheet.style.transformOrigin='';if(sheet.classList.contains('on'))body.classList.add('z-app-open');}return;}
     const gg=g;g=null;bar.classList.remove('z-active');
     if(!gg.moved){sheet.classList.remove('z-drag');return;}
     const v=gg.dy/Math.max(1,Date.now()-gg.t0);
@@ -58228,7 +58232,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211132722*/
+<script id="zStkClean">/*ZBUILD:20261211143104*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
@@ -58380,7 +58384,7 @@ st4.textContent=
 '.home .grid{grid-auto-rows:var(--lv-rh,84px)!important;grid-auto-flow:row dense!important}'+
 '.home .grid>.slot.w-slot-sm,.home .grid>.slot.w-slot-sq{grid-column:span 2!important;grid-row:span 2!important}'+
 '.home .grid>.slot.w-slot-md{grid-column:span 4!important;grid-row:span 2!important}'+
-'.home .grid>.slot.w-slot-lg{grid-column:span 4!important;grid-row:span 4!important}'+
+'.home .grid>.slot.w-slot-lg{grid-column:span 4!important;grid-row:span 2!important}'+
 '.home .grid>.slot[class*="w-slot-"]{min-height:0;display:flex;align-items:stretch}'+
 '.home .grid>.slot[class*="w-slot-"]>.w-card{width:100%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}'+
 '.home .grid>.slot[class*="w-slot-"]>.w-card.w3-card{height:calc(100% - 40px)!important}';
@@ -58490,7 +58494,7 @@ function spanOf(slot){
     var mc=/span\s*(\d+)/.exec(slot.style.gridColumn||''),mr=/span\s*(\d+)/.exec(slot.style.gridRow||'');
     w=mc?+mc[1]:2;h=mr?+mr[1]:2;
   }else if(slot.classList.contains('w-slot-md')){w=4;h=2;}
-  else if(slot.classList.contains('w-slot-lg')){w=4;h=4;}
+  else if(slot.classList.contains('w-slot-lg')){w=4;h=2;}
   return {w:Math.max(1,Math.min(4,w)),h:Math.max(1,Math.min(R,h))};
 }
 function setP(el,k,v){if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');}
@@ -62016,6 +62020,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<style id="zFix4">
+.w-card.sz-sq .zt-wt{padding:12px 14px 10px}
+.w-card.sz-sq .zt-wt-t{font-size:34px;white-space:nowrap}
+.w-card.sz-sq .zt-wt-t sup{font-size:18px;vertical-align:12px}
+.w-card.sz-sq .zt-wt-r svg{width:40px;height:40px}
+.w-card.sz-sq .zt-wt-hl{font-size:11px;white-space:nowrap}
+.w-card.sz-sq .zt-wt-bot{font-size:11px;gap:4px;margin-top:auto}
+.w-card.sz-sq .zt-wt-bot span{white-space:nowrap}
+.w-card.sz-sq .zt-wt-bot small{font-size:9px}
+.w-card .zt-wt,.w-card .zt-mu{overflow:hidden}
+</style>
 <script type="text/plain" id="zLzNovelJs">
 /* =====================================================================
    小说（仿番茄小说）：书城 / 短剧 / 赚钱 / 书架 / 我的 + 分类 / 榜单 / 搜索 / 详情 / 阅读器 / 听书 / 圈子
