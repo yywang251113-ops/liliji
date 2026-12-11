@@ -25993,14 +25993,30 @@ G.survey=function(b){
   // base bug shim: triggerCharacterReply references an undefined global `meInfo` (ReferenceError -> always local fallback reply)
   try{if(typeof window.meInfo==='undefined'&&!('meInfo' in window))Object.defineProperty(window,'meInfo',{configurable:true,get:function(){return me();}});}catch(e){}
 
+
+  /* 主动来电门槛：不在开机/回到前台时打，只在聊天中途 */
+  (function(){
+    var visT=Date.now(),lastSend=0,lastChat=null,lastN=-1;
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)visT=Date.now();});
+    function act(){try{return typeof wxActiveChatId!=='undefined'?wxActiveChatId:null;}catch(e){return null;}}
+    setInterval(function(){try{
+      var id=act();if(!id){lastChat=null;return;}
+      var c=(wxData&&wxData.chats||[]).find(function(x){return x&&x.id===id;});if(!c)return;
+      var n=(c.msgs||[]).filter(function(m){return m&&!m.in&&!m.sys;}).length;
+      if(id!==lastChat){lastChat=id;lastN=n;return;}
+      if(n>lastN)lastSend=Date.now();lastN=n;
+    }catch(e){}},4000);
+    window.__zwcGate={chat:act,ok:function(){var id=act();return !!id&&id===lastChat&&Date.now()-visT>120000&&lastSend&&Date.now()-lastSend<480000;}};
+  })();
   /* ---------------- occasional proactive calls ---------------- */
   setInterval(function(){
     try{
       if(!cfg.autoIn||S||document.hidden)return;
-      if(Math.random()>0.025)return;
-      var list=(wxData&&wxData.chats||[]).filter(function(c){return c&&!c.isGroup&&Array.isArray(c.msgs)&&c.msgs.length>2&&partnerOf(c).r;});
-      if(!list.length)return;
-      var c=list[Math.floor(Math.random()*Math.min(list.length,5))];
+      /* 只在聊天中途打：正在某个聊天里、最近 8 分钟内发过消息、打开/回到小手机已超过 2 分钟 */
+      var G=window.__zwcGate;if(!G||!G.ok())return;
+      if(Math.random()>0.05)return;
+      var c=(wxData&&wxData.chats||[]).find(function(x){return x&&x.id===G.chat();});
+      if(!c||c.isGroup||!Array.isArray(c.msgs)||c.msgs.length<3||!partnerOf(c).r)return;
       incoming(c.id,Math.random()<0.3?'video':'voice');
     }catch(e){}
   },60000);
@@ -35641,6 +35657,7 @@ P.schedule=function(){
   if(!T().set.incoming)return;
   schH=setInterval(()=>{
     if(C||document.hidden)return;
+    if(!window.__zwcGate||!window.__zwcGate.ok())return;
     if(Math.random()>0.35)return;
     const cs=T().contacts.filter(c=>c.cid&&ZX.tel.charOf(c));if(!cs.length)return;
     P.incoming(ZX.pick(cs).id,'');
@@ -51011,6 +51028,83 @@ def('c10',{n:'双星星',c:'stk',sz:'sq',sh:'def',f:[],img:[['img','小星星照
  '<div class="wk-body" style="inset:9px;clip-path:'+STAR+';background:#444"></div>'+(P.has('big')?P('big','inset:10px;clip-path:'+STAR):'<div class="wk-body" style="inset:10px;clip-path:'+STAR+'"></div>')+'</div>'+
  '<div style="position:absolute;left:76px;top:80px;width:96px;height:96px;transform:rotate(4deg)"><div style="position:absolute;inset:0;clip-path:'+STAR+';background:#999"></div><div style="position:absolute;inset:4px;clip-path:'+STAR+';background:#fff"></div>'+
  P('img','inset:8px;clip-path:'+STAR+';background-color:#f2f2f2','grid')+'</div>'});
+/* ===== 图五：2026-12-11 iScreen / Top Widgets 玻璃风 9 个 ===== */
+SZN.prof=[340,250];
+CATS.push(['isc','iScreen 玻璃风']);
+(function(){
+  const cs=document.createElement('style');cs.textContent=
+  '.wk-isc-pol{position:absolute;background:#fff;padding:6px 6px 20px;box-shadow:0 4px 10px rgba(0,0,0,.18)}'+
+  '.wk-isc-pol>.wk-ph{position:absolute;left:6px;right:6px;top:6px;bottom:20px}'+
+  '.wk-isc-tape{position:absolute;width:40px;height:13px;background:rgba(255,255,255,.78);box-shadow:0 1px 2px rgba(0,0,0,.08)}'+
+  '.wk-isc-pill{position:absolute;border-radius:99px;background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;gap:10px;color:var(--wk-ink,#555);font-size:10.5px;overflow:hidden;white-space:nowrap}'+
+  '.wk-isc-w{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.25)}';
+  document.head.appendChild(cs);
+  /* 时钟/日期跟着走 */
+  setInterval(()=>{const d=new Date();const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    document.querySelectorAll('[data-wk-clock]').forEach(e=>{if(e.textContent!==hm)e.textContent=hm;});},15000);
+})();
+const iscNow=()=>{const d=new Date();return {hm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),md:(d.getMonth()+1)+'/'+d.getDate(),
+  cn:(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+'日一二三四五六'[d.getDay()],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]};};
+const iscE=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const PIN='<svg width="10" height="12" viewBox="0 0 10 12" style="vertical-align:-1px"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z" fill="currentColor"/><circle cx="5" cy="4" r="1.5" fill="#fff"/></svg>';
+const WING='<svg width="30" height="34" viewBox="0 0 26 30"><path d="M24 4C14 2 4 8 2 18c4-3 8-4 12-3-4 2-7 5-8 9 5-4 10-5 14-4l4-16z" fill="#fff" opacity=".95"/></svg>';
+const POL=(P,k,st,rot)=>'<div class="wk-isc-pol" style="'+st+';transform:rotate('+(rot||0)+'deg)">'+P(k,'','gy')+'</div>';
+
+def('i01',{n:'资料卡（顶图+头像）',c:'isc',sz:'prof',sh:'round',fx:'glass',f:[['t1','名字','Makka_Pakka'],['t2','账号','@Makka_Pakka'],['t3','签名','" Good night，Upsy Daisy zZ "'],['t4','定位','London']],img:[['bn','顶部大图'],['av','头像']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px;overflow:hidden">'+P('bn','left:0;right:0;top:0;height:104px','')+
+ '<div class="wk-body '+S+'" style="left:8px;right:8px;top:80px;bottom:8px"></div>'+
+ P('av','left:50%;top:46px;width:80px;height:80px;margin-left:-40px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18)','av')+
+ '<span class="wk-t" style="left:10px;right:10px;top:134px;text-align:center;font-size:19px;white-space:nowrap;text-overflow:ellipsis">'+T('t1')+'</span>'+
+ '<span class="wk-t" style="left:10px;right:10px;top:159px;text-align:center;font-size:10px;opacity:.55;white-space:nowrap">'+T('t2')+'</span>'+
+ '<span class="wk-t" style="left:16px;right:16px;top:180px;text-align:center;font-size:12px;white-space:nowrap;text-overflow:ellipsis">'+T('t3')+'</span>'+
+ '<span class="wk-t" style="left:10px;right:10px;top:204px;text-align:center;font-size:11px;white-space:nowrap">'+PIN+' '+T('t4')+'</span></div>'});
+
+def('i02',{n:'双拍立得',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[],img:[['p1','后面照片'],['p2','前面照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px"></div>'+POL(P,'p1','left:16px;top:52px;width:84px;height:100px',-8)+POL(P,'p2','left:66px;top:20px;width:84px;height:100px',6)+
+ '<i class="wk-isc-tape" style="left:62px;top:14px;transform:rotate(-28deg)"></i>'});
+
+def('i03',{n:'时钟 + 四个圆头像',c:'isc',sz:'lg',sh:'round',fx:'glass',f:[['t1','日期（空着=自动）','']],img:[['a1','头像1'],['a2','头像2'],['a3','头像3'],['a4','头像4']],
+ r:(T,P,S,V)=>{const n=iscNow();return '<div class="wk-body '+S+'" style="inset:4px">'+
+ '<span class="wk-t wk-isc-w" data-wk-clock style="left:0;right:0;top:14px;text-align:center;font-size:40px;font-weight:300;letter-spacing:1px">'+n.hm+'</span>'+
+ '<span class="wk-t wk-isc-w" style="left:0;right:0;top:62px;text-align:center;font-size:12px">'+(V&&V.t1?iscE(V.t1):n.cn)+'</span>'+
+ ['a1','a2','a3','a4'].map((k,i)=>P(k,'left:'+(46+i*66)+'px;top:94px;width:52px;height:52px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)','av')).join('')+'</div>';}});
+
+def('i04',{n:'照片 + 状态胶囊',c:'isc',sz:'lg',sh:'round',fx:'glass',f:[['t1','名字','♡Keonho ∴'],['t2','电量','55%'],['t3','存储','124.8/128GB']],img:[['ph','左边照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px">'+P('ph','left:10px;top:10px;width:132px;bottom:10px;border-radius:18px','')+
+ '<span class="wk-t wk-isc-w" style="left:154px;right:10px;top:16px;font-size:15px;white-space:nowrap;text-overflow:ellipsis">'+T('t1')+'</span>'+
+ '<div class="wk-isc-pill" style="left:152px;right:10px;top:50px;height:42px"><span>▭ '+T('t2')+'</span><span>◉</span><span>✱</span><span>((·))</span></div>'+
+ '<div class="wk-isc-pill" data-wk-like style="left:152px;width:42px;top:104px;height:42px;font-size:15px">♥</div>'+
+ '<div class="wk-isc-pill" style="left:202px;right:10px;top:104px;height:42px">▤ '+T('t3')+'</div></div>'});
+
+def('i05',{n:'日期小卡',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[['t1','日期（空着=自动）',''],['t2','星期（空着=自动）',''],['t3','下面文字','♡幸福的键号是乾镜♡']],img:[['av','头像']],
+ r:(T,P,S,V)=>{const n=iscNow();return '<div class="wk-body '+S+'" style="inset:4px">'+P('av','left:12px;top:12px;width:44px;height:44px;border:2px solid #fff','av')+
+ '<span class="wk-t wk-isc-w wk-serif" style="right:14px;top:12px;font-size:26px">'+(V&&V.t1?iscE(V.t1):n.md)+'</span>'+
+ '<span class="wk-t wk-isc-w" style="right:14px;top:44px;font-size:10px">'+(V&&V.t2?iscE(V.t2):n.en)+'</span>'+
+ '<div class="wk-isc-pill" style="left:12px;right:12px;bottom:14px;height:62px;border-radius:16px;font-size:11px;white-space:normal;text-align:center;padding:0 8px">'+T('t3')+'</div></div>';}});
+
+def('i06',{n:'照片 + 回应条',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[['t1','回应表情','♥ ✿ ★ ‼ ?']],img:[['ph','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px">'+
+ '<span class="wk-t wk-isc-w" style="left:12px;right:12px;top:9px;text-align:center;font-size:12px;letter-spacing:6px;white-space:nowrap">'+T('t1')+'</span>'+
+ P('ph','left:10px;right:10px;top:32px;bottom:10px;border-radius:12px','')+
+ '<div style="position:absolute;right:16px;bottom:16px;width:58px;background:#fff;border-radius:7px;font-size:8px;line-height:1.7;padding:3px 6px;color:#333;box-shadow:0 2px 6px rgba(0,0,0,.2)">Save<br>Copy<br>More…</div></div>'});
+
+def('i07',{n:'三连拍立得',c:'isc',sz:'lg',sh:'round',fx:'glass',f:[['t1','标签1',''],['t2','标签2',''],['t3','标签3','']],img:[['p1','照片1'],['p2','照片2'],['p3','照片3']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px">'+POL(P,'p1','left:12px;top:14px;width:98px;height:120px',-3)+POL(P,'p2','left:117px;top:10px;width:98px;height:120px',0)+POL(P,'p3','left:222px;top:14px;width:98px;height:120px',3)+
+ ['t1','t2','t3'].map((k,i)=>'<div class="wk-isc-pill" style="left:'+(12+i*106)+'px;width:98px;bottom:12px;height:20px;font-size:9.5px">'+T(k)+'</div>').join('')+'</div>'});
+
+def('i08',{n:'圆形花边相框',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[['t1','下面文字','Super happy♡']],img:[['ph','圆形照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px">'+
+ '<div style="position:absolute;left:31px;top:10px;width:106px;height:106px;border-radius:50%;border:3px dotted rgba(255,255,255,.95)"></div>'+
+ P('ph','left:38px;top:17px;width:92px;height:92px;border:3px solid #fff','av')+
+ '<div class="wk-isc-pill wk-serif" style="left:22px;right:22px;bottom:16px;height:24px;background:rgba(255,255,255,.85);font-style:italic;font-size:12px;color:#555">'+T('t1')+'</div></div>'});
+
+def('i09',{n:'翅膀相框',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[['t1','上面小字','• owo •'],['t2','下面文字','Princess♡ love']],img:[['ph','照片']],
+ r:(T,P,S)=>'<div class="wk-body '+S+'" style="inset:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 6px 18px rgba(0,0,0,.12);outline:2px dotted rgba(255,255,255,.9);outline-offset:-8px">'+
+ '<span class="wk-t wk-isc-w" style="left:0;right:0;top:12px;text-align:center;font-size:9px">'+T('t1')+'</span>'+
+ P('ph','left:34px;right:34px;top:28px;bottom:34px;border:3px solid #fff','')+
+ '<div style="position:absolute;left:4px;top:62px;line-height:0">'+WING+'</div><div style="position:absolute;right:4px;top:62px;line-height:0;transform:scaleX(-1)">'+WING+'</div>'+
+ '<span class="wk-t wk-isc-w wk-serif" style="left:0;right:0;bottom:14px;text-align:center;font-style:italic;font-size:11px">'+T('t2')+'</span></div>'});
+
 const ORDER=Object.keys(K);
 const isKit=id=>typeof id==='string'&&id.indexOf('w_k')===0&&!!K[id.slice(3)];
 const tplOf=id=>K[id.slice(3)];
@@ -51049,7 +51143,7 @@ function html(id,forPick){
   const P=function(k,st,cls){const u=IMG[id+':'+k];return '<div class="wk-ph '+(cls||'')+(u?'':' empty')+'" data-wk-img="'+k+'" style="'+st+(u?';background-image:url(\''+u+'\')':'')+'"></div>';};
   P.has=k=>!!IMG[id+':'+k];
   const sh=(d.shape&&d.shape!=='def')?d.shape:t.sh;
-  const fx=d.fx||'ins';
+  const fx=d.fx||t.fx||'ins';
   const op=d.op!=null?+d.op:(fx==='glass'?45:100);
   const st='--wk-bg:'+rgba(d.bg||(fx==='card'?'#ffffff':'#f4f4f4'),op)+';';
   const ink=d.ink?'--wk-ink:'+d.ink+';':'';
@@ -51179,7 +51273,7 @@ function hookEdit(){
     if(t.img&&t.img.length){h+='<div class="wk-ed-imgs">'+t.img.map(([k,lab])=>{const u=IMG[id+':'+k];return '<button type="button" class="wx-btn-ghost" data-wk-pi="'+k+'"><i style="'+(u?'background-image:url(\''+u+'\')':'')+'"></i>换'+E(lab)+'</button>';}).join('')+'</div>';
       if(t.img.some(([k])=>IMG[id+':'+k]))h+='<div class="wk-ed-row">'+t.img.filter(([k])=>IMG[id+':'+k]).map(([k,lab])=>'<button type="button" class="set-chip" data-wk-ri="'+k+'">清除'+E(lab)+'</button>').join('')+'</div>';}
     h+='<div class="wk-ed-sec">形状</div><div class="wk-ed-row">'+SHAPES.map(([k,l])=>'<button type="button" class="set-chip'+((d.shape||'def')===k?' on':'')+'" data-wk-sh="'+k+'">'+l+'</button>').join('')+'</div>';
-    const fx0=d.fx||'ins',op0=d.op!=null?+d.op:(fx0==='glass'?45:100),bl0=d.blur!=null?+d.blur:18,sc0=Math.round(scaleOf(id)*100),mx=Math.floor(maxScale(id)*100);
+    const fx0=d.fx||(tplOf(id)&&tplOf(id).fx)||'ins',op0=d.op!=null?+d.op:(fx0==='glass'?45:100),bl0=d.blur!=null?+d.blur:18,sc0=Math.round(scaleOf(id)*100),mx=Math.floor(maxScale(id)*100);
     h+='<div class="wk-ed-sec">效果</div><div class="wk-ed-row">'+[['ins','ins 立体'],['card','普通卡片'],['glass','磨砂玻璃']].map(([k,l])=>'<button type="button" class="set-chip'+(fx0===k?' on':'')+'" data-wk-fx="'+k+'">'+l+'</button>').join('')+'</div>';
     h+='<div class="wk-ed-sl"><span>不透明</span><input type="range" min="0" max="100" value="'+op0+'" data-wk-op><b>'+op0+'%</b></div>';
     h+='<div class="wk-ed-sl" data-wk-blrow style="'+(fx0==='glass'?'':'display:none')+'"><span>磨砂</span><input type="range" min="0" max="40" value="'+bl0+'" data-wk-bl><b>'+bl0+'</b></div>';
