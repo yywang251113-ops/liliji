@@ -53,7 +53,7 @@ function boot(){
   };
   if(rsd&&rsd.get.call(D)==='complete')setTimeout(fin,0);else ael.call(W,'load',function(){setTimeout(fin,0);});
 }
-function start(){if(D.body&&D.getElementById('lljBody'))boot();else ael0.call(D,'DOMContentLoaded',boot);}
+function start(){if(D.readyState!=='loading'&&D.getElementById('lljBody'))boot();else ael0.call(D,'DOMContentLoaded',boot);}
 var ael0=EventTarget.prototype.addEventListener;
 
 try{
@@ -60068,6 +60068,860 @@ window.__zxConfront={fire,scan,state:S,WAIT,COOL,
   reset(chatId){delete S.cool[chatId];saveS();}};
 })();
 </script>
+<style id="zRosterFit">
+/* 名册顶栏：窄屏不挤出屏幕 —— 标题一行，按钮换到第二行 */
+#rosterApp .set-top{flex-wrap:wrap!important;row-gap:8px!important;height:auto!important;min-height:0!important}
+#rosterApp .set-top>.set-top-l{flex:1 1 100%!important;min-width:0!important;flex-wrap:nowrap!important}
+#rosterApp .set-top>.set-top-l *{white-space:nowrap}
+#rosterApp .set-top>div:not(.set-top-l){flex:1 1 100%!important;justify-content:flex-end!important;flex-wrap:nowrap!important;min-width:0!important}
+#rosterApp .set-top>div:not(.set-top-l)>*{flex:none!important;white-space:nowrap!important}
+</style>
+
+<style id="zdyCss">
+/* ===== 抖音重做（zdy）：真抖音样式，所有页面都在抖音内 ===== */
+body:has(#douyinApp) #z57fab{display:none!important}
+#douyinApp #z60btn,#douyinApp #z60lib{display:none!important}
+#douyinApp{position:relative;overflow:hidden;background:#000;padding:0!important}
+#zdyRoot{position:absolute;inset:0;z-index:5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#zdyRoot *{box-sizing:border-box}
+:where(#zdyRoot) button{font-family:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+:where(#zdyRoot) input,:where(#zdyRoot) textarea{font-family:inherit;user-select:text;-webkit-user-select:text}
+:where(#zdyRoot) img{display:block}
+.zdy-sat{padding-top:var(--llj-sat,env(safe-area-inset-top,0px))}
+.zdy-main{position:absolute;left:0;right:0;top:0;bottom:calc(52px + var(--llj-sab,0px))}
+.zdy-main.white{background:#fff;color:#161823}
+/* 底部导航 */
+.zdy-nav{position:absolute;left:0;right:0;bottom:0;height:calc(52px + var(--llj-sab,0px));padding-bottom:var(--llj-sab,0px);background:#000;display:flex;align-items:center;justify-content:space-around;z-index:20;border-top:.5px solid rgba(255,255,255,.08)}
+.zdy-nav.white{background:#fff;border-top:.5px solid #eee}
+.zdy-nav button{flex:1;height:52px;font-size:16px;color:rgba(255,255,255,.6);position:relative}
+.zdy-nav.white button{color:#8a8b91}
+.zdy-nav button.on{color:#fff;font-weight:600}.zdy-nav.white button.on{color:#161823}
+.zdy-nav .zdy-plus{flex:none;width:44px;height:30px;margin:0 8px;border-radius:9px;border:2.2px solid currentColor!important;color:#fff;font-size:22px;line-height:24px;font-weight:300;display:grid;place-items:center}
+.zdy-nav.white .zdy-plus{color:#161823}
+.zdy-badge{position:absolute;top:6px;left:50%;margin-left:12px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#fe2c55;color:#fff;font-size:10.5px;line-height:17px;font-weight:600}
+/* 首页顶栏 */
+.zdy-top{position:absolute;left:0;right:0;top:0;z-index:12;display:flex;align-items:center;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 4px) 4px 6px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
+.zdy-ib{width:40px;height:40px;display:grid;place-items:center;flex:none}
+.zdy-ib svg{width:24px;height:24px}
+.zdy-tabs{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px;mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 100%)}
+.zdy-tabs::-webkit-scrollbar{display:none}
+.zdy-tabs button{flex:none;font-size:16.5px;color:rgba(255,255,255,.65);height:34px;position:relative;white-space:nowrap}
+.zdy-tabs button.on{color:#fff;font-weight:600}
+.zdy-tabs button.on:after{content:'';position:absolute;left:50%;bottom:0;width:20px;margin-left:-10px;height:2.5px;border-radius:2px;background:#fff}
+.zdy-top.white{background:#fff}.zdy-top.white .zdy-tabs button{color:#8a8b91}.zdy-top.white .zdy-tabs button.on{color:#161823}.zdy-top.white .zdy-tabs button.on:after{background:#161823}.zdy-top.white{color:#161823}
+/* 视频流 */
+.zdy-feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.zdy-feed::-webkit-scrollbar{display:none}
+.zdy-slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111}
+.zdy-scene{position:absolute;inset:0;overflow:hidden}
+.zdy-scene .bg{position:absolute;inset:-8%;animation:zdyKB 16s ease-in-out infinite alternate}
+.zdy-scene img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zdy-scene .orb{position:absolute;border-radius:50%;filter:blur(30px);opacity:.55}
+.zdy-scene .desc{position:absolute;left:24px;right:80px;top:38%;font-size:14px;line-height:1.7;color:rgba(255,255,255,.72);text-shadow:0 1px 6px rgba(0,0,0,.35);letter-spacing:.5px}
+.zdy-scene .vig{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0,transparent 18%,transparent 55%,rgba(0,0,0,.55) 100%)}
+@keyframes zdyKB{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-2%)}}
+.zdy-slide.paused .bg{animation-play-state:paused}
+.zdy-pause{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;display:none;place-items:center;opacity:.75;z-index:3;pointer-events:none}
+.zdy-slide.paused .zdy-pause{display:grid}
+.zdy-pause svg{width:64px;height:64px}
+.zdy-rail{position:absolute;right:6px;bottom:72px;width:60px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:4}
+.zdy-rail .av{width:48px;height:48px;border-radius:50%;border:1.5px solid #fff;position:relative;margin-bottom:8px}
+.zdy-rail .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.zdy-rail .fol{position:absolute;left:50%;bottom:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#fe2c55;color:#fff;font-size:16px;line-height:19px;text-align:center;font-weight:600}
+.zdy-act{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.zdy-act svg{width:34px;height:34px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))}
+.zdy-act.on.lk svg path{fill:#fe2c55}.zdy-act.on.fv svg path{fill:#ffc300}
+.zdy-act.pop svg{animation:zdyPop .35s}
+@keyframes zdyPop{40%{transform:scale(1.3)}}
+.zdy-disc{width:46px;height:46px;border-radius:50%;background:radial-gradient(#333 35%,#111 37%,#222 60%,#111 62%);display:grid;place-items:center;animation:zdySpin 6s linear infinite;margin-top:4px}
+.zdy-disc img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.zdy-slide.paused .zdy-disc{animation-play-state:paused}
+@keyframes zdySpin{to{transform:rotate(360deg)}}
+.zdy-info{position:absolute;left:12px;right:80px;bottom:44px;z-index:4;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.zdy-info .au{font-size:16.5px;font-weight:600;margin-bottom:5px;display:inline-block}
+.zdy-info .cap{font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.zdy-info .cap.ex{display:block;-webkit-line-clamp:unset}
+.zdy-info .cap b{font-weight:600}
+.zdy-info .mus{font-size:13px;margin-top:6px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zdy-kind{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:rgba(255,255,255,.22);margin-left:6px;vertical-align:2px;font-weight:400}
+.zdy-rel{position:absolute;left:0;right:0;bottom:0;height:38px;background:rgba(40,40,40,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;padding:0 14px;font-size:13.5px;z-index:4;gap:6px}
+.zdy-rel b{font-weight:500}.zdy-rel i{margin-left:auto;font-style:normal;opacity:.6}
+.zdy-heart{position:absolute;z-index:30;pointer-events:none;font-size:80px;color:#fe2c55;animation:zdyHeart .8s forwards;transform:translate(-50%,-60%)}
+@keyframes zdyHeart{0%{opacity:0;transform:translate(-50%,-60%) scale(.4) rotate(-15deg)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.15) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-160%) scale(1.6) rotate(-8deg)}}
+.zdy-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#999;font-size:14px;line-height:1.8;padding:30px}
+/* 白底页面通用 */
+.zdy-page{position:absolute;inset:0;z-index:40;background:#fff;color:#161823;display:flex;flex-direction:column;animation:zdyIn .22s ease-out}
+.zdy-page.dark{background:#000;color:#fff}
+@keyframes zdyIn{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
+.zdy-hd{flex:none;height:calc(46px + var(--llj-sat,env(safe-area-inset-top,0px)));padding-top:var(--llj-sat,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:4px;padding-left:4px;padding-right:8px;border-bottom:.5px solid #f0f0f0;position:relative;z-index:2;background:inherit}
+.zdy-page.dark .zdy-hd{border-color:rgba(255,255,255,.08)}
+.zdy-hd .tt{flex:1;min-width:0;font-size:16.5px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zdy-hd .tt.l{text-align:left}
+.zdy-hd .zdy-ib svg{width:24px;height:24px}
+.zdy-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.zdy-row{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative}
+.zdy-row:active{background:#f6f6f6}
+.zdy-row .a{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;background:#eee;position:relative}
+.zdy-row .a img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.zdy-row .m{flex:1;min-width:0}
+.zdy-row .n{font-size:16px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.zdy-row .p{font-size:13.5px;color:#8a8b91;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zdy-row .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;font-size:12px;color:#aeafb3}
+.zdy-row .dot{min-width:18px;height:18px;border-radius:9px;background:#fe2c55;color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+.zdy-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+.zdy-ico svg{width:26px;height:26px}
+.zdy-fire{color:#ff5a1f;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:1px}
+.zdy-fire.gray{color:#aaa}
+.zdy-story{display:flex;gap:14px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:none}
+.zdy-story::-webkit-scrollbar{display:none}
+.zdy-story>div{flex:none;width:66px;text-align:center;font-size:12.5px;color:#333}
+.zdy-story .ring{width:64px;height:64px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#20d5ec,#3dd17a);margin-bottom:5px;position:relative}
+.zdy-story .ring.me{background:none}
+.zdy-story .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.zdy-story .ring .add{position:absolute;right:0;bottom:0;width:20px;height:20px;border-radius:50%;background:#3dd17a;color:#fff;border:2px solid #fff;font-size:15px;line-height:15px}
+.zdy-story span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 聊天 */
+.zdy-chat{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 6px;background:#f5f5f7}
+.zdy-msg{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
+.zdy-msg.me{flex-direction:row-reverse}
+.zdy-msg .a{width:38px;height:38px;border-radius:50%;flex:none;object-fit:cover;background:#ddd}
+.zdy-msg .w{max-width:70%;display:flex;flex-direction:column;align-items:flex-start}
+.zdy-msg.me .w{align-items:flex-end}
+.zdy-msg .who{font-size:11.5px;color:#999;margin:0 0 3px 2px}
+.zdy-bub{background:#fff;color:#161823;padding:9px 12px;border-radius:4px 14px 14px 14px;font-size:15px;line-height:1.45;word-break:break-word;user-select:text;-webkit-user-select:text}
+.zdy-msg.me .zdy-bub{background:#1f8cff;color:#fff;border-radius:14px 4px 14px 14px}
+.zdy-bub.big{background:none!important;padding:0;font-size:48px;line-height:1}
+.zdy-vcard{width:170px;border-radius:10px;overflow:hidden;background:#111;color:#fff;position:relative;cursor:pointer}
+.zdy-vcard .cv{height:220px;position:relative}
+.zdy-vcard .cv .zdy-scene .desc{font-size:11px;left:10px;right:10px;top:30%}
+.zdy-vcard .pl{position:absolute;left:50%;top:50%;margin:-20px 0 0 -20px;width:40px;height:40px;opacity:.85}
+.zdy-vcard .ft{padding:7px 9px;font-size:12px;display:flex;align-items:center;gap:6px;background:#1c1c1e}
+.zdy-vcard .ft img{width:18px;height:18px;border-radius:50%}
+.zdy-pay{width:200px;border-radius:10px;overflow:hidden;background:#ff8a3d;color:#fff}
+.zdy-pay.red{background:#f0503f}.zdy-pay.done{opacity:.6}
+.zdy-pay .t{padding:12px;display:flex;gap:10px;align-items:center;font-size:15px}
+.zdy-pay .t b{font-size:22px}
+.zdy-pay .f{background:#fff;color:#999;font-size:11px;padding:4px 12px}
+.zdy-sys{text-align:center;font-size:12px;color:#999;margin:10px 0}
+.zdy-sys span{background:rgba(0,0,0,.05);padding:3px 10px;border-radius:10px}
+.zdy-typing{font-size:12px;color:#999;padding:2px 12px 6px}
+.zdy-quick{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0;background:#f5f5f7;scrollbar-width:none}
+.zdy-quick::-webkit-scrollbar{display:none}
+.zdy-quick button{flex:none;height:34px;padding:0 13px;border-radius:17px;background:#fff!important;color:#161823!important;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.zdy-inp{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + var(--llj-sab,0px));background:#f5f5f7}
+.zdy-inp input{flex:1;min-width:0;height:40px;border-radius:20px;border:0;background:#fff;padding:0 14px;font-size:15px;outline:none;color:#161823}
+.zdy-inp .zdy-ib{width:36px;height:36px;color:#161823}
+.zdy-inp .send{flex:none;white-space:nowrap;min-width:58px;height:34px;padding:0 14px;border-radius:17px;background:#fe2c55!important;color:#fff!important;font-size:14px;font-weight:600}
+.zdy-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:14px 18px calc(14px + var(--llj-sab,0px));background:#f5f5f7}
+.zdy-tools button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#555!important}
+.zdy-tools i{width:52px;height:52px;border-radius:14px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:22px}
+/* 底部弹层 */
+.zdy-mask{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.35);animation:zdyFade .2s}
+@keyframes zdyFade{from{opacity:0}}
+.zdy-sheet{position:absolute;left:0;right:0;bottom:0;z-index:61;background:#fff;color:#161823;border-radius:14px 14px 0 0;max-height:78%;display:flex;flex-direction:column;animation:zdyUp .25s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--llj-sab,0px)}
+@keyframes zdyUp{from{transform:translateY(100%)}}
+.zdy-sheet .sh{flex:none;height:46px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:600;position:relative}
+.zdy-sheet .sh .x{position:absolute;right:8px;top:3px}
+.zdy-sheet .bd{flex:1;min-height:0;overflow-y:auto;padding:0 14px}
+.zdy-cmt{display:flex;gap:10px;padding:9px 0}
+.zdy-cmt .a{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover;background:#eee}
+.zdy-cmt .m{flex:1;min-width:0}
+.zdy-cmt .n{font-size:13px;color:#8a8b91}
+.zdy-cmt .n em{font-style:normal;font-size:10.5px;color:#fe2c55;background:#fff0f3;border-radius:3px;padding:0 4px;margin-left:4px}
+.zdy-cmt .t{font-size:15px;margin:3px 0;line-height:1.45;word-break:break-word}
+.zdy-cmt .s{font-size:12px;color:#aeafb3;display:flex;gap:14px}
+.zdy-cmt .s button{color:#8a8b91}
+.zdy-cmt .lk{flex:none;width:36px;text-align:center;font-size:11.5px;color:#aeafb3;display:flex;flex-direction:column;align-items:center;gap:2px}
+.zdy-cmt .lk svg{width:18px;height:18px}
+.zdy-cmt .lk.on{color:#fe2c55}.zdy-cmt .lk.on svg path{fill:#fe2c55;stroke:#fe2c55}
+.zdy-cmt .sub{margin-top:6px}
+.zdy-cmt .sub .zdy-cmt .a{width:24px;height:24px}
+.zdy-cinp{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:.5px solid #eee}
+.zdy-cinp input{flex:1;min-width:0;height:38px;border-radius:19px;border:0;background:#f2f2f4;padding:0 14px;font-size:14.5px;outline:none;color:#161823}
+.zdy-cinp .send{flex:none;white-space:nowrap;min-width:56px;height:32px;padding:0 13px;border-radius:16px;background:#fe2c55!important;color:#fff!important;font-size:13.5px}
+.zdy-share-row{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.zdy-share-row::-webkit-scrollbar{display:none}
+.zdy-share-row>button{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#333!important}
+.zdy-share-row img,.zdy-share-row i{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#f2f2f4;display:grid;place-items:center;font-style:normal;font-size:22px}
+.zdy-share-row span{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.zdy-share-row .sel img,.zdy-share-row .sel i{outline:2.5px solid #fe2c55;outline-offset:1px}
+.zdy-share-row i.sq{border-radius:14px}
+.zdy-hr{height:.5px;background:#eee;margin:0 -14px 12px}
+/* 网格 */
+.zdy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+.zdy-cell{position:relative;aspect-ratio:3/4;overflow:hidden;background:#222;color:#fff;cursor:pointer}
+.zdy-cell .zdy-scene .desc{display:none}
+.zdy-cell .k{position:absolute;left:6px;bottom:5px;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.5);z-index:2}
+.zdy-cell .tg{position:absolute;left:5px;top:5px;font-size:10.5px;background:rgba(0,0,0,.45);border-radius:3px;padding:1px 5px;z-index:2}
+.zdy-mas{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.zdy-mcell{background:#fff;color:#161823;border-radius:6px;overflow:hidden;cursor:pointer}
+.zdy-mcell .cv{position:relative;overflow:hidden}
+.zdy-mcell .cv .zdy-scene .desc{display:none}
+.zdy-mcell p{margin:6px 8px 4px;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.zdy-mcell .f{display:flex;align-items:center;gap:5px;padding:0 8px 8px;font-size:11.5px;color:#8a8b91}
+.zdy-mcell .f img{width:16px;height:16px;border-radius:50%}
+.zdy-mcell .f span:last-child{margin-left:auto}
+.zdy-mcell .k{position:absolute;left:6px;bottom:5px;font-size:11px;color:#fff;z-index:2}
+/* 个人主页 */
+.zdy-prof-hd{position:relative;background:#111;color:#fff;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px) 14px 46px;background-size:cover;background-position:center}
+.zdy-prof-hd:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.55))}
+.zdy-prof-hd>*{position:relative}
+.zdy-prof-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.zdy-pill{height:36px;padding:0 13px;border-radius:18px;background:rgba(255,255,255,.14)!important;display:inline-flex;align-items:center;gap:5px;font-size:14px;color:#fff!important;flex:none}
+.zdy-pill.round{width:36px;padding:0;justify-content:center}
+.zdy-pill svg{width:18px;height:18px}
+.zdy-prof-me{display:flex;align-items:center;gap:14px}
+.zdy-prof-me .av{width:86px;height:86px;border-radius:50%;border:2px solid #fff;object-fit:cover;flex:none;background:#ddd}
+.zdy-prof-me .nm{font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zdy-prof-me .id{font-size:12.5px;color:rgba(255,255,255,.7);margin-top:5px}
+.zdy-prof-card{position:relative;margin-top:-30px;background:#fff;border-radius:14px 14px 0 0;padding:16px 14px 4px;color:#161823}
+.zdy-stats{display:flex;align-items:center;gap:18px}
+.zdy-stats div{text-align:left}
+.zdy-stats b{display:block;font-size:18px;font-weight:700}
+.zdy-stats span{font-size:12.5px;color:#8a8b91}
+.zdy-stats .ed{margin-left:auto;height:40px;padding:0 18px;border-radius:6px;background:#f2f2f4!important;font-size:15px;font-weight:600;color:#161823!important}
+.zdy-bio{font-size:14px;color:#555;margin:12px 0 8px;line-height:1.5}
+.zdy-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.zdy-tags span{font-size:12px;background:#f2f2f4;color:#555;border-radius:3px;padding:2px 7px}
+.zdy-fn{display:grid;grid-template-columns:repeat(5,1fr);padding:14px 0 10px}
+.zdy-fn button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#161823!important}
+.zdy-fn svg{width:26px;height:26px}
+.zdy-btns{display:flex;gap:8px;margin:12px 0 6px}
+.zdy-btns button{flex:1;height:40px;border-radius:6px;background:#f2f2f4!important;font-size:15px;font-weight:600;color:#161823!important}
+.zdy-btns button.red{background:#fe2c55!important;color:#fff!important}
+.zdy-ptabs{display:flex;border-bottom:.5px solid #eee;position:sticky;top:0;background:#fff;z-index:3}
+.zdy-ptabs button{flex:1;height:44px;font-size:15.5px;color:#8a8b91!important;position:relative}
+.zdy-ptabs button.on{color:#161823!important;font-weight:600}
+.zdy-ptabs button.on:after{content:'';position:absolute;left:25%;right:25%;bottom:0;height:2px;background:#161823}
+.zdy-none{text-align:center;color:#aaa;font-size:13.5px;padding:40px 0}
+/* 抽屉菜单 */
+.zdy-drawer{position:absolute;left:0;top:0;bottom:0;width:78%;z-index:61;background:#fff;color:#161823;animation:zdyLeft .25s;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 16px) 0 20px;overflow-y:auto}
+@keyframes zdyLeft{from{transform:translateX(-100%)}}
+.zdy-drawer h4{margin:0 18px 10px;font-size:13px;color:#8a8b91;font-weight:500}
+.zdy-drawer button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px!important;font-size:15.5px;color:#161823!important;text-align:left}
+.zdy-drawer button i{font-style:normal;width:26px;text-align:center;font-size:19px}
+.zdy-drawer button small{display:block;font-size:12px;color:#8a8b91;margin-top:2px}
+/* 表单 */
+.zdy-form{padding:14px 16px}
+.zdy-form label{display:block;font-size:13px;color:#8a8b91;margin:14px 0 6px}
+.zdy-form input,.zdy-form textarea,.zdy-form select{width:100%;border:0;background:#f5f5f7;border-radius:8px;padding:11px 12px;font-size:15px;color:#161823;outline:none;font-family:inherit}
+.zdy-form textarea{min-height:90px;resize:none}
+.zdy-big{display:block;width:100%;height:46px;border-radius:8px;background:#fe2c55!important;color:#fff!important;font-size:16px;font-weight:600;margin-top:20px}
+.zdy-big.gray{background:#f2f2f4!important;color:#161823!important}
+.zdy-chk{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.zdy-chk .a{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#eee}
+.zdy-chk .n{flex:1;font-size:15.5px}
+.zdy-chk .c{width:22px;height:22px;border-radius:50%;border:1.5px solid #ccc}
+.zdy-chk.on .c{background:#fe2c55;border-color:#fe2c55;box-shadow:inset 0 0 0 4px #fff}
+.zdy-goods{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.zdy-good{background:#fff;border-radius:8px;overflow:hidden;color:#161823;cursor:pointer}
+.zdy-good .im{height:150px;display:grid;place-items:center;font-size:44px}
+.zdy-good p{margin:7px 8px 3px;font-size:13.5px;line-height:1.35;height:36px;overflow:hidden}
+.zdy-good .pr{padding:0 8px 9px;display:flex;align-items:baseline;gap:6px}
+.zdy-good .pr b{color:#fe2c55;font-size:17px}
+.zdy-good .pr span{font-size:11px;color:#aaa}
+.zdy-good .tg{display:inline-block;font-size:10.5px;color:#fe2c55;border:.5px solid #fe2c55;border-radius:3px;padding:0 4px;margin:0 8px}
+.zdy-live-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.zdy-live-c{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;cursor:pointer;color:#fff}
+.zdy-live-c .lv{position:absolute;left:6px;top:6px;z-index:2;background:#fe2c55;font-size:10.5px;border-radius:3px;padding:1px 5px}
+.zdy-live-c .nm{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;font-size:13px;display:flex;align-items:center;gap:6px}
+.zdy-live-c .nm img{width:22px;height:22px;border-radius:50%}
+.zdy-dm{position:absolute;left:10px;right:90px;bottom:120px;max-height:40%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;z-index:4;mask-image:linear-gradient(180deg,transparent,#000 30%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%)}
+.zdy-dm div{align-self:flex-start;background:rgba(0,0,0,.3);border-radius:12px;padding:4px 10px;font-size:13.5px;max-width:100%}
+.zdy-dm div b{color:#9ee6ff;font-weight:500;margin-right:4px}
+.zdy-wal{margin:14px;border-radius:14px;padding:18px;background:linear-gradient(135deg,#2b2b33,#4a3b46);color:#fff}
+.zdy-wal small{font-size:12.5px;opacity:.7}.zdy-wal b{display:block;font-size:30px;margin:6px 0 2px}
+.zdy-cell-list .zdy-row{border-bottom:.5px solid #f3f3f3}
+.zdy-hot{padding:6px 16px}
+.zdy-hot div{display:flex;gap:10px;padding:9px 0;font-size:14.5px;cursor:pointer}
+.zdy-hot em{font-style:normal;width:18px;color:#aaa;font-weight:700}
+.zdy-hot div:nth-child(-n+3) em{color:#fe2c55}
+.zdy-srch{flex:1;height:36px;border-radius:18px;background:#f2f2f4;border:0;padding:0 14px;font-size:15px;outline:none;color:#161823}
+.zdy-toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:99;background:rgba(0,0,0,.75);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;pointer-events:none;animation:zdyFade .2s;max-width:80%;text-align:center}
+</style>
+
+<script id="zdyJs">
+/* ===== 抖音重做（zdy）：按真抖音来，点哪里都留在抖音里 =====
+   数据：视频/续火花/博主沿用 zhili_douyin_v2；通知沿用 __dyN；新增群聊/历史/订单等存 zdy_v1
+   真抖音（zt960）：保留，菜单里点「真抖音」= 触发 #z60btn */
+(function(){
+const DVK='zhili_douyin_v2',ZK='zdy_v1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const hash=s=>{let h=0;s=String(s||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
+const num=n=>{n=+n||0;return n>=1e8?(n/1e8).toFixed(1)+'亿':n>=1e4?(n/1e4).toFixed(1)+'万':String(n)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const ago=ts=>{const m=Math.floor((Date.now()-(ts||0))/60000);if(m<1)return '刚刚';if(m<60)return m+'分钟前';const d=new Date(ts),n=new Date();if(d.toDateString()===n.toDateString())return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(m<2880)return '昨天';return (d.getMonth()+1)+'/'+String(d.getDate()).padStart(2,'0')};
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- 数据 ---------- */
+const DEFV=[
+ {id:'v1',tab:'rec',kind:'图文',author:'@深夜便利店',authorId:'',follow:false,cap:'#日常碎片 #治愈系 凌晨两点半的关东煮热气，和刚下班路过的猫',rel:'深夜治愈系日常',bgm:'深夜电台',scene:'雨后的便利店暖黄灯光下，热气从锅里升起，一只三花猫蹲在玻璃门外看着你。',likes:333000,liked:false,faved:false,shares:30000,cmts:[]},
+ {id:'v2',tab:'rec',kind:'视频',author:'@海风胶片馆',authorId:'',follow:true,cap:'#海边日落 #胶片 把夏天的日落装进 35mm 胶片里，下次一起去看海吧',rel:'海边日落氛围感',bgm:'Sunset Drive',scene:'橘粉色的晚霞铺满整片海面，海浪轻轻拍打沙滩，镜头缓缓推向远方灯塔。',likes:48200,liked:false,faved:false,shares:1920,cmts:[]},
+ {id:'v3',tab:'rec',kind:'视频',author:'@手冲咖啡笔记',authorId:'',follow:false,cap:'#咖啡日常 三分钟学会在家做一杯不输咖啡店的冰拿铁',rel:'居家手冲冰拿铁',bgm:'Morning Jazz',scene:'冰块落进玻璃杯发出清脆声响，牛奶缓缓注入浓缩咖啡，形成好看的分层。',likes:126000,liked:false,faved:false,shares:8800,cmts:[]}
+];
+const TPL=[
+ ['视频','#晚霞 今天的晚霞是橘子味的，拍给你看','晚霞天台','傍晚的天台上，晚霞把云染成橘粉色，风吹起衣角。','晚风'],
+ ['视频','#咖啡日常 给自己做了一杯燕麦拿铁，猜猜给谁也做了一杯','燕麦拿铁','清晨窗边，阳光落在咖啡拉花上，旁边还放着另一只杯子。','Morning Light'],
+ ['视频','#雨天 雨下得刚刚好，适合散步','雨天散步','雨后的街道泛着光，透明伞上滑落雨珠，霓虹倒映在积水里。','雨停之前'],
+ ['图文','#夜跑 夜跑打卡第 12 天，江边的风很舒服','江边夜跑','夜色里的江边步道，路灯一盏盏后退，远处大桥亮着暖黄的灯。','慢速列车'],
+ ['视频','#猫猫 楼下的小猫今天又来蹭我了','楼下小猫','午后阳光里，一只橘猫在台阶上翻肚皮，尾巴一甩一甩。','Cat Nap'],
+ ['图文','#书店 在旧书店待了一下午','旧书店','木质书架间洒下斜阳，一本旧书摊开，书页间夹着一片干花。','旧唱片'],
+ ['视频','#初雪 今年第一场雪，许了一个愿望','初雪','细雪在路灯下慢慢飘落，长椅上落了薄薄一层白。','南方的冬天'],
+ ['视频','#城市夜景 加完班的城市，也有一点温柔','城市夜景','高楼窗口的灯光像星星，车流在夜色里拉出金色的线。','凌晨两点半']
+];
+function dvRead(){const o=rd(DVK,{})||{};if(!Array.isArray(o.videos)||!o.videos.length)o.videos=JSON.parse(JSON.stringify(DEFV));o.sparks=o.sparks||{};o.bloggers=o.bloggers||{};return o}
+let DV=dvRead();
+function dvSave(){wr(DVK,DV)}
+let Z=rd(ZK,null)||{};
+Z.groups=Z.groups||[];Z.hist=Z.hist||[];Z.orders=Z.orders||[];Z.seeded=Z.seeded||{};Z.read=Z.read||{};Z.me=Z.me||{};Z.cmtLiked=Z.cmtLiked||{};Z.follow=Z.follow||{};Z.tx=Z.tx||[];
+function zSave(){Z.hist=Z.hist.slice(0,60);Z.tx=Z.tx.slice(0,60);wr(ZK,Z)}
+
+/* ---------- 角色/我 ---------- */
+function cast(){try{return (wxData.chats||[]).filter(c=>c&&!c.isGroup&&!/群/.test(c.name||'')&&c.glyph!=='群'&&c.name).map(c=>{let i={};try{i=getChatPartnerInfo(c)}catch(e){}const r=i.r||{};return{id:String(c.cid||c.id),name:c.name,av:i.av||c.av||bAv(c.name),chat:c,persona:String(r.persona||r.sig||(i.c&&i.c.sig)||'性格自然真实，有自己的生活').slice(0,400),dyId:'dy_'+String(r.wxId||c.id).slice(-6)}})}catch(e){return[]}}
+const charById=id=>cast().find(c=>c.id===String(id));
+const charByName=n=>cast().find(c=>c.name===String(n||'').replace(/^@/,''));
+function me(){let m={name:'我',av:''};try{m=getMyChatInfo()}catch(e){}return{name:Z.me.name||m.name||'我',av:Z.me.av||m.av||bAv('me'),bio:DV.myBio||Z.me.bio||'',tag:DV.myTag||Z.me.tag||'',id:Z.me.id||'zhili_me'}}
+function bAv(seed){try{const L=window.BUILTIN_AVATARS||BUILTIN_AVATARS;if(L&&L.length)return L[hash(seed)%L.length].url}catch(e){}return ''}
+function vAv(v){if(v.mine)return me().av;const c=v.authorId?charById(v.authorId):charByName(v.author);if(c)return c.av;if(v.av&&String(v.av).indexOf('~')!==0)return v.av;const b=DV.bloggers[v.author];return (b&&b.av&&String(b.av).indexOf('~')!==0&&b.av)||bAv(v.author)}
+const auName=v=>String(v.author||'').replace(/^@/,'');
+const isFollow=v=>v.mine?false:(!!v.follow||!!Z.follow[v.author]||!!(v.authorId&&charById(v.authorId)));
+function seed(){
+  const cs=cast().slice(0,10);let ch=false;
+  cs.forEach((c,ci)=>{if(Z.seeded[c.id])return;Z.seeded[c.id]=1;ch=true;
+    if(DV.videos.some(v=>v.authorId===c.id))return;
+    const t=TPL[(hash(c.name)+ci)%TPL.length];
+    DV.videos.splice(Math.min(DV.videos.length,1+ci),0,{id:'zc_'+c.id.slice(-8),tab:'rec',kind:t[0],author:'@'+c.name,authorId:c.id,av:'',follow:true,cap:t[1],rel:t[2],bgm:t[4],scene:t[3],likes:rnd(300,40000),liked:false,faved:false,shares:rnd(10,800),cmts:[],ts:Date.now()-rnd(1,72)*3600e3});
+  });
+  if(ch){dvSave();zSave()}
+}
+
+/* ---------- AI ---------- */
+const hasAI=()=>{try{return !!(window.ZX&&ZX.hasAI&&ZX.hasAI())}catch(e){return false}};
+async function ai(sys,user,max){if(!hasAI())throw new Error('noai');return await ZX.ai(sys,user,max||300,.9)}
+function pj(t){try{if(window.ZX&&ZX.parseJSON){const r=ZX.parseJSON(t);if(r)return r}}catch(e){}try{const m=String(t).match(/[\[{][\s\S]*[\]}]/);return m?JSON.parse(m[0]):null}catch(e){return null}}
+function wi(text){try{if(typeof buildWorldInfo==='function'){const w=buildWorldInfo(text);return w?('\n【世界书】'+String(w).slice(0,1200)):''}}catch(e){}return ''}
+
+/* ---------- 场景画面 ---------- */
+const PAL={sunset:['#2b2d4a','#c9627a','#f2a65a'],sea:['#0e3d5c','#2f7fa8','#f0c27b'],rain:['#1b2230','#3a4a5f','#7f93a8'],snow:['#46536b','#9fb1c9','#e9eef5'],cafe:['#2a1c14','#7a4b30','#d9a57a'],flower:['#5b2f4f','#d47fa6','#f7d1dc'],book:['#2d2418','#7a6247','#d8c3a0'],night:['#0b0f24','#2a2f6b','#c26bff'],pet:['#3b2a1a','#c48a4a','#f5d6a0'],food:['#3a160e','#b8432a','#f2b25c'],green:['#0f2f22','#2f7a4f','#b8e0a8'],dawn:['#2a3b5e','#8fa8d8','#f6d7b0']};
+function theme(t){t=String(t||'');if(/日落|晚霞|黄昏|夕阳/.test(t))return 'sunset';if(/海|浪|沙滩|灯塔/.test(t))return 'sea';if(/雨|伞|积水/.test(t))return 'rain';if(/雪|冬/.test(t))return 'snow';if(/咖啡|拿铁|甜品|蛋糕|烘焙|奶茶|关东煮/.test(t))return 'cafe';if(/火锅|烧烤|吃|美食|饭|面/.test(t))return 'food';if(/花|樱|春/.test(t))return 'flower';if(/书|学习/.test(t))return 'book';if(/夜|凌晨|路灯|城市|霓虹|加班/.test(t))return 'night';if(/猫|狗|萌宠/.test(t))return 'pet';if(/山|树|森林|草|公园/.test(t))return 'green';return Object.keys(PAL)[hash(t)%12]}
+function scene(v,desc){
+  const p=PAL[theme((v.scene||'')+(v.cap||''))]||PAL.dawn,h=hash(v.id||v.cap);
+  const img=v.img||v.cover||'';
+  const orbs=[0,1,2].map(i=>'<i class="orb" style="left:'+((h>>(i*3))%80)+'%;top:'+((h>>(i*4+1))%80)+'%;width:'+(120+(h>>i)%140)+'px;height:'+(120+(h>>(i+2))%140)+'px;background:'+p[(i+1)%3]+'"></i>').join('');
+  return '<div class="zdy-scene"><div class="bg" style="background:linear-gradient('+(150+h%60)+'deg,'+p[0]+','+p[1]+' 55%,'+p[2]+')">'+orbs+'</div>'+(img?'<img class="ph" src="'+esc(img)+'" alt="" referrerpolicy="no-referrer">':'')+(desc&&!img&&v.scene?'<div class="desc">'+esc(v.scene)+'</div>':'')+'<div class="vig"></div></div>';
+}
+
+/* ---------- 图标 ---------- */
+const I={
+ menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h16"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z"/></svg>',
+ cmt:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2 6.9 2 11.6c0 2.6 1.4 5 3.7 6.6L5 21.5l3.9-1.9c1 .3 2 .4 3.1.4 5.5 0 10-3.9 10-8.6S17.5 3 12 3z"/><circle cx="8" cy="11.7" r="1.3" fill="#555"/><circle cx="12" cy="11.7" r="1.3" fill="#555"/><circle cx="16" cy="11.7" r="1.3" fill="#555"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M13 5v4C6 10 3.5 14.5 3 20c2.4-3.3 5.5-4.8 10-4.8V19l8-7-8-7z"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path fill="rgba(255,255,255,.85)" d="M8 5v14l11-7z"/></svg>',
+ smheart:'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.5l-1.2-1.1C5.8 15 3 12.3 3 8.9 3 6.2 5.1 4.2 7.6 4.2c1.6 0 3.2.8 4.4 2 1.2-1.2 2.8-2 4.4-2 2.5 0 4.6 2 4.6 4.7 0 3.4-2.8 6.1-7.8 10.5l-1.2 1.1z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.8L21 7H6.4"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h15a1 1 0 0 1 1 1v11H4z"/><path d="M4 7l12-3v3"/><path d="M15 13h5"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>',
+ apps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="3"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>',
+ friend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.9 3.1-7 7-7 1.5 0 2.9.5 4 1.2M18 14v6M15 17h6"/></svg>',
+ people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14c1.9.9 3 3 3 6"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 12.5L12 4l8 8.5-3 .1c-1.2 2-2.6 3.4-5 3.4s-3.8-1.4-5-3.4z"/></svg>'
+};
+
+/* ---------- 状态 ---------- */
+let S={tab:'home',top:'推荐',stack:[],idx:{},paused:false,root:null,drawer:false,sheet:null};
+const R=()=>document.getElementById('zdyRoot');
+function toast(m){const r=R();if(!r)return;r.querySelectorAll('.zdy-toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='zdy-toast';t.textContent=m;r.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function push(p){S.stack.push(p);draw()}
+function pop(){if(S.sheet||S.drawer){closeSheet();return true}if(S.stack.length){S.stack.pop();draw();return true}if(S.tab!=='home'){S.tab='home';draw();return true}return false}
+function closeSheet(){S.sheet=null;S.drawer=false;const r=R();if(r)r.querySelectorAll('.zdy-mask,.zdy-sheet,.zdy-drawer').forEach(x=>x.remove())}
+
+/* ---------- 列表 ---------- */
+const ALLTOP=['精选','团购','商城','同城','关注','直播','推荐'];
+function feedList(key){
+  const vs=DV.videos.filter(v=>!v.hidden);
+  if(key==='关注')return vs.filter(isFollow);
+  if(key==='朋友')return vs.filter(v=>v.authorId&&charById(v.authorId));
+  if(key==='同城')return vs.slice().sort((a,b)=>hash(a.id+'c')-hash(b.id+'c'));
+  return vs;
+}
+function vById(id){return DV.videos.find(v=>v.id===id)}
+
+/* ---------- 绘制 ---------- */
+function draw(){
+  const r=R();if(!r)return;
+  const keepSheet=S.sheet;
+  let base='';
+  const white=S.tab==='msg'||S.tab==='me';
+  if(S.tab==='home')base=homeHTML();
+  else if(S.tab==='friend')base='<div class="zdy-main">'+feedHTML(feedList('朋友'),'friend','还没有朋友发作品<br>去消息里和角色聊聊，或在菜单里让角色发一条')+'<div class="zdy-top"><div class="zdy-ib"></div><div class="zdy-tabs" style="justify-content:center"><button class="on">朋友</button></div><button class="zdy-ib" data-a="search">'+I.search+'</button></div></div>';
+  else if(S.tab==='msg')base='<div class="zdy-main white">'+msgHTML()+'</div>';
+  else if(S.tab==='me')base='<div class="zdy-main white" style="overflow-y:auto">'+profHTML(null)+'</div>';
+  const nMsg=unreadAll();
+  base+='<div class="zdy-nav'+(white?' white':'')+'"><button data-tab="home" class="'+(S.tab==='home'?'on':'')+'">首页</button><button data-tab="friend" class="'+(S.tab==='friend'?'on':'')+'">朋友</button><button class="zdy-plus" data-a="pub">+</button><button data-tab="msg" class="'+(S.tab==='msg'?'on':'')+'">消息'+(nMsg?'<span class="zdy-badge">'+(nMsg>99?'99+':nMsg)+'</span>':'')+'</button><button data-tab="me" class="'+(S.tab==='me'?'on':'')+'">我</button></div>';
+  let pages='';
+  if(S.stack.length)pages=pageHTML(S.stack[S.stack.length-1]);
+  r.innerHTML=base+pages+'<i class="dyv-top" hidden></i>';
+  afterDraw();
+  if(keepSheet&&S.sheet===keepSheet)openSheet(keepSheet.t,keepSheet.arg,true);
+}
+function afterDraw(){
+  const r=R();
+  r.querySelectorAll('.zdy-feed').forEach(f=>{
+    const k=f.dataset.key;const i=S.idx[k]||0;
+    if(i)f.scrollTop=i*f.clientHeight;
+    let t=0;f.onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const n=Math.round(f.scrollTop/f.clientHeight);if(n!==S.idx[k]){S.idx[k]=n;S.paused=false;f.querySelectorAll('.zdy-slide').forEach(s=>s.classList.remove('paused'));seen(f.children[n]&&f.children[n].dataset.vid)}},120)};
+    const cur=f.children[i];if(cur)seen(cur.dataset.vid);
+  });
+  const ch=r.querySelector('.zdy-chat');if(ch)ch.scrollTop=ch.scrollHeight;
+  const tb=r.querySelector('.zdy-tabs button.on');if(tb&&tb.scrollIntoView){try{tb.parentElement.scrollLeft=tb.offsetLeft-tb.parentElement.clientWidth/2+tb.clientWidth/2}catch(e){}}
+}
+function seen(id){if(!id)return;Z.hist=Z.hist.filter(x=>x!==id);Z.hist.unshift(id);zSave()}
+
+/* 首页 */
+function homeHTML(){
+  const t=S.top;let body='';let light=false;
+  if(t==='精选'){light=true;body='<div class="zdy-body" style="position:absolute;inset:0;padding-top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 50px);background:#f5f5f5">'+masHTML(DV.videos.slice().sort((a,b)=>(b.likes||0)-(a.likes||0)))+'</div>'}
+  else if(t==='商城'||t==='团购'){light=true;body='<div class="zdy-body" style="position:absolute;inset:0;padding-top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 50px);background:#f5f5f5">'+goodsHTML(t)+'</div>'}
+  else if(t==='直播'){body='<div class="zdy-body" style="position:absolute;inset:0;padding-top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 50px);background:#111">'+liveListHTML()+'</div>'}
+  else body=feedHTML(feedList(t),t,t==='关注'?'还没有关注的人<br>刷到喜欢的点头像下面的 + 关注':'暂无视频');
+  return '<div class="zdy-main">'+body+'<div class="zdy-top'+(light?' white':'')+'"><button class="zdy-ib" data-a="drawer">'+I.menu+'</button><div class="zdy-tabs">'+ALLTOP.map(x=>'<button data-top="'+x+'" class="'+(x===t?'on':'')+'">'+x+'</button>').join('')+'</div><button class="zdy-ib" data-a="search">'+I.search+'</button></div></div>';
+}
+function feedHTML(list,key,empty){
+  if(!list.length)return '<div class="zdy-empty">'+empty+'</div>';
+  return '<div class="zdy-feed" data-key="'+esc(key)+'">'+list.map(v=>slideHTML(v)).join('')+'</div>';
+}
+function capHTML(c){return esc(c).replace(/#([^\s#]+)/g,'<b>#$1</b>')}
+function slideHTML(v){
+  const fol=isFollow(v)||v.mine;
+  return '<div class="zdy-slide'+(S.paused?' paused':'')+'" data-vid="'+esc(v.id)+'">'+scene(v,true)+
+   '<div class="zdy-pause">'+I.play+'</div>'+
+   '<div class="zdy-rail"><div class="av" data-a="author" data-vid="'+esc(v.id)+'"><img src="'+esc(vAv(v))+'" alt="">'+(fol?'':'<span class="fol" data-a="follow" data-vid="'+esc(v.id)+'">+</span>')+'</div>'+
+   '<button class="zdy-act lk'+(v.liked?' on':'')+'" data-a="like" data-vid="'+esc(v.id)+'">'+I.heart+'<span>'+num(v.likes)+'</span></button>'+
+   '<button class="zdy-act" data-a="cmt" data-vid="'+esc(v.id)+'">'+I.cmt+'<span>'+num(Math.max((v.cmts||[]).length,v.cmtN||0))+'</span></button>'+
+   '<button class="zdy-act fv'+(v.faved?' on':'')+'" data-a="fav" data-vid="'+esc(v.id)+'">'+I.star+'<span>'+num((v.favN||Math.round((v.likes||0)*.07))+(v.faved?1:0))+'</span></button>'+
+   '<button class="zdy-act" data-a="share" data-vid="'+esc(v.id)+'">'+I.share+'<span>'+num(v.shares||0)+'</span></button>'+
+   '<div class="zdy-disc"><img src="'+esc(vAv(v))+'" alt=""></div></div>'+
+   '<div class="zdy-info"><span class="au" data-a="author" data-vid="'+esc(v.id)+'">@'+esc(auName(v))+(v.kind==='图文'?'<span class="zdy-kind">图文</span>':'')+'</span><div class="cap" data-a="expand">'+capHTML(v.cap)+'</div><div class="mus">♪ '+esc(v.bgm||'原声')+' - '+esc(auName(v))+'</div></div>'+
+   '<div class="zdy-rel" data-a="rel" data-q="'+esc(v.rel||auName(v))+'">'+I.search.replace('<svg','<svg width="16" height="16"')+'<b>相关搜索 · '+esc(v.rel||auName(v))+'</b><i>›</i></div>'+
+  '</div>';
+}
+function masHTML(list){
+  if(!list.length)return '<div class="zdy-none">暂无内容</div>';
+  return '<div class="zdy-mas">'+list.map(v=>'<div class="zdy-mcell" data-a="openv" data-vid="'+esc(v.id)+'"><div class="cv" style="height:'+(170+hash(v.id)%5*20)+'px">'+scene(v)+'<span class="k">'+(v.kind==='图文'?'图文':'▷ '+num(Math.round((v.likes||0)*3.1)))+'</span></div><p>'+esc(v.cap)+'</p><div class="f"><img src="'+esc(vAv(v))+'" alt=""><span>'+esc(auName(v))+'</span><span>♡ '+num(v.likes)+'</span></div></div>').join('')+'</div>';
+}
+function gridHTML(list,tag){
+  if(!list.length)return '<div class="zdy-none">暂时没有作品</div>';
+  return '<div class="zdy-grid">'+list.map(v=>'<div class="zdy-cell" data-a="openv" data-vid="'+esc(v.id)+'" data-list="'+esc(list.map(x=>x.id).join(','))+'">'+scene(v)+(tag?'<span class="tg">'+tag+'</span>':'')+'<span class="k">▷ '+num(Math.round((v.likes||0)*3.1))+'</span></div>').join('')+'</div>';
+}
+const GOODS={'商城':[['🎞️','拍立得复古胶片相机',399,'送礼热门'],['🕯️','手工香薰蜡烛礼盒',128,'氛围感'],['🎧','无线降噪耳机',599,'通勤必备'],['🧸','毛绒小猫玩偶',69,'桌面摆件'],['💐','永生花玻璃罩',158,'纪念日'],['☕','手冲咖啡壶套装',219,'居家'],['🧣','羊绒围巾',289,'冬季热卖'],['💍','情侣对戒',520,'限时直降']],'团购':[['🦞','双人海鲜自助餐',198,'6.5折'],['☕','网红咖啡双人券',48,'周末约会'],['🎬','私人影院包厢2小时',118,'情侣推荐'],['🐱','猫咪咖啡馆门票',38,'不限时'],['🍲','火锅双人套餐',168,'随时退'],['💆','spa 按摩 90 分钟',268,'热销'],['🎡','游乐园双人票',299,'今日可用'],['🍰','甜品下午茶',88,'双人']]};
+function goodsHTML(t){return '<div class="zdy-goods">'+GOODS[t].map((g,i)=>'<div class="zdy-good" data-a="buy" data-g="'+t+'|'+i+'"><div class="im" style="background:hsl('+(hash(g[1])%360)+',45%,90%)">'+g[0]+'</div><p>'+esc(g[1])+'</p><span class="tg">'+esc(g[3])+'</span><div class="pr"><b>¥'+g[2]+'</b><span>已售 '+num(hash(g[1])%9000+300)+'</span></div></div>').join('')+'</div>'}
+function liveListHTML(){
+  const cs=cast();const rooms=cs.slice(0,6).map(c=>({host:c.name,av:c.av,t:pick(['深夜陪聊','今天在家做饭','随便聊聊','唱歌给你听','读书分享','打游戏'])+' · '+c.name,id:'c_'+c.id}));
+  [['深夜电台','睡不着来聊天'],['城市夜跑','江边夜跑直播'],['手作小铺','捏陶土'],['猫咖日记','猫猫营业中']].forEach(x=>rooms.push({host:x[0],av:bAv(x[0]),t:x[1],id:'b_'+x[0]}));
+  return '<div class="zdy-live-list">'+rooms.map(r=>'<div class="zdy-live-c" data-a="live" data-host="'+esc(r.host)+'" data-t="'+esc(r.t)+'">'+scene({id:r.id,scene:r.t,cap:r.t})+'<span class="lv">直播中 · '+num(hash(r.id)%30000+120)+'</span><div class="nm"><img src="'+esc(r.av)+'" alt="">'+esc(r.t)+'</div></div>').join('')+'</div>';
+}
+
+/* 消息页 */
+function threads(){
+  const cs=cast(),L=[];
+  cs.forEach(c=>{const sp=DV.sparks[c.id];if(!sp||!sp.msgs||!sp.msgs.length)return;const last=sp.msgs[sp.msgs.length-1];L.push({k:'c',id:c.id,name:c.name,av:c.av,last,days:sp.days||0,lastDay:sp.lastDay,unread:sp.msgs.filter(m=>m.in&&(m.ts||0)>(Z.read['c'+c.id]||0)).length})});
+  Z.groups.forEach(g=>{const last=g.msgs[g.msgs.length-1]||{text:'',ts:g.ts};L.push({k:'g',id:g.id,name:g.name,av:'',g,last,unread:g.msgs.filter(m=>m.from!=='me'&&m.from!=='sys'&&(m.ts||0)>(Z.read['g'+g.id]||0)).length})});
+  Object.keys(DV.bloggers).forEach(k=>{const b=DV.bloggers[k];if(!b||!b.msgs||b.msgs.length<2)return;const last=b.msgs[b.msgs.length-1];L.push({k:'b',id:k,name:b.name||k.replace(/^@/,''),av:(b.av&&String(b.av).indexOf('~')!==0)?b.av:bAv(k),last,unread:0})});
+  return L.sort((a,b)=>(b.last.ts||0)-(a.last.ts||0));
+}
+function unreadAll(){let n=0;try{threads().forEach(t=>n+=t.unread)}catch(e){}try{n+=window.__dyN?__dyN.unread():0}catch(e){}return n}
+function lastText(m){if(!m)return '';if(m.videoId||m.videoCap)return '[分享视频]';if(m.pay)return m.pay==='red'?'[红包]':'[转账]';return m.text||''}
+function msgHTML(){
+  const cs=cast(),m=me(),T=threads();
+  const ns=(window.__dyN?__dyN.all():[]);const nUn=window.__dyN?__dyN.unread():0;
+  const n0=ns[0];
+  let h='<div class="zdy-hd" style="border:0"><button class="zdy-ib" data-a="drawer">'+I.menu+'</button><div class="tt">消息</div><button class="zdy-ib" data-a="search">'+I.search+'</button><button class="zdy-ib" data-a="newgroup" title="发起群聊">'+I.plus+'</button></div><div class="zdy-body" style="position:absolute;top:calc(46px + var(--llj-sat,env(safe-area-inset-top,0px)));left:0;right:0;bottom:0">';
+  h+='<div class="zdy-story"><div data-a="pub"><div class="ring me"><img src="'+esc(m.av)+'" alt=""><span class="add">+</span></div><span>限时日常</span></div>'+cs.map(c=>'<div data-a="user" data-name="'+esc(c.name)+'"><div class="ring"><img src="'+esc(c.av)+'" alt=""></div><span>'+esc(c.name)+'</span></div>').join('')+'</div>';
+  h+='<div class="zdy-row" data-a="notif"><div class="zdy-ico" style="background:#fe2c55">'+I.bell.replace('<svg','<svg width="26" height="26"')+'</div><div class="m"><div class="n">互动消息</div><div class="p">'+(n0?esc(n0.who+' '+n0.txt):'暂时没有新的互动')+'</div></div><div class="r"><span>'+(n0?ago(n0.ts):'')+'</span>'+(nUn?'<span class="dot">'+nUn+'</span>':'')+'</div></div>';
+  if(!T.length&&!cs.length)h+='<div class="zdy-none">还没有聊天<br>微信里加了角色以后，这里就能和 TA 续火花</div>';
+  T.forEach(t=>{
+    let av,nm=esc(t.name),fire='';
+    if(t.k==='g'){const mem=t.g.members.map(id=>charById(id)).filter(Boolean).slice(0,4);av='<div class="a" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;border-radius:50%;overflow:hidden">'+mem.map(c=>'<img src="'+esc(c.av)+'" style="border-radius:0" alt="">').join('')+'</div>';nm+=' <span style="color:#aaa;font-size:13px">('+(t.g.members.length+1)+')</span>'}
+    else av='<div class="a"><img src="'+esc(t.av)+'" alt=""></div>';
+    if(t.k==='c'&&t.days){const lit=t.lastDay===today()||t.lastDay===yday();fire='<span class="zdy-fire'+(lit?'':' gray')+'">🔥'+t.days+'</span>'}
+    const who=t.k==='g'&&t.last.from&&t.last.from!=='me'&&t.last.from!=='sys'?((charById(t.last.from)||{}).name||'')+': ':'';
+    h+='<div class="zdy-row" data-a="'+(t.k==='g'?'group':t.k==='c'?'dm':'bdm')+'" data-id="'+esc(t.id)+'">'+av+'<div class="m"><div class="n">'+nm+fire+'</div><div class="p">'+esc(who+lastText(t.last))+'</div></div><div class="r"><span>'+ago(t.last.ts)+'</span>'+(t.unread?'<span class="dot">'+t.unread+'</span>':'')+'</div></div>';
+  });
+  const no=cs.filter(c=>!T.some(t=>t.k==='c'&&t.id===c.id));
+  if(no.length){h+='<div style="padding:14px 16px 4px;font-size:13px;color:#8a8b91">可能想聊</div>';no.forEach(c=>h+='<div class="zdy-row" data-a="dm" data-id="'+esc(c.id)+'"><div class="a"><img src="'+esc(c.av)+'" alt=""></div><div class="m"><div class="n">'+esc(c.name)+'</div><div class="p">打个招呼，开始续火花</div></div></div>')}
+  return h+'<div style="height:20px"></div></div>';
+}
+function yday(){const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+
+/* 个人主页（name=null 是我） */
+function profHTML(name,tab){
+  const mine=!name;const m=me();
+  let c=null,b=null,vs,nm,av,idd,bio,fans,fol,likes,tags=[];
+  if(mine){nm=m.name;av=m.av;idd=m.id;bio=m.bio||'点击添加介绍，让大家认识你...';vs=DV.videos.filter(v=>v.mine);likes=vs.reduce((s,v)=>s+(v.likes||0),0);fans=Z.me.fans||vs.length*rnd(2,6);fol=cast().length+Object.keys(Z.follow).filter(k=>Z.follow[k]).length;if(m.tag)tags.push(m.tag)}
+  else{c=charByName(name);b=DV.bloggers['@'+name]||DV.bloggers[name];nm=name;av=c?c.av:(b&&b.av&&String(b.av).indexOf('~')!==0?b.av:bAv('@'+name));idd=c?c.dyId:((b&&b.dyId)||'dy_'+String(hash(name)).slice(-6));bio=c?c.persona.slice(0,50):((b&&b.bio)||'记录生活里的小美好');vs=DV.videos.filter(v=>auName(v)===name);likes=vs.reduce((s,v)=>s+(v.likes||0),0)+(hash(name)%5000);fans=(b&&b.fans)||(hash(name)%90000+800);fol=hash(name+'f')%400+20}
+  const t=tab||(mine?S.meTab:S.pTab)||'作品';
+  let grid='';
+  if(t==='作品')grid=gridHTML(vs);
+  else if(t==='喜欢')grid=gridHTML(mine?DV.videos.filter(v=>v.liked):DV.videos.filter(v=>hash(v.id+name)%3===0));
+  else if(t==='收藏')grid=gridHTML(DV.videos.filter(v=>v.faved));
+  else if(t==='足迹')grid=gridHTML(Z.hist.map(vById).filter(Boolean),'看过');
+  else if(t==='日常')grid='<div class="zdy-none">日常 3 天后消失<br>点底部 + 发一条日常</div>';
+  const tabs=mine?['作品','日常','收藏','喜欢','足迹']:['作品','喜欢'];
+  const isF=c||Z.follow['@'+name];
+  return '<div class="zdy-prof-hd" style="'+(mine&&Z.me.cover?'background-image:url('+esc(Z.me.cover)+')':'')+'">'+
+   (mine?'<div class="zdy-prof-bar"><button class="zdy-pill" data-a="addfriend">'+I.friend+'好友</button><span style="flex:1"></span><button class="zdy-pill" data-a="visitors">'+I.people+'新访客 '+(hash(today())%40+3)+'</button><button class="zdy-pill round" data-a="search">'+I.search+'</button><button class="zdy-pill round" data-a="drawer">'+I.menu+'</button></div>'
+   :'<div class="zdy-prof-bar"><button class="zdy-pill round" data-a="back">'+I.back+'</button><span style="flex:1"></span><button class="zdy-pill round" data-a="search">'+I.search+'</button><button class="zdy-pill round" data-a="pmore" data-name="'+esc(name)+'">'+I.more+'</button></div>')+
+   '<div class="zdy-prof-me"><img class="av" src="'+esc(av)+'" alt="" '+(mine?'data-a="edit"':'')+'><div style="min-width:0"><div class="nm">'+esc(nm)+'</div><div class="id">'+(mine?'私密账号 · ':'')+'抖音号：'+esc(idd)+'</div></div></div></div>'+
+   '<div class="zdy-prof-card"><div class="zdy-stats"><div><b>'+num(likes)+'</b><span>获赞</span></div>'+(mine?'<div><b>'+cast().length+'</b><span>互关</span></div>':'')+'<div><b>'+num(fol)+'</b><span>关注</span></div><div><b>'+num(fans)+'</b><span>粉丝</span></div>'+(mine?'<button class="ed" data-a="edit">编辑主页</button>':'')+'</div>'+
+   '<div class="zdy-bio" '+(mine?'data-a="edit"':'')+'>'+esc(bio)+(mine?' ✎':'')+'</div>'+(tags.length?'<div class="zdy-tags">'+tags.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+
+   (mine?'<div class="zdy-fn"><button data-a="orders">'+I.cart+'我的订单</button><button data-a="hist">'+I.clock+'观看历史</button><button data-a="wallet">'+I.wallet+'我的钱包</button><button data-a="creator">'+I.bulb+'创作者中心</button><button data-a="drawer">'+I.apps+'全部功能</button></div>'
+   :'<div class="zdy-btns"><button class="'+(isF?'':'red')+'" data-a="pfollow" data-name="'+esc(name)+'">'+(c?'互相关注':isF?'已关注':'+ 关注')+'</button><button data-a="pdm" data-name="'+esc(name)+'">私信</button></div>')+
+   '</div><div class="zdy-ptabs">'+tabs.map(x=>'<button data-ptab="'+x+'" data-mine="'+(mine?1:0)+'" class="'+(x===t?'on':'')+'">'+x+'</button>').join('')+'</div>'+grid+'<div style="height:30px"></div>';
+}
+
+/* ---------- 二级页面 ---------- */
+function hd(title,right,dark){return '<div class="zdy-hd"><button class="zdy-ib" data-a="back">'+I.back+'</button><div class="tt">'+title+'</div>'+(right||'<div class="zdy-ib"></div>')+'</div>'}
+function pageHTML(p){
+  if(p.t==='user')return '<div class="zdy-page" style="overflow-y:auto">'+profHTML(p.name)+'</div>';
+  if(p.t==='feed'){const list=p.ids.map(vById).filter(Boolean);return '<div class="zdy-page dark">'+feedHTML(list,'pg_'+p.key,'视频不见了')+'<div class="zdy-top"><button class="zdy-ib" data-a="back">'+I.back+'</button><div style="flex:1"></div><button class="zdy-ib" data-a="search">'+I.search+'</button></div></div>'}
+  if(p.t==='dm'||p.t==='bdm'||p.t==='group')return chatHTML(p);
+  if(p.t==='newgroup'){const cs=cast();return '<div class="zdy-page">'+hd('发起群聊','<button class="zdy-ib" style="width:auto;padding:0 10px;color:#fe2c55;font-weight:600" data-a="mkgroup">完成</button>')+'<div class="zdy-body"><div class="zdy-form" style="padding-bottom:0"><input id="zdyGName" placeholder="群聊名称（可不填）" maxlength="20"></div><div style="padding:12px 16px 4px;font-size:13px;color:#8a8b91">选择角色（至少 2 个）</div>'+(cs.length?cs.map(c=>'<div class="zdy-chk'+((p.sel||[]).includes(c.id)?' on':'')+'" data-a="gsel" data-id="'+esc(c.id)+'"><img class="a" src="'+esc(c.av)+'" alt=""><div class="n">'+esc(c.name)+'</div><div class="c"></div></div>').join(''):'<div class="zdy-none">还没有角色，先去微信加好友</div>')+'</div></div>'}
+  if(p.t==='notif'){try{__dyN.readAll()}catch(e){}const ns=(window.__dyN?__dyN.all():[]);return '<div class="zdy-page">'+hd('互动消息')+'<div class="zdy-body zdy-cell-list">'+(ns.length?ns.map(n=>'<div class="zdy-row" data-a="'+(n.vid?'openv':'')+'" data-vid="'+esc(n.vid||'')+'"><div class="a"><img src="'+esc(n.av||bAv(n.who))+'" alt=""></div><div class="m"><div class="n">'+esc(n.who||'')+'</div><div class="p" style="white-space:normal">'+esc(n.txt||'')+'</div></div><div class="r">'+ago(n.ts)+'</div></div>').join(''):'<div class="zdy-none">暂时没有互动消息</div>')+'</div></div>'}
+  if(p.t==='search')return searchHTML(p);
+  if(p.t==='pub')return pubHTML(p);
+  if(p.t==='edit'){const m=me();return '<div class="zdy-page">'+hd('编辑主页','<button class="zdy-ib" style="width:auto;padding:0 10px;color:#fe2c55;font-weight:600" data-a="saveedit">保存</button>')+'<div class="zdy-body"><div class="zdy-form"><div style="display:flex;gap:16px;align-items:center"><img src="'+esc(m.av)+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="" id="zdyEAv"><div style="display:flex;flex-direction:column;gap:8px"><button class="zdy-big gray" style="margin:0;height:34px;font-size:14px;padding:0 14px" data-a="pickav">更换头像</button><button class="zdy-big gray" style="margin:0;height:34px;font-size:14px;padding:0 14px" data-a="pickcover">更换背景</button></div></div><label>名字</label><input id="zdyEN" value="'+esc(Z.me.name||'')+'" placeholder="'+esc(m.name)+'（留空跟随微信）"><label>抖音号</label><input id="zdyEI" value="'+esc(m.id)+'"><label>简介</label><textarea id="zdyEB" placeholder="介绍一下自己">'+esc(m.bio)+'</textarea><label>标签</label><input id="zdyET" value="'+esc(m.tag)+'" placeholder="比如：女 · 四川"></div></div></div>'}
+  if(p.t==='wallet')return walletHTML();
+  if(p.t==='orders')return '<div class="zdy-page">'+hd('我的订单')+'<div class="zdy-body zdy-cell-list">'+(Z.orders.length?Z.orders.map(o=>'<div class="zdy-row"><div class="zdy-ico" style="background:#f5f5f7;font-size:24px;border-radius:8px">'+esc(o.ic||'🛍️')+'</div><div class="m"><div class="n">'+esc(o.name)+'</div><div class="p">'+esc(o.kind)+(o.to?' · 送给 '+esc(o.to):'')+' · '+ago(o.ts)+'</div></div><div class="r" style="color:#161823;font-size:15px">¥'+o.price+'<span style="color:#3dbb6a;font-size:12px">'+(o.kind==='团购'?'待使用':'运输中')+'</span></div></div>').join(''):'<div class="zdy-none">还没有订单<br>去首页「商城」「团购」逛逛</div>')+'</div></div>';
+  if(p.t==='hist'){const vs=Z.hist.map(vById).filter(Boolean);return '<div class="zdy-page">'+hd('观看历史','<button class="zdy-ib" style="width:auto;padding:0 10px;font-size:14px;color:#8a8b91" data-a="clrhist">清空</button>')+'<div class="zdy-body">'+gridHTML(vs)+'</div></div>'}
+  if(p.t==='creator'){const vs=DV.videos.filter(v=>v.mine);const pl=vs.reduce((s,v)=>s+Math.round((v.likes||0)*3.1),0);return '<div class="zdy-page">'+hd('创作者中心')+'<div class="zdy-body"><div class="zdy-wal" style="background:linear-gradient(135deg,#fe2c55,#ff7a45)"><small>近 7 日播放</small><b>'+num(pl)+'</b><small>作品 '+vs.length+' · 获赞 '+num(vs.reduce((s,v)=>s+(v.likes||0),0))+'</small></div><div style="padding:0 14px"><button class="zdy-big" data-a="pub">发布新作品</button></div><div style="padding:16px 16px 6px;font-size:14px;font-weight:600">我的作品</div>'+gridHTML(vs)+'</div></div>'}
+  if(p.t==='live')return liveHTML(p);
+  if(p.t==='visitors'){const cs=cast();return '<div class="zdy-page">'+hd('新访客')+'<div class="zdy-body zdy-cell-list">'+(cs.length?cs.map(c=>'<div class="zdy-row" data-a="user" data-name="'+esc(c.name)+'"><div class="a"><img src="'+esc(c.av)+'" alt=""></div><div class="m"><div class="n">'+esc(c.name)+'</div><div class="p">'+ago(Date.now()-hash(c.id+today())%86400e3)+' 看过你的主页</div></div></div>').join(''):'<div class="zdy-none">暂时没有访客</div>')+'</div></div>'}
+  return '';
+}
+function walletHTML(){
+  let bal=null,card='';try{if(window.ZXBank){bal=ZXBank.balance();const st=ZXBank.store&&ZXBank.store();const c=st&&st.cards&&st.cards.find(x=>x.id===st.activeCardId);card=c&&c.tail?('尾号 '+c.tail):''}}catch(e){}
+  return '<div class="zdy-page">'+hd('我的钱包')+'<div class="zdy-body"><div class="zdy-wal"><small>抖音支付 · 绑定银行卡'+(card?' '+esc(card):'')+'</small><b>¥'+(bal==null?'--':Number(bal).toFixed(2))+'</b><small>'+(bal==null?'还没开通银行':'余额与「银行」App 同步')+'</small></div><div style="display:flex;gap:10px;padding:0 14px"><button class="zdy-big gray" style="margin:0" data-a="bank">打开银行</button></div><div style="padding:18px 16px 6px;font-size:14px;font-weight:600">抖音账单</div><div class="zdy-cell-list">'+(Z.tx.length?Z.tx.map(t=>'<div class="zdy-row"><div class="m"><div class="n" style="font-size:15px">'+esc(t.t)+'</div><div class="p">'+ago(t.ts)+'</div></div><div class="r" style="font-size:15px;color:'+(t.a<0?'#161823':'#3dbb6a')+'">'+(t.a<0?'-':'+')+'¥'+Math.abs(t.a).toFixed(2)+'</div></div>').join(''):'<div class="zdy-none">暂无账单</div>')+'</div></div></div>';
+}
+function pay(title,amt,to){
+  amt=Math.abs(+amt||0);
+  try{if(window.ZXBank){const b=ZXBank.balance();if(b!=null&&b<amt){toast('银行卡余额不足');return false}ZXBank.addTxn({title:'抖音支付-'+title,amount:-amt,cat:'购物',counterparty:to||'抖音'})}}catch(e){}
+  Z.tx.unshift({t:title,a:-amt,ts:Date.now()});zSave();return true;
+}
+function searchHTML(p){
+  const q=(p.q||'').trim();let body='';
+  if(!q){const hot=DV.videos.map(v=>v.rel).filter(Boolean).concat(['今天的晚霞','冬天第一杯奶茶','情侣日常','city walk','猫咪的迷惑行为','治愈系歌单','初雪']);body='<div style="padding:14px 16px 0;font-size:15px;font-weight:600">抖音热榜</div><div class="zdy-hot">'+[...new Set(hot)].slice(0,12).map((h,i)=>'<div data-a="dosearch" data-q="'+esc(h)+'"><em>'+(i+1)+'</em>'+esc(h)+(i<3?' <span style="color:#fe2c55;font-size:11px">热</span>':'')+'</div>').join('')+'</div>'}
+  else{
+    const us=cast().filter(c=>c.name.includes(q)).map(c=>c.name);Object.keys(DV.bloggers).forEach(k=>{const n=k.replace(/^@/,'');if(n.includes(q)&&!us.includes(n))us.push(n)});DV.videos.forEach(v=>{const n=auName(v);if(n.includes(q)&&!us.includes(n))us.push(n)});
+    const vs=DV.videos.filter(v=>(v.cap+v.rel+v.author+v.scene).includes(q));
+    body=(us.length?'<div style="padding:12px 16px 4px;font-size:13px;color:#8a8b91">用户</div>'+us.slice(0,8).map(n=>{const c=charByName(n);return '<div class="zdy-row" data-a="user" data-name="'+esc(n)+'"><div class="a"><img src="'+esc(c?c.av:bAv('@'+n))+'" alt=""></div><div class="m"><div class="n">'+esc(n)+'</div><div class="p">'+(c?'互相关注':'抖音号：dy_'+String(hash(n)).slice(-6))+'</div></div></div>'}).join(''):'')+
+     '<div style="padding:12px 16px 4px;font-size:13px;color:#8a8b91">视频</div>'+(vs.length?masHTML(vs):'<div class="zdy-none">没有找到「'+esc(q)+'」相关视频</div>');
+  }
+  return '<div class="zdy-page">'+'<div class="zdy-hd" style="gap:8px"><button class="zdy-ib" data-a="back">'+I.back+'</button><input class="zdy-srch" id="zdyQ" value="'+esc(q)+'" placeholder="搜索用户、视频"><button class="zdy-ib" style="width:auto;padding:0 8px;font-size:15px;font-weight:600" data-a="dosearch">搜索</button></div><div class="zdy-body" style="background:#fff">'+body+'</div></div>';
+}
+function pubHTML(p){
+  const d=p.d||{};
+  return '<div class="zdy-page">'+hd('发布作品')+'<div class="zdy-body"><div class="zdy-form"><div style="display:flex;gap:12px"><textarea id="zdyPC" style="flex:1" placeholder="添加作品描述… #话题 @朋友">'+esc(d.cap||'')+'</textarea><div data-a="pubimg" style="width:96px;height:128px;border-radius:8px;flex:none;background:#f2f2f4 center/cover no-repeat;'+(d.img?'background-image:url('+esc(d.img)+')':'')+';display:grid;place-items:center;color:#999;font-size:12px;text-align:center;cursor:pointer">'+(d.img?'':'选封面<br>(可不选)')+'</div></div>'+
+   '<label>画面内容（没有图片时用来生成画面）</label><textarea id="zdyPS" style="min-height:64px" placeholder="比如：傍晚的江边，风吹着头发">'+esc(d.scene||'')+'</textarea>'+
+   '<label>类型</label><select id="zdyPK"><option'+(d.kind==='图文'?'':' selected')+'>视频</option><option'+(d.kind==='图文'?' selected':'')+'>图文</option></select>'+
+   '<label>配乐</label><input id="zdyPB" value="'+esc(d.bgm||'')+'" placeholder="原声">'+
+   '<label>谁可以看</label><select id="zdyPV"><option>公开</option><option>朋友可见</option><option>日常（3天后消失）</option></select>'+
+   '<button class="zdy-big" data-a="dopub">发布</button></div></div></div>';
+}
+function liveHTML(p){
+  const dm=p.dm||[];
+  return '<div class="zdy-page dark">'+scene({id:'live'+p.host,scene:p.tt,cap:p.tt})+'<div class="zdy-hd" style="background:none;border:0"><button class="zdy-ib" data-a="back">'+I.back+'</button><div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border-radius:20px;padding:3px 12px 3px 3px"><img src="'+esc((charByName(p.host)||{}).av||bAv(p.host))+'" style="width:32px;height:32px;border-radius:50%" alt=""><div><div style="font-size:13.5px;font-weight:600">'+esc(p.host)+'</div><div style="font-size:11px;opacity:.75">'+num(hash(p.host)%30000+300)+' 本场点赞</div></div></div><div style="flex:1"></div><span style="font-size:12px;background:rgba(0,0,0,.3);border-radius:12px;padding:3px 9px">'+num(hash(p.host+'v')%9000+60)+' 人在看</span></div>'+
+  '<div class="zdy-dm" id="zdyDm">'+dm.map(x=>'<div><b>'+esc(x.who)+'</b>'+esc(x.t)+'</div>').join('')+'</div>'+
+  '<div style="position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 10px calc(10px + var(--llj-sab,0px));z-index:5"><input id="zdyLiveIn" placeholder="说点什么..." style="flex:1;min-width:0;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.18);color:#fff;padding:0 14px;font-size:14.5px;outline:none"><button data-a="livesend" style="height:40px;padding:0 14px;border-radius:20px;background:#fe2c55;font-size:14px">发送</button><button data-a="livegift" style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);font-size:19px">🎁</button></div></div>';
+}
+
+/* 聊天 */
+function chatData(p){
+  if(p.t==='dm'){const c=charById(p.id);if(!c)return null;const sp=DV.sparks[c.id]||(DV.sparks[c.id]={days:0,lastDay:'',dyId:c.dyId,msgs:[]});return{title:c.name,c,msgs:sp.msgs,sp}}
+  if(p.t==='bdm'){const b=DV.bloggers[p.id];if(!b)return null;b.msgs=b.msgs||[];return{title:b.name||p.id.replace(/^@/,''),b,msgs:b.msgs}}
+  const g=Z.groups.find(x=>x.id===p.id);if(!g)return null;return{title:g.name,g,msgs:g.msgs};
+}
+function chatHTML(p){
+  const d=chatData(p);if(!d)return '<div class="zdy-page">'+hd('聊天')+'<div class="zdy-none">聊天不见了</div></div>';
+  const m=me();
+  if(p.t==='dm')Z.read['c'+p.id]=Date.now();if(p.t==='group')Z.read['g'+p.id]=Date.now();zSave();
+  let fire='';if(d.sp&&d.sp.days){const lit=d.sp.lastDay===today();fire=' <span class="zdy-fire'+(lit?'':' gray')+'">🔥'+d.sp.days+'</span>'}
+  let lastTs=0;
+  const rows=d.msgs.map((x,i)=>{
+    let pre='';if((x.ts||0)-lastTs>5*60e3){pre='<div class="zdy-sys"><span>'+ago(x.ts)+'</span></div>'}lastTs=x.ts||lastTs;
+    if(x.from==='sys')return pre+'<div class="zdy-sys"><span>'+esc(x.text)+'</span></div>';
+    const mineM=p.t==='group'?x.from==='me':!x.in;
+    let av,who='';
+    if(mineM)av=m.av;else if(p.t==='group'){const c=charById(x.from);av=c?c.av:bAv(x.from);who=c?c.name:''}else av=d.c?d.c.av:(d.b&&d.b.av&&String(d.b.av).indexOf('~')!==0?d.b.av:bAv(p.id));
+    let content;
+    const vid=x.videoId&&vById(x.videoId);
+    if(vid||x.videoCap){const v=vid||{id:'x'+i,cap:x.videoCap,scene:x.videoCap,author:'@抖音'};content='<div class="zdy-vcard" data-a="openv" data-vid="'+esc(v.id)+'"><div class="cv">'+scene(v)+'<div class="pl">'+I.play+'</div></div><div class="ft"><img src="'+esc(vAv(v))+'" alt="">'+esc(auName(v))+'</div></div>'+(x.text&&x.text!=='分享视频续火花'&&!/^给你分享了/.test(x.text)?'<div class="zdy-bub" style="margin-top:6px">'+esc(x.text)+'</div>':'')}
+    else if(x.pay){content='<div class="zdy-pay'+(x.pay==='red'?' red':'')+(x.done?' done':'')+'" data-a="paytap" data-i="'+i+'"><div class="t"><span style="font-size:28px">'+(x.pay==='red'?'🧧':'⇄')+'</span><div><b>¥'+Number(x.amt).toFixed(2)+'</b><div style="font-size:12.5px">'+esc(x.note||(x.pay==='red'?'恭喜发财':'转账'))+(x.done?' · 已收':'')+'</div></div></div><div class="f">抖音'+(x.pay==='red'?'红包':'转账')+'</div></div>'}
+    else{const big=/^[\p{Extended_Pictographic}\u2764\ufe0f\u200d]{1,3}$/u.test(String(x.text||'').trim());content='<div class="zdy-bub'+(big?' big':'')+'">'+esc(x.text)+'</div>'}
+    return pre+'<div class="zdy-msg'+(mineM?' me':'')+'"><img class="a" src="'+esc(av)+'" alt="" '+(!mineM&&who?'data-a="user" data-name="'+esc(who)+'"':(!mineM&&d.c?'data-a="user" data-name="'+esc(d.c.name)+'"':''))+'><div class="w">'+(who?'<div class="who">'+esc(who)+'</div>':'')+content+'</div></div>';
+  }).join('');
+  const typing=S.typing&&S.typing.k===p.t+p.id?'<div class="zdy-typing">'+esc(S.typing.who||'对方')+' 正在输入…</div>':'';
+  const quick=['🔥 续火花','👍 赞','🤦 捂脸','🌹 玫瑰','🫰 比心','😂 笑哭'];
+  return '<div class="zdy-page">'+hd(esc(d.title)+(p.t==='group'?' <span style="color:#aaa;font-weight:400;font-size:14px">('+(d.g.members.length+1)+')</span>':'')+fire,'<button class="zdy-ib" data-a="chatmore">'+I.more+'</button>')+
+   '<div class="zdy-chat">'+(rows||'<div class="zdy-sys"><span>'+(p.t==='group'?'群聊已创建，打个招呼吧':'和 TA 互发消息就能续火花')+'</span></div>')+'</div>'+typing+
+   '<div class="zdy-quick">'+quick.map(q=>'<button data-a="quick" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'+
+   '<div class="zdy-inp"><button class="zdy-ib" data-a="tools">'+I.apps+'</button><input id="zdyIn" placeholder="发消息..." enterkeyhint="send"><button class="send" data-a="send">发送</button></div>'+
+   (S.tools?'<div class="zdy-tools"><button data-a="t_share"><i>🎬</i>分享视频</button><button data-a="t_red"><i>🧧</i>红包</button><button data-a="t_tr"><i>⇄</i>转账</button><button data-a="t_ai"><i>💬</i>让TA先说</button></div>':'')+
+  '</div>';
+}
+
+/* ---------- 发送 & AI 回复 ---------- */
+function curChat(){const p=S.stack[S.stack.length-1];return p&&(p.t==='dm'||p.t==='bdm'||p.t==='group')?p:null}
+function spark(sp,side){if(!sp)return;const t=today();sp._sides=sp._sides&&sp._day===t?sp._sides:{};sp._day=t;sp._sides[side]=1;if(sp._sides.me&&sp._sides.ta&&sp.lastDay!==t){sp.days=(sp.lastDay===yday()?(sp.days||0):0)+1;sp.lastDay=t}}
+function addMsg(p,msg,ctx){
+  const d=chatData(p);if(!d)return;msg.ts=Date.now();
+  if(p.t==='group'){d.g.msgs.push(Object.assign({from:'me'},msg));zSave()}
+  else{d.msgs.push(Object.assign({in:false},msg));if(d.sp)spark(d.sp,'me');dvSave()}
+  draw();reply(p,ctx||msg.text||'');
+}
+function reply(p,ctx){
+  const d=chatData(p);if(!d)return;
+  const key=p.t+p.id;
+  if(p.t==='group'){
+    const mem=d.g.members.map(charById).filter(Boolean);if(!mem.length)return;
+    S.typing={k:key,who:pick(mem).name};draw();
+    const hist=d.g.msgs.slice(-14).map(x=>(x.from==='me'?me().name:x.from==='sys'?'[系统]':((charById(x.from)||{}).name||'?'))+'：'+(x.videoCap?'[分享视频：'+x.videoCap+']':x.pay?'[红包¥'+x.amt+']':x.text)).join('\n');
+    const sys='你在扮演抖音群聊「'+d.g.name+'」里的几个角色，群里还有用户「'+me().name+'」。角色：\n'+mem.map(c=>'- '+c.name+'：'+c.persona.slice(0,220)).join('\n')+wi(hist)+'\n要求：像真实群聊，口语化、简短，每条5~35字，可以互相接话、调侃，可带emoji。挑1到3个最可能说话的角色回复。只输出JSON数组：[{"who":"角色名","text":"内容"}]';
+    const go=async()=>{let arr=null;try{arr=pj(await ai(sys,'最近聊天：\n'+hist+'\n\n请输出接下来群里的回复。',400))}catch(e){}
+      if(!Array.isArray(arr)||!arr.length)arr=[{who:pick(mem).name,text:pick(['哈哈哈哈','来了来了','笑死我了','真的假的😂','+1','我也想要'])}];
+      S.typing=null;let i=0;
+      const step=()=>{const a=arr[i++];if(!a){draw();return}const c=mem.find(x=>x.name===String(a.who||'').trim())||mem[i%mem.length];d.g.msgs.push({from:c.id,text:String(a.text||'').slice(0,200),ts:Date.now()});zSave();if(curChat()&&curChat().id===p.id)draw();else toast(c.name+'（'+d.g.name+'）：'+String(a.text||'').slice(0,20));if(i<arr.length){S.typing={k:key,who:(mem.find(x=>x.name===arr[i].who)||{}).name};setTimeout(step,900+Math.random()*1200)}else draw()};
+      setTimeout(step,300)};
+    setTimeout(go,600);return;
+  }
+  const c=d.c;const nm=c?c.name:d.title;
+  S.typing={k:key,who:nm};draw();
+  const hist=d.msgs.slice(-12).map(x=>(x.in?nm:me().name)+'：'+(x.videoCap?'[分享视频：'+x.videoCap+']':x.pay?'['+(x.pay==='red'?'红包':'转账')+'¥'+x.amt+']':x.text)).join('\n');
+  const sys=c?('你是「'+c.name+'」，人设：'+c.persona+wi(hist)+'\n你在抖音私信里和「'+me().name+'」聊天（你们在互相续火花）。口语化、简短、符合人设，1~2句，每句5~40字，可以带emoji。如果要分成两条消息，用 || 分隔。只输出回复内容。'):('你是抖音博主「'+nm+'」，正在私信回复粉丝「'+me().name+'」，礼貌亲切，一句话20字内。只输出回复。');
+  (async()=>{let out='';try{out=await ai(sys,hist+'\n\n请回复最后一条消息。',220)}catch(e){}
+    if(!out)out=pick(['哈哈哈哈这个我也刷到了','笑死，太像你了','续上了续上了🔥','你怎么天天刷到这种','哈哈哈收藏了']);
+    const parts=String(out).replace(/^["“]|["”]$/g,'').split('||').map(s=>s.trim()).filter(Boolean).slice(0,3);
+    let i=0;const step=()=>{const t=parts[i++];if(t==null){S.typing=null;draw();return}const d=chatData(p);if(!d)return;d.msgs.push({in:true,text:t,ts:Date.now()});if(d.sp)spark(d.sp,'ta');dvSave();if(i>=parts.length)S.typing=null;if(curChat()&&curChat().id===p.id)draw();else{toast(nm+'：'+t.slice(0,24));draw()}if(i<parts.length)setTimeout(step,900+Math.random()*900)};
+    setTimeout(step,500)})();
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(t,arg,keep){
+  const r=R();if(!r)return;r.querySelectorAll('.zdy-mask,.zdy-sheet,.zdy-drawer').forEach(x=>x.remove());
+  S.sheet={t,arg};
+  const mask=document.createElement('div');mask.className='zdy-mask';mask.onclick=closeSheet;r.appendChild(mask);
+  if(t==='drawer'){S.drawer=true;const dr=document.createElement('div');dr.className='zdy-drawer';const hasDy=(()=>{try{return !!(window.LLJ&&LLJ.dyVer&&LLJ.dyVer()>=1)}catch(e){return false}})();
+    dr.innerHTML='<h4>真实抖音</h4><button data-a="realdy"><i>▶</i><div>'+(hasDy?'打开内置真抖音<small>直接刷真抖音，看到喜欢的点分享</small>':'看真视频<small>粘贴抖音分享链接就能播放</small>')+'</div></button><button data-a="reallib"><i>▤</i><div>已分享的真视频</div></button><h4 style="margin-top:14px">常用功能</h4><button data-a="charpost"><i>✦</i><div>让角色发新作品<small>随机一个角色用 AI 发一条</small></div></button><button data-a="newgroup"><i>👥</i>发起群聊</button><button data-a="notif"><i>🔔</i>互动消息</button><button data-a="hist"><i>🕘</i>观看历史</button><button data-a="orders"><i>🛒</i>我的订单</button><button data-a="wallet"><i>👛</i>我的钱包</button><button data-a="edit"><i>✎</i>编辑主页</button>';
+    r.appendChild(dr);return}
+  const sh=document.createElement('div');sh.className='zdy-sheet';
+  if(t==='cmt'){const v=vById(arg);if(!v){closeSheet();return}sh.style.height='72%';sh.innerHTML=cmtHTML(v);r.appendChild(sh);if(!(v.cmts||[]).length&&!v._gen)genCmts(v);const inp=sh.querySelector('#zdyCIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter')act('csend',sh.querySelector('[data-a="csend"]'))};return}
+  if(t==='share'){const v=vById(arg);const cs=cast();sh.innerHTML='<div class="sh">分享给朋友<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd"><div class="zdy-share-row">'+cs.map(c=>'<button data-a="shto" data-k="c" data-id="'+esc(c.id)+'"><img src="'+esc(c.av)+'" alt=""><span>'+esc(c.name)+'</span></button>').join('')+Z.groups.map(g=>'<button data-a="shto" data-k="g" data-id="'+esc(g.id)+'"><i>👥</i><span>'+esc(g.name)+'</span></button>').join('')+'<button data-a="newgroup"><i>＋</i><span>建群</span></button></div><div class="zdy-hr"></div><div class="zdy-share-row"><button data-a="copylink"><i class="sq">🔗</i><span>复制链接</span></button><button data-a="savevid"><i class="sq">⬇</i><span>保存本地</span></button><button data-a="fav2"><i class="sq">☆</i><span>'+(v&&v.faved?'取消收藏':'收藏')+'</span></button><button data-a="dislike"><i class="sq">💔</i><span>不感兴趣</span></button><button data-a="report"><i class="sq">⚠</i><span>举报</span></button>'+(v&&v.mine?'<button data-a="delvid"><i class="sq">🗑</i><span>删除作品</span></button>':'')+'</div></div>';r.appendChild(sh);return}
+  if(t==='buy'){const [tp,i]=String(arg).split('|');const g=GOODS[tp][+i];const cs=cast();sh.innerHTML='<div class="sh">确认订单<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd"><div style="display:flex;gap:12px;align-items:center;padding:6px 0 14px"><div style="width:76px;height:76px;border-radius:8px;background:hsl('+(hash(g[1])%360)+',45%,90%);display:grid;place-items:center;font-size:36px">'+g[0]+'</div><div><div style="font-size:15px">'+esc(g[1])+'</div><div style="color:#fe2c55;font-size:20px;font-weight:700;margin-top:6px">¥'+g[2]+'</div></div></div><div style="font-size:13px;color:#8a8b91;margin-bottom:8px">'+(tp==='团购'?'和谁一起去（可不选）':'送给谁（可不选，就是买给自己）')+'</div><div class="zdy-share-row">'+cs.map(c=>'<button data-a="buyto" data-id="'+esc(c.id)+'" class="'+(S.buyTo===c.id?'sel':'')+'"><img src="'+esc(c.av)+'" alt=""><span>'+esc(c.name)+'</span></button>').join('')+'</div><button class="zdy-big" data-a="dobuy" data-g="'+esc(arg)+'">抖音支付 ¥'+g[2]+'</button><div style="text-align:center;font-size:12px;color:#aaa;margin:10px 0 14px">从「银行」绑定卡扣款</div></div>';r.appendChild(sh);return}
+  if(t==='pay'){sh.innerHTML='<div class="sh">'+(arg==='red'?'发红包':'转账')+'<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd"><div class="zdy-form" style="padding:0 0 16px"><label>金额</label><input id="zdyPayA" type="number" inputmode="decimal" placeholder="0.00"><label>'+(arg==='red'?'祝福语':'备注')+'</label><input id="zdyPayN" placeholder="'+(arg==='red'?'恭喜发财':'转账')+'"><button class="zdy-big" data-a="dopay" data-k="'+arg+'">'+(arg==='red'?'塞钱进红包':'确认转账')+'</button></div></div>';r.appendChild(sh);return}
+  if(t==='pickvid'){sh.innerHTML='<div class="sh">选一个视频分享<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd" style="padding:0">'+DV.videos.slice(0,30).map(v=>'<div class="zdy-row" data-a="sendvid" data-vid="'+esc(v.id)+'"><div style="width:48px;height:64px;border-radius:4px;overflow:hidden;position:relative;flex:none">'+scene(v)+'</div><div class="m"><div class="n" style="font-size:14.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">'+esc(v.cap)+'</div><div class="p">@'+esc(auName(v))+'</div></div></div>').join('')+'</div>';r.appendChild(sh);return}
+  if(t==='chatmore'){const p=curChat();const isG=p&&p.t==='group';const g=isG&&Z.groups.find(x=>x.id===p.id);sh.innerHTML='<div class="sh">'+(isG?'群聊设置':'聊天设置')+'<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd">'+(isG?'<div class="zdy-share-row">'+g.members.map(charById).filter(Boolean).map(c=>'<button data-a="user" data-name="'+esc(c.name)+'"><img src="'+esc(c.av)+'" alt=""><span>'+esc(c.name)+'</span></button>').join('')+'<button data-a="gadd"><i>＋</i><span>加人</span></button></div><div class="zdy-form" style="padding:0"><label>群名称</label><input id="zdyGRen" value="'+esc(g.name)+'"><button class="zdy-big gray" data-a="gren">保存群名</button><button class="zdy-big gray" style="margin-top:10px" data-a="clrchat">清空聊天记录</button><button class="zdy-big" style="margin:10px 0 16px" data-a="gquit">删除并退出</button></div>':'<div class="zdy-form" style="padding:0 0 16px"><button class="zdy-big gray" data-a="chatuser">查看 TA 的主页</button><button class="zdy-big gray" style="margin-top:10px" data-a="clrchat">清空聊天记录</button></div>')+'</div>';r.appendChild(sh);return}
+  if(t==='gadd'){const p=curChat();const g=Z.groups.find(x=>x.id===p.id);const rest=cast().filter(c=>!g.members.includes(c.id));sh.innerHTML='<div class="sh">添加群成员<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd" style="padding:0 0 16px">'+(rest.length?rest.map(c=>'<div class="zdy-chk" data-a="gadd1" data-id="'+esc(c.id)+'"><img class="a" src="'+esc(c.av)+'" alt=""><div class="n">'+esc(c.name)+'</div></div>').join(''):'<div class="zdy-none">角色都在群里了</div>')+'</div>';r.appendChild(sh);return}
+}
+function cmtHTML(v){
+  const L=v.cmts||[];const n=Math.max(L.length,v.cmtN||0);
+  const one=(c,i,sub)=>{const k=v.id+'_'+i+(sub!=null?'_'+sub:'');const lk=Z.cmtLiked[k];const ch=charByName(c.who);const av=c.who===me().name?me().av:ch?ch.av:(c.av&&String(c.av).indexOf('~')!==0?c.av:bAv(c.who));const isAu=('@'+c.who)===v.author||(v.mine&&c.who===me().name);
+    return '<div class="zdy-cmt"><img class="a" src="'+esc(av)+'" alt="" data-a="user" data-name="'+esc(c.who)+'"><div class="m"><div class="n">'+esc(c.who)+(isAu?'<em>作者</em>':'')+(c.authorLiked?'<em>作者赞过</em>':'')+'</div><div class="t">'+(c.to?'回复 <span style="color:#8a8b91">'+esc(c.to)+'</span>：':'')+esc(c.txt)+'</div><div class="s"><span>'+(c.ts?ago(c.ts):(c.time||pick(['1小时前','3小时前','昨天'])))+' · '+esc(c.loc||'')+'</span><button data-a="creply" data-i="'+i+'" data-who="'+esc(c.who)+'">回复</button></div>'+
+    (sub==null&&c.replies&&c.replies.length?'<div class="sub">'+c.replies.map((r,j)=>one(r,i,j)).join('')+'</div>':'')+'</div><button class="lk'+(lk?' on':'')+'" data-a="clike" data-k="'+esc(k)+'">'+I.smheart+'<span>'+num((c.likes||0)+(lk?1:0))+'</span></button></div>'};
+  return '<div class="sh">'+num(n)+' 条评论<button class="zdy-ib x" data-a="close">'+I.x+'</button></div><div class="bd" id="zdyCBd">'+(L.length?L.map((c,i)=>one(c,i)).join(''):'<div class="zdy-none" id="zdyCLoad">'+(hasAI()?'评论加载中…':'还没有评论，快来抢沙发')+'</div>')+'<div style="height:10px"></div></div><div class="zdy-cinp"><input id="zdyCIn" placeholder="'+(S.repTo?'回复 '+esc(S.repTo.who):'善语结善缘，恶言伤人心')+'"><button class="send" data-a="csend" data-vid="'+esc(v.id)+'">发送</button></div>';
+}
+const LOCS=['上海','北京','广东','四川','浙江','江苏','重庆','湖北','福建','湖南','陕西','山东','河南','云南'];
+async function genCmts(v){
+  v._gen=1;let list=null;
+  if(hasAI()){try{list=pj(await ai('你是抖音评论区生成器。','这是一条抖音'+(v.kind||'视频')+'：作者'+v.author+'，文案「'+v.cap+'」，画面：'+(v.scene||'')+'。生成10条风格各异、真实口语化的网友评论（有夸、有调侃、有共鸣、有提问、有玩梗），每条6~40字。只输出JSON数组：[{"who":"网友昵称","txt":"评论"}]',700))}catch(e){}}
+  if(!Array.isArray(list)||!list.length)list=['刷到这条直接停下来看了三遍','这个氛围感绝了','求同款滤镜','评论区的人怎么都这么有才','我宣布这是今天最治愈的视频','已经转发给我对象了','好想去','这是在哪里呀'].map(t=>({who:pick(['晚风','橘子','星野','半糖','月光','白桃','海盐','小熊'])+pick(['汽水','便利店','小狗','咖啡','晴天','来信','奶冻','草莓']),txt:t}));
+  const vv=vById(v.id);if(!vv)return;
+  vv.cmts=(vv.cmts||[]).concat(list.slice(0,12).map(c=>({who:String(c.who||'网友').slice(0,14),txt:String(c.txt||c.text||'').slice(0,80),likes:rnd(0,3000),loc:pick(LOCS),time:pick(['刚刚','5分钟前','1小时前','3小时前','昨天','2天前']),authorLiked:Math.random()<.12}))).filter(c=>c.txt);
+  vv.cmtN=Math.max(vv.cmtN||0,vv.cmts.length+rnd(5,900));dvSave();
+  // 角色也来评论
+  const cs=cast();if(cs.length&&hasAI()&&Math.random()<.6){const c=pick(cs);try{const t=await ai('你是「'+c.name+'」，人设：'+c.persona,'你刷到一条抖音：'+v.author+'「'+v.cap+'」。在评论区留一句符合你人设的评论，5~30字，口语化。只输出评论。',120);if(t){vv.cmts.unshift({who:c.name,txt:String(t).replace(/^["“]|["”]$/g,'').slice(0,80),likes:rnd(1,200),ts:Date.now(),loc:''});dvSave()}}catch(e){}}
+  if(S.sheet&&S.sheet.t==='cmt'&&S.sheet.arg===v.id)openSheet('cmt',v.id);
+}
+
+/* ---------- 操作 ---------- */
+function upd(id,fn){const v=vById(id);if(!v)return null;fn(v);dvSave();return v}
+function refreshSlide(id){const r=R();if(!r)return;const v=vById(id);r.querySelectorAll('.zdy-slide[data-vid="'+CSS.escape(id)+'"]').forEach(s=>{const n=document.createElement('div');n.innerHTML=slideHTML(v);const ns=n.firstChild;if(s.classList.contains('paused'))ns.classList.add('paused');s.replaceWith(ns)})}
+function act(a,el,e){
+  const vid=el&&el.dataset.vid;
+  switch(a){
+  case 'back':pop();return;
+  case 'close':closeSheet();return;
+  case 'drawer':openSheet('drawer');return;
+  case 'search':closeSheet();push({t:'search',q:''});return;
+  case 'rel':push({t:'search',q:el.dataset.q});return;
+  case 'dosearch':{const q=el.dataset.q!=null?el.dataset.q:(R().querySelector('#zdyQ')||{}).value||'';const p=S.stack[S.stack.length-1];if(p&&p.t==='search'){p.q=q;draw()}else push({t:'search',q});return}
+  case 'pub':closeSheet();push({t:'pub',d:{}});return;
+  case 'like':{const v=upd(vid,v=>{v.liked=!v.liked;v.likes=(v.likes||0)+(v.liked?1:-1)});refreshSlide(vid);const b=R().querySelector('.zdy-slide[data-vid="'+CSS.escape(vid)+'"] .lk');if(b&&v&&v.liked)b.classList.add('pop');if(v&&v.liked&&v.authorId&&Math.random()<.5){const c=charById(v.authorId);if(c)setTimeout(()=>{try{__dyN.add({k:'like',who:c.name,av:c.av,txt:'看到你赞了TA的作品，回赞了你',vid})}catch(e){}},3000)}return}
+  case 'fav':case 'fav2':{const v=upd(vid||S.sheet&&S.sheet.arg,v=>{v.faved=!v.faved});toast(v&&v.faved?'已收藏':'已取消收藏');if(a==='fav2')closeSheet();refreshSlide(v.id);return}
+  case 'follow':{e&&e.stopPropagation();const v=vById(vid);if(!v)return;Z.follow[v.author]=1;zSave();upd(vid,v=>{v.follow=true});toast('已关注');DV.videos.filter(x=>x.author===v.author).forEach(x=>refreshSlide(x.id));return}
+  case 'author':{const v=vById(vid);if(!v)return;if(v.mine){S.tab='me';S.stack=[];draw();return}push({t:'user',name:auName(v)});return}
+  case 'expand':el.classList.toggle('ex');return;
+  case 'cmt':S.repTo=null;openSheet('cmt',vid);return;
+  case 'share':openSheet('share',vid);return;
+  case 'top':return;
+  case 'openv':{if(!vid||!vById(vid))return;closeSheet();const ids=el.dataset.list?el.dataset.list.split(','):[vid];const k='p'+Date.now();S.idx['pg_'+k]=Math.max(0,ids.indexOf(vid));push({t:'feed',ids,key:k});return}
+  case 'user':{const n=el.dataset.name;if(!n)return;closeSheet();if(n===me().name){S.stack=[];S.tab='me';draw();return}push({t:'user',name:n});return}
+  case 'pfollow':{const n=el.dataset.name;if(charByName(n)){toast('你们已互相关注');return}Z.follow['@'+n]=!Z.follow['@'+n];zSave();draw();toast(Z.follow['@'+n]?'已关注':'已取消关注');return}
+  case 'pdm':{const n=el.dataset.name;const c=charByName(n);if(c){push({t:'dm',id:c.id});return}const k='@'+n;if(!DV.bloggers[k]){DV.bloggers[k]={name:n,dyId:'dy_'+String(hash(n)).slice(-6),bio:'',fans:hash(n)%9000,followed:false,isFriend:false,av:bAv(k),msgs:[]};dvSave()}push({t:'bdm',id:k});return}
+  case 'pmore':toast('已复制主页链接');return;
+  case 'dm':push({t:'dm',id:el.dataset.id});return;
+  case 'bdm':push({t:'bdm',id:el.dataset.id});return;
+  case 'group':push({t:'group',id:el.dataset.id});return;
+  case 'notif':closeSheet();push({t:'notif'});return;
+  case 'newgroup':closeSheet();if(cast().length<2){toast('至少要有 2 个角色才能建群');return}push({t:'newgroup',sel:[]});return;
+  case 'gsel':{const p=S.stack[S.stack.length-1];const nm=(R().querySelector('#zdyGName')||{}).value;p.name=nm;const id=el.dataset.id;p.sel=p.sel.includes(id)?p.sel.filter(x=>x!==id):p.sel.concat(id);el.classList.toggle('on');return}
+  case 'mkgroup':{const p=S.stack[S.stack.length-1];if(p.sel.length<2){toast('至少选 2 个角色');return}const nm=((R().querySelector('#zdyGName')||{}).value||'').trim()||p.sel.map(charById).filter(Boolean).map(c=>c.name).slice(0,3).join('、')+'的群';const g={id:'g'+uid(),name:nm,members:p.sel.slice(),msgs:[{from:'sys',text:'你创建了群聊「'+nm+'」',ts:Date.now()}],ts:Date.now()};Z.groups.unshift(g);zSave();S.stack.pop();S.stack.push({t:'group',id:g.id});draw();reply({t:'group',id:g.id},'');return}
+  case 'send':{const p=curChat();const inp=R().querySelector('#zdyIn');const t=(inp&&inp.value||'').trim();if(!p||!t)return;S.tools=false;addMsg(p,{text:t});return}
+  case 'quick':{const p=curChat();if(!p)return;addMsg(p,{text:el.dataset.q});return}
+  case 'tools':S.tools=!S.tools;draw();return;
+  case 't_share':openSheet('pickvid');return;
+  case 't_red':openSheet('pay','red');return;
+  case 't_tr':openSheet('pay','tr');return;
+  case 't_ai':{const p=curChat();if(p){S.tools=false;reply(p,'')}return}
+  case 'sendvid':{const p=curChat();const v=vById(vid);closeSheet();if(p&&v)addMsg(p,{videoId:v.id,videoCap:v.cap,text:'分享视频续火花'},'[分享了抖音视频：'+v.cap+']');return}
+  case 'dopay':{const p=curChat();const amt=+(R().querySelector('#zdyPayA')||{}).value;const note=((R().querySelector('#zdyPayN')||{}).value||'').trim();if(!(amt>0)){toast('请输入金额');return}const d=chatData(p);if(!pay((el.dataset.k==='red'?'红包':'转账')+'给 '+d.title,amt,d.title))return;closeSheet();addMsg(p,{pay:el.dataset.k,amt,note,text:''},'[我给你'+(el.dataset.k==='red'?'发了红包':'转账')+' ¥'+amt+(note?'：'+note:'')+'，你收下了]');setTimeout(()=>{const dd=chatData(p);const m=dd&&dd.msgs.find(x=>x.pay&&x.amt===amt&&!x.done);if(m){m.done=true;p.t==='group'?zSave():dvSave();draw()}},2500);return}
+  case 'paytap':{const p=curChat();const d=chatData(p);const m=d&&d.msgs[+el.dataset.i];if(!m)return;const fromMe=p.t==='group'?m.from==='me':!m.in;if(m.done||fromMe){toast(m.done?'已领取':'等待对方领取');return}m.done=true;try{if(window.ZXBank)ZXBank.addTxn({title:'抖音'+(m.pay==='red'?'红包':'转账')+'-'+d.title,amount:+m.amt,cat:'入账',counterparty:d.title})}catch(e){}Z.tx.unshift({t:'收到 '+d.title+' 的'+(m.pay==='red'?'红包':'转账'),a:+m.amt,ts:Date.now()});zSave();p.t==='group'?zSave():dvSave();draw();toast('已存入银行卡');return}
+  case 'chatmore':openSheet('chatmore');return;
+  case 'chatuser':{const p=curChat();const d=chatData(p);closeSheet();if(d&&d.c)push({t:'user',name:d.c.name});return}
+  case 'clrchat':{const p=curChat();const d=chatData(p);if(!d||!confirm('清空聊天记录？'))return;d.msgs.length=0;p.t==='group'?zSave():dvSave();closeSheet();draw();return}
+  case 'gren':{const p=curChat();const g=Z.groups.find(x=>x.id===p.id);const v=(R().querySelector('#zdyGRen')||{}).value;if(g&&v&&v.trim()){g.name=v.trim().slice(0,20);g.msgs.push({from:'sys',text:'你修改群名为「'+g.name+'」',ts:Date.now()});zSave()}closeSheet();draw();return}
+  case 'gadd':openSheet('gadd');return;
+  case 'gadd1':{const p=curChat();const g=Z.groups.find(x=>x.id===p.id);const c=charById(el.dataset.id);if(g&&c&&!g.members.includes(c.id)){g.members.push(c.id);g.msgs.push({from:'sys',text:'你邀请 '+c.name+' 加入了群聊',ts:Date.now()});zSave();closeSheet();draw();reply(p,'')}return}
+  case 'gquit':{const p=curChat();if(!confirm('删除并退出群聊？'))return;Z.groups=Z.groups.filter(x=>x.id!==p.id);zSave();closeSheet();S.stack.pop();draw();return}
+  case 'shto':{const v=vById(S.sheet&&S.sheet.arg);if(!v)return;const k=el.dataset.k,id=el.dataset.id;const p=k==='g'?{t:'group',id}:{t:'dm',id};const d=chatData(p);if(!d)return;closeSheet();
+    const msg={videoId:v.id,videoCap:v.cap,text:'分享视频续火花',ts:Date.now()};if(k==='g'){d.g.msgs.push(Object.assign({from:'me'},msg));zSave()}else{d.msgs.push(Object.assign({in:false},msg));spark(d.sp,'me');dvSave()}
+    upd(v.id,x=>{x.shares=(x.shares||0)+1});refreshSlide(v.id);toast('已分享给 '+d.title);reply(p,'[分享了抖音视频：'+v.cap+']');return}
+  case 'copylink':{const v=vById(S.sheet&&S.sheet.arg);try{navigator.clipboard.writeText('https://v.douyin.com/'+(v?v.id:'')+'/ 复制此链接，打开抖音搜索，直接观看视频！')}catch(e){}closeSheet();toast('链接已复制');return}
+  case 'savevid':closeSheet();toast('已保存到相册');return;
+  case 'dislike':{const id=S.sheet&&S.sheet.arg;upd(id,v=>{v.hidden=true});closeSheet();toast('将减少此类推荐');draw();return}
+  case 'report':closeSheet();toast('举报已提交');return;
+  case 'delvid':{const id=S.sheet&&S.sheet.arg;if(!confirm('删除这条作品？'))return;DV.videos=DV.videos.filter(v=>v.id!==id);dvSave();closeSheet();if(S.stack.length&&S.stack[S.stack.length-1].t==='feed')S.stack.pop();draw();toast('已删除');return}
+  case 'clike':{const k=el.dataset.k;Z.cmtLiked[k]=!Z.cmtLiked[k];zSave();el.classList.toggle('on');const s=el.querySelector('span');s.textContent=num((parseInt(s.textContent)||0)+(Z.cmtLiked[k]?1:-1));return}
+  case 'creply':{S.repTo={i:+el.dataset.i,who:el.dataset.who};const inp=R().querySelector('#zdyCIn');if(inp){inp.placeholder='回复 '+el.dataset.who;inp.focus()}return}
+  case 'csend':{const id=el.dataset.vid||S.sheet.arg;const inp=R().querySelector('#zdyCIn');const t=(inp&&inp.value||'').trim();if(!t)return;const m=me();const rep=S.repTo;
+    const v=upd(id,v=>{v.cmts=v.cmts||[];const c={who:m.name,txt:t,likes:0,ts:Date.now(),loc:''};if(rep&&v.cmts[rep.i]){c.to=rep.who;(v.cmts[rep.i].replies=v.cmts[rep.i].replies||[]).push(c)}else v.cmts.unshift(c);v.cmtN=(v.cmtN||0)+1});S.repTo=null;openSheet('cmt',id);
+    // 作者或角色回复
+    const au=v.authorId?charById(v.authorId):charByName(auName(v));const target=rep?charByName(rep.who):null;const who=target||au||(v.mine?pick(cast()):null);
+    if(who){(async()=>{let r='';try{r=await ai('你是「'+who.name+'」，人设：'+who.persona,'抖音'+(v.mine?'上「'+m.name+'」发的作品':'上你'+(au===who?'自己':'看到')+'的作品')+'「'+v.cap+'」评论区里，「'+m.name+'」评论：'+t+'\n用你的口吻回复一句，5~30字，口语化。只输出回复。',120)}catch(e){}
+      if(!r)r=pick(['哈哈哈被你发现了','谢谢宝','你也太懂了','嘿嘿','下次带你一起']);
+      setTimeout(()=>{const vv=upd(id,vv=>{const i=(rep&&rep.i!=null)?rep.i:vv.cmts.findIndex(c=>c.who===m.name&&c.txt===t);const c=vv.cmts[Math.max(0,i)];if(c)(c.replies=c.replies||[]).push({who:who.name,txt:String(r).replace(/^["“]|["”]$/g,'').slice(0,80),to:m.name,likes:rnd(0,20),ts:Date.now()})});try{__dyN.add({k:'reply',who:who.name,av:who.av,txt:'回复了你的评论：'+String(r).slice(0,30),vid:id})}catch(e){}if(S.sheet&&S.sheet.t==='cmt'&&S.sheet.arg===id)openSheet('cmt',id);else toast(who.name+' 回复了你的评论')},1500)})()}
+    return}
+  case 'buy':S.buyTo=null;openSheet('buy',el.dataset.g);return;
+  case 'buyto':S.buyTo=S.buyTo===el.dataset.id?null:el.dataset.id;openSheet('buy',S.sheet.arg);return;
+  case 'dobuy':{const [tp,i]=String(el.dataset.g).split('|');const g=GOODS[tp][+i];const to=S.buyTo&&charById(S.buyTo);if(!pay(g[1],g[2],'抖音'+tp))return;Z.orders.unshift({ic:g[0],name:g[1],price:g[2],kind:tp,to:to?to.name:'',ts:Date.now()});zSave();closeSheet();toast('支付成功');
+    if(to){const sp=DV.sparks[to.id]||(DV.sparks[to.id]={days:0,lastDay:'',dyId:to.dyId,msgs:[]});sp.msgs.push({in:false,text:(tp==='团购'?'买了「'+g[1]+'」，一起去吗？':'给你买了「'+g[1]+'」，已经在路上啦'),ts:Date.now()});spark(sp,'me');dvSave();reply({t:'dm',id:to.id},'')}return}
+  case 'live':S.stack.push({t:'live',host:el.dataset.host,tt:el.dataset.t,dm:[]});liveStart();return;
+  case 'livesend':{const p=S.stack[S.stack.length-1];const inp=R().querySelector('#zdyLiveIn');const t=(inp&&inp.value||'').trim();if(!t)return;p.dm.push({who:me().name,t});inp.value='';liveDraw();(async()=>{let r='';const c=charByName(p.host);try{r=await ai(c?'你是「'+c.name+'」，人设：'+c.persona:'你是抖音主播「'+p.host+'」','你正在抖音直播，主题「'+(p.tt||'')+'」。观众「'+me().name+'」发弹幕：'+t+'\n热情地口头回复一句，25字内。只输出回复。',100)}catch(e){}if(r){p.dm.push({who:p.host+'（主播）',t:r});liveDraw()}})();return}
+  case 'livegift':{const p=S.stack[S.stack.length-1];if(!pay('直播礼物·小心心',1,p.host))return;p.dm.push({who:me().name,t:'送出了 小心心 ×1 💗'});liveDraw();toast('已送出');return}
+  case 'dopub':{const cap=(R().querySelector('#zdyPC')||{}).value||'';const sc=(R().querySelector('#zdyPS')||{}).value||'';const kind=(R().querySelector('#zdyPK')||{}).value||'视频';const bgm=(R().querySelector('#zdyPB')||{}).value||'';const vis=(R().querySelector('#zdyPV')||{}).value;const p=S.stack[S.stack.length-1];if(!cap.trim()&&!sc.trim()&&!(p.d&&p.d.img)){toast('写点描述吧');return}
+    const m=me();const v={id:'zm'+uid(),tab:'rec',kind,author:'@'+m.name,authorId:'',mine:true,follow:false,cap:cap.trim()||sc.trim(),rel:(cap.match(/#([^\s#]+)/)||[])[1]||'我的日常',bgm:bgm||'原声',scene:sc.trim()||cap.trim(),img:(p.d&&p.d.img)||'',likes:0,liked:false,faved:false,shares:0,cmts:[],ts:Date.now(),vis};
+    DV.videos.unshift(v);dvSave();S.stack=[];S.tab='me';S.meTab='作品';draw();toast('发布成功');afterPub(v);return}
+  case 'pubimg':pickImg(url=>{const p=S.stack[S.stack.length-1];p.d=Object.assign(p.d||{},readPub(),{img:url});draw()});return;
+  case 'edit':closeSheet();push({t:'edit'});return;
+  case 'pickav':pickImg(url=>{Z.me.av=url;zSave();const i=R().querySelector('#zdyEAv');if(i)i.src=url},400);return;
+  case 'pickcover':pickImg(url=>{Z.me.cover=url;zSave();toast('背景已更换')},900);return;
+  case 'saveedit':{const g=id=>(R().querySelector(id)||{}).value||'';Z.me.name=g('#zdyEN').trim();Z.me.id=g('#zdyEI').trim()||'zhili_me';DV.myBio=g('#zdyEB').trim();DV.myTag=g('#zdyET').trim();dvSave();zSave();S.stack.pop();draw();toast('已保存');return}
+  case 'wallet':closeSheet();push({t:'wallet'});return;
+  case 'bank':try{ZXBank.open()}catch(e){toast('还没有银行 App')}return;
+  case 'orders':closeSheet();push({t:'orders'});return;
+  case 'hist':closeSheet();push({t:'hist'});return;
+  case 'clrhist':Z.hist=[];zSave();draw();return;
+  case 'creator':push({t:'creator'});return;
+  case 'visitors':push({t:'visitors'});return;
+  case 'addfriend':push({t:'search',q:''});return;
+  case 'realdy':{closeSheet();const b=document.querySelector('#douyinApp #z60btn');if(b)b.click();else toast('真抖音模块还没加载，稍等一下再点');return}
+  case 'reallib':{closeSheet();const b=document.querySelector('#douyinApp #z60lib')||document.querySelector('#douyinApp #z60btn');if(b)b.click();else toast('真抖音模块还没加载');return}
+  case 'charpost':closeSheet();charPost();return;
+  }
+}
+function readPub(){const g=id=>(R().querySelector(id)||{}).value||'';return{cap:g('#zdyPC'),scene:g('#zdyPS'),kind:g('#zdyPK'),bgm:g('#zdyPB')}}
+function pickImg(cb,max){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=max||720;const s=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)};i.click()}
+function afterPub(v){
+  const cs=cast();if(!cs.length)return;
+  cs.slice(0,4).forEach((c,k)=>{setTimeout(async()=>{
+    upd(v.id,x=>{x.likes=(x.likes||0)+1});try{__dyN.add({k:'like',who:c.name,av:c.av,txt:'赞了你的作品',vid:v.id})}catch(e){}
+    if(hasAI()&&k<3){let t='';try{t=await ai('你是「'+c.name+'」，人设：'+c.persona,'「'+me().name+'」刚发了一条抖音：「'+v.cap+'」，画面：'+v.scene+'。你在评论区留一句符合人设和你们关系的评论，5~30字。只输出评论。',120)}catch(e){}
+      if(t){upd(v.id,x=>{x.cmts=x.cmts||[];x.cmts.unshift({who:c.name,txt:String(t).replace(/^["“]|["”]$/g,'').slice(0,80),likes:rnd(0,30),ts:Date.now(),loc:''});x.cmtN=(x.cmtN||0)+1});try{__dyN.add({k:'cmt',who:c.name,av:c.av,txt:'评论了你的作品：'+String(t).slice(0,30),vid:v.id})}catch(e){}}}
+    if(R()&&S.tab==='msg'&&!S.stack.length)draw();
+  },4000+k*3500)});
+  setTimeout(()=>upd(v.id,x=>{x.likes=(x.likes||0)+rnd(5,120)}),15000);
+}
+async function charPost(){
+  const cs=cast();if(!cs.length){toast('还没有角色');return}const c=pick(cs);toast(c.name+' 正在发新作品…');
+  let o=null;if(hasAI()){try{o=pj(await ai('你是「'+c.name+'」，人设：'+c.persona+wi(c.name),'发一条符合你人设和当下生活的抖音作品。只输出JSON：{"kind":"视频或图文","cap":"文案带#话题(30字内)","rel":"相关搜索词(8字内)","bgm":"配乐名","scene":"画面内容(40字内)"}',300))}catch(e){}}
+  if(!o||!o.cap){const t=pick(TPL);o={kind:t[0],cap:t[1],rel:t[2],scene:t[3],bgm:t[4]}}
+  const v={id:'zc'+uid(),tab:'rec',kind:o.kind==='图文'?'图文':'视频',author:'@'+c.name,authorId:c.id,follow:true,cap:String(o.cap).slice(0,80),rel:String(o.rel||'').slice(0,12),bgm:o.bgm||'原声',scene:String(o.scene||'').slice(0,120),likes:rnd(20,3000),liked:false,faved:false,shares:rnd(0,60),cmts:[],ts:Date.now()};
+  DV.videos.unshift(v);dvSave();try{__dyN.add({k:'post',who:c.name,av:c.av,txt:'发布了新作品：'+v.cap.slice(0,24),vid:v.id})}catch(e){}
+  S.idx['推荐']=0;S.idx['关注']=0;S.idx['friend']=0;S.stack=[];if(S.tab!=='home'&&S.tab!=='friend')S.tab='home';S.top='推荐';draw();toast(c.name+' 发布了新作品');
+}
+let liveT=0;
+function liveDraw(){const p=S.stack[S.stack.length-1];const box=R()&&R().querySelector('#zdyDm');if(!box||!p||p.t!=='live')return;p.dm=p.dm.slice(-40);box.innerHTML=p.dm.map(x=>'<div><b>'+esc(x.who)+'</b>'+esc(x.t)+'</div>').join('')}
+async function liveStart(){
+  const p=S.stack[S.stack.length-1];draw();clearInterval(liveT);
+  let pool=['来了来了','主播好','好温柔啊','晚上好～','这是在哪呀','关注了','声音好好听','💗💗💗','求BGM','哈哈哈哈'];
+  if(hasAI()){try{const o=pj(await ai('你是抖音直播间弹幕生成器。','直播主题：「'+(p.tt||'')+'」，主播：'+p.host+'。生成14条真实观众弹幕，每条3~16字。只输出JSON数组：["弹幕"]',400));if(Array.isArray(o)&&o.length)pool=o.map(String)}catch(e){}}
+  const names=['晚风','橘子汽水','星野','半糖','白桃乌龙','海盐','小熊软糖','月光','失眠的猫','草莓奶冻'];
+  liveT=setInterval(()=>{const q=S.stack[S.stack.length-1];if(!R()||!q||q.t!=='live'){clearInterval(liveT);return}q.dm.push({who:pick(names),t:pick(pool)});liveDraw()},1600);
+}
+
+/* ---------- 事件 ---------- */
+function bind(r){
+  let lastTap=0,tapT=0;
+  r.addEventListener('click',e=>{
+    const t=e.target;
+    const tb=t.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.stack=[];closeSheet();if(S.tab==='msg')draw();else draw();return}
+    const tp=t.closest('[data-top]');if(tp){S.top=tp.dataset.top;draw();return}
+    const pt=t.closest('[data-ptab]');if(pt){if(pt.dataset.mine==='1')S.meTab=pt.dataset.ptab;else S.pTab=pt.dataset.ptab;const sc=pt.closest('.zdy-main,.zdy-page');const top=sc?sc.scrollTop:0;draw();const sc2=R().querySelector(S.stack.length?'.zdy-page':'.zdy-main');if(sc2)sc2.scrollTop=top;return}
+    const a=t.closest('[data-a]');
+    if(a&&a.dataset.a){e.stopPropagation();try{act(a.dataset.a,a,e)}catch(err){console.warn('zdy',a.dataset.a,err)}return}
+    const sl=t.closest('.zdy-slide');
+    if(sl){const now=Date.now();
+      if(now-lastTap<300){clearTimeout(tapT);lastTap=0;const h=document.createElement('div');h.className='zdy-heart';h.textContent='♥';const rr=r.getBoundingClientRect();h.style.left=(e.clientX-rr.left)+'px';h.style.top=(e.clientY-rr.top)+'px';r.appendChild(h);setTimeout(()=>h.remove(),850);const v=vById(sl.dataset.vid);if(v&&!v.liked)act('like',{dataset:{vid:v.id}});return}
+      lastTap=now;clearTimeout(tapT);tapT=setTimeout(()=>{S.paused=!sl.classList.contains('paused');sl.classList.toggle('paused',S.paused)},300)}
+  });
+  r.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='zdyIn')act('send');else if(id==='zdyQ')act('dosearch',{dataset:{}});else if(id==='zdyLiveIn')act('livesend');else if(id==='zdyCIn')act('csend',{dataset:{vid:S.sheet&&S.sheet.arg}})});
+}
+
+/* ---------- 入口 ---------- */
+window.renderDouyinApp=function(){
+  const app=document.getElementById('douyinApp');if(!app)return;
+  app.classList.add('zdy-on');
+  let r=app.querySelector('#zdyRoot');
+  if(!r){app.querySelectorAll(':scope > :not([id^="z60"]):not(.z60-ov):not(.z60-pl)').forEach(x=>x.remove());r=document.createElement('div');r.id='zdyRoot';app.appendChild(r);bind(r)}
+  DV=dvRead();seed();S.stack=[];S.sheet=null;S.drawer=false;S.tools=false;
+  draw();
+};
+try{renderDouyinApp=window.renderDouyinApp}catch(e){}
+/* 手机返回键：先在抖音里一层层退 */
+const _back=window.LLJ_back;
+window.LLJ_back=function(){
+  try{const app=document.getElementById('douyinApp');const sh=document.getElementById('sheet');
+    if(app&&R()&&sh&&sh.classList.contains('on')){
+      if(app.querySelector('.z60-pl,.z60-ov')){const x=app.querySelector('.z60-pl .z60-back,.z60-ov [data-z60x]');if(x){x.click();return true}}
+      if(pop())return true;
+    }}catch(e){}
+  return _back?_back.apply(this,arguments):false;
+};
+window.ZDY={draw,state:S,push,pop,charPost};
+})();
+</script>
+
 </template>
 </body>
 </html>
