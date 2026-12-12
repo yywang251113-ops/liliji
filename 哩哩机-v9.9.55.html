@@ -37496,7 +37496,7 @@ function clsListHtml(scopeSel){
 }
 function cssBoxHtml(val,scopeNote){
   return '<div class="zx-wxcss"><div class="zx-wxcss-hd"><b>自定义 CSS</b><span>'+E(scopeNote)+'</span></div>'+
-    '<div class="zx-wxcss-ex">'+Object.keys(EX).map(k=>'<button type="button" class="zx-chip" data-wxex="'+E(k)+'">'+E(k)+'</button>').join('')+'</div>'+
+    '<div class="zx-wxcss-sub">我的预设</div><div class="zx-wxcss-my"></div><div class="zx-wxcss-sub">示例</div><div class="zx-wxcss-ex">'+Object.keys(EX).map(k=>'<button type="button" class="zx-chip" data-wxex="'+E(k)+'">'+E(k)+'</button>').join('')+'</div>'+
     '<textarea class="zx-wxcss-ta" spellcheck="false" placeholder="/* 点下方类名插入，或点上面示例 */">'+E(val||'')+'</textarea>'+
     '<div class="zx-wxcss-btns"><button type="button" class="zx-pill ghost" data-wxclr>清空</button><button type="button" class="zx-pill" data-wxsave>保存并生效</button></div>'+
     '<div class="zx-wxcss-hd" style="margin-top:12px"><b>聊天美化类名</b><span>点一下插入到上面，长按复制</span></div>'+clsListHtml()+'</div>';
@@ -37512,6 +37512,7 @@ function bindCssBox(root,onSave){
   });
   root.querySelector('[data-wxclr]').onclick=()=>{ta.value='';};
   root.querySelector('[data-wxsave]').onclick=()=>{onSave(ta.value);ZX.toast('已保存并生效');};
+  try{window.ZCSSP&&ZCSSP.bind(root,ta,onSave);}catch(e){}
 }
 
 /* ---------- 每个聊天的 CSS 作用域 ---------- */
@@ -41926,9 +41927,9 @@ function hookFetch(){
 
 /* ---------- 皮肤 ---------- */
 const SK_KEY='zx_chatskin_v1';
-const skin=()=>{try{return localStorage.getItem(SK_KEY)||'';}catch(e){return '';}};
+const skin=()=>{try{const v=localStorage.getItem(SK_KEY)||'';return (v==='wx'||v==='kk')?v:'';}catch(e){return '';}};
 const setSkin=v=>{try{localStorage.setItem(SK_KEY,v||'');}catch(e){}};
-const SKINS={wx:{name:'微信',sub:'绿气泡 · 方头像 · 小尖角'},qq:{name:'QQ',sub:'蓝渐变气泡 · 圆头像'},im:{name:'iMessage',sub:'毛玻璃灰 · 蓝气泡 · 无头像'},kk:{name:'KakaoTalk',sub:'雾蓝底 · 黄气泡 · 圆角方头像'}};
+const SKINS={wx:{name:'微信',sub:'绿气泡 · 方头像 · 小尖角'},kk:{name:'KakaoTalk',sub:'雾蓝底 · 黄气泡 · 圆角方头像'}};
 function applySkin(el,chat){
   if(!el)return;
   el.classList.remove('zsk-wx','zsk-qq','zsk-im','zsk-kk','zc-ob','zc-oc','zc-ib','zc-ic','zc-rad','zc-fs');
@@ -44015,7 +44016,7 @@ function doAct(k,v){
 }
 
 /* ---------- 头像 / 皮肤 ---------- */
-const SKINS=[['','磨砂玻璃','rgba(255,255,255,.9)','#151515','linear-gradient(135deg,#f4f5f7,#d9dce1)'],['wx','微信','#fff','#95ec69','#ededed'],['qq','QQ','#fff','#3d8bff','#f2f3f7'],['im','iMessage','#e9e9eb','#0a84ff','#fff'],['kk','KakaoTalk','#fff','#fee500','#bacee0']];
+const SKINS=[['','磨砂玻璃','rgba(255,255,255,.9)','#151515','linear-gradient(135deg,#f4f5f7,#d9dce1)'],['wx','微信','#fff','#95ec69','#ededed'],['kk','KakaoTalk','#fff','#fee500','#bacee0']];
 function avc(){return Object.assign({avShape:'circle',avRadius:50,avSize:30},L.avc||{});}
 function meAv(){if(L.meAv)return L.meAv;return g(()=>getMyChatInfo().av,'');}
 function liliAv(c){
@@ -44054,7 +44055,7 @@ function draw(keepScroll){
   const r=root();if(!r)return;load();
   const o=overview();const prev=r.querySelector('.zli-scroll');const st=prev?prev.scrollTop:0;
   const empty=!L.msgs.length;
-  if(L.skin)r.dataset.skin=L.skin;else delete r.dataset.skin;
+  if(L.skin&&L.skin!=='wx'&&L.skin!=='kk')L.skin='';if(L.skin)r.dataset.skin=L.skin;else delete r.dataset.skin;
   r.innerHTML='<div class="zli-bg'+(L.bg?' img':'')+'"'+(L.bg?' style="background-image:url(\''+E(L.bg)+'\')"':'')+'></div><div class="zli-wrap">'+
     '<div class="zli-top"><button type="button" class="zli-ib zli-glass" data-a="close">'+IC.back+'</button><div class="zli-tt"><b>哩哩</b><small><i class="'+(busy?'busy':'')+'"></i>'+(busy?'正在想…':'小手机管家 · 一直在')+'</small></div><button type="button" class="zli-ib zli-glass" data-a="menu">'+IC.more+'</button></div>'+
     '<div class="zli-menu zli-glass'+(V.menu?' on':'')+'"><button type="button" data-a="set">聊天设置（头像 · 皮肤）</button><button type="button" data-a="clear">清空和哩哩的对话</button><button type="button" data-a="api">去设置 API</button><button type="button" class="zli-tog'+(L.hideHome?' off':'')+'" data-a="home"><span>显示概览</span><i></i></button></div>'+
@@ -66181,6 +66182,511 @@ window.zMomN={
   }
 };
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-zmn]');if(b){e.stopPropagation();zMomN.open();}},true);
+})();
+</script>
+<style id="zTop2css">
+.zt2-bg{position:fixed;inset:0;z-index:2147482400;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;font-family:var(--zx-font,-apple-system,"PingFang SC",sans-serif)}
+.zt2{width:100%;max-height:90vh;overflow:auto;background:#f4f4f4;border-radius:22px 22px 0 0;padding:10px 0 calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;color:#111;font-size:15px}
+.zt2 .grab{width:38px;height:4px;border-radius:2px;background:#d6d6d6;margin:0 auto 8px}
+.zt2 h3{margin:4px 18px 4px;font-size:18px}
+.zt2 .sub{font-size:12px;color:#999;margin:0 18px 6px;line-height:1.5}
+.zt2 .grp{font-size:13px;color:#888;margin:16px 22px 6px}
+.zt2 .cd{background:#fff;border-radius:18px;margin:0 12px;padding:2px 16px}
+.zt2 .rw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #f1f1f1;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
+.zt2 .rw:last-child{border-bottom:0}
+.zt2 .rw .l{flex:1;min-width:0}.zt2 .rw small{display:block;font-size:12px;color:#999;margin-top:2px;line-height:1.45}
+.zt2 .rw .v{color:#999;font-size:13px;flex:none}
+.zt2 .sw{width:44px;height:26px;border-radius:13px;background:#ddd;position:relative;flex:none;border:0;padding:0}
+.zt2 .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.zt2 .sw.on{background:#111}.zt2 .sw.on::after{left:21px}
+.zt2 .seg{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px}
+.zt2 .seg button{border:0;font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;background:#f2f2f2;color:#111}
+.zt2 .seg button.on{background:#111;color:#fff}
+.zt2 .lg{padding:11px 0;border-bottom:1px solid #f1f1f1;font-size:13.5px;line-height:1.55}
+.zt2 .lg:last-child{border-bottom:0}.zt2 .lg b{font-weight:600}.zt2 .lg span{color:#999;font-size:12px}
+.zt2 .lg .q{color:#888;font-size:12.5px;margin-top:2px}
+.zt2 .inp{display:block;width:calc(100% - 24px);margin:8px 12px;box-sizing:border-box;border:0;background:#fff;border-radius:12px;padding:13px 14px;font:inherit;font-size:15px;color:#111;outline:0}
+.zt2 .bts{display:flex;gap:10px;margin:14px 12px 0}
+.zt2 .bts button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:600;background:#111;color:#fff}
+.zt2 .bts button.g{background:#fff;color:#111}
+.zt2 .dv{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f1f1}
+.zt2 .dv:last-child{border-bottom:0}
+.zt2 .dv .ic{width:40px;height:40px;border-radius:10px;background:#f2f2f2;display:grid;place-items:center;flex:none}
+.zt2 .dv .ic svg{width:22px;height:22px}
+.zt2 .dv .m{flex:1;min-width:0}.zt2 .dv small{display:block;color:#999;font-size:12px;margin-top:2px}
+.zt2 .dv button{border:1px solid #e5e5e5;background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;color:#e5484d}
+.zt2 .emp{color:#aaa;font-size:13px;padding:14px 0;text-align:center}
+#zlTop .lg .acts{display:flex;gap:10px;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+#zlTop .lg .acts button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-size:15px;font-weight:600;background:#fff;color:#111}
+#zlTop .lg .acts button.k{background:#07c160;color:#fff}
+.zt2-by{font-size:11px;color:#9a9a9a;margin-top:3px;text-align:right}
+.wx-msg-row.in .zt2-by{text-align:left}
+.wx-msg.zt2-sec{background:#fff!important;color:#333!important;min-width:210px;max-width:250px;line-height:1.55;font-size:13.5px;padding:12px 14px!important}
+.wx-msg.zt2-sec .t{font-size:15.5px;font-weight:600;color:#111;margin-bottom:5px;display:block}
+.wx-msg.zt2-sec .k i{font-style:normal;flex:none;white-space:nowrap}
+.wx-msg.zt2-sec .k{display:flex;gap:10px;color:#888;font-size:12.5px;margin-top:3px}.wx-msg.zt2-sec .k b{font-weight:400;color:#333;min-width:0;word-break:break-all}
+.wx-msg.zt2-sec .a{display:block;border-top:1px solid #f0f0f0;margin-top:9px;padding-top:8px;color:#576b95;font-size:13px}
+.zx-wxcss-my{margin:2px 0 8px}
+.zx-wxcss-sub{font-size:12.5px;font-weight:700;color:#333;margin:6px 0 6px}
+.zx-wxcss-my .zx-chip.on{background:#111;color:#fff}
+.zx-wxcss-my .zx-chip.add{background:transparent;border:1px dashed #bbb;color:#666}
+#zlTopGo,.set-row:has(#zlTopRand){display:none!important}
+</style>
+<script id="zTop2">
+/* zTop2 20261212: 顶号细化（朋友圈/不回消息/随机触发、频率、修罗场、改密码、登录设备、微信团队安全消息、质问） + 自定义 CSS 预设 */
+(function(){
+'use strict';
+const ZX=window.ZX;if(!ZX)return;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{try{ZX.toast(t);}catch(e){}};
+const W=()=>{try{return wxData;}catch(e){return null;}};
+const RL=()=>{try{return rosterList||[];}catch(e){return [];}};
+const saveWxS=()=>{try{saveWx();}catch(e){}};
+const isGrp=c=>!!(c&&(c.isGroup||c.group||Array.isArray(c.memberIds)&&c.memberIds.length));
+const myName=()=>{try{return ZX.myName()||'我';}catch(e){return '我';}};
+const pad=n=>String(n).padStart(2,'0');
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const md=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(ts);};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DEV='<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18h4"/></svg>';
+
+/* ================= 存储（IndexedDB） ================= */
+const K='zl_top2_v1';
+let D={cfg:{},pwd:'',oldPwd:'',known:{},dev:{},cnt:{},seenMom:null,ign:{},since:0,log:[],pend:[]};
+let ready=false;
+(async()=>{
+  try{for(let i=0;i<40&&!ZX.idb;i++)await sleep(250);const v=ZX.idb?await ZX.idb.get(K):null;if(v&&typeof v==='object')D=Object.assign(D,v);}catch(e){}
+  if(!D.since)D.since=Date.now();
+  /* 旧版「TA 偶尔会偷偷顶号」搬过来，旧的随机计时器停掉 */
+  try{const O=JSON.parse(localStorage.getItem('zl_guard_v1')||'{}');if(O.topRand){Object.keys(O.topRand).forEach(id=>{if(O.topRand[id]){D.cfg[id]=Object.assign({},D.cfg[id]||{},{rand:1});}});O.topRand={};localStorage.setItem('zl_guard_v1',JSON.stringify(O));}}catch(e){}
+  try{const me=myName();if(!Array.isArray(D.seenMom))D.seenMom=((W()||{}).moments||[]).filter(m=>m&&(m.mine||m.name===me)).map(m=>String(m.id));}catch(e){}
+  ready=true;save();
+})();
+let svT=0;function save(){clearTimeout(svT);svT=setTimeout(()=>{try{ZX.idb&&ZX.idb.set(K,D);}catch(e){}},300);}
+
+const DEF={on:1,mom:1,ign:1,ignMin:120,rand:0,freq:1,read:1,act:1,mod:1,shura:1,shuraN:1};
+const FREQ=[[1,'偶尔','一天最多 1 次'],[3,'经常','一天最多 3 次'],[6,'很频繁','一天最多 6 次']];
+const IGN=[[30,'30 分钟'],[120,'2 小时'],[360,'6 小时'],[720,'半天']];
+const SHN=[[1,'少','拉 1 个人下水'],[2,'多','最多 2 个'],[3,'大型修罗场','最多 3 个']];
+const cfg=id=>Object.assign({},DEF,D.cfg[id]||{});
+const setCfg=(id,k,v)=>{D.cfg[id]=Object.assign({},D.cfg[id]||{},{[k]:v});save();};
+const today=()=>new Date().toDateString();
+function used(id){const c=D.cnt[id];return c&&c.d===today()?c:{d:today(),n:0,last:0};}
+function canTop(chat){
+  if(!chat||isGrp(chat))return false;const c=cfg(chat.id);if(!c.on)return false;
+  const u=used(chat.id);if(u.n>=c.freq)return false;if(Date.now()-u.last<20*60000)return false;
+  return true;
+}
+function bump(id){const u=used(id);u.n++;u.last=Date.now();D.cnt[id]=u;save();}
+
+function personaOf(c){
+  const r=RL().find(x=>x.id===c.cid)||{};let s='';
+  Object.keys(r).forEach(k=>{const v=r[k];if(typeof v==='string'&&v.length>1&&v.length<4000&&!/^data:|^https?:/.test(v)&&!/^(id|av|avatar|img|photo|cover)$/i.test(k))s+=v+'\n';});
+  return s.slice(0,1600);
+}
+function mt(m){if(!m)return '';if(m.type==='sticker')return '[表情]';if(m.type==='img')return '[图片]';if(m.type==='voice')return '[语音]';if(m.type)return '['+m.type+']';return String(m.text||'').slice(0,60);}
+function lastReal(c){const ms=c.msgs||[];for(let i=ms.length-1;i>=0;i--){const m=ms[i];if(m&&!m.sys&&!m.zlSec)return m;}return null;}
+
+/* ================= 微信团队 安全消息 ================= */
+function team(){
+  const w=W();if(!w)return null;
+  let c=(w.chats||[]).find(x=>x.cid==='wxteam'||x.id==='ch_wxteam');
+  if(!c){c={id:'ch_wxteam',cid:'wxteam',name:'微信团队',glyph:'微',bg:'#111',pinned:false,unread:0,time:'',msgs:[]};w.chats.unshift(c);}
+  return c;
+}
+function sec(kind,o){
+  const c=team();if(!c)return;o=o||{};
+  c.msgs=c.msgs||[];c.msgs.push({in:true,text:secText(kind,o),ts:o.ts||Date.now(),zlSec:kind,zlD:o});
+  c.unread=(c.unread||0)+1;c.time=hm(Date.now());
+  const w=W();const i=w.chats.indexOf(c);if(i>0&&!c.pinned){w.chats.splice(i,1);const p=w.chats.filter(x=>x.pinned).length;w.chats.splice(p,0,c);}
+}
+function secText(kind,o){
+  if(kind==='login')return '登录提醒\n你的微信帐号于 '+md(o.ts||Date.now())+' 在 '+o.dev+' 上登录。如果这不是你本人的操作，你的密码可能已经泄露，请尽快修改密码。';
+  if(kind==='block')return '异常登录已拦截\n有设备连续 '+(o.guesses||[]).length+' 次输错密码，尝试登录你的帐号，已为你拦截。\n设备：'+o.dev+'\n尝试的密码：'+(o.guesses||[]).join('、');
+  if(kind==='pwd')return '密码修改成功\n你的微信密码已修改，其他设备已全部退出登录。';
+  if(kind==='kick')return '设备已退出登录\n你已让 '+o.dev+' 退出你的微信帐号。';
+  return '';
+}
+
+/* ================= 顶号主流程 ================= */
+let busy=false;
+async function top(chat,opt){
+  opt=opt||{};
+  const wx=W();if(!wx||!chat||busy)return;
+  if(typeof chat==='string')chat=wx.chats.find(c=>c.id===chat);if(!chat)return;
+  busy=true;
+  try{await run(chat,opt);}catch(e){console.warn('zTop2',e);}
+  busy=false;
+}
+function reasonText(chat,opt){
+  const me=myName();
+  if(opt.reason==='moment'){
+    const m=(W().moments||[]).find(x=>String(x.id)===String(opt.momId));
+    if(m){const cm=(m.comments||[]).map(x=>(x.who||x.authorName||'')+'：'+String(x.text||'').slice(0,30)).slice(0,6).join('；');
+      return '起因：'+me+'刚发了一条朋友圈「'+String(m.text||m.content||'').slice(0,120)+'」'+(m.img?'（带图）':'')+(cm?'，下面的评论：'+cm:'')+'。你看到以后坐不住了，登了TA的号去翻：谁点赞了、谁评论了、TA回了谁、私下又和谁聊。';}
+    return '起因：'+me+'刚发了朋友圈，你看到以后登了TA的号去翻。';
+  }
+  if(opt.reason==='ignore'){
+    const m=lastReal(chat);const h=m&&m.ts?Math.max(1,Math.round((Date.now()-m.ts)/60000)):0;
+    const busyWith=(W().chats||[]).filter(c=>c!==chat&&(c.msgs||[]).some(x=>!x.in&&!x.sys&&x.ts&&m&&x.ts>m.ts)).map(c=>c.name).slice(0,4);
+    return '起因：你'+(h>=60?Math.round(h/60)+'小时':h+'分钟')+'前给'+me+'发了「'+mt(m)+'」，TA一直没回你。'+(busyWith.length?'可TA这段时间明明在和「'+busyWith.join('」「')+'」聊天。':'')+'你忍不住登了TA的号，看看TA到底在忙什么。';
+  }
+  if(opt.reason==='rand')return '起因：没什么特别的事，你就是突然想看看TA手机里有什么。';
+  return '起因：你决定登一下TA的号。';
+}
+async function run(chat,opt){
+  const wx=W();const c=cfg(chat.id);const me=myName();
+  const still=D.dev[chat.id];
+  const needPwd=!still&&!!D.pwd&&!D.known[chat.id];
+  const devs=['iPad','iPhone 15','另一台安卓手机','Windows 电脑','Mac'];
+  let dev=(still&&still.dev)||devs[Math.floor(Math.random()*devs.length)];
+  const t0=Date.now();
+  const others=(wx.chats||[]).filter(x=>x!==chat&&x.cid!=='wxteam'&&(x.msgs||[]).length).slice(0,10).map(x=>({name:x.name,g:isGrp(x),role:!isGrp(x)&&RL().some(r=>r.id===x.cid),last:(x.msgs||[]).filter(m=>!m.sys).slice(-6).map(m=>(m.in?(m.senderName||x.name||'对方'):me)+'：'+mt(m)).join(' / ')}));
+  const moms=(wx.moments||[]).slice(0,8).map((m,i)=>({i,mine:m.name===me||m.mine,name:m.name,text:String(m.text||m.content||'').slice(0,50)}));
+  const mine=(chat.msgs||[]).filter(m=>!m.sys).slice(-12).map(m=>(m.in?chat.name:me)+'：'+mt(m)).join('\n');
+  let res=null;
+  if(ZX.hasAI&&ZX.hasAI()){
+    const can=[];
+    if(c.read)can.push('{"t":"read","chat":"聊天名","note":"看到了什么/心里怎么想，第三人称，20字内"}');
+    if(c.act){can.push('{"t":"send","chat":"聊天名","text":"用'+me+'的号给这个人发的话"}');can.push('{"t":"like","mom":朋友圈编号}');can.push('{"t":"cmt","mom":朋友圈编号,"text":"用'+me+'的号写的评论"}');}
+    if(c.mod){can.push('{"t":"remark","text":"把'+me+'给你的备注改成什么"}');can.push('{"t":"pin"}');}
+    const sys='你在扮演「'+chat.name+'」。角色设定：\n'+personaOf(chat)+'\n\n剧情：你要在另一台设备上登录'+me+'的微信（顶号），会把TA挤下线。'+reasonText(chat,opt)+
+      (needPwd?'\nTA最近改了微信密码，你得先猜密码。根据你对TA的了解猜 3 个（生日、纪念日、名字拼音、手机尾号、你们之间特别的数字之类）'+(D.oldPwd&&D.known['old_'+chat.id]?'，你知道TA以前的密码是「'+D.oldPwd+'」':'')+'。':'')+
+      '\n'+me+'的资料：'+String((()=>{try{return myPersona().detail||'';}catch(e){return '';}})()).slice(0,500)+
+      '\n\n按你的性格决定登进去以后做什么。可以做的动作：'+can.join('，')+'。'+
+      (c.act&&c.shura?'\n可以制造修罗场：用'+me+'的号给聊天列表里的其他角色发消息（宣示主权、阴阳怪气、试探、冒充'+me+'说话都行），最多 '+c.shuraN+' 个人。':'')+
+      '\n只输出 JSON：{"device":"你用的设备，如 iPad",'+(needPwd?'"guesses":["密码1","密码2","密码3"],"fail_to_me":["猜错被拦后你发给'+me+'的 1 到 2 条消息"],':'')+'"actions":[动作，3 到 6 条],"to_me":["'+me+'重新登录后你发给TA的 1 到 3 条消息，口语，符合人设"],"memory":"用第一人称一句话记下你这次干了什么，30字内"}'+
+      '\nsend 和 read 的 chat 必须是下面列表里的名字；mom 是下面朋友圈列表的编号；不要编造。';
+    const user='聊天列表：\n'+(others.map(o=>'· '+o.name+(o.g?'（群）':o.role?'':'')+'：'+o.last).join('\n')||'（几乎没有别的聊天）')+
+      '\n\n朋友圈：\n'+(moms.map(m=>m.i+'. '+(m.mine?me+'（本人）':m.name)+'：'+m.text).join('\n')||'（没有）')+
+      '\n\n你和'+me+'最近的聊天：\n'+mine;
+    try{res=ZX.parseJSON(await ZX.ai(sys,[{role:'user',content:user}],1100,0.9));}catch(e){res=null;}
+  }
+  if(!res||typeof res!=='object')res={};
+  if(!Array.isArray(res.to_me)||!res.to_me.length)res.to_me=['刚刚是我登的','就看看，你紧张什么'];
+  if(!Array.isArray(res.actions)){const o=others[0];res.actions=o?[{t:'read',chat:o.name,note:'把聊天记录从头翻到尾'}]:[{t:'read',chat:'通讯录',note:'把好友列表看了一遍'}];}
+  if(res.device)dev=String(res.device).slice(0,16);
+
+  /* 改过密码：先猜 */
+  if(needPwd){
+    const gs=(Array.isArray(res.guesses)?res.guesses:[]).map(x=>String(x).trim()).filter(Boolean).slice(0,3);
+    if(!gs.length)gs.push('123456');
+    if(!gs.includes(D.pwd)){
+      sec('block',{dev,guesses:gs});
+      const fm=(Array.isArray(res.fail_to_me)&&res.fail_to_me.length?res.fail_to_me:['你改密码了？']).slice(0,2);
+      const now=Date.now();fm.forEach((t,i)=>{chat.msgs.push({in:true,text:String(t).slice(0,300),ts:now+i*1200});});
+      chat.unread=(chat.unread||0)+fm.length;chat.time=hm(now);
+      D.log.unshift({id:chat.id,name:chat.name,ts:t0,dev,ok:0,reason:opt.reason||'manual',guesses:gs,lines:[]});D.log=D.log.slice(0,40);
+      bump(chat.id);save();saveWxS();refresh();
+      toast('微信团队：已为你拦截一次异常登录');
+      return;
+    }
+    D.known[chat.id]=1;
+  }
+
+  /* 登录成功：下线通知 */
+  const ov=document.createElement('div');ov.id='zlTop';
+  ov.innerHTML='<div class="bx"><div class="hd">下线通知</div><div class="ct">你的微信帐号于 <b>'+hm(t0)+'</b> 在 <b>'+E(dev)+'</b> 上登录。如果这不是你本人的操作，你的密码可能已经泄露，请尽快修改密码。<div class="wait" id="zlTpW">对方正在使用你的帐号 <i></i><i></i><i></i></div></div><div class="bt"><button type="button" data-q>退出</button><button type="button" data-re disabled>重新登录</button></div></div>';
+  document.body.appendChild(ov);
+  try{navigator.vibrate&&navigator.vibrate([40,60,40]);}catch(e){}
+  sec('login',{dev,ts:t0});
+  await sleep(4200);
+  const wEl=ov.querySelector('#zlTpW');if(wEl)wEl.textContent='对方已退出登录';
+  const re=ov.querySelector('[data-re]');re.disabled=false;
+  await new Promise(r=>{re.onclick=r;ov.querySelector('[data-q]').onclick=r;});
+
+  /* 把 TA 干的事写进去 */
+  const acts=res.actions.slice(0,6);const lines=[];let ts=t0;const step=60000/Math.max(1,acts.length);let sent=0;const shuraT=[];
+  acts.forEach(a=>{
+    ts+=step*(0.6+Math.random()*0.4);if(!a||typeof a!=='object')return;
+    if(a.t==='send'&&a.text&&c.act&&sent<Math.max(1,c.shuraN)+1){
+      const x=(wx.chats||[]).find(y=>y.name===a.chat&&y!==chat&&y.cid!=='wxteam');
+      if(x){x.msgs=x.msgs||[];const m={in:false,text:String(a.text).slice(0,200),ts:Math.min(ts,Date.now()-1000),zlTop:chat.name};x.msgs.push(m);sent++;
+        lines.push({ts,txt:'用你的号给「'+x.name+'」发了消息',q:'“'+m.text.slice(0,60)+'”'});
+        if(c.shura&&!isGrp(x)&&RL().some(r=>r.id===x.cid)&&shuraT.length<c.shuraN)shuraT.push({x,m});return;}
+    }
+    if((a.t==='like'||a.t==='cmt')&&c.act){
+      const mo=(wx.moments||[])[+a.mom];
+      if(mo){
+        if(a.t==='like'){if(!mo.liked){mo.liked=true;mo.likes=(+mo.likes||0)+1;}lines.push({ts,txt:'用你的号给「'+(mo.name||'')+'」的朋友圈点了赞',q:String(mo.text||'').slice(0,30)});}
+        else if(a.text){mo.comments=mo.comments||[];mo.comments.push({who:me,text:String(a.text).slice(0,120),ts:Math.min(ts,Date.now()-1000),zlTop:chat.name});lines.push({ts,txt:'用你的号在「'+(mo.name||'')+'」的朋友圈下评论',q:'“'+String(a.text).slice(0,60)+'”'});}
+        return;
+      }
+    }
+    if(a.t==='remark'&&a.text&&c.mod){
+      const k=(wx.contacts||[]).find(y=>y.id===chat.cid);
+      if(k){k.remark=String(a.text).slice(0,20);lines.push({ts,txt:'把你给 TA 的备注改成了「'+k.remark+'」',q:''});}return;
+    }
+    if(a.t==='pin'&&c.mod){chat.pinned=true;lines.push({ts,txt:'把和 TA 的聊天置顶了',q:''});return;}
+    if(a.t==='read'||!a.t)lines.push({ts,txt:'翻看了'+(a.chat?'和「'+a.chat+'」的聊天':'你的聊天记录'),q:a.note||''});
+  });
+  const now=Date.now();
+  res.to_me.slice(0,3).forEach((t,i)=>{chat.msgs.push({in:true,text:String(t).slice(0,300),ts:now+i*1500});});
+  chat.unread=(chat.unread||0)+Math.min(3,res.to_me.length);chat.time=hm(now);
+  chat.zlTopLog=(chat.zlTopLog||[]).concat([{ts:t0,dev,lines}]).slice(-10);
+  D.dev[chat.id]={dev,ts:t0,name:chat.name};D.known[chat.id]=1;
+  D.log.unshift({id:chat.id,name:chat.name,ts:t0,dev,ok:1,reason:opt.reason||'manual',lines});D.log=D.log.slice(0,40);
+  bump(chat.id);save();saveWxS();
+  try{if(window.addCharMemory)addCharMemory(chat.cid||chat.id,'【顶号】'+(res.memory||('趁'+me+'不注意登了TA的微信，'+lines.map(l=>l.txt).slice(0,3).join('，'))),{cat:'共同回忆',title:'顶号',importance:3,src:'top'});}catch(e){}
+  shuraT.forEach((s,i)=>setTimeout(()=>shura(s.x,s.m,chat),15000+i*12000+Math.random()*20000));
+
+  ov.innerHTML='<div class="bx lg"><div class="tp">登录设备与记录<button type="button" data-ok>完成</button></div><div class="sc">'+
+    '<div class="cd"><h4>刚才登录你帐号的设备</h4><div class="dv"><div class="ic">'+DEV+'</div><div><b>'+E(dev)+'</b><small>'+hm(t0)+' 登录 · 还在登录状态，改密码或让它下线才会退出</small></div></div></div>'+
+    '<div class="cd"><h4>对方做了什么</h4>'+(lines.map(l=>'<div class="it"><span class="tm">'+hm(l.ts)+'</span><div>'+E(l.txt)+(l.q?'<div class="q">'+E(l.q)+'</div>':'')+'</div></div>').join('')||'<div class="it">没留下什么痕迹</div>')+'</div>'+
+    '<div class="tip">看样子是「'+E(chat.name)+'」干的。TA 给你发了消息。</div></div>'+
+    '<div class="acts"><button type="button" data-pw>修改密码</button><button type="button" data-ask class="k">质问 TA</button></div></div>';
+  const done=()=>{ov.remove();refresh();try{openApp('微信');setTimeout(()=>{try{openWxChat(chat.id);}catch(e){}},80);}catch(e){}};
+  ov.querySelector('[data-ok]').onclick=done;
+  ov.querySelector('[data-pw]').onclick=()=>{pwdSheet();};
+  ov.querySelector('[data-ask]').onclick=()=>{done();setTimeout(()=>ask(chat),350);};
+}
+
+/* 修罗场：被拉下水的角色收到消息后的反应 */
+async function shura(x,m,by){
+  if(!ZX.hasAI||!ZX.hasAI())return;
+  const me=myName();
+  const hist=(x.msgs||[]).filter(y=>!y.sys&&y!==m).slice(-8).map(y=>(y.in?x.name:me)+'：'+mt(y)).join('\n');
+  const sys='你在扮演「'+x.name+'」。角色设定：\n'+personaOf(x)+'\n\n你刚收到'+me+'的微信发来：「'+m.text+'」。其实这是「'+by.name+'」偷偷登了'+me+'的微信冒充TA发的，语气可能和'+me+'平时不一样。按你的性格反应：可能觉得奇怪、看出不是本人、吃醋、生气、调侃、追问。只输出 JSON：{"replies":["你回的 1 到 3 条消息，口语"],"memory":"第一人称一句话记下这件事，30字内"}';
+  let r=null;try{r=ZX.parseJSON(await ZX.ai(sys,[{role:'user',content:'你们之前的聊天：\n'+(hist||'（没怎么聊过）')}],500,0.9));}catch(e){}
+  const rs=(r&&Array.isArray(r.replies)?r.replies:[]).slice(0,3);if(!rs.length)return;
+  const now=Date.now();rs.forEach((t,i)=>x.msgs.push({in:true,text:String(t).slice(0,300),ts:now+i*1500}));
+  x.unread=(x.unread||0)+rs.length;x.time=hm(now);
+  try{if(window.addCharMemory&&r.memory)addCharMemory(x.cid||x.id,'【修罗场】'+r.memory,{cat:'共同回忆',title:'奇怪的消息',importance:3,src:'top'});}catch(e){}
+  saveWxS();refresh();
+  try{if(typeof showWxBanner==='function')showWxBanner(x,rs[0]);}catch(e){}
+}
+
+/* 质问 TA */
+function ask(chat){
+  const L=D.log.find(l=>l.id===chat.id);
+  const qs=L&&L.ok?['你是不是登我微信了？','给别人发消息的是你吧','你翻我聊天记录干嘛','我们谈谈'].concat(L.lines.some(l=>/备注/.test(l.txt))?['备注是你改的？']:[]):['你是不是想登我号？','密码你猜那么多次干嘛'];
+  sheet('<div class="grab"></div><h3>质问 '+E(chat.name)+'</h3><p class="sub">选一句放进输入框，改改再发也行。TA 记得自己干了什么。</p><div class="cd">'+
+    qs.map((q,i)=>'<button type="button" class="rw" data-q="'+i+'"><span class="l">'+E(q)+'</span><span class="v">›</span></button>').join('')+'</div>',
+  (b,close)=>{b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{close();try{if(wxActiveChatId!==chat.id){openApp('微信');openWxChat(chat.id);}}catch(e){}
+    setTimeout(()=>{const i=document.getElementById('wxMsgInput');if(i){i.value=qs[+x.dataset.q];i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();}else toast('先切回打字模式');},250);});});
+}
+
+/* ================= 设置页 ================= */
+function sheet(html,bind){
+  const bg=document.createElement('div');bg.className='zt2-bg';bg.innerHTML='<div class="zt2">'+html+'</div>';
+  document.body.appendChild(bg);const close=()=>bg.remove();bg.onclick=e=>{if(e.target===bg)close();};bind(bg.firstChild,close);return close;
+}
+const SW=(k,on)=>'<button type="button" class="sw'+(on?' on':'')+'" data-sw="'+k+'"></button>';
+const RES={moment:'你发了朋友圈',ignore:'你一直没回 TA',rand:'随机',manual:'你让 TA 顶的'};
+function openSet(chat){
+  sheet('',(b,close)=>{
+    const draw=()=>{
+      const c=cfg(chat.id);const u=used(chat.id);
+      const logs=D.log.filter(l=>l.id===chat.id).slice(0,5);
+      b.innerHTML='<div class="grab"></div><h3>顶号</h3><p class="sub">'+E(chat.name)+' 今天已经顶了 '+u.n+' 次</p>'+
+      '<div class="cd"><button type="button" class="rw" data-go><span class="l">让 TA 现在顶号</span><span class="v">›</span></button>'+
+      '<div class="rw"><span class="l">允许 TA 顶号<small>关掉后 TA 不会再登你的号</small></span>'+SW('on',c.on)+'</div></div>'+
+      (c.on?
+      '<div class="grp">什么时候会顶</div><div class="cd">'+
+      '<div class="rw"><span class="l">你发了朋友圈<small>TA 刷到后登你的号，翻点赞、评论和你回了谁</small></span>'+SW('mom',c.mom)+'</div>'+
+      '<div class="rw" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="l">你一直没回 TA<small>TA 发了消息你迟迟不回，就上号看你在跟谁聊</small></span>'+SW('ign',c.ign)+'</div>'+
+        (c.ign?'<div class="seg" style="padding:10px 0 0">'+IGN.map(x=>'<button type="button" data-ig="'+x[0]+'"'+(c.ignMin===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>':'')+'</div>'+
+      '<div class="rw"><span class="l">随机偷偷顶<small>你用手机时，说不定什么时候</small></span>'+SW('rand',c.rand)+'</div></div>'+
+      '<div class="grp">频率</div><div class="cd" style="padding-top:12px"><div class="seg">'+FREQ.map(x=>'<button type="button" data-fq="'+x[0]+'"'+(c.freq===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+
+        '<div class="sub" style="margin:0 0 12px">'+FREQ.find(x=>x[0]===c.freq)[2]+'，两次之间至少隔 20 分钟</div></div>'+
+      '<div class="grp">TA 进来能做什么</div><div class="cd">'+
+      '<div class="rw"><span class="l">翻聊天记录、朋友圈</span>'+SW('read',c.read)+'</div>'+
+      '<div class="rw"><span class="l">用你的号发消息、点赞、评论</span>'+SW('act',c.act)+'</div>'+
+      (c.act?'<div class="rw" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="l">修罗场<small>TA 用你的号去找别的角色，被找的人会回消息、会起疑</small></span>'+SW('shura',c.shura)+'</div>'+
+        (c.shura?'<div class="seg" style="padding:10px 0 0">'+SHN.map(x=>'<button type="button" data-sn="'+x[0]+'"'+(c.shuraN===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>':'')+'</div>':'')+
+      '<div class="rw"><span class="l">改备注、置顶和 TA 的聊天</span>'+SW('mod',c.mod)+'</div></div>':'')+
+      '<div class="grp">帐号与安全</div><div class="cd">'+
+      '<button type="button" class="rw" data-pw><span class="l">微信密码<small>改了密码，所有设备都会下线，TA 再想登就得猜</small></span><span class="v">'+(D.pwd?'已设置':'未设置')+' ›</span></button>'+
+      '<button type="button" class="rw" data-dv><span class="l">登录设备管理</span><span class="v">'+(Object.keys(D.dev).length+1)+' 台 ›</span></button></div>'+
+      '<div class="grp">顶号记录</div><div class="cd">'+(logs.length?logs.map(l=>'<div class="lg"><b>'+md(l.ts)+'</b> <span>'+E(l.dev)+' · '+E(RES[l.reason]||'')+'</span>'+
+        (l.ok?(l.lines||[]).slice(0,4).map(x=>'<div class="q">'+E(x.txt)+(x.q?'：'+E(x.q):'')+'</div>').join(''):'<div class="q">密码猜错，被拦截了（'+E((l.guesses||[]).join('、'))+'）</div>')+'</div>').join(''):'<div class="emp">还没顶过</div>')+'</div>'+
+      (logs.length?'<div class="bts"><button type="button" data-ask>质问 TA</button></div>':'');
+      b.querySelector('[data-go]').onclick=()=>{close();try{if(wxActiveChatId)closeWxRoomSettings&&closeWxRoomSettings();}catch(e){}setTimeout(()=>top(chat,{reason:'manual'}),200);};
+      b.querySelectorAll('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;setCfg(chat.id,k,cfg(chat.id)[k]?0:1);draw();});
+      b.querySelectorAll('[data-ig]').forEach(x=>x.onclick=()=>{setCfg(chat.id,'ignMin',+x.dataset.ig);draw();});
+      b.querySelectorAll('[data-fq]').forEach(x=>x.onclick=()=>{setCfg(chat.id,'freq',+x.dataset.fq);draw();});
+      b.querySelectorAll('[data-sn]').forEach(x=>x.onclick=()=>{setCfg(chat.id,'shuraN',+x.dataset.sn);draw();});
+      b.querySelector('[data-pw]').onclick=()=>pwdSheet(draw);
+      b.querySelector('[data-dv]').onclick=()=>devSheet(draw);
+      const a=b.querySelector('[data-ask]');if(a)a.onclick=()=>{close();ask(chat);};
+    };
+    draw();
+  });
+}
+function pwdSheet(after){
+  sheet('<div class="grab"></div><h3>'+(D.pwd?'修改':'设置')+'微信密码</h3><p class="sub">改完所有登录你帐号的设备都会下线。TA 再想顶号要按对你的了解猜密码，猜错 3 次会被拦。</p>'+
+    (D.pwd?'<input class="inp" type="password" data-o placeholder="原密码">':'')+
+    '<input class="inp" type="text" data-n placeholder="新密码" maxlength="20" autocomplete="off"><input class="inp" type="text" data-n2 placeholder="再输一次" maxlength="20" autocomplete="off">'+
+    '<div class="bts"><button type="button" class="g" data-x>取消</button><button type="button" data-ok>完成</button></div>',
+  (b,close)=>{
+    b.querySelector('[data-x]').onclick=close;
+    b.querySelector('[data-ok]').onclick=()=>{
+      const o=b.querySelector('[data-o]'),n=b.querySelector('[data-n]').value.trim(),n2=b.querySelector('[data-n2]').value.trim();
+      if(o&&o.value!==D.pwd){toast('原密码不对');return;}
+      if(n.length<4){toast('密码至少 4 位');return;}
+      if(n!==n2){toast('两次输入不一样');return;}
+      Object.keys(D.known).forEach(k=>{if(!/^old_/.test(k)&&D.known[k])D.known['old_'+k]=1;});
+      Object.keys(D.known).forEach(k=>{if(!/^old_/.test(k))delete D.known[k];});
+      D.oldPwd=D.pwd;D.pwd=n;D.dev={};save();sec('pwd',{});saveWxS();refresh();
+      toast('密码已修改，其他设备已全部下线');close();after&&after();
+    };
+  });
+}
+function devSheet(after){
+  sheet('',(b,close)=>{
+    const draw=()=>{
+      const ids=Object.keys(D.dev);
+      b.innerHTML='<div class="grab"></div><h3>登录设备管理</h3><p class="sub">还登着你帐号的设备。让它下线后，对方下次还能直接登，除非你改了密码。</p><div class="cd">'+
+        '<div class="dv"><div class="ic">'+DEV+'</div><div class="m"><b>本机</b><small>当前设备</small></div></div>'+
+        ids.map(id=>{const d=D.dev[id];return '<div class="dv"><div class="ic">'+DEV+'</div><div class="m"><b>'+E(d.dev)+'</b><small>'+md(d.ts)+' 登录 · 看样子是「'+E(d.name||'')+'」</small></div><button type="button" data-k="'+E(id)+'">下线</button></div>';}).join('')+
+        '</div><div class="bts"><button type="button" class="g" data-x>关闭</button></div>';
+      b.querySelector('[data-x]').onclick=()=>{close();after&&after();};
+      b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const d=D.dev[x.dataset.k];delete D.dev[x.dataset.k];save();if(d)sec('kick',{dev:d.dev});saveWxS();refresh();toast('已让 '+(d?d.dev:'设备')+' 下线');draw();});
+    };
+    draw();
+  });
+}
+function refresh(){try{if(document.getElementById('wxApp'))renderWxApp();}catch(e){}try{if(wxActiveChatId&&document.getElementById('wxRoom'))renderWxRoom(wxActiveChatId);}catch(e){}}
+
+/* 聊天信息页入口：替换旧的两行 */
+function hookSet(){
+  const _o=window.openWxRoomSettings;if(!_o||_o._zt2)return;
+  const w=function(chatId,tab){
+    const r=_o.apply(this,arguments);
+    try{
+      const box=document.getElementById('wxRoomSet');const card=box&&box.querySelector('#zlCard');
+      const chat=W().chats.find(c=>c.id===chatId);
+      if(card&&chat&&!isGrp(chat)&&!card.querySelector('#zt2Row')){
+        const o1=card.querySelector('#zlTopGo');if(o1)o1.remove();
+        const o2=card.querySelector('#zlTopRand');if(o2){const rr=o2.closest('.set-row');if(rr)rr.remove();}
+        const row=document.createElement('div');row.className='set-row';row.id='zt2Row';row.style.cursor='pointer';
+        const c=cfg(chat.id);
+        row.innerHTML='<div class="set-row-l"><span>顶号</span></div><div class="set-row-r"><span style="opacity:.5">'+(c.on?'TA 会登你的号':'已关闭')+' ›</span></div>';
+        row.onclick=e=>{e.stopPropagation();openSet(chat);};
+        card.appendChild(row);
+      }
+    }catch(e){}
+    return r;
+  };
+  Object.keys(_o).forEach(k=>{try{w[k]=_o[k];}catch(e){}});w._zt2=1;w._zlG=1;w._zlFix=_o._zlFix;
+  try{openWxRoomSettings=w;}catch(e){}window.openWxRoomSettings=w;
+}
+
+/* 聊天里：TA 用你号发的消息标一下；微信团队消息做成卡片 */
+function deco(){
+  try{
+    const room=document.getElementById('wxRoom');if(!room)return;const chat=W().chats.find(c=>c.id===wxActiveChatId);if(!chat)return;
+    room.querySelectorAll('.wx-msg-row[data-msg-idx]').forEach(row=>{
+      if(row._zt2)return;const m=chat.msgs[+row.dataset.msgIdx];if(!m)return;row._zt2=1;
+      if(m.zlTop){const col=row.querySelector('.wx-msg-col');if(col&&!col.querySelector('.zt2-by')){const d=document.createElement('div');d.className='zt2-by';d.textContent='「'+m.zlTop+'」用你的号发的';col.appendChild(d);}}
+      if(m.zlSec){const bb=row.querySelector('.wx-msg');if(bb){const o=m.zlD||{};const ls=String(m.text||'').split('\n');bb.classList.add('zt2-sec');
+        let h='<span class="t">'+E(ls[0])+'</span>'+E(ls[1]||'');
+        if(m.zlSec==='login'||m.zlSec==='block')h+='<span class="k"><i>设备</i><b>'+E(o.dev||'')+'</b></span><span class="k"><i>时间</i><b>'+md(m.ts||Date.now())+'</b></span>';
+        if(m.zlSec==='block')h+='<span class="k"><i>尝试的密码</i><b>'+E((o.guesses||[]).join(' · '))+'</b></span>';
+        if(m.zlSec==='login')h+='<span class="a" data-zt2pw>不是本人操作？立即修改密码 ›</span>';
+        if(m.zlSec==='block'||m.zlSec==='kick'||m.zlSec==='pwd')h+='<span class="a" data-zt2dv>查看登录设备 ›</span>';
+        bb.innerHTML=h;}}
+    });
+  }catch(e){}
+}
+document.addEventListener('click',e=>{
+  const a=e.target&&e.target.closest&&e.target.closest('[data-zt2pw],[data-zt2dv]');if(!a)return;
+  e.stopPropagation();e.preventDefault();if(a.hasAttribute('data-zt2pw'))pwdSheet();else devSheet();
+},true);
+function hookRender(){
+  const _r=window.renderWxRoom;if(!_r||_r._zt2)return;
+  const w=function(){const r=_r.apply(this,arguments);setTimeout(deco,0);return r;};
+  Object.keys(_r).forEach(k=>{try{w[k]=_r[k];}catch(e){}});w._zt2=1;
+  try{renderWxRoom=w;}catch(e){}window.renderWxRoom=w;
+}
+
+/* ================= 触发器 ================= */
+function blocked(){return busy||document.hidden||document.getElementById('zlTop')||document.getElementById('zlLock')||document.getElementById('zxGate');}
+function tick(){
+  if(!ready)return;const wx=W();if(!wx||!Array.isArray(wx.chats))return;
+  const me=myName();
+  /* 1. 新朋友圈 */
+  const moms=(wx.moments||[]).filter(m=>m&&(m.mine||m.name===me)&&m.visMode!=='private');
+  if(!Array.isArray(D.seenMom)){D.seenMom=moms.map(m=>String(m.id));save();}
+  else{
+    const fresh=moms.filter(m=>!D.seenMom.includes(String(m.id)));
+    if(fresh.length){
+      fresh.forEach(m=>D.seenMom.push(String(m.id)));D.seenMom=D.seenMom.slice(-200);
+      const cands=wx.chats.filter(c=>!D.pend.some(x=>x.id===c.id)&&!isGrp(c)&&c.cid!=='wxteam'&&RL().some(r=>r.id===c.cid)&&cfg(c.id).on&&cfg(c.id).mom&&canTop(c));
+      if(cands.length){const c=cands[Math.floor(Math.random()*cands.length)];D.pend.push({id:c.id,at:Date.now()+60000+Math.random()*150000,reason:'moment',momId:String(fresh[0].id)});}
+      save();
+    }
+  }
+  if(blocked())return;
+  /* 2. 到点的 */
+  const now=Date.now();const p=D.pend.find(x=>x.at<=now);
+  if(p){D.pend=D.pend.filter(x=>x!==p);save();const c=wx.chats.find(x=>x.id===p.id);if(c&&canTop(c)){top(c,p);return;}}
+  /* 3. 一直没回 */
+  for(const c of wx.chats){
+    if(isGrp(c)||c.cid==='wxteam')continue;const f=cfg(c.id);if(!f.on||!f.ign)continue;
+    const m=lastReal(c);if(!m||!m.in||!m.ts||m.ts<D.since)continue;
+    if(now-m.ts<f.ignMin*60000||D.ign[c.id]===m.ts)continue;
+    if(!(c.msgs||[]).some(x=>!x.in&&!x.sys))continue;
+    D.ign[c.id]=m.ts;save();
+    if(canTop(c)){top(c,{reason:'ignore'});return;}
+  }
+  /* 4. 随机 */
+  if(Math.random()<0.02){
+    const cs=wx.chats.filter(c=>cfg(c.id).rand&&canTop(c));
+    if(cs.length)top(cs[Math.floor(Math.random()*cs.length)],{reason:'rand'});
+  }
+}
+setInterval(()=>{try{tick();}catch(e){}},30000);
+setInterval(()=>{hookSet();hookRender();},2000);
+ZX.top=top;window.zxTop2={top,openSet,pwdSheet,devSheet,ask,tick,D:()=>D,shura};
+
+/* ================= 自定义 CSS 预设 ================= */
+const PK='zx_cssp_v1';let P=null;
+async function loadP(){if(P)return P;try{for(let i=0;i<20&&!ZX.idb;i++)await sleep(200);P=(ZX.idb&&await ZX.idb.get(PK))||[];}catch(e){P=[];}if(!Array.isArray(P))P=[];return P;}
+const saveP=()=>{try{ZX.idb.set(PK,P);}catch(e){}};
+async function bindP(root,ta,onSave){
+  const box=root.querySelector('.zx-wxcss-my');if(!box)return;
+  await loadP();
+  const draw=()=>{
+    const cur=(ta.value||'').trim();
+    box.innerHTML=P.map((p,i)=>'<button type="button" class="zx-chip'+(cur&&p.css.trim()===cur?' on':'')+'" data-p="'+i+'">'+E(p.name)+'</button>').join('')+'<button type="button" class="zx-chip add" data-padd>＋ 存为预设</button>';
+    box.querySelector('[data-padd]').onclick=()=>{
+      const css=ta.value.trim();if(!css){toast('先写点 CSS 再存');return;}
+      const nm=prompt('给这个预设起个名字','预设 '+(P.length+1));if(!nm)return;
+      P.unshift({name:nm.trim().slice(0,16)||('预设 '+(P.length+1)),css,ts:Date.now()});saveP();draw();toast('已存为预设');
+    };
+    box.querySelectorAll('[data-p]').forEach(b=>{
+      let t=null,long=false;
+      b.onpointerdown=()=>{long=false;t=setTimeout(()=>{long=true;menu(+b.dataset.p);},450);};
+      b.onpointerup=b.onpointerleave=()=>clearTimeout(t);
+      b.oncontextmenu=e=>{e.preventDefault();};
+      b.onclick=()=>{if(long)return;const p=P[+b.dataset.p];if(!p)return;ta.value=p.css;onSave(p.css);toast('已套用「'+p.name+'」');draw();};
+    });
+  };
+  const menu=i=>{
+    const p=P[i];if(!p)return;
+    sheet('<div class="grab"></div><h3>'+E(p.name)+'</h3><div class="cd">'+
+      '<button type="button" class="rw" data-a="one"><span class="l">用到这个聊天</span><span class="v">替换当前 CSS</span></button>'+
+      '<button type="button" class="rw" data-a="all"><span class="l">用到全部聊天</span><span class="v">所有单聊一起换</span></button>'+
+      '<button type="button" class="rw" data-a="over"><span class="l">用当前内容覆盖</span><span class="v">把框里改好的存回来</span></button>'+
+      '<button type="button" class="rw" data-a="ren"><span class="l">改名</span></button>'+
+      '<button type="button" class="rw" data-a="cp"><span class="l">复制 CSS</span><span class="v">发给别人粘贴</span></button>'+
+      '<button type="button" class="rw" data-a="del"><span class="l" style="color:#e5484d">删除预设</span></button></div>',
+    (b,close)=>{b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{
+      const a=x.dataset.a;
+      if(a==='one'){ta.value=p.css;onSave(p.css);toast('已套用「'+p.name+'」');}
+      else if(a==='all'){try{(W().chats||[]).forEach(c=>{if(!isGrp(c)&&c.cid!=='wxteam')ZX.chatset(c.id,'css',p.css);});}catch(e){}ta.value=p.css;toast('全部聊天已套用「'+p.name+'」');}
+      else if(a==='over'){const css=ta.value.trim();if(!css){toast('框里是空的');return;}p.css=css;p.ts=Date.now();saveP();toast('已覆盖');}
+      else if(a==='ren'){const nm=prompt('新名字',p.name);if(!nm)return;p.name=nm.trim().slice(0,16)||p.name;saveP();}
+      else if(a==='cp'){try{navigator.clipboard.writeText(p.css);toast('已复制');}catch(e){toast('复制失败');}}
+      else if(a==='del'){if(!confirm('删除预设「'+p.name+'」？'))return;P.splice(i,1);saveP();toast('已删除');}
+      close();draw();
+    });});
+  };
+  draw();
+  ta.addEventListener('input',()=>{clearTimeout(ta._zpT);ta._zpT=setTimeout(draw,300);});
+}
+window.ZCSSP={bind:bindP};
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
