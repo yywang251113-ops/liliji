@@ -58384,7 +58384,7 @@ const G=[
 ,['回复与记忆',[['进阶聊天设置','回复长度 · 记忆条数 · 前情提要'],['我发消息后 TA 自动回复'],['离开页面也继续生成回复'],['主动消息管理','TA 主动来找你'],['异地功能（读取天气）']],'rc']
 ,['表情与图片',[['表情包管理'],['表情包与偷图'],['TA 的仓库'],['角色发图用 AI 生图'],['拍一拍']]]
 ,['外观',[['聊天美化'],['置顶当前聊天'],['测试消息弹窗']]]
-,['好玩的',[['让 TA 顶号'],['TA 偶尔会偷偷顶号']]]
+,['好玩的',[['顶号'],['让 TA 顶号'],['TA 偶尔会偷偷顶号']]]
 ];
 const norm=t=>String(t||'').replace(/^[^\u4e00-\u9fa5A-Za-z]+/,'').trim();
 let busy=false,tm=0;
@@ -66549,28 +66549,31 @@ function devSheet(after){
 function refresh(){try{if(document.getElementById('wxApp'))renderWxApp();}catch(e){}try{if(wxActiveChatId&&document.getElementById('wxRoom'))renderWxRoom(wxActiveChatId);}catch(e){}}
 
 /* 聊天信息页入口：替换旧的两行 */
+function ensureRow(){
+  try{
+    const pg=document.getElementById('wxRoomSet');if(!pg||!pg.classList.contains('on')||pg.querySelector('.zx-cs'))return;
+    if(pg.querySelector('#zt2Row'))return;
+    const sc=pg.querySelector('.set-scroll:not(.zx-cs)');if(!sc)return;
+    if(!sc.querySelector('[data-rs-tab="pro"],[data-rs-tab="char"]'))return;/* 只在聊天信息主页 */
+    const chat=W().chats.find(c=>c.id===wxActiveChatId);if(!chat||isGrp(chat))return;
+    pg.querySelectorAll('#zlTopGo').forEach(n=>n.remove());
+    pg.querySelectorAll('#zlTopRand').forEach(n=>{const rr=n.closest('.set-row');(rr||n).remove();});
+    const c=cfg(chat.id);
+    const row=document.createElement('button');row.type='button';row.className='set-row';row.id='zt2Row';
+    row.innerHTML='<div class="set-row-l"><span>顶号</span></div><div class="set-row-r"><span>'+(c.on?'TA 会登你的号':'已关闭')+'</span><span>›</span></div>';
+    row.onclick=e=>{e.stopPropagation();openSet(chat);};
+    const fun=[...sc.querySelectorAll('.zlr-lbl')].find(l=>l.textContent==='好玩的');
+    if(fun&&fun.nextElementSibling&&fun.nextElementSibling.classList.contains('zlr-card'))fun.nextElementSibling.insertBefore(row,fun.nextElementSibling.firstChild);
+    else sc.appendChild(row);
+  }catch(e){}
+}
 function hookSet(){
   const _o=window.openWxRoomSettings;if(!_o||_o._zt2)return;
-  const w=function(chatId,tab){
-    const r=_o.apply(this,arguments);
-    try{
-      const box=document.getElementById('wxRoomSet');const card=box&&box.querySelector('#zlCard');
-      const chat=W().chats.find(c=>c.id===chatId);
-      if(card&&chat&&!isGrp(chat)&&!card.querySelector('#zt2Row')){
-        const o1=card.querySelector('#zlTopGo');if(o1)o1.remove();
-        const o2=card.querySelector('#zlTopRand');if(o2){const rr=o2.closest('.set-row');if(rr)rr.remove();}
-        const row=document.createElement('div');row.className='set-row';row.id='zt2Row';row.style.cursor='pointer';
-        const c=cfg(chat.id);
-        row.innerHTML='<div class="set-row-l"><span>顶号</span></div><div class="set-row-r"><span style="opacity:.5">'+(c.on?'TA 会登你的号':'已关闭')+' ›</span></div>';
-        row.onclick=e=>{e.stopPropagation();openSet(chat);};
-        card.appendChild(row);
-      }
-    }catch(e){}
-    return r;
-  };
+  const w=function(chatId,tab){const r=_o.apply(this,arguments);setTimeout(ensureRow,0);setTimeout(ensureRow,200);return r;};
   Object.keys(_o).forEach(k=>{try{w[k]=_o[k];}catch(e){}});w._zt2=1;w._zlG=1;w._zlFix=_o._zlFix;
   try{openWxRoomSettings=w;}catch(e){}window.openWxRoomSettings=w;
 }
+try{new MutationObserver(()=>{const pg=document.getElementById('wxRoomSet');if(pg&&pg.classList.contains('on')&&!pg.querySelector('#zt2Row'))setTimeout(ensureRow,80);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
 
 /* 聊天里：TA 用你号发的消息标一下；微信团队消息做成卡片 */
 function deco(){
@@ -66687,6 +66690,45 @@ async function bindP(root,ta,onSave){
   ta.addEventListener('input',()=>{clearTimeout(ta._zpT);ta._zpT=setTimeout(draw,300);});
 }
 window.ZCSSP={bind:bindP};
+})();
+</script>
+<script id="zBgSafe">
+/* 20261212 切屏回来白屏：
+   1) 壳的自动备份在切后台那一刻（onPause / 隐藏）把全部数据打包成一个大字符串，内存暴涨，系统容易把页面进程杀掉，回来就白屏。
+      改成：切后台时不备份，回到前台稳定 20 秒后再补；两次至少隔 20 分钟；手动强制备份照常。
+   2) 回到前台强制重绘一次，避免 WebView 合成层丢失只剩白底。 */
+(function(){
+if(window.__zBgSafe)return;window.__zBgSafe=1;
+var GAP=20*60*1000,IDLE=20000,last=0,pend=false,tm=0,visAt=Date.now();
+function realRun(f){try{last=Date.now();pend=false;f(false);}catch(e){}}
+function plan(){
+  clearTimeout(tm);if(!pend||document.hidden)return;
+  var wait=Math.max(IDLE-(Date.now()-visAt),Date.now()-last<GAP?GAP-(Date.now()-last):0,1000);
+  tm=setTimeout(function(){if(document.hidden||!pend)return;if(Date.now()-visAt<IDLE){plan();return;}var f=window.__zrOrig;if(f)realRun(f);},wait);
+}
+function hook(){
+  var f=window.__lljBackup;if(typeof f!=='function'||f._zr)return;
+  window.__zrOrig=f;
+  var g=function(force){
+    if(force){last=Date.now();return f.apply(this,arguments);}
+    if(window.__zxExpAt&&Date.now()-window.__zxExpAt<15*60*1000)return;
+    pend=true;plan();
+  };
+  g._zr=1;g._z=1;window.__lljBackup=g;
+}
+hook();setInterval(hook,3000);
+function repaint(rs){
+  try{
+    var h=document.documentElement;h.style.transform='translateZ(0)';void h.offsetHeight;
+    requestAnimationFrame(function(){h.style.transform='';void h.offsetHeight;if(rs)window.dispatchEvent(new Event('resize'));});
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){clearTimeout(tm);return;}
+  visAt=Date.now();repaint(1);setTimeout(repaint,400);plan();
+});
+window.addEventListener('pageshow',function(){visAt=Date.now();repaint();});
+window.__zBgSafeDbg=function(){return {last:last,pend:pend,visAt:visAt};};
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
