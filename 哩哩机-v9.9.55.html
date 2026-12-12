@@ -4263,7 +4263,7 @@ function openApp(n){
   document.getElementById('stt').textContent=n;
   const ex=document.getElementById('extra');
   if(n==='美化'){
-    openDeskDrawer('wp');
+    openDeskDrawer('wp');document.body.classList.remove('w-editing');
     return;
   }
   ex.innerHTML='';
@@ -9881,7 +9881,7 @@ function getBubbleInlineStyle(isIn,b){
 function getThoughtCardStyle(b){
   const t=b.thought;
   const base='font-size:'+Number(t.fontSize||12)+'px;font-style:'+(t.italic?'italic':'normal')+';opacity:'+Number(t.opacity??0.95)+';';
-  if(t.style==='glass'){
+  if(t.style==='glass'){return base+'background:#fff;border:1px solid rgba(0,0,0,.08);color:'+t.color+';border-radius:12px;';
     return base+'background:rgba(255,255,255,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.72);color:'+t.color+';border-radius:14px;';
   }
   if(t.style==='quote'){
@@ -26771,7 +26771,7 @@ function zgSaveAlbum(r,line){
       '<button type="button" class="zwc-sh-row" data-zs="video">'+I.video+'视频通话</button>'+
       '<button type="button" class="zwc-sh-row" data-zs="voice">'+I.phoneLine+'语音通话</button>'+
       '<div class="zwc-sh-sub"><span>让 TA 给我打个电话</span><span style="display:flex;gap:14px"><a data-zs="inVoice" style="color:#5a8f6f;cursor:pointer">语音</a><a data-zs="inVideo" style="color:#5a8f6f;cursor:pointer">视频</a></span></div>'+
-      '<div class="zwc-sh-sub"><span>允许 TA 偶尔主动来电</span><button type="button" class="zwc-sw'+(cfg.autoIn?' on':'')+'" data-zs="auto"></button></div>'+
+      '<div class="zwc-sh-sub"><span>允许 TA 偶尔主动来电</span><button type="button" class="zwc-sw'+((window.__zcall&&__zcall.on(chatId))?' on':'')+'" data-zs="auto"></button></div>'+
       '<div class="zwc-sh-sub"><span>通话中朗读 TA 说的话</span><button type="button" class="zwc-sw'+(cfg.tts?' on':'')+'" data-zs="tts"></button></div>'+
       '<div class="zwc-sh-gap"></div>'+
       '<button type="button" class="zwc-sh-row zwc-sh-cancel" data-zs="cancel">取消</button>'+
@@ -26780,7 +26780,7 @@ function zgSaveAlbum(r,line){
     sh.querySelectorAll('[data-zs]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=b.dataset.zs;
       if(k==='video'||k==='voice'){closeSheet();startCall(chatId,k);}
       else if(k==='inVoice'||k==='inVideo'){closeSheet();var md=k==='inVideo'?'video':'voice';if(S){showWxToast&&showWxToast('正在通话中');return;}try{showWxToast('稍等，TA 马上打过来…');}catch(_){}setTimeout(function(){incoming(chatId,md);},1600);}
-      else if(k==='auto'){cfg.autoIn=!cfg.autoIn;saveCfg();b.classList.toggle('on',cfg.autoIn);}
+      else if(k==='auto'){var v=window.__zcall&&__zcall.toggle(chatId);b.classList.toggle('on',!!v);}
       else if(k==='tts'){cfg.tts=!cfg.tts;saveCfg();b.classList.toggle('on',cfg.tts);}
       else closeSheet();
     };});
@@ -26869,7 +26869,7 @@ function zgSaveAlbum(r,line){
   /* ---------------- occasional proactive calls ---------------- */
   setInterval(function(){
     try{
-      if(!cfg.autoIn||S||document.hidden)return;
+      if(true)return;
       /* 只在聊天中途打：正在某个聊天里、最近 8 分钟内发过消息、打开/回到小手机已超过 2 分钟 */
       var G=window.__zwcGate;if(!G||!G.ok())return;
       if(Math.random()>0.05)return;
@@ -44285,7 +44285,7 @@ document.addEventListener('pointerup',e=>{
   if(Math.hypot(e.clientX-T.x,e.clientY-T.y)>10||Date.now()-T.t>450)return;
   const row=T.av.closest('.wx-msg-row');if(!row)return;
   const kill=ev=>{ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',kill,{capture:true}),350);
-  doPat(activeChat(),row,T.av);
+  {const now=Date.now(),L=window.__zpLast;if(L&&L.av===T.av&&now-L.t<380){clearTimeout(L.tm);window.__zpLast=null;doPat(activeChat(),row,T.av);}else{if(L)clearTimeout(L.tm);const av=T.av;window.__zpLast={av,t:now,tm:setTimeout(()=>{window.__zpLast=null;try{av.click();}catch(x){}},380)};}}
 },true);
 /* 旧的「＋ → 拍一拍」也带上后缀 */
 document.addEventListener('click',e=>{
@@ -44531,7 +44531,7 @@ function applyWall(chatId,force){
       el.style.setProperty('background-color','rgba('+base.r+','+base.g+','+base.b+','+(alpha/100*(base.a||1)).toFixed(3)+')','important');
       el.style.setProperty('background-image','none','important');
     }
-    if(blur){el.style.setProperty('backdrop-filter','blur('+blur+'px) saturate(1.3)','important');el.style.setProperty('-webkit-backdrop-filter','blur('+blur+'px) saturate(1.3)','important');}
+    if(blur&&!document.documentElement.classList.contains('zl-noblur')){el.style.setProperty('backdrop-filter','blur('+blur+'px) saturate(1.3)','important');el.style.setProperty('-webkit-backdrop-filter','blur('+blur+'px) saturate(1.3)','important');}
     else{el.style.removeProperty('backdrop-filter');el.style.removeProperty('-webkit-backdrop-filter');}
   };
   room.querySelectorAll(':scope > .wx-top, :scope > .wx-room-foot, :scope > .wx-room-foot .wx-room-bar2').forEach(el=>tint(el,z.barA,z.barB));
@@ -44580,7 +44580,7 @@ function pagePat(chatId){
       '<div class="zx-cs-row col"><b>我的后缀（TA 拍我 / 我拍自己时显示）</b><input class="zl-in" id="zlPatMe" maxlength="14" placeholder="例如：的肩膀说别闹" value="'+E(chat.myPatSuffix||'')+'"></div>'+
     '</div>'+
     (log.length?'<div class="zx-cs-lbl">TA 改过的拍一拍</div><div class="zx-cs-card">'+log.map(x=>'<div class="zx-cs-row"><div><b>'+E(x.s||'（清空）')+'</b><span>'+new Date(x.ts).toLocaleString()+'</span></div></div>').join('')+'</div>':'')+
-    '<div class="zl-hint" style="padding:0 6px">在聊天里轻点 TA 的头像就是拍一拍，可以连续拍，TA 会在你停手后一起回应；点自己的头像是拍自己。</div>');
+    '<div class="zl-hint" style="padding:0 6px">在聊天里双击 TA 的头像就是拍一拍，可以连续拍，TA 会在你停手后一起回应；双击自己的头像是拍自己。上面两个后缀都能改。</div>');
   if(!box)return;
   const ta=box.querySelector('#zlPatTa'),me=box.querySelector('#zlPatMe'),pv=box.querySelector('#zlPatTaPrev');
   const up=()=>{pv.textContent='你拍了拍“'+chat.name+'”'+ta.value.trim();};up();
@@ -54097,7 +54097,7 @@ body.zth-dark .zx-th-pill{background:#fff!important;color:#111!important}
 body.zth-fs .zx-thd-think,body.zth-fs .zx-th-txt{font-size:var(--zth-fs)!important}
 `;document.head.appendChild(css);
 function applyTh(){const s=ST();const b=document.body;if(!b)return;
-  ['glass','white','dark'].forEach(k=>b.classList.toggle('zth-'+k,s.zxThStyle===k));
+  {const k0=s.zxThStyle==='dark'?'dark':'white';['glass','white','dark'].forEach(k=>b.classList.toggle('zth-'+k,k===k0));}
   const fs=+s.zxThFs||0;b.classList.toggle('zth-fs',!!fs);if(fs)b.style.setProperty('--zth-fs',fs+'px');}
 window.ZX_applyThStyle=applyTh;
 function catOf(el){
@@ -54112,7 +54112,7 @@ function thSection(){
   const o=(v,t,sw)=>'<button type="button" data-zth="'+v+'" class="'+(cur===v?'on':'')+'" style="background:'+(v==='dark'?'#1a1a1a;color:#fff':'rgba(255,255,255,.7);color:#111')+'"><i style="background:'+sw+'"></i>'+t+'</button>';
   const d=document.createElement('div');d.id='zthDd';d.dataset.zbc='thought';
   d.innerHTML='<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>心声面板风格</label><div class="zbc-opts">'+
-    o('neu','新拟态（默认）','#f2f2f2;box-shadow:inset 2px 2px 4px rgba(0,0,0,.12),inset -2px -2px 4px #fff')+o('glass','磨砂玻璃','linear-gradient(135deg,rgba(255,255,255,.9),rgba(200,200,200,.5))')+o('white','纯白简约','#fff;border:1px solid #ddd')+o('dark','深色','#333')+'</div></div>'+
+    o('neu','普通卡片（默认）','#fff;border:1px solid #ddd')+o('dark','深色','#333')+'</div></div>'+
     '<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>心声字号：<b id="zthFsV">'+(fs?fs+'px':'默认')+'</b></label><input id="zthFs" type="range" min="12" max="18" step="1" value="'+(fs||14)+'"><div style="display:flex;justify-content:flex-end"><button type="button" id="zthFsR" style="border:0;background:transparent;color:#888;font-size:12px;margin-top:4px">恢复默认</button></div></div>'+
     '<div class="set-field" data-zbc="thought" style="margin-bottom:12px"><label>每个聊天的心声开关</label><div style="font-size:12px;color:#888;line-height:1.6">在聊天里点右上角 → 聊天信息 → 聊天美化 →「显示角色心声」。</div></div>';
   d.querySelectorAll('[data-zth]').forEach(b=>b.onclick=()=>{ST().zxThStyle=b.dataset.zth==='neu'?'':b.dataset.zth;save();applyTh();renderDeskDrawer();});
@@ -57534,7 +57534,7 @@ let t=0;
   document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#wxRoom #wxActBtn,#zmcNew'))want=true;},true);
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='wxMsgInput')want=true;},true);
   var lastChat=null;setInterval(function(){if(document.hidden)return;var id=null;try{id=wxActiveChatId;}catch(e){}if(id!==lastChat){lastChat=id;want=true;pin();}},300);
-  (function guard(){try{if(list&&want&&!userish()&&list.isConnected&&list.clientHeight&&dist(list)>1)list.scrollTop=list.scrollHeight;}catch(e){}requestAnimationFrame(guard);})();window.__zPinRO={pin:pin,get want(){return want;}};
+  (function guard(){try{if(list&&want&&!userish()&&list.isConnected&&list.clientHeight&&dist(list)>1)list.scrollTop=list.scrollHeight;}catch(e){}var _l=list;if(_l&&_l.isConnected&&!document.hidden&&_l.offsetParent!==null)requestAnimationFrame(guard);else setTimeout(guard,300);})();window.__zPinRO={pin:pin,get want(){return want;}};
 })();
 </script>
 <script id="llActGate">
@@ -66483,8 +66483,8 @@ function openSet(chat){
       '<div class="rw"><span class="l">允许 TA 顶号<small>关掉后 TA 不会再登你的号</small></span>'+SW('on',c.on)+'</div></div>'+
       (c.on?
       '<div class="grp">什么时候会顶</div><div class="cd">'+
-      '<div class="rw"><span class="l">你发了朋友圈<small>TA 刷到后登你的号，翻点赞、评论和你回了谁</small></span>'+SW('mom',c.mom)+'</div>'+
-      '<div class="rw" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="l">你一直没回 TA<small>TA 发了消息你迟迟不回，就上号看你在跟谁聊</small></span>'+SW('ign',c.ign)+'</div>'+
+      '<div class="rw"><span class="l">你发了朋友圈<small>只有你最近在聊的那个 TA 会来，刷到后登你的号翻点赞、评论和你回了谁</small></span>'+SW('mom',c.mom)+'</div>'+
+      '<div class="rw" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="l">你一直没回 TA<small>只算你最近在聊的那个 TA：发了消息你迟迟不回，就上号看你在跟谁聊</small></span>'+SW('ign',c.ign)+'</div>'+
         (c.ign?'<div class="seg" style="padding:10px 0 0">'+IGN.map(x=>'<button type="button" data-ig="'+x[0]+'"'+(c.ignMin===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>':'')+'</div>'+
       '<div class="rw"><span class="l">随机偷偷顶<small>你用手机时，说不定什么时候</small></span>'+SW('rand',c.rand)+'</div></div>'+
       '<div class="grp">频率</div><div class="cd" style="padding-top:12px"><div class="seg">'+FREQ.map(x=>'<button type="button" data-fq="'+x[0]+'"'+(c.freq===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+
@@ -66604,6 +66604,8 @@ function hookRender(){
 }
 
 /* ================= 触发器 ================= */
+/* 只有最近聊天的那一个角色会因为朋友圈/不回消息来顶号质问 */
+function recentChat(wx){let best=null,bt=-1;for(const c of wx.chats){if(!c||isGrp(c)||c.cid==='wxteam')continue;const m=lastReal(c);const t=m&&m.ts?+m.ts:0;if(t>bt){bt=t;best=c;}}return best;}
 function blocked(){return busy||document.hidden||document.getElementById('zlTop')||document.getElementById('zlLock')||document.getElementById('zxGate');}
 function tick(){
   if(!ready)return;const wx=W();if(!wx||!Array.isArray(wx.chats))return;
@@ -66615,7 +66617,7 @@ function tick(){
     const fresh=moms.filter(m=>!D.seenMom.includes(String(m.id)));
     if(fresh.length){
       fresh.forEach(m=>D.seenMom.push(String(m.id)));D.seenMom=D.seenMom.slice(-200);
-      const cands=wx.chats.filter(c=>!D.pend.some(x=>x.id===c.id)&&!isGrp(c)&&c.cid!=='wxteam'&&RL().some(r=>r.id===c.cid)&&cfg(c.id).on&&cfg(c.id).mom&&canTop(c));
+      const rc=recentChat(wx);const cands=wx.chats.filter(c=>c===rc&&!D.pend.some(x=>x.id===c.id)&&!isGrp(c)&&c.cid!=='wxteam'&&RL().some(r=>r.id===c.cid)&&cfg(c.id).on&&cfg(c.id).mom&&canTop(c));
       if(cands.length){const c=cands[Math.floor(Math.random()*cands.length)];D.pend.push({id:c.id,at:Date.now()+60000+Math.random()*150000,reason:'moment',momId:String(fresh[0].id)});}
       save();
     }
@@ -66625,7 +66627,7 @@ function tick(){
   const now=Date.now();const p=D.pend.find(x=>x.at<=now);
   if(p){D.pend=D.pend.filter(x=>x!==p);save();const c=wx.chats.find(x=>x.id===p.id);if(c&&canTop(c)){top(c,p);return;}}
   /* 3. 一直没回 */
-  for(const c of wx.chats){
+  for(const c of [recentChat(wx)].filter(Boolean)){
     if(isGrp(c)||c.cid==='wxteam')continue;const f=cfg(c.id);if(!f.on||!f.ign)continue;
     const m=lastReal(c);if(!m||!m.in||!m.ts||m.ts<D.since)continue;
     if(now-m.ts<f.ignMin*60000||D.ign[c.id]===m.ts)continue;
@@ -66729,6 +66731,158 @@ document.addEventListener('visibilitychange',function(){
 });
 window.addEventListener('pageshow',function(){visAt=Date.now();repaint();});
 window.__zBgSafeDbg=function(){return {last:last,pend:pend,visAt:visAt};};
+})();
+</script>
+<style id="zFix9css">
+html.zl-noblur *:not(#z9a):not(#z9b):not(#z9c):not(#z9d){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 打开 App 更顺：圆角不跟着动画逐帧重绘；App 盖满后桌面不再绘制 */
+.sheet.on{transition:transform .56s cubic-bezier(.2,1.12,.32,1),opacity .18s ease,clip-path 0s linear .5s,visibility 0s}
+body.z-app-open:not(:has(#sheet.z-drag)) .home{animation:z9hide 0s linear .6s forwards}
+@keyframes z9hide{to{visibility:hidden}}
+#wxRoom.z9-ro .wx-room-foot,#wxRoom.z9-ro #wxSendForm,#wxRoom.z9-ro .wx-top-status{display:none!important}
+#wxRoom.z9-ro #wxRoomMsgs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
+.z9-bg{position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.32);display:flex;align-items:flex-end}
+.z9-sh{width:100%;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box;font-size:14px}
+.z9-sh .grab{width:36px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 12px}
+.z9-sh h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.z9-sh .sub{margin:0 0 12px;font-size:12px;color:#888;line-height:1.6}
+.z9-sh .rw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #f0f0f0}
+.z9-sh .lb{font-size:12px;color:#888;margin:14px 0 8px}
+.z9-sh .chips{display:flex;flex-wrap:wrap;gap:8px}
+.z9-sh .chips button{border:1px solid #e3e3e3;background:#fff;color:#333;border-radius:16px;padding:6px 13px;font-size:13px}
+.z9-sh .chips button.on{background:#111;color:#fff;border-color:#111}
+.z9-sh .sw{width:46px;height:28px;border-radius:14px;background:#e5e5e5;border:0;position:relative;flex:none}
+.z9-sh .sw:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.z9-sh .sw.on{background:#07c160}.z9-sh .sw.on:after{left:21px}
+.z9-sh .ok{display:block;width:100%;margin-top:18px;height:42px;border:0;border-radius:21px;background:#111;color:#fff;font-size:14px}
+</style>
+<script id="zFix9">
+/* zFix9 20261212 晚：角色主动来电按角色设置（默认关）/ 微信团队只读 / 滑到哪停哪不跳 / 一键关模糊真正生效 */
+(function(){
+if(window.__zFix9)return;window.__zFix9=1;
+const W=()=>{try{return wxData;}catch(e){return null;}};
+const chatById=id=>{const w=W();return w&&(w.chats||[]).find(c=>c.id===id)||null;};
+const actId=()=>{try{return wxActiveChatId;}catch(e){return null;}};
+const sv=()=>{try{saveWx();}catch(e){}};
+const toast=t=>{try{(window.ZX&&ZX.toast)?ZX.toast(t):showWxToast(t);}catch(e){}};
+const isGrp=c=>!!(c&&(c.isGroup||c.group));
+const isSys=c=>!!(c&&(c.cid==='wxteam'||c.id==='ch_wxteam'));
+
+/* ================= 1. 角色主动来电（每个角色单独设置，默认关） ================= */
+const GAPS=[[30,'30 分钟'],[60,'1 小时'],[180,'3 小时'],[360,'6 小时'],[720,'半天'],[1440,'1 天']];
+const MODES=[['voice','语音'],['video','视频'],['rand','随机']];
+function cc(c){if(!c.zlCall||typeof c.zlCall!=='object')c.zlCall={on:false,gap:180,mode:'voice',last:0};return c.zlCall;}
+window.__zcall={
+  on:id=>{const c=chatById(id);return !!(c&&c.zlCall&&c.zlCall.on);},
+  toggle:id=>{const c=chatById(id);if(!c)return false;const f=cc(c);f.on=!f.on;if(f.on)f.last=Date.now();sv();toast(f.on?'TA 会按设置的频率主动打电话':'已关闭 TA 主动来电');return f.on;},
+  open:id=>openCall(id)
+};
+function openCall(id){
+  const c=chatById(id);if(!c)return;const f=cc(c);
+  const bg=document.createElement('div');bg.className='z9-bg';
+  const draw=()=>{bg.innerHTML='<div class="z9-sh"><div class="grab"></div><h3>'+esc(c.name)+' 主动打电话</h3><p class="sub">打开后 TA 会按下面的频率给你打语音或视频，和主动发消息一样，只在小手机开着的时候打。</p>'+
+    '<div class="rw"><span>允许 TA 主动来电</span><button type="button" class="sw'+(f.on?' on':'')+'" data-k="on"></button></div>'+
+    '<div class="lb">大约多久打一次</div><div class="chips">'+GAPS.map(g=>'<button type="button" data-g="'+g[0]+'" class="'+(f.gap===g[0]?'on':'')+'">'+g[1]+'</button>').join('')+'</div>'+
+    '<div class="lb">打什么电话</div><div class="chips">'+MODES.map(m=>'<button type="button" data-m="'+m[0]+'" class="'+(f.mode===m[0]?'on':'')+'">'+m[1]+'</button>').join('')+'</div>'+
+    '<button type="button" class="ok" data-k="x">好的</button></div>';};
+  draw();document.body.appendChild(bg);
+  bg.addEventListener('click',e=>{
+    if(e.target===bg){bg.remove();upRow();return;}
+    const k=e.target.closest('[data-k]'),g=e.target.closest('[data-g]'),m=e.target.closest('[data-m]');
+    if(k&&k.dataset.k==='x'){bg.remove();upRow();return;}
+    if(k&&k.dataset.k==='on'){f.on=!f.on;if(f.on)f.last=Date.now();}
+    else if(g){f.gap=+g.dataset.g;}else if(m){f.mode=m.dataset.m;}else return;
+    sv();draw();
+  });
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+function rowTxt(c){const f=c.zlCall;if(!f||!f.on)return '关闭';const g=GAPS.find(x=>x[0]===f.gap);return '约每 '+(g?g[1]:f.gap+' 分钟');}
+function upRow(){const r=document.getElementById('z9CallRow');const c=chatById(actId());if(r&&c){const v=r.querySelector('.z9v');if(v)v.textContent=rowTxt(c);}}
+function ensureRow(){
+  const pg=document.getElementById('wxRoomSet');if(!pg||!pg.classList.contains('on'))return;
+  const c=chatById(actId());if(!c||isGrp(c)||isSys(c))return;
+  if(pg.querySelector('#z9CallRow'))return;
+  const lbl=[...pg.querySelectorAll('.zlr-lbl')].find(l=>l.textContent.trim()==='回复与记忆');
+  const card=lbl&&lbl.nextElementSibling&&lbl.nextElementSibling.classList.contains('zlr-card')?lbl.nextElementSibling:null;
+  if(!card)return;
+  const b=document.createElement('button');b.type='button';b.className='set-row';b.id='z9CallRow';
+  b.innerHTML='<div class="set-row-l"><span>TA 主动打电话</span></div><div class="set-row-r"><span class="z9v">'+rowTxt(c)+'</span><span>›</span></div>';
+  b.onclick=e=>{e.stopPropagation();openCall(c.id);};
+  const after=[...card.children].find(r=>/主动消息管理/.test(r.textContent));
+  if(after&&after.nextSibling)card.insertBefore(b,after.nextSibling);else card.appendChild(b);
+}
+setInterval(()=>{try{ensureRow();}catch(e){}},600);
+function blocked(){return document.hidden||document.getElementById('zlLock')||document.getElementById('zxGate')||document.getElementById('zlTop')||(window.zwcState&&zwcState());}
+setInterval(()=>{try{
+  if(blocked())return;const w=W();if(!w)return;const now=Date.now();
+  const due=(w.chats||[]).filter(c=>c&&c.zlCall&&c.zlCall.on&&!isGrp(c)&&!isSys(c)&&(c.msgs||[]).length&&now-(c.zlCall.last||0)>=(c.zlCall.gap||180)*60000);
+  if(!due.length||Math.random()>0.3)return;
+  const c=due[Math.floor(Math.random()*due.length)];const f=c.zlCall;f.last=now;sv();
+  const md=f.mode==='rand'?(Math.random()<0.4?'video':'voice'):f.mode;
+  if(window.zwcIncoming)zwcIncoming(c.id,md);
+}catch(e){}},60000);
+
+/* ================= 2. 微信团队：只读，不能聊天 ================= */
+setInterval(()=>{try{
+  const r=document.getElementById('wxRoom');if(!r)return;
+  const c=chatById(actId());const ro=!!(c&&isSys(c)&&r.offsetParent!==null);
+  if(r.classList.contains('z9-ro')!==ro)r.classList.toggle('z9-ro',ro);
+}catch(e){}},400);
+function hookReply(){
+  const f=window.triggerCharacterReply;if(typeof f!=='function'||f._z9)return;
+  const g=function(chat){if(isSys(chat))return;return f.apply(this,arguments);};
+  Object.keys(f).forEach(k=>{try{g[k]=f[k];}catch(e){}});g._z9=1;
+  try{triggerCharacterReply=g;}catch(e){}window.triggerCharacterReply=g;
+}
+hookReply();setInterval(hookReply,3000);
+
+/* ================= 3. 滑到哪停哪：用户往上翻看时，新内容/重绘都不把画面拽走 ================= */
+const SEL=['wxRoomMsgs','olBody'];
+const ST={};let touching=0,lastUser=0,fixing=0;
+const ctx=el=>el.id==='wxRoomMsgs'?'c:'+actId():'o:'+((el.querySelector('.ol-turn')||{}).textContent||'').slice(0,24);
+function items(el){return el.querySelectorAll(el.id==='wxRoomMsgs'?'.wx-msg-row[data-msg-idx],.wx-sys-row,.wx-time-row':'.ol-turn');}
+function keyOf(el,it,i){return it.dataset&&it.dataset.msgIdx!=null?'m'+it.dataset.msgIdx:'i'+i;}
+function record(el){
+  const s=ST[el.id]||(ST[el.id]={});
+  s.ctx=ctx(el);s.bottom=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+  if(s.bottom){s.key=null;return;}
+  const top=el.getBoundingClientRect().top;const L=items(el);
+  for(let i=0;i<L.length;i++){const r=L[i].getBoundingClientRect();if(r.bottom>top+1){s.key=keyOf(el,L[i],i);s.off=r.top-top;s.st=el.scrollTop;return;}}
+  s.key=null;s.st=el.scrollTop;
+}
+function restore(el){
+  const s=ST[el.id];if(!s||s.bottom||s.ctx!==ctx(el))return;
+  const top=el.getBoundingClientRect().top;let tgt=null;
+  if(s.key){const L=items(el);for(let i=0;i<L.length;i++){if(keyOf(el,L[i],i)===s.key){tgt=L[i];break;}}}
+  fixing=1;
+  if(tgt){const d=(tgt.getBoundingClientRect().top-top)-s.off;if(Math.abs(d)>1)el.scrollTop+=d;}
+  else if(s.st!=null&&Math.abs(el.scrollTop-s.st)>1)el.scrollTop=s.st;
+  requestAnimationFrame(()=>{fixing=0;});
+}
+const userNow=()=>touching||Date.now()-lastUser<250;
+document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#wxRoomMsgs,#olBody')){touching=1;lastUser=Date.now();}},{capture:true,passive:true});
+document.addEventListener('touchend',()=>{if(touching){touching=0;lastUser=Date.now();}},{capture:true,passive:true});
+document.addEventListener('touchcancel',()=>{touching=0;},{capture:true,passive:true});
+document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#wxRoomMsgs,#olBody'))lastUser=Date.now();},{capture:true,passive:true});
+document.addEventListener('scroll',e=>{
+  const el=e.target;if(!el||!SEL.includes(el.id)||fixing)return;
+  if(userNow()){lastUser=touching?lastUser:Date.now();record(el);return;}
+  restore(el);
+},true);
+/* 自己发消息 / 点输入栏：回到跟随最新 */
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.wx-room-foot,#wxSendForm,.ol-foot,.ol-input,[data-ol-act="send"]'))SEL.forEach(id=>{if(ST[id])ST[id].bottom=true;});},true);
+const obs={};
+setInterval(()=>{SEL.forEach(id=>{const el=document.getElementById(id);if(!el||obs[id]===el)return;obs[id]=el;ST[id]=null;
+  new MutationObserver(()=>{if(userNow())return;requestAnimationFrame(()=>restore(el));}).observe(el,{childList:true,subtree:true,characterData:true});});},800);
+window.__z9scroll=ST;
+
+/* ================= 4. 一键关模糊：内联 !important 的也去掉 ================= */
+function strip(){
+  if(!document.documentElement.classList.contains('zl-noblur'))return;
+  document.querySelectorAll('[style*="backdrop-filter"]').forEach(el=>{const s=el.style;if((s.backdropFilter&&s.backdropFilter!=='none')||(s.webkitBackdropFilter&&s.webkitBackdropFilter!=='none')){s.setProperty('backdrop-filter','none','important');s.setProperty('-webkit-backdrop-filter','none','important');}});
+}
+setInterval(strip,1500);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nb]'))setTimeout(strip,60);},true);
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
