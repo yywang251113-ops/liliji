@@ -35912,6 +35912,7 @@ G.APPS=[
   ['diary','日记','日记配图'],
   ['shop','商店','商品图 / 买家返图'],
   ['douyin','抖音','视频封面 / 画面'],
+  ['ig','Ins','帖子 / 快拍配图'],
   ['community','社区','帖子配图'],
   ['twitter','推特','推文配图'],
   ['couple','情侣空间','相册 / 纪念日配图'],
@@ -52870,7 +52871,7 @@ function idxHtml(){return '<div class="zwk-idx">'+['↑','☆'].concat('ABCDEFGH
 /* ---------- 发现 ---------- */
 function discoverHtml(){
   const m=(wxData.moments||[])[0];
-  const th=m?(m.img?'<span class="th" style="background-image:url(\''+E(m.img)+'\')"><i></i></span>':'<span class="th">'+(()=>{const c=(wxData.contacts||[]).find(x=>x.name===m.name);return c&&zAv(c)?'<img src="'+E(zAv(c))+'">':E((m.name||'友')[0]);})()+'<i></i></span>'):'';
+  const th=m?'<span class="th">'+(()=>{const c=(wxData.contacts||[]).find(x=>x.name===m.name||x.remark===m.name);const a=c?zAv(c):(m.avatar||m.av||'');return a&&/^(data:|https?:|blob:|\/)/.test(a)?'<img src="'+E(a)+'">':E((m.name||'友')[0]);})()+'<i></i></span>':'';
   const c0=(wxData.contacts||[]).find(c=>zAv(c))||{};c0.av=zAv(c0);
   return '<div class="zwk-grp">'+
     '<button type="button" class="zwk-cell" data-zwk-tab="moments"><span class="ci">'+ICO.pyq+'</span><span class="ct">朋友圈'+th+'</span><span class="ar">'+IC.ar+'</span></button>'+
@@ -53930,7 +53931,7 @@ window.__zimgGen=async function(customPrompt,gopt){
   const zlJoin=arr=>{const seen=new Set();const out=[];arr.forEach(s=>splitTags(s).forEach(t=>{const k=t.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(t);}}));return out.join(', ');};
   let zlNeg=zlJoin([cur.negPrompt,gopt.neg]);
   let p=String(customPrompt||'').trim();
-  const cx=ctxFor(p);const ch=cx&&cx.char;
+  const cx=ctxFor(p);const zs=window.__zSubj;window.__zSubj=null;let ch=cx&&cx.char;if(zs&&zs.user&&zs.char)ch=zs.char;if(zs&&zs.both){p=p.replace(/\b(solo|male focus|female focus)\b\s*,?\s*/gi,'').replace(/,\s*,/g,',').replace(/[,\s]+$/,'')+', two people, couple photo, both faces visible';}
   const L={provider:cur.provider||'openai',model:cur.model,app:cx?cx.k:'',char:ch?ch.name:''};
   /* 角色设定里的长相去掉衣服 */
   if(ch&&S.outfit){const lk=ruleLook(ch.id);if(lk&&p.indexOf(lk)>=0)p=p.replace(lk,stripCloth(lk));}
@@ -53953,6 +53954,7 @@ window.__zimgGen=async function(customPrompt,gopt){
   /* 锁脸参考图 */
   let face=null,str=0.65;
   if(person&&ch&&ch.faceLock){const src=ch.faceRef||ch.av||'';str=strOf(ch.id);if(src&&!/^data:image\/svg/.test(src))face=src;else L.note=(L.note?L.note+'；':'')+'开了锁脸但没有锁脸图';}
+  const face2=(person&&zs&&zs.both&&zs.face2)?zs.face2:null;
   const cp=caps(cur);
   L.ref={want:!!face,type:cp.ref,str};
   let url='';
@@ -54018,7 +54020,10 @@ window.__zimgGen=async function(customPrompt,gopt){
       try{
         const im=await toPng(face,1024,false);
         const fd=new FormData();fd.append('model',model);fd.append('prompt',promptText);fd.append('n','1');fd.append('size',cur.size||'1024x1024');
-        fd.append('image',b64ToBlob(im.b64,'image/png'),'face.png');
+        if(face2){let im2=null;try{im2=await toPng(face2,1024,false);}catch(e){}
+          if(im2){fd.append('image[]',b64ToBlob(im.b64,'image/png'),'face.png');fd.append('image[]',b64ToBlob(im2.b64,'image/png'),'face2.png');fd.set('prompt',promptText+'\n\n第一张参考图是'+(ch&&ch.name||'角色')+'，第二张参考图是'+zs.name2+'（用户本人），两个人的脸都要和各自的参考图一致。');L.ref.two=1;}
+          else fd.append('image',b64ToBlob(im.b64,'image/png'),'face.png');}
+        else fd.append('image',b64ToBlob(im.b64,'image/png'),'face.png');
         if(/gpt-image/i.test(model))fd.append('input_fidelity',str>=0.5?'high':'low');
         L.endpoint='/images/edits';
         const r=await fetch(base+'/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+cur.key},body:fd});
@@ -55354,10 +55359,13 @@ function seed(){
 /* ---------- 生图（需在「设置→生图」里勾上 Ins，默认不开，省钱） ---------- */
 const imgOn=()=>{try{return !!(ZX.img&&ZX.img.ready()&&ZX.img.cfg().enabledApps.ig===true&&ZX.img.enabled('ig'));}catch(e){return false;}};
 const GEN={};
-async function genImg(o,kind){
-  if(o.img||!o.imgP||GEN[o.id]||!imgOn())return;GEN[o.id]=1;
-  try{const c=o.cid?charById(o.cid):null;const u=await ZX.img.gen('ig',o.imgP+(kind==='story'?', vertical 9:16 phone story photo':', instagram photo, aesthetic, natural light'),c);if(u){o.img=u;save();if(V.open)draw();}}catch(e){console.warn('zig img',e);}
-  delete GEN[o.id];
+async function genImg(o,kind,force){
+  if(force&&!o.imgP)o.imgP=String(o.text||'').slice(0,60);
+  if((o.img&&!force)||!o.imgP||GEN[o.id])return;
+  if(force){if(!(ZX.img&&ZX.img.ready())){toast('先在 设置 → 生图 API 里填好 Key');return;}}else if(!imgOn())return;
+  GEN[o.id]=1;if(force&&V.open)draw();
+  try{const c=o.cid?charById(o.cid):(o.by==='me'&&window.__zPersonaChar?window.__zPersonaChar():null);const u=await ZX.img.gen('ig',o.imgP+(kind==='story'?', vertical 9:16 phone story photo':', instagram photo, aesthetic, natural light'),c,force?{nocache:true}:undefined);if(u){o.img=u;save();}}catch(e){console.warn('zig img',e);if(force)toast('生图失败：'+(e.message||''));}
+  delete GEN[o.id];if(V.open)draw();
 }
 
 /* ---------- AI ---------- */
@@ -55444,7 +55452,7 @@ function back(){const b=V.stack.pop();if(!b){V.view='home';draw(true);return;}Ob
 function tab(t){V.stack=[];V.view=t;draw(true);}
 
 function mediaHtml(p,tall){
-  return '<div class="zig-media'+(tall?' tall':'')+'" data-dbl="'+p.id+'">'+(p.img?'<img src="'+E(p.img)+'" alt="" loading="lazy">':'<div class="zig-tcard" style="background:'+GRADS[(p.grad||0)%GRADS.length]+'"><b>'+E(p.text||'')+'</b></div>'+(GEN[p.id]?'<span class="zig-gen">配图生成中…</span>':''))+
+  return '<div class="zig-media'+(tall?' tall':'')+'" data-dbl="'+p.id+'">'+(p.img?'<img src="'+E(p.img)+'" alt="" loading="lazy">':'<div class="zig-tcard" style="background:'+GRADS[(p.grad||0)%GRADS.length]+'"><b>'+E(p.text||'')+'</b></div>'+(GEN[p.id]?'<span class="zig-gen">配图生成中…</span>':'<button type="button" class="zig-gbtn" data-igen="'+p.id+'">一键生图</button>'))+
     '<div class="zig-bigheart">'+IC.heartF+'</div></div>';
 }
 function capHtml(p,full){
@@ -55627,6 +55635,7 @@ function bind(r){
   q('[data-cm]',b=>b.onclick=e=>{e.stopPropagation();openCmts(b.dataset.cm);});
   q('[data-sh]',b=>b.onclick=e=>{e.stopPropagation();sharePost(b.dataset.sh);});
   q('[data-pm]',b=>b.onclick=e=>{e.stopPropagation();postMenu(b.dataset.pm);});
+  q('[data-igen]',b=>b.onclick=e=>{e.stopPropagation();const p=S.posts.find(x=>x.id===b.dataset.igen);if(p)genImg(p,'',true);});
   q('[data-full]',b=>b.onclick=e=>{e.stopPropagation();const p=S.posts.find(x=>x.id===b.dataset.full);if(!p)return;b.closest('.zig-cap').outerHTML=capHtml(p,true);});
   q('[data-open]',b=>b.onclick=e=>{e.stopPropagation();if(!b.dataset.open)return;go('post',{pid:b.dataset.open});});
   q('[data-dbl]',el=>{let t=0;el.onclick=e=>{const n=Date.now();if(n-t<320){const p=S.posts.find(x=>x.id===el.dataset.dbl);if(p){heartAnim(el);if(!p.liked){like(p,true);setTimeout(()=>{const lk=r.querySelector('[data-lk="'+p.id+'"]');if(lk){lk.classList.add('on');lk.innerHTML=lk.innerHTML.replace(IC.heart,IC.heartF);}const art=el.closest('.zig-post');if(art){const l=art.querySelector('.zig-likes');if(l)l.textContent=fmtN(p.likes)+' 次赞';}},60);}}t=0;}else t=n;};});
@@ -55680,7 +55689,7 @@ function postMenu(pid){
   const items=[];
   if(p.by==='me')items.push(['编辑说明',()=>{const v=prompt('编辑说明',p.text);if(v!==null){p.text=v.slice(0,600);save();draw();}}],['删除',()=>{if(confirm('删除这条帖子？')){S.posts=S.posts.filter(x=>x!==p);save();if(V.view==='post')back();else draw();}},'r']);
   else{items.push([p.saved?'取消收藏':'收藏',()=>{p.saved=!p.saved;save();draw();}]);if(p.by==='char')items.push([S.follow[p.cid]?'取消关注':'关注',()=>follow(p.cid)]);items.push(['不感兴趣',()=>{S.posts=S.posts.filter(x=>x!==p);save();draw();toast('以后会少推荐这类帖子');}]);}
-  if(imgOn()&&!p.img)items.unshift(['给这条帖子配图（生图）',()=>{if(!p.imgP)p.imgP=String(p.text||'').slice(0,60);genImg(p);draw();}]);
+  items.unshift([p.img?'重新生成配图':'给这条帖子配图（生图）',()=>{genImg(p,'',true);}]);
   items.push(['分享到…',()=>sharePost(pid)]);
   menu(items);
 }
@@ -58154,7 +58163,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
-<script id="zStkClean">/*ZBUILD:20261211150359*/
+<script id="zStkClean">/*ZBUILD:20261212030024*/
 (function(){
   function probe(src,ms){return new Promise(function(res){
     var done=false,im=new Image();
@@ -60913,6 +60922,7 @@ function slideHTML(v){
    '<button class="zdy-act" data-a="cmt" data-vid="'+esc(v.id)+'">'+I.cmt+'<span>'+num(Math.max((v.cmts||[]).length,v.cmtN||0))+'</span></button>'+
    '<button class="zdy-act fv'+(v.faved?' on':'')+'" data-a="fav" data-vid="'+esc(v.id)+'">'+I.star+'<span>'+num((v.favN||Math.round((v.likes||0)*.07))+(v.faved?1:0))+'</span></button>'+
    '<button class="zdy-act" data-a="share" data-vid="'+esc(v.id)+'">'+I.share+'<span>'+num(v.shares||0)+'</span></button>'+
+   '<button class="zdy-act zdy-gact" data-a="gimg" data-vid="'+esc(v.id)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>'+(window.__zdyGen&&__zdyGen[v.id]?'生成中':(v.img?'重生图':'生图'))+'</span></button>'+
    '<div class="zdy-disc"><img src="'+esc(vAv(v))+'" alt=""></div></div>'+
    '<div class="zdy-info"><span class="au" data-a="author" data-vid="'+esc(v.id)+'">@'+esc(auName(v))+(v.kind==='图文'?'<span class="zdy-kind">图文</span>':'')+'</span><div class="cap" data-a="expand">'+capHTML(v.cap)+'</div><div class="mus">♪ '+esc(v.bgm||'原声')+' - '+esc(auName(v))+'</div></div>'+
    '<div class="zdy-rel" data-a="rel" data-q="'+esc(v.rel||auName(v))+'">'+I.search.replace('<svg','<svg width="16" height="16"')+'<b>相关搜索 · '+esc(v.rel||auName(v))+'</b><i>›</i></div>'+
@@ -61167,6 +61177,8 @@ function act(a,el,e){
   case 'rel':push({t:'search',q:el.dataset.q});return;
   case 'dosearch':{const q=el.dataset.q!=null?el.dataset.q:(R().querySelector('#zdyQ')||{}).value||'';const p=S.stack[S.stack.length-1];if(p&&p.t==='search'){p.q=q;draw()}else push({t:'search',q});return}
   case 'pub':closeSheet();push({t:'pub',d:{}});return;
+  case 'gimg':{window.__zdyGen=window.__zdyGen||{};if(__zdyGen[vid])return;const v0=vById(vid);if(!v0)return;if(!(ZX.img&&ZX.img.ready())){toast('先在 设置 → 生图 API 里填好 Key');return}__zdyGen[vid]=1;refreshSlide(vid);
+     (async()=>{try{const c=(v0.mine||v0.authorId==='me')?(window.__zPersonaChar?__zPersonaChar():null):(v0.authorId?charById(v0.authorId):null);const u=await ZX.img.gen('douyin',String(v0.scene||v0.cap||'').slice(0,200)+'，抖音竖屏视频画面，手机拍摄，9:16',c||null,{nocache:true});const url=typeof u==='string'?u:(u&&u.url)||'';if(url)upd(vid,x=>{x.img=url});}catch(err){toast('生图失败：'+(err.message||''))}delete __zdyGen[vid];refreshSlide(vid)})();return}
   case 'like':{const v=upd(vid,v=>{v.liked=!v.liked;v.likes=(v.likes||0)+(v.liked?1:-1)});refreshSlide(vid);const b=R().querySelector('.zdy-slide[data-vid="'+CSS.escape(vid)+'"] .lk');if(b&&v&&v.liked)b.classList.add('pop');if(v&&v.liked&&v.authorId&&Math.random()<.5){const c=charById(v.authorId);if(c)setTimeout(()=>{try{__dyN.add({k:'like',who:c.name,av:c.av,txt:'看到你赞了TA的作品，回赞了你',vid})}catch(e){}},3000)}return}
   case 'fav':case 'fav2':{const v=upd(vid||S.sheet&&S.sheet.arg,v=>{v.faved=!v.faved});toast(v&&v.faved?'已收藏':'已取消收藏');if(a==='fav2')closeSheet();refreshSlide(v.id);return}
   case 'follow':{e&&e.stopPropagation();const v=vById(vid);if(!v)return;Z.follow[v.author]=1;zSave();upd(vid,v=>{v.follow=true});toast('已关注');DV.videos.filter(x=>x.author===v.author).forEach(x=>refreshSlide(x.id));return}
@@ -64541,6 +64553,71 @@ function tick(){try{inject();}catch(e){}}
 try{const sh=document.getElementById('sheet');if(sh)new MutationObserver(()=>{if(document.getElementById('setGroupsWrap')&&!document.getElementById('zStRow'))setTimeout(tick,0);}).observe(sh,{childList:true});}catch(e){}
 document.addEventListener('click',()=>setTimeout(tick,60),true);
 setInterval(()=>{if(document.getElementById('setGroupsWrap')&&!document.getElementById('zStRow'))tick();},2000);
+})();
+</script>
+
+<style id="zFix5Css">
+.zxr-me>*:not(.zxr-body){flex-shrink:0}
+.zxr-me>.zxr-me-bg{height:auto!important;bottom:0}
+.zxr-me>.zxr-body{position:relative;flex:1 1 auto!important;min-height:0;background:#fff}
+.zig-gbtn{position:absolute;right:10px;bottom:10px;z-index:2;border:0;border-radius:999px;padding:6px 12px;font-size:12px;background:rgba(0,0,0,.55);color:#fff}
+.zig-media{position:relative}
+.zdy-gact svg{width:30px;height:30px}
+</style>
+<script id="zFix5Js">
+/* 生图主体：用户让角色发「我的照片」→ 画用户（按用户锁脸）；合照 → 两个人都按各自锁脸 */
+(function(){
+if(window.__zFix5)return;window.__zFix5=1;
+function persona(){
+  let p=null;try{p=(typeof getMyChatInfo==='function')?getMyChatInfo().p:null;}catch(e){}
+  try{if(!p&&typeof activePersona==='function')p=activePersona();}catch(e){}
+  return p||{};
+}
+window.__zPersonaChar=function(){
+  const p=persona();let nm='我';try{nm=(typeof getMyChatInfo==='function'&&getMyChatInfo().name)||p.name||'我';}catch(e){}
+  return {id:'__me',_wx:true,isUser:true,name:nm,av:p.avatar||'',faceLock:!!p.faceLock,faceRef:p.faceRef||'',imgPrompt:p.imgPrompt||'',persona:String(p.detail||p.bio||''),negPrompt:''};
+};
+function lastUserText(){
+  try{const id=typeof wxActiveChatId!=='undefined'?wxActiveChatId:null;const c=id&&wxData.chats.find(x=>x.id===id);if(!c)return '';
+    const ms=c.msgs||[];for(let i=ms.length-1,n=0;i>=0&&n<12;i--,n++){const m=ms[i];if(m&&m.in===false&&!m.sys&&m.text)return String(m.text);}}catch(e){}
+  return '';
+}
+const BOTH=/合照|合影|我们俩|我俩|咱俩|我们两个|两个人一起|和你一起拍|跟你一起拍|一起拍的|一起自拍|双人照|情侣照|情头/;
+const ASK_ME=/(发|给|看|要|传|找|翻).{0,6}(我的|我那张|我那些|拍我的|偷拍我|拍的我|我)(照片|相片|自拍|图|美照|丑照|写真|样子)|(偷拍|拍)(了)?我|我的(照片|相片|自拍|美照|丑照|写真)|你拍的我|你给我拍的/;
+function subject(k,prompt){
+  const p=String(prompt||'');const u=k==='wx'||k==='sms'?lastUserText():'';
+  const nm=(window.__zPersonaChar().name||'').trim();
+  if(BOTH.test(p)||BOTH.test(u))return 'both';
+  if(ASK_ME.test(u))return 'user';
+  if(/给你拍|帮你拍|拍(了|下)?你|偷拍(的)?你|你的(照片|样子|睡颜|侧脸|背影|自拍)|照片里的你|镜头里的你/.test(p)&&!/我们|我和你|和你一起/.test(p))return 'user';
+  if(nm&&nm.length>=2&&p.indexOf(nm)>=0&&/照片|自拍|拍|画面|身影|侧脸|背影|睡颜/.test(p)&&!/自拍/.test(p))return 'user';
+  return '';
+}
+function hook(){
+  const G=window.ZX&&ZX.img;if(!G||typeof G.gen!=='function'||G.gen._zsubj)return;
+  const og=G.gen;
+  const w=async function(k,prompt,char,opt){
+    window.__zSubj=null;
+    try{
+      if(char&&!char.isUser&&['wx','sms','moments','phonecheck','couple','offline','theater'].indexOf(k)>=0){
+        const sj=subject(k,prompt);const me=window.__zPersonaChar();
+        if(sj==='user'){
+          const look=me.imgPrompt||'';
+          prompt=String(prompt||'')+'。照片里的人是'+me.name+'（用户本人），不是'+char.name+(look?'；外貌：'+look:'');
+          char=me;window.__zSubj={user:true,char:me};
+        }else if(sj==='both'){
+          const look=me.imgPrompt||'';
+          prompt=String(prompt||'')+'。两人合照：'+char.name+'和'+me.name+'同框'+(look?'；'+me.name+'的外貌：'+look:'');
+          const f2=me.faceLock?(me.faceRef||me.av||''):'';
+          window.__zSubj={both:true,name2:me.name,face2:(f2&&!/^data:image\/svg/.test(f2))?f2:''};
+        }
+      }
+    }catch(e){}
+    return og.call(this,k,prompt,char,opt);
+  };
+  Object.keys(og).forEach(x=>{try{w[x]=og[x];}catch(e){}});w._zsubj=1;G.gen=w;
+}
+hook();setInterval(hook,2500);
 })();
 </script>
 
