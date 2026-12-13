@@ -8425,7 +8425,7 @@ function renderWxApp(){
       const curTrack=(typeof musTracks!=='undefined'&&typeof musState!=='undefined'&&musTracks[musState.idx])?musTracks[musState.idx]:{title:'暂无播放',artist:''};
       const isPlaying=(typeof musState!=='undefined'&&musState.playing);
       const fltLabel=wxData.filter==='unread'?'未读消息 ('+unreadCount+')':(wxData.filter==='pinned'?'置顶对话 ('+pinnedList.length+')':'全部信息 ('+allCount+')');
-      bodyHtml=
+      bodyHtml=(window.__zbgOn&&window.__zbgOn())?window.__zbgList({ordered,pinnedCards,msgCards,cleanRowHtml,unreadCount,allCount,pinnedList,wxData,zChatAv}):
         '<div class="wx-split-bg-bar" id="wxSplitBgBar" title="轻触换背景图 · 长按恢复默认"></div>'+
         (function(){const d=new Date(),wk='日一二三四五六'[d.getDay()],p=n=>String(n).padStart(2,'0');const sig=(acc.sig&&!/还没写签名/.test(acc.sig))?acc.sig:'写点什么吧';return '<div class="zp-head zp-post">'+
           '<div class="wx-split-me zp-me" id="wxSplitMeCard"><div class="wx-split-av">'+(myInfo.av?'<img src="'+myInfo.av+'" alt="">':escHtml(myInfo.glyph||(myInfo.name||'我')[0]))+'</div></div>'+
@@ -68319,6 +68319,167 @@ function fix(){if(busy)return;busy=1;try{if(window.__zt41sync)window.__zt41sync(
 function hit(n){return n&&n.nodeType===1&&(n.id==='wxSendForm'||n.id==='wxRoom'||(n.querySelector&&n.querySelector('#wxSendForm')));}
 new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(m.type==='attributes'?(t.id==='wxSendForm'||t.id==='wxRoom'):([...m.addedNodes].some(hit)||(t.closest&&t.closest('#wxSendForm')))){const r=document.getElementById('wxRoom');if(r&&r.classList.contains('on'))fix();return;}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxMsgInput')fix();},true);
+})();
+</script>
+<style id="zBgUiCss">
+/* 12-13 爆改 UI：微信 消息/我 + 设置。html.zbg 开启，设置里「新版界面」切换 */
+html.zbg #wxApp .wx-scroll{padding-bottom:110px!important}
+/* 底栏：悬浮圆钮 */
+html.zbg #wxApp .wx-nav-wrap{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
+html.zbg #wxApp .wx-nav{position:absolute!important;left:20px!important;right:20px!important;bottom:22px!important;top:auto!important;height:64px!important;background:#e3e3e3!important;border:0!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important;display:flex!important;justify-content:space-around!important;align-items:center!important;padding:0 8px!important;pointer-events:auto;width:auto!important}
+html.zbg #wxApp .wx-nav-btn{width:48px!important;height:48px!important;min-width:0!important;flex:0 0 48px!important;border-radius:50%!important;background:#fff!important;display:grid!important;place-items:center!important;padding:0!important;color:#1b1b1b!important;margin:0!important}
+html.zbg #wxApp .wx-nav-btn span,html.zbg #wxApp .wx-nav-btn::after,html.zbg #wxApp .wx-nav-btn i{display:none!important}
+html.zbg #wxApp .wx-nav-btn svg{width:21px!important;height:21px!important;fill:currentColor!important;color:#1b1b1b!important;margin:0!important;opacity:1!important}
+html.zbg #wxApp .wx-nav-btn.on{background:#1b1b1b!important}
+html.zbg #wxApp .wx-nav-btn.on svg{color:#fff!important;fill:#fff!important}
+html.zbg #wxApp .wx-nav-btn .zx-badge,html.zbg #wxApp .wx-nav-btn sup{display:block!important}
+/* 消息列表 */
+html.zbg #wxApp[data-theme="clean"] .wx-scroll{background:#fff!important}
+.zbg-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 12px}
+.zbg-hd h1{font-size:26px;font-weight:700;letter-spacing:.5px;color:#1b1b1b;margin:0}
+.zbg-cb{width:40px;height:40px;border-radius:50%;background:#1b1b1b;display:grid;place-items:center;border:0;padding:0;flex-shrink:0;color:#fff}
+.zbg-cb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.zbg-cb.l{background:#e6e6e6;color:#1b1b1b}
+.zbg-hdr{display:flex;gap:10px}
+.zbg-srch{margin:0 20px 14px;height:44px;border-radius:999px;border:1.5px solid #cfcfcf;display:flex;align-items:center;padding:0 16px;gap:10px;background:#fff}
+.zbg-srch svg{width:16px;height:16px;stroke:#9a9a9a;fill:none;stroke-width:2;flex-shrink:0}
+.zbg-srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:13.5px;color:#1b1b1b;caret-color:transparent}
+.zbg-srch input::placeholder{color:#9a9a9a}
+.zbg-seg{margin:0 20px 14px;background:#e6e6e6;border-radius:999px;display:flex;padding:4px}
+.zbg-seg button{flex:1;text-align:center;font:inherit;font-size:13px;padding:8px 0;border-radius:999px;color:#555;font-weight:500;border:0;background:transparent}
+.zbg-seg button.on{background:#1b1b1b;color:#fff}
+.zbg-lbl{display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px;font-size:14px;font-weight:600;color:#1b1b1b}
+.zbg-lbl span{font-size:12px;color:#8a8a8a;font-weight:400}
+.zbg-pins{display:flex;gap:14px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.zbg-pins::-webkit-scrollbar{display:none}
+.zbg-pin{text-align:center;font-size:11px;color:#555;border:0;background:none;padding:0;font-family:inherit;width:56px;flex-shrink:0}
+.zbg-pin span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zbg-av{width:52px;height:52px;border-radius:50%;background:#cdcdcd;margin:2px auto 6px;overflow:hidden;display:grid;place-items:center;font-size:18px;color:#fff}
+.zbg-av img{width:100%;height:100%;object-fit:cover}
+.zbg-pin.ring .zbg-av{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #1b1b1b}
+.zbg-pin.add .zbg-av{background:#1b1b1b}.zbg-pin.add svg{width:20px;height:20px;stroke:#fff;stroke-width:2;fill:none}
+html.zbg #wxApp .zbg-list{padding:0 16px!important;background:transparent!important;margin:0!important}
+html.zbg #wxApp .zbg-list .zp-grp{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+html.zbg #wxApp .zbg-list .zx-sw{margin:0 0 8px!important;border-radius:22px!important;overflow:hidden}
+html.zbg #wxApp .zbg-list .wx-clean-row{background:#ededed!important;border-radius:22px!important;padding:10px 12px!important;margin:0 0 8px!important;box-shadow:none!important;border:0!important;gap:12px!important}
+html.zbg #wxApp .zbg-list .zx-sw>.wx-clean-row{margin:0!important}
+html.zbg #wxApp .zbg-list .wx-clean-av{width:44px!important;height:44px!important;border-radius:50%!important;background:#c4c4c4!important;overflow:hidden}
+html.zbg #wxApp .zbg-list .wx-clean-name span:first-child{font-size:14.5px!important;font-weight:600!important;color:#1b1b1b!important}
+html.zbg #wxApp .zbg-list .wx-clean-pin{background:#1b1b1b!important;color:#fff!important;border-radius:999px!important;padding:1px 7px!important;font-size:10px!important}
+html.zbg #wxApp .zbg-list .wx-clean-prev{font-size:12px!important;color:#8a8a8a!important}
+html.zbg #wxApp .zbg-list .wx-clean-time{font-size:11px!important;color:#8a8a8a!important}
+html.zbg #wxApp .zbg-list .wx-clean-badge{background:#1b1b1b!important;color:#fff!important;min-width:20px!important;height:20px!important;border-radius:10px!important;font-size:11px!important;display:inline-grid!important;place-items:center!important;padding:0 6px!important}
+html.zbg #wxApp .zbg-list .zbg-first .wx-clean-row,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first{background:#1b1b1b!important}
+html.zbg #wxApp .zbg-list .zbg-first .wx-clean-name span:first-child,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first .wx-clean-name span:first-child{color:#fff!important}
+html.zbg #wxApp .zbg-list .zbg-first .wx-clean-prev,html.zbg #wxApp .zbg-list .zbg-first .wx-clean-time,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first .wx-clean-prev,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first .wx-clean-time{color:#a8a8a8!important}
+html.zbg #wxApp .zbg-list .zbg-first .wx-clean-badge,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first .wx-clean-badge{background:#fff!important;color:#1b1b1b!important}
+html.zbg #wxApp .zbg-list .zbg-first .wx-clean-pin,html.zbg #wxApp .zbg-list .wx-clean-row.zbg-first .wx-clean-pin{background:#fff!important;color:#1b1b1b!important}
+.zbg-empty{text-align:center;color:#999;padding:28px 0;font-size:13px}
+/* 我 */
+html.zbg #wxApp .wx-me-full{flex:0 0 auto!important;background:#fff!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:0 0 120px!important;min-height:100%;height:auto!important;max-height:none!important;overflow:visible!important}
+html.zbg #wxApp .wx-me-glass-layer{display:none!important}
+html.zbg #wxApp .wx-me-full::before{content:"";position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);height:150px;border-radius:28px;background:#d6d6d6;background-size:cover;background-position:center;z-index:0}
+html.zbg #wxApp .wx-me1-topbar{position:relative!important;align-self:stretch!important;box-sizing:border-box!important;z-index:2;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 12px!important;margin:0!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important}
+html.zbg #wxApp .wx-me1-topbar::after{content:"我的主页";position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;color:#1b1b1b;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 42px)}
+html.zbg #wxApp .wx-me1-back,html.zbg #wxApp .wx-me1-add{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;box-shadow:none!important;font-size:17px!important;display:grid!important;place-items:center!important;padding:0!important}
+html.zbg #wxApp .wx-me1-back{background:#e6e6e6!important;color:#1b1b1b!important}
+html.zbg #wxApp .wx-me1-add{background:#1b1b1b!important;color:#fff!important}
+html.zbg #wxApp .wx-me1-av-wrap{position:relative;align-self:flex-start!important;z-index:2;width:78px!important;height:78px!important;margin:112px 0 0 38px!important;left:auto!important;transform:none!important}
+html.zbg #wxApp .wx-me1-av{width:78px!important;height:78px!important;border-radius:50%!important;box-shadow:0 0 0 5px #fff!important;border:0!important;background:#b8b8b8!important;overflow:hidden}
+html.zbg #wxApp .wx-me1-av img{width:100%!important;height:100%!important;inset:0!important;left:0!important;top:0!important;border-radius:50%!important;object-fit:cover}
+html.zbg #wxApp .wx-me1-edit-btn{position:absolute!important;z-index:2;right:30px!important;top:calc(env(safe-area-inset-top,0px) + 200px)!important;left:auto!important;margin:0!important;height:32px!important;padding:0 14px!important;border-radius:999px!important;background:#fff!important;color:#1b1b1b!important;font-size:12px!important;font-weight:500!important;border:0!important;box-shadow:none!important;width:auto!important;transform:none!important}
+html.zbg #wxApp .wx-me1-name{text-align:left!important;padding:8px 22px 0!important;font-size:21px!important;font-weight:700!important;color:#1b1b1b!important;margin:0!important}
+html.zbg #wxApp .wx-me1-sub{line-height:1.5!important;max-height:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;height:auto!important;text-align:left!important;padding:4px 22px 0!important;font-size:12.5px!important;color:#8a8a8a!important;margin:0!important;display:block!important}
+html.zbg #wxApp .wx-me1-stats{max-width:none!important;display:flex!important;align-self:stretch!important;margin:16px 16px 14px!important;background:#ededed!important;border-radius:22px!important;padding:14px 0!important;gap:0!important;width:auto!important;box-shadow:none!important;border:0!important}
+html.zbg #wxApp .wx-me1-stat{flex:1!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;height:auto!important;text-align:center!important}
+html.zbg #wxApp .wx-me1-stat+.wx-me1-stat{border-left:1px solid #d4d4d4!important}
+html.zbg #wxApp .wx-me1-stat b{font-size:18px!important;color:#1b1b1b!important;display:block!important}
+html.zbg #wxApp .wx-me1-stat span{font-size:11px!important;color:#8a8a8a!important;font-size:0!important}
+html.zbg #wxApp .wx-me1-stat span::after{font-size:11px;color:#8a8a8a}
+html.zbg #wxApp #wxMeStatContacts span::after{content:"好友"}
+html.zbg #wxApp #wxMeStatMsgs span::after{content:"消息"}
+html.zbg #wxApp #wxMeStatUnread span::after{content:"未读"}
+html.zbg #wxApp .wx-me1-menu{align-self:stretch!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0 16px!important;background:#ededed!important;border-radius:22px!important;padding:4px 0!important;width:auto!important;box-shadow:none!important;border:0!important;display:block!important;gap:0!important}
+html.zbg #wxApp .wx-me1-item{display:flex!important;align-items:center!important;gap:12px!important;padding:11px 14px!important;font-size:14px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;width:100%!important;height:auto!important;color:#1b1b1b!important;font-weight:400!important}
+html.zbg #wxApp .wx-me1-item+.wx-me1-item{border-top:1px solid #dedede!important}
+html.zbg #wxApp .wx-me1-item>span:nth-child(2){flex:1;text-align:left;font-weight:400!important}
+html.zbg #wxApp .wx-me1-ic{width:32px!important;height:32px!important;border-radius:50%!important;background:#fff!important;display:grid!important;place-items:center!important;flex-shrink:0;color:#1b1b1b!important}
+html.zbg #wxApp .wx-me1-ic svg{width:16px!important;height:16px!important}
+html.zbg #wxApp .wx-me1-meta{font-size:12px!important;color:#8a8a8a!important;margin-left:auto!important}
+html.zbg #wxApp .wx-me1-item::after{content:"";width:7px;height:7px;border-right:1.6px solid #9a9a9a;border-top:1.6px solid #9a9a9a;transform:rotate(45deg);margin:0 4px 0 2px;flex-shrink:0}
+/* 设置 */
+html.zbg #setApp,html.zbg #setApp .set-shell,html.zbg #setApp .set-hero-body{background:#fff!important}
+html.zbg #setApp .set-hero-hd{background:#fff!important;border:0!important;box-shadow:none!important}
+html.zbg #setApp .set-hero-back,html.zbg #setApp .set-hero-act{width:40px!important;height:40px!important;border-radius:50%!important;background:#e6e6e6!important;color:#1b1b1b!important;border:0!important;box-shadow:none!important}
+html.zbg #setApp .set-hero-title{font-size:17px!important;font-weight:700!important;color:#1b1b1b!important}
+html.zbg #setApp .set-hero-prof{display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;background:#1b1b1b!important;color:#fff!important;border-radius:26px!important;padding:18px!important;margin:6px 0 14px!important;border:0!important;box-shadow:none!important;height:auto!important;text-align:left!important}
+html.zbg #setApp .set-hero-prof::before,html.zbg #setApp .set-hero-prof::after{display:none!important}
+html.zbg #setApp .set-hero-av{width:56px!important;height:56px!important;margin:0!important;border-radius:50%!important;background:#5a5a5a!important;box-shadow:none!important;border:0!important;flex-shrink:0;overflow:hidden}
+html.zbg #setApp .set-hero-av img{width:100%!important;height:100%!important;border-radius:50%!important;inset:0!important;left:0!important;top:0!important}
+html.zbg #setApp .set-hero-name{color:#fff!important;font-size:17px!important;font-weight:700!important;margin:0!important;text-align:left!important;flex:1;min-width:0}
+html.zbg #setApp .set-hero-pill{background:#fff!important;color:#1b1b1b!important;border-radius:999px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;display:flex!important;align-items:center!important;margin:0!important;border:0!important;flex-shrink:0}
+html.zbg #setApp .set-search-pill{height:44px!important;border-radius:999px!important;border:1.5px solid #cfcfcf!important;background:#fff!important;box-shadow:none!important;padding:0 16px!important}
+html.zbg #setApp .set-search-pill input{caret-color:transparent}
+html.zbg #setApp .set-grp-lbl{font-size:12px!important;color:#8a8a8a!important;padding:4px 8px 8px!important;letter-spacing:0!important;text-transform:none!important}
+html.zbg #setApp .set-card{background:#ededed!important;border:0!important;border-radius:22px!important;box-shadow:none!important;overflow:hidden}
+html.zbg #setApp .set-row{background:transparent!important;border:0!important;box-shadow:none!important}
+html.zbg #setApp .set-row+.set-row{border-top:1px solid #dedede!important}
+html.zbg #setApp .set-row::before,html.zbg #setApp .set-row::after{border:0!important;background:none!important}
+html.zbg #setApp .set-row-ic{width:32px!important;height:32px!important;border-radius:50%!important;background:#1b1b1b!important;color:#fff!important;border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important}
+html.zbg #setApp .set-row-ic svg{stroke:#fff!important;color:#fff!important}
+html.zbg #setApp .set-val-pill{background:#fff!important;color:#555!important;border:0!important;border-radius:999px!important}
+html.zbg #setApp .set-cta-black{background:#1b1b1b!important;border-radius:999px!important;box-shadow:none!important}
+.zbg-tg{width:44px;height:26px;border-radius:13px;background:#c9c9c9;position:relative;flex-shrink:0}
+.zbg-tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:none}
+.zbg-tg.on{background:#1b1b1b}.zbg-tg.on::after{left:21px}
+</style>
+<script id="zBgUi">
+(function(){'use strict';
+  var K='zx_bg_ui_off';
+  function off(){try{return !!((window.__zRawGet?window.__zRawGet(K):null)||localStorage.getItem(K));}catch(e){return false;}}
+  function setOff(v){try{if(v){window.__zRawSet&&window.__zRawSet(K,'1');localStorage.setItem(K,'1');}else{try{window.__zRawSet&&window.__zRawSet(K,'');}catch(e){}try{localStorage.removeItem(K);}catch(e){}}}catch(e){}}
+  function apply(){document.documentElement.classList.toggle('zbg',!off());}
+  window.__zbgOn=function(){return !off();};
+  window.__zbgSet=function(on){setOff(!on);apply();try{if(typeof renderWxApp==='function'&&document.getElementById('wxApp'))renderWxApp();}catch(e){}};
+  apply();
+  var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var SV=function(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>';};
+  window.__zbgList=function(o){
+    var wx=o.wxData,f=wx.filter||'all';
+    var av=function(c){var u=o.zChatAv(c);return u?'<img src="'+u+'" alt="">':E(c.glyph||(c.name||'?')[0]);};
+    var pins=o.pinnedList.slice(0,12).map(function(c,i){return '<button type="button" class="zbg-pin'+(c.unread>0||i===0?' ring':'')+'" data-open-chat="'+c.id+'"><div class="zbg-av">'+av(c)+'</div><span>'+E(c.name)+'</span></button>';}).join('');
+    var rows=o.ordered.length?(
+      (o.pinnedCards.length?'<div class="zp-grp zp-pin">'+o.pinnedCards.map(o.cleanRowHtml).join('')+'</div>':'')+
+      (o.msgCards.length?'<div class="zp-grp">'+o.msgCards.map(o.cleanRowHtml).join('')+'</div>':'')
+    ):'<p class="zbg-empty">暂无匹配的聊天</p>';
+    rows=rows.replace('class="wx-clean-row"','class="wx-clean-row zbg-first"');
+    return '<div class="zbg-wrap">'+
+      '<div class="zbg-hd"><h1>消息</h1><div class="zbg-hdr"><button type="button" class="zbg-cb l" id="zpHeart" aria-label="动态">'+SV('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>')+'</button><button type="button" class="zbg-cb" id="wxSplitPlusBtn" aria-label="更多">'+SV('<path d="M12 5v14M5 12h14"/>')+'</button></div></div>'+
+      '<div class="zbg-srch">'+SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')+'<input id="wxSearch" type="text" placeholder="搜索聊天记录、联系人" value="'+E(wx.query)+'"></div>'+
+      '<div class="zbg-seg">'+[['all','全部'],['unread','未读'+(o.unreadCount?' '+o.unreadCount:'')],['pinned','置顶']].map(function(x){return '<button type="button" data-zbg-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+      (o.pinnedList.length?'<div class="zbg-lbl">置顶<span>'+o.pinnedList.length+' 个</span></div><div class="zbg-pins">'+pins+'</div>':'')+
+      '<div class="zbg-lbl">最近聊天<span>'+o.allCount+' 个对话</span></div>'+
+      '<div class="wx-split-list zp-list zbg-list">'+rows+'</div>'+
+    '</div>';
+  };
+  // 分段筛选
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-zbg-f]');if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    try{wxData.filter=b.getAttribute('data-zbg-f');try{saveWx();}catch(_){}renderWxApp();}catch(_){}
+  },true);
+  // 设置里切换
+  function ensureRow(){
+    var ex=document.getElementById('zbgRow');if(ex){if(ex.offsetParent)return;ex.remove();}
+    var card=null;[].some.call(document.querySelectorAll('#setApp .set-grp-lbl'),function(l){if(!l.offsetParent||!/外观/.test(l.textContent))return false;var n=l.nextElementSibling;if(n&&n.classList.contains('set-card')){card=n;return true;}return false;});
+    if(!card)return;
+    var b=document.createElement('button');b.type='button';b.className='set-row';b.id='zbgRow';
+    b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/>').replace('<svg','<svg width="16" height="16"')+'</div><span>新版界面<small class="zlg-sub" style="display:block">微信消息页 · 我 · 设置，关掉回到原来的样子</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();window.__zbgSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
+    card.insertBefore(b,card.firstChild);
+  }
+  var pend=false;
+  new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;ensureRow();});}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
