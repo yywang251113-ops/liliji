@@ -15365,6 +15365,7 @@ function parseAnyCharacterFile(rawText,fileName){
 
 async function importCharacterDocFile(file){
   if(!file)return;
+  if(window.__zactNeed&&!(await window.__zactNeed()))return;
   try{
     const buf=await file.arrayBuffer();
     const u8=new Uint8Array(buf);
@@ -59640,7 +59641,7 @@ function uniqBook(name){
 function addBook(res,fallbackName){
   const W=WB();
   const bookName=uniqBook(res.name||fallbackName);
-  res.entries.forEach(e=>{e.book=bookName;});
+  res.entries.forEach(e=>{e.book=bookName;e.imp=1;});W.impBooks=Array.from(new Set([...(W.impBooks||[]),bookName]));
   W.books=Array.from(new Set([...(W.books||['未分类']),bookName]));
   W.entries.unshift(...res.entries);
   return bookName;
@@ -59648,6 +59649,7 @@ function addBook(res,fallbackName){
 
 async function importFile(file){
   if(!file)return;
+  if(window.__zactNeed&&!(await window.__zactNeed()))return;
   try{
     const buf=await file.arrayBuffer();const u8=new Uint8Array(buf);
     let text='';
@@ -59833,31 +59835,33 @@ function download(name,text,type){
 function openExport(){
   const sub=document.getElementById('wbSub');if(!sub)return;
   const W=WB();
-  const books=Array.from(new Set(W.entries.map(e=>e.book||'未分类')));
+  const EX=W.entries.filter(e=>!(window.__zactImp&&window.__zactImp(e,W)));
+  const books=Array.from(new Set(EX.map(e=>e.book||'未分类')));
   sub.innerHTML=
     '<div class="zwb-top"><button type="button" class="zwb-ib" data-x>'+BACK+'</button><div class="zwb-top-t"><b style="font-size:19px">导入 / 导出</b><span>SillyTavern 世界书格式，字段完整保留</span></div></div>'+
     '<div class="set-scroll zwi-ed">'+
       '<div class="set-field"><label>粘贴文本，自动识别拆分</label><textarea id="zwiPaste" rows="5" placeholder="支持 ST 世界书 / V2·V3 角色卡 JSON / NovelAI / Risu / JSONL / 用 --- 分段的文本"></textarea></div>'+
       '<button type="button" class="zx-pill ghost zwi-full" data-paste>解析并导入</button>'+
-      '<div class="zwi-lbl" style="margin-top:18px">导出全部（'+W.entries.length+' 条）</div>'+
+      '<div class="zwi-lbl" style="margin-top:18px">导出全部（'+EX.length+' 条）</div>'+
       '<button type="button" class="zx-pill zwi-full" data-exp="*">导出为 SillyTavern 世界书 JSON</button>'+
       '<button type="button" class="zx-pill ghost zwi-full" data-md style="margin-top:8px">导出为 Markdown</button>'+
       (books.length?'<div class="zwi-lbl" style="margin-top:18px">单本导出</div><div class="set-chips">'+books.map(b=>'<button type="button" class="set-chip" data-exp="'+esc(b)+'">'+esc(b)+'</button>').join('')+'</div>':'')+
     '</div>';
   sub.classList.add('on');
   sub.querySelector('[data-x]').onclick=()=>sub.classList.remove('on');
-  sub.querySelector('[data-paste]').onclick=()=>{
+  sub.querySelector('[data-paste]').onclick=async()=>{
+    if(window.__zactNeed&&!(await window.__zactNeed()))return;
     const res=parse(sub.querySelector('#zwiPaste').value,'粘贴导入');
     if(!res.entries.length){toastW(res.note||'未识别到有效内容');return;}
     const bk=addBook(res,'粘贴导入');W.openBook=bk;save();sub.classList.remove('on');rerender();toastW('已导入《'+bk+'》'+res.entries.length+' 个条目');
   };
   sub.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.exp;const es=k==='*'?W.entries:W.entries.filter(e=>(e.book||'未分类')===k);
+    const k=b.dataset.exp;if(!EX.length){toastW('导入的世界书不能导出');return;}const es=k==='*'?EX:EX.filter(e=>(e.book||'未分类')===k);
     download((k==='*'?'zhili-worldbook':k)+'.json',JSON.stringify(toST(es,k==='*'?'':k),null,2),'application/json');
     toastW('已导出 '+es.length+' 个条目');
   });
   sub.querySelector('[data-md]').onclick=()=>{
-    const md=W.entries.map(e=>{const f=F(e);return '## '+e.title+'\n'+(f.constant?'常驻':'关键词: '+f.keys.join(', '))+' · '+(f.position===4?'@深度 '+f.depth:POS[f.position])+' · 顺序 '+f.order+'\n\n'+e.content;}).join('\n\n---\n\n');
+    const md=EX.map(e=>{const f=F(e);return '## '+e.title+'\n'+(f.constant?'常驻':'关键词: '+f.keys.join(', '))+' · '+(f.position===4?'@深度 '+f.depth:POS[f.position])+' · 顺序 '+f.order+'\n\n'+e.content;}).join('\n\n---\n\n');
     download('zhili-worldbook.md',md,'text/markdown');toastW('已导出 Markdown');
   };
 }
@@ -68508,6 +68512,160 @@ html.zbg #setApp .set-cta-black{background:#1b1b1b!important;border-radius:999px
   }
   new MutationObserver(function(){ensureRow();if(document.documentElement.classList.contains('zbg'))ensureCover();}).observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(function(){ensureRow();},0);
+})();
+</script>
+<style id="zActCss">
+.zact-box{background:#f2f2f5;border-radius:20px;padding:20px 16px;margin:0 0 14px;text-align:center}
+.zact-lk{width:50px;height:50px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.zact-lk svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zact-t{font-size:16px;font-weight:700;color:#111}
+.zact-m{font-size:12px;color:#999;line-height:1.6;margin-top:6px}
+.zact-dev{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#fff;border-radius:16px;padding:7px 14px;font-size:13px;color:#333;font-weight:700;letter-spacing:1px;border:0;font-family:inherit}
+.zact-dev small{font-weight:400;color:#999;letter-spacing:0}
+.zact-in{display:block;width:100%;box-sizing:border-box;height:46px;border-radius:23px;border:1.5px solid #cfcfd4;background:#fff;padding:0 18px;font-size:15px;letter-spacing:2px;text-align:center;margin:14px 0 10px;outline:none;color:#111;font-family:inherit;text-transform:uppercase}
+.zact-btn{display:block;width:100%;height:44px;border-radius:22px;border:0;background:#111;color:#fff;font-weight:700;font-size:14px;font-family:inherit}
+.zact-btn.ghost{background:#fff;color:#111;margin-top:8px}
+.zact-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;box-sizing:border-box;border:1.5px dashed #c4c4ca;border-radius:20px;height:96px;background:transparent;font-size:14px;font-weight:700;color:#333;margin:0 0 14px;font-family:inherit}
+.zact-drop span{font-size:11px;color:#999;font-weight:400}
+.zact-card{background:#f2f2f5;border-radius:20px;padding:14px;margin:0 0 14px;text-align:left}
+.zact-cd{display:flex;gap:12px;align-items:center}
+.zact-av{width:60px;height:78px;border-radius:14px;background:#ccc center/cover no-repeat;flex-shrink:0}
+.zact-cd b{font-size:16px;color:#111}
+.zact-row{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-top:1px solid #e3e3e7;font-size:14px;color:#111;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font-family:inherit;text-align:left}
+.zact-sw{width:40px;height:24px;border-radius:12px;background:#c9c9c9;position:relative;flex-shrink:0}
+.zact-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.zact-sw.on{background:#111}.zact-sw.on::after{left:19px}
+.zact-ok{font-size:12px;color:#999;margin:-6px 4px 12px}
+.zact-ov{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}
+.zact-ov .zact-box{background:#fff;max-width:340px;width:100%;margin:0}
+.zact-noexp{font-size:12px;color:#999;margin:10px 4px 0;line-height:1.6}
+</style>
+<script id="zActJs">
+(function(){
+  'use strict';
+  // 一机一码：激活码 = 本机码 + 密钥 算出来（生成器同算法）
+  var SECRET='llj#9f3k2-wyy-0318';
+  var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function cyrb(str,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return [h1>>>0,h2>>>0];}
+  function enc(nums,n){var s='';for(var k=0;k<nums.length&&s.length<n;k++){var v=nums[k];for(var j=0;j<6&&s.length<n;j++){s+=AL[v&31];v=v>>>5;}}return s;}
+  function codeFor(dev){dev=String(dev||'').toUpperCase().replace(/[^A-Z0-9]/g,'');var a=cyrb(SECRET+'|'+dev,7),b=cyrb(dev+'|'+SECRET,131);var s=enc([a[0],a[1],b[0],b[1]],8);return s.slice(0,4)+'-'+s.slice(4);}
+  function rg(k){try{var v=window.__zRawGet?window.__zRawGet(k):null;if(v)return v;}catch(e){}try{return localStorage.getItem(k);}catch(e){return null;}}
+  function rs(k,v){try{window.__zRawSet&&window.__zRawSet(k,v);}catch(e){}try{localStorage.setItem(k,v);}catch(e){}idbSet(k,v);}
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open('zact_db',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+  function idbSet(k,v){idb().then(function(d){d.transaction('kv','readwrite').objectStore('kv').put(v,k);}).catch(function(){});}
+  function idbGet(k){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
+  function newDev(){var a=new Uint8Array(8);try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<8;i++)a[i]=Math.random()*256|0;}var s='';for(var j=0;j<8;j++)s+=AL[a[j]&31];return s.slice(0,4)+'-'+s.slice(4);}
+  var DEV=rg('zx_dev_id');
+  if(!DEV){DEV=newDev();rs('zx_dev_id',DEV);}
+  // 本机码在原生存储和 IDB 各存一份，任一个丢了用另一个补回
+  idbGet('zx_dev_id').then(function(v){if(v&&v!==DEV&&!rg('zx_act_v1')){DEV=v;try{window.__zRawSet&&window.__zRawSet('zx_dev_id',v);localStorage.setItem('zx_dev_id',v);}catch(e){}}else if(!v)idbSet('zx_dev_id',DEV);});
+  idbGet('zx_act_v1').then(function(v){if(v&&!rg('zx_act_v1')&&v===codeFor(DEV)){try{window.__zRawSet&&window.__zRawSet('zx_act_v1',v);localStorage.setItem('zx_act_v1',v);}catch(e){}}});
+  function ok(){var c=rg('zx_act_v1');return !!c&&c===codeFor(DEV);}
+  function norm(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c.slice(0,4)+'-'+c.slice(4):c;}
+  function tryCode(c){c=norm(c);if(c&&c===codeFor(DEV)){rs('zx_act_v1',c);return true;}return false;}
+  function toast(m){try{if(typeof showWbToast==='function'&&document.getElementById('wbToast'))return showWbToast(m);}catch(e){}try{(window.ZX&&ZX.toast||window.toast)(m);}catch(e){}}
+  function copy(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('本机码已复制');},function(){fb();});return;}}catch(e){}fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('本机码已复制');}catch(e){toast('本机码：'+t);}ta.remove();}}
+  var LK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function boxHtml(){return '<div class="zact-lk">'+LK+'</div><div class="zact-t">输入激活码</div><div class="zact-m">导入角色卡 PNG / 世界书需要先激活<br>把本机码发给作者，换一个激活码</div><button type="button" class="zact-dev" data-zact-copy>'+DEV+'<small>本机码 · 点一下复制</small></button><input class="zact-in" data-zact-in maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="zact-btn" data-zact-go>验证</button>';}
+  function bindBox(el,done){
+    el.querySelector('[data-zact-copy]').onclick=function(e){e.preventDefault();copy(DEV);};
+    var inp=el.querySelector('[data-zact-in]');
+    inp.oninput=function(){var v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);inp.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v;};
+    el.querySelector('[data-zact-go]').onclick=function(e){e.preventDefault();if(tryCode(inp.value)){toast('已激活');done&&done();}else{toast('激活码不对，确认是这台手机的本机码换的');inp.focus();}};
+  }
+  // 需要激活时弹框；返回 Promise<是否已激活>
+  window.__zactNeed=function(){
+    if(ok())return Promise.resolve(true);
+    return new Promise(function(res){
+      var ov=document.createElement('div');ov.className='zact-ov';ov.innerHTML='<div class="zact-box">'+boxHtml()+'<button type="button" class="zact-btn ghost" data-zact-x>取消</button></div>';
+      document.body.appendChild(ov);
+      var fin=function(v){ov.remove();res(v);};
+      bindBox(ov,function(){fin(true);});
+      ov.querySelector('[data-zact-x]').onclick=function(){fin(false);};
+      ov.onclick=function(e){if(e.target===ov)fin(false);};
+    });
+  };
+  window.__zactOk=ok;
+  window.__zactDev=function(){return DEV;};
+  // 导入的世界书不许导出
+  window.__zactImp=function(e,W){
+    if(!e)return false;if(e.imp)return true;var b=e.book||'未分类';
+    if(b==='角色导入')return true;
+    return ((W&&W.impBooks)||[]).indexOf(b)>=0;
+  };
+  // 老数据：这版之前已有的命名世界书都当作导入的
+  function migrate(){
+    try{var W=wbState;if(!W||W._zactMig)return;var s={};(W.entries||[]).forEach(function(e){var b=e.book||'未分类';if(b!=='未分类')s[b]=1;});
+      W.impBooks=Array.from(new Set((W.impBooks||[]).concat(Object.keys(s))));W._zactMig=1;try{saveWb();}catch(e){}}catch(e){}
+  }
+  setTimeout(migrate,1500);setTimeout(migrate,5000);
+
+  // 角色卡 PNG / JSON 导入
+  function readFile(f){return f.arrayBuffer().then(function(b){return new Uint8Array(b);});}
+  function smallAv(f){return new Promise(function(res){try{var u=URL.createObjectURL(f);var im=new Image();im.onload=function(){var s=Math.min(1,360/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{res(c.toDataURL('image/jpeg',.86));}catch(e){res('');}};im.onerror=function(){res('');};im.src=u;}catch(e){res('');}});}
+  function isCard(j){if(!j||typeof j!=='object')return false;var d=j.data||j;return !!(j.spec==='chara_card_v2'||j.spec==='chara_card_v3'||(d&&(d.first_mes!=null||d.description!=null||d.personality!=null)));}
+  function uniq(name){var W=wbState;var used={};(W.books||[]).forEach(function(b){used[b]=1;});(W.entries||[]).forEach(function(e){if(e.book)used[e.book]=1;});var n=String(name||'角色导入').replace(/[《》]/g,'').trim().slice(0,40)||'角色导入';if(used[n]){var i=2;while(used[n+' ('+i+')'])i++;n=n+' ('+i+')';}return n;}
+  function pickFile(cb){var i=document.createElement('input');i.type='file';/* 不限类型：安卓上过滤会把文件藏起来 */i.onchange=function(){var f=i.files&&i.files[0];if(f)cb(f);};i.click();}
+  function onFile(f,sub){
+    readFile(f).then(function(u8){
+      var png=u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47;
+      var p=png?ZXWI.pngCardText(u8):Promise.resolve(null);
+      return p.then(function(text){
+        if(png&&!text){toast('这张 PNG 里没有找到角色卡数据');return;}
+        if(!png){var j0=null;try{j0=JSON.parse(new TextDecoder('utf-8').decode(u8).replace(/^\ufeff/,''));}catch(e){}
+          if(!isCard(j0)){ZXWI.importFile(f);return;}text=JSON.stringify(j0);}
+        var j=null;try{j=JSON.parse(text);}catch(e){}
+        if(!isCard(j)){var r=ZXWI.parse(text,f.name);if(!r.entries.length){toast(r.note||'未识别到有效内容');return;}ZXWI.importFile(new File([text],f.name.replace(/\.png$/i,'.json')));return;}
+        return (png?smallAv(f):Promise.resolve('')).then(function(av){showCard(sub,j,text,av,f.name);});
+      });
+    }).catch(function(e){toast('导入失败：'+(e&&e.message||e));});
+  }
+  function showCard(sub,j,text,av,fname){
+    var d=j.data||j;var pc=null;try{pc=parseAnyCharacterFile(text,fname);}catch(e){}
+    var ch=(pc&&pc.chars&&pc.chars[0])||{name:d.name||'导入角色',sig:'',persona:d.description||'',imgPrompt:''};
+    var wb=null;try{wb=ZXWI.parse(text,fname);}catch(e){}var wn=wb&&wb.entries?wb.entries.length:0;
+    var greet=(d.alternate_greetings&&d.alternate_greetings.length||0)+(d.first_mes?1:0);
+    var host=sub.querySelector('.zact-slot');if(!host)return;
+    var st={friend:true,wb:wn>0};
+    function sw(on){return '<i class="zact-sw'+(on?' on':'')+'"></i>';}
+    host.innerHTML='<div class="zact-card"><div class="zact-cd"><div class="zact-av" style="'+(av?'background-image:url('+av+')':'')+'"></div><div><b></b><div class="zact-m" style="margin-top:4px;text-align:left">'+(j.spec==='chara_card_v3'?'V3':(j.spec?'V2':'')).trim()+' 角色卡'+(wn?' · 自带世界书 '+wn+' 条':'')+(greet?' · 开场白 '+greet+' 个':'')+'</div></div></div>'+
+      '<button type="button" class="zact-row" data-k="friend">直接成为微信好友（头像用卡图）'+sw(st.friend)+'</button>'+
+      (wn?'<button type="button" class="zact-row" data-k="wb">导入世界书 '+wn+' 条'+sw(st.wb)+'</button>':'')+
+      '<button type="button" class="zact-btn" data-zact-imp style="margin-top:10px">导入</button><button type="button" class="zact-btn ghost" data-zact-cancel>取消</button></div>';
+    host.querySelector('b').textContent=ch.name;
+    host.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;st[k]=!st[k];b.querySelector('.zact-sw').classList.toggle('on',st[k]);};});
+    host.querySelector('[data-zact-cancel]').onclick=function(){host.innerHTML='';};
+    host.querySelector('[data-zact-imp]').onclick=function(){
+      try{
+        var nc=createRosterCharacter({name:ch.name,sig:ch.sig,persona:ch.persona,imgPrompt:ch.imgPrompt,av:av||'',isFriend:st.friend,faceLock:false});
+        var n=0;
+        if(st.wb&&wn){var W=wbState;var bk=uniq(ch.name);
+          wb.entries.forEach(function(e){e.book=bk;e.imp=1;e.chars=[nc.id];});
+          W.books=Array.from(new Set((W.books||['未分类']).concat([bk])));W.impBooks=Array.from(new Set((W.impBooks||[]).concat([bk])));
+          W.entries.unshift.apply(W.entries,wb.entries);n=wb.entries.length;try{saveWb();}catch(e){}}
+        try{renderWorldBookApp();}catch(e){}
+        toast('已导入「'+ch.name+'」'+(st.friend?'，已加为微信好友':'，在名册里')+(n?'，世界书 '+n+' 条':''));
+        host.innerHTML='';try{sub.classList.remove('on');}catch(e){}
+      }catch(e){toast('导入失败：'+(e&&e.message||e));}
+    };
+  }
+  // 导入/导出页：未激活显示激活框，激活后显示选文件
+  function decorate(){
+    var sub=document.getElementById('wbSub');if(!sub)return;var ta=sub.querySelector('#zwiPaste');if(!ta)return;
+    var field=ta.closest('.set-field');if(!field||!field.parentNode)return;
+    var cur=sub.querySelector('.zact-wrap');var want=ok()?'on':'off';
+    if(cur&&cur.dataset.st===want)return;if(cur)cur.remove();
+    var w=document.createElement('div');w.className='zact-wrap';w.dataset.st=want;
+    if(want==='off'){w.innerHTML='<div class="zact-box">'+boxHtml()+'</div>';bindBox(w,function(){decorate();});
+      field.style.display='none';var pb=sub.querySelector('[data-paste]');if(pb)pb.style.display='none';}
+    else{w.innerHTML='<button type="button" class="zact-drop" data-zact-file>选择角色卡 PNG / JSON 文件<span>酒馆角色卡、世界书文件都可以</span></button><div class="zact-slot"></div>';
+      w.querySelector('[data-zact-file]').onclick=function(){pickFile(function(f){onFile(f,sub);});};
+      field.style.display='';var pb2=sub.querySelector('[data-paste]');if(pb2)pb2.style.display='';}
+    field.parentNode.insertBefore(w,field);
+    var t=sub.querySelector('.zwb-top-t span');if(t&&want==='on')t.textContent='已激活 · 导入的世界书不能导出';
+  }
+  new MutationObserver(function(){decorate();}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
