@@ -58967,6 +58967,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="zWxNoAnim">
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
 #wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
+/* 输入框光标竖线全删（12-13 用户要） */#wxMsgInput,#wxRoom input,#wxRoom textarea,#wxSendForm input,#wxSendForm textarea{caret-color:transparent!important}
 </style>
 <script id="zStkClean">/*ZBUILD:20261212121500*/
 (function(){
