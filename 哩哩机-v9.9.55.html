@@ -50613,9 +50613,9 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
   const inpEl=()=>document.querySelector('#wxRoom #wxMsgInput');
   let enterT=0,tapT=0;
   /* 自己记一份进行中的请求，暂停时只掐掉它们 */
-  const live=new Set();const liveFor=c=>{for(const a of live)if(c&&a.__cid===c.id)return true;return false;};
+  const live=new Set();const liveFor=c=>{for(const a of live)if(c&&a.__cid===c.id&&(a.__rep||Date.now()-(a.__t0||0)<6000))return true;return false;};
   const _f=window.fetch;
-  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;ac.__cid=window.__zrChat;live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
+  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;ac.__cid=window.__zrChat;ac.__t0=Date.now();try{ac.__rep=typeof init.body==='string'&&init.body.indexOf('你现在扮演')>=0;}catch(_){}live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
   /* 让旧逻辑把这一下当成「让 TA 回复」 */
   let tok=null;
   const markAsk=()=>{if(!tok){tok=document.createElement('span');tok.className='zm-reply';tok.style.display='none';document.body.appendChild(tok);}tok.click();};
