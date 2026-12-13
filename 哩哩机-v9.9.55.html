@@ -68323,7 +68323,8 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxMsgInput')fi
 </script>
 <style id="zBgUiCss">
 /* 12-13 爆改 UI：微信 消息/我 + 设置。html.zbg 开启，设置里「新版界面」切换 */
-html.zbg #wxApp .wx-scroll{padding-bottom:110px!important}
+html.zbg #wxApp .wx-scroll{padding-bottom:110px!important;overscroll-behavior:contain}
+html.zbg #wxApp .wx-nav-wrap::before{content:"";position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(rgba(255,255,255,0),#fff 38%);pointer-events:none}
 /* 底栏：悬浮圆钮 */
 html.zbg #wxApp .wx-nav-wrap{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
 html.zbg #wxApp .wx-nav{position:absolute!important;left:20px!important;right:20px!important;bottom:22px!important;top:auto!important;height:64px!important;background:#e3e3e3!important;border:0!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important;display:flex!important;justify-content:space-around!important;align-items:center!important;padding:0 8px!important;pointer-events:auto;width:auto!important}
@@ -68335,26 +68336,26 @@ html.zbg #wxApp .wx-nav-btn.on svg{color:#fff!important;fill:#fff!important}
 html.zbg #wxApp .wx-nav-btn .zx-badge,html.zbg #wxApp .wx-nav-btn sup{display:block!important}
 /* 消息列表 */
 html.zbg #wxApp[data-theme="clean"] .wx-scroll{background:#fff!important}
-.zbg-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 12px}
-.zbg-hd h1{font-size:26px;font-weight:700;letter-spacing:.5px;color:#1b1b1b;margin:0}
+.zbg-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 10px}
+.zbg-hd h1{font-size:24px;font-weight:700;letter-spacing:.5px;color:#1b1b1b;margin:0}
 .zbg-cb{width:40px;height:40px;border-radius:50%;background:#1b1b1b;display:grid;place-items:center;border:0;padding:0;flex-shrink:0;color:#fff}
 .zbg-cb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .zbg-cb.l{background:#e6e6e6;color:#1b1b1b}
 .zbg-hdr{display:flex;gap:10px}
-.zbg-srch{margin:0 20px 14px;height:44px;border-radius:999px;border:1.5px solid #cfcfcf;display:flex;align-items:center;padding:0 16px;gap:10px;background:#fff}
+.zbg-srch{margin:0 20px 10px;height:40px;border-radius:999px;border:1.5px solid #cfcfcf;display:flex;align-items:center;padding:0 16px;gap:10px;background:#fff}
 .zbg-srch svg{width:16px;height:16px;stroke:#9a9a9a;fill:none;stroke-width:2;flex-shrink:0}
 .zbg-srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:13.5px;color:#1b1b1b;caret-color:transparent}
 .zbg-srch input::placeholder{color:#9a9a9a}
-.zbg-seg{margin:0 20px 14px;background:#e6e6e6;border-radius:999px;display:flex;padding:4px}
-.zbg-seg button{flex:1;text-align:center;font:inherit;font-size:13px;padding:8px 0;border-radius:999px;color:#555;font-weight:500;border:0;background:transparent}
+.zbg-seg{margin:0 20px 12px;background:#e6e6e6;border-radius:999px;display:flex;padding:4px}
+.zbg-seg button{flex:1;text-align:center;font:inherit;font-size:13px;padding:7px 0;border-radius:999px;color:#555;font-weight:500;border:0;background:transparent}
 .zbg-seg button.on{background:#1b1b1b;color:#fff}
-.zbg-lbl{display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px;font-size:14px;font-weight:600;color:#1b1b1b}
+.zbg-lbl{display:flex;justify-content:space-between;align-items:center;padding:0 20px 8px;font-size:14px;font-weight:600;color:#1b1b1b}
 .zbg-lbl span{font-size:12px;color:#8a8a8a;font-weight:400}
-.zbg-pins{display:flex;gap:14px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.zbg-pins{display:flex;gap:12px;padding:0 20px 10px;overflow-x:auto;scrollbar-width:none}
 .zbg-pins::-webkit-scrollbar{display:none}
 .zbg-pin{text-align:center;font-size:11px;color:#555;border:0;background:none;padding:0;font-family:inherit;width:56px;flex-shrink:0}
 .zbg-pin span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zbg-av{width:52px;height:52px;border-radius:50%;background:#cdcdcd;margin:2px auto 6px;overflow:hidden;display:grid;place-items:center;font-size:18px;color:#fff}
+.zbg-av{width:46px;height:46px;border-radius:50%;background:#cdcdcd;margin:2px auto 6px;overflow:hidden;display:grid;place-items:center;font-size:18px;color:#fff}
 .zbg-av img{width:100%;height:100%;object-fit:cover}
 .zbg-pin.ring .zbg-av{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #1b1b1b}
 .zbg-pin.add .zbg-av{background:#1b1b1b}.zbg-pin.add svg{width:20px;height:20px;stroke:#fff;stroke-width:2;fill:none}
@@ -68378,19 +68379,19 @@ html.zbg #wxApp .zbg-list .zbg-first .wx-clean-pin,html.zbg #wxApp .zbg-list .wx
 /* 我 */
 html.zbg #wxApp .wx-me-full{flex:0 0 auto!important;background:#fff!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:0 0 120px!important;min-height:100%;height:auto!important;max-height:none!important;overflow:visible!important}
 html.zbg #wxApp .wx-me-glass-layer{display:none!important}
-html.zbg #wxApp .wx-me-full::before{content:"";position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);height:150px;border-radius:28px;background:#d6d6d6;background-size:cover;background-position:center;z-index:0}
-html.zbg #wxApp .wx-me1-topbar{position:relative!important;align-self:stretch!important;box-sizing:border-box!important;z-index:2;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 12px!important;margin:0!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important}
-html.zbg #wxApp .wx-me1-topbar::after{content:"我的主页";position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;color:#1b1b1b;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 42px)}
+html.zbg #wxApp .zbg-cover{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);height:130px;border-radius:28px;background:#d6d6d6 center/cover no-repeat;z-index:1;cursor:pointer}
+html.zbg #wxApp .wx-me1-topbar{position:relative!important;align-self:stretch!important;box-sizing:border-box!important;z-index:2;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 12px!important;margin:0!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important}
+html.zbg #wxApp .wx-me1-topbar::after{content:"我的主页";position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;color:#1b1b1b;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 20px)}
 html.zbg #wxApp .wx-me1-back,html.zbg #wxApp .wx-me1-add{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;box-shadow:none!important;font-size:17px!important;display:grid!important;place-items:center!important;padding:0!important}
 html.zbg #wxApp .wx-me1-back{background:#e6e6e6!important;color:#1b1b1b!important}
 html.zbg #wxApp .wx-me1-add{background:#1b1b1b!important;color:#fff!important}
-html.zbg #wxApp .wx-me1-av-wrap{position:relative;align-self:flex-start!important;z-index:2;width:78px!important;height:78px!important;margin:112px 0 0 38px!important;left:auto!important;transform:none!important}
-html.zbg #wxApp .wx-me1-av{width:78px!important;height:78px!important;border-radius:50%!important;box-shadow:0 0 0 5px #fff!important;border:0!important;background:#b8b8b8!important;overflow:hidden}
+html.zbg #wxApp .wx-me1-av-wrap{position:relative;align-self:flex-start!important;z-index:2;width:72px!important;height:72px!important;margin:94px 0 0 36px!important;left:auto!important;transform:none!important}
+html.zbg #wxApp .wx-me1-av{width:72px!important;height:72px!important;border-radius:50%!important;box-shadow:0 0 0 5px #fff!important;border:0!important;background:#b8b8b8!important;overflow:hidden}
 html.zbg #wxApp .wx-me1-av img{width:100%!important;height:100%!important;inset:0!important;left:0!important;top:0!important;border-radius:50%!important;object-fit:cover}
-html.zbg #wxApp .wx-me1-edit-btn{position:absolute!important;z-index:2;right:30px!important;top:calc(env(safe-area-inset-top,0px) + 200px)!important;left:auto!important;margin:0!important;height:32px!important;padding:0 14px!important;border-radius:999px!important;background:#fff!important;color:#1b1b1b!important;font-size:12px!important;font-weight:500!important;border:0!important;box-shadow:none!important;width:auto!important;transform:none!important}
-html.zbg #wxApp .wx-me1-name{text-align:left!important;padding:8px 22px 0!important;font-size:21px!important;font-weight:700!important;color:#1b1b1b!important;margin:0!important}
+html.zbg #wxApp .wx-me1-edit-btn{position:absolute!important;z-index:2;right:30px!important;top:calc(env(safe-area-inset-top,0px) + 152px)!important;left:auto!important;margin:0!important;height:32px!important;padding:0 14px!important;border-radius:999px!important;background:#fff!important;color:#1b1b1b!important;font-size:12px!important;font-weight:500!important;border:0!important;box-shadow:none!important;width:auto!important;transform:none!important}
+html.zbg #wxApp .wx-me1-name{text-align:left!important;padding:6px 22px 0!important;font-size:20px!important;font-weight:700!important;color:#1b1b1b!important;margin:0!important}
 html.zbg #wxApp .wx-me1-sub{line-height:1.5!important;max-height:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;height:auto!important;text-align:left!important;padding:4px 22px 0!important;font-size:12.5px!important;color:#8a8a8a!important;margin:0!important;display:block!important}
-html.zbg #wxApp .wx-me1-stats{max-width:none!important;display:flex!important;align-self:stretch!important;margin:16px 16px 14px!important;background:#ededed!important;border-radius:22px!important;padding:14px 0!important;gap:0!important;width:auto!important;box-shadow:none!important;border:0!important}
+html.zbg #wxApp .wx-me1-stats{max-width:none!important;display:flex!important;align-self:stretch!important;margin:12px 16px 12px!important;background:#ededed!important;border-radius:22px!important;padding:12px 0!important;gap:0!important;width:auto!important;box-shadow:none!important;border:0!important}
 html.zbg #wxApp .wx-me1-stat{flex:1!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;height:auto!important;text-align:center!important}
 html.zbg #wxApp .wx-me1-stat+.wx-me1-stat{border-left:1px solid #d4d4d4!important}
 html.zbg #wxApp .wx-me1-stat b{font-size:18px!important;color:#1b1b1b!important;display:block!important}
@@ -68410,15 +68411,17 @@ html.zbg #wxApp .wx-me1-item::after{content:"";width:7px;height:7px;border-right
 /* 设置 */
 html.zbg #setApp,html.zbg #setApp .set-shell,html.zbg #setApp .set-hero-body{background:#fff!important}
 html.zbg #setApp .set-hero-hd{background:#fff!important;border:0!important;box-shadow:none!important}
+html.zbg #setApp .set-hero-body{padding-top:6px!important;overscroll-behavior:contain}
+html.zbg #setApp .set-hero-prof .set-hero-pill{display:block!important}
 html.zbg #setApp .set-hero-back,html.zbg #setApp .set-hero-act{width:40px!important;height:40px!important;border-radius:50%!important;background:#e6e6e6!important;color:#1b1b1b!important;border:0!important;box-shadow:none!important}
 html.zbg #setApp .set-hero-title{font-size:17px!important;font-weight:700!important;color:#1b1b1b!important}
-html.zbg #setApp .set-hero-prof{display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;background:#1b1b1b!important;color:#fff!important;border-radius:26px!important;padding:18px!important;margin:6px 0 14px!important;border:0!important;box-shadow:none!important;height:auto!important;text-align:left!important}
+html.zbg #setApp .set-hero-prof{display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;background:#1b1b1b!important;color:#fff!important;border-radius:24px!important;padding:14px 16px!important;margin:0 0 10px!important;border:0!important;box-shadow:none!important;height:auto!important;text-align:left!important}
 html.zbg #setApp .set-hero-prof::before,html.zbg #setApp .set-hero-prof::after{display:none!important}
-html.zbg #setApp .set-hero-av{width:56px!important;height:56px!important;margin:0!important;border-radius:50%!important;background:#5a5a5a!important;box-shadow:none!important;border:0!important;flex-shrink:0;overflow:hidden}
+html.zbg #setApp .set-hero-av{width:48px!important;height:48px!important;margin:0!important;border-radius:50%!important;background:#5a5a5a!important;box-shadow:none!important;border:0!important;flex-shrink:0;overflow:hidden}
 html.zbg #setApp .set-hero-av img{width:100%!important;height:100%!important;border-radius:50%!important;inset:0!important;left:0!important;top:0!important}
-html.zbg #setApp .set-hero-name{color:#fff!important;font-size:17px!important;font-weight:700!important;margin:0!important;text-align:left!important;flex:1;min-width:0}
-html.zbg #setApp .set-hero-pill{background:#fff!important;color:#1b1b1b!important;border-radius:999px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;display:flex!important;align-items:center!important;margin:0!important;border:0!important;flex-shrink:0}
-html.zbg #setApp .set-search-pill{height:44px!important;border-radius:999px!important;border:1.5px solid #cfcfcf!important;background:#fff!important;box-shadow:none!important;padding:0 16px!important}
+html.zbg #setApp .set-hero-name{color:#fff!important;font-size:16px!important;font-weight:700!important;margin:0!important;text-align:left!important;flex:1 1 auto!important;min-width:64px!important;max-width:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:auto!important}
+html.zbg #setApp .set-hero-pill{flex:0 1 auto!important;min-width:0!important;max-width:58%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;line-height:30px!important;background:#fff!important;color:#1b1b1b!important;border-radius:999px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;display:flex!important;align-items:center!important;margin:0!important;border:0!important;flex-shrink:0}
+html.zbg #setApp .set-search-pill{height:40px!important;margin-bottom:4px!important;border-radius:999px!important;border:1.5px solid #cfcfcf!important;background:#fff!important;box-shadow:none!important;padding:0 16px!important}
 html.zbg #setApp .set-search-pill input{caret-color:transparent}
 html.zbg #setApp .set-grp-lbl{font-size:12px!important;color:#8a8a8a!important;padding:4px 8px 8px!important;letter-spacing:0!important;text-transform:none!important}
 html.zbg #setApp .set-card{background:#ededed!important;border:0!important;border-radius:22px!important;box-shadow:none!important;overflow:hidden}
@@ -68470,16 +68473,35 @@ html.zbg #setApp .set-cta-black{background:#1b1b1b!important;border-radius:999px
   },true);
   // 设置里切换
   function ensureRow(){
-    var ex=document.getElementById('zbgRow');if(ex){if(ex.offsetParent)return;ex.remove();}
-    var card=null;[].some.call(document.querySelectorAll('#setApp .set-grp-lbl'),function(l){if(!l.offsetParent||!/外观/.test(l.textContent))return false;var n=l.nextElementSibling;if(n&&n.classList.contains('set-card')){card=n;return true;}return false;});
+    var sh=document.getElementById('sheet');if(!sh||!sh.classList.contains('zx-app-settings')||!sh.classList.contains('on'))return;
+    var ex=document.getElementById('zbgRow');if(ex&&ex.isConnected&&ex.closest('#zlgView'))return;if(ex)ex.remove();
+    var card=null;[].some.call(document.querySelectorAll('#setApp .set-grp-lbl'),function(l){if(!l.closest('#zlgView')||!/外观/.test(l.textContent))return false;var n=l.nextElementSibling;if(n&&n.classList.contains('set-card')){card=n;return true;}return false;});
     if(!card)return;
     var b=document.createElement('button');b.type='button';b.className='set-row';b.id='zbgRow';
     b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/>').replace('<svg','<svg width="16" height="16"')+'</div><span>新版界面<small class="zlg-sub" style="display:block">微信消息页 · 我 · 设置，关掉回到原来的样子</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
     b.onclick=function(e){e.preventDefault();e.stopPropagation();window.__zbgSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
     card.insertBefore(b,card.firstChild);
   }
-  var pend=false;
-  new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;ensureRow();});}).observe(document.documentElement,{childList:true,subtree:true});
+  // 我的主页 背景图（idb zbg_db/kv cover）
+  var COVER=null,cvLoaded=false;
+  function db(){return new Promise(function(res,rej){var r=indexedDB.open('zbg_db',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+  function kvGet(k){return db().then(function(d){return new Promise(function(res){var t=d.transaction('kv').objectStore('kv').get(k);t.onsuccess=function(){res(t.result);};t.onerror=function(){res(null);};});});}
+  function kvSet(k,v){return db().then(function(d){return new Promise(function(res){var tx=d.transaction('kv','readwrite');if(v==null)tx.objectStore('kv').delete(k);else tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){res();};});});}
+  function paintCover(){var c=document.querySelector('#wxApp .zbg-cover');if(c)c.style.backgroundImage=COVER?'url("'+COVER+'")':'';}
+  kvGet('cover').then(function(v){COVER=v||null;cvLoaded=true;paintCover();}).catch(function(){cvLoaded=true;});
+  window.__zbgCover=function(v){COVER=v||null;kvSet('cover',COVER);paintCover();};
+  function ensureCover(){
+    var f=document.querySelector('#wxApp .wx-me-full');if(!f||f.querySelector('.zbg-cover'))return;
+    var c=document.createElement('div');c.className='zbg-cover';
+    if(COVER)c.style.backgroundImage='url("'+COVER+'")';
+    var t=null,long=false;
+    c.addEventListener('pointerdown',function(){long=false;t=setTimeout(function(){t=null;long=true;if(COVER&&confirm('恢复默认背景？'))window.__zbgCover(null);},600);});
+    var cl=function(){if(t){clearTimeout(t);t=null;}};c.addEventListener('pointerup',cl);c.addEventListener('pointercancel',cl);c.addEventListener('pointermove',function(e){if(Math.abs(e.movementY)>4)cl();});
+    c.addEventListener('click',function(e){e.stopPropagation();if(long)return;try{pickWidgetImage(function(u){if(u)window.__zbgCover(u);});}catch(_){}});
+    f.insertBefore(c,f.firstChild);
+  }
+  new MutationObserver(function(){ensureRow();if(document.documentElement.classList.contains('zbg'))ensureCover();}).observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){ensureRow();},0);
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
