@@ -42812,7 +42812,7 @@ function hookSave(){
   if(typeof saveWx!=='function'||saveWx._zp)return;
   const _s=saveWx;let t=0,dirty=false;
   const flush=()=>{clearTimeout(t);t=0;if(!dirty)return;dirty=false;try{_s();}catch(e){}};
-  saveWx=function(){dirty=true;if(!t)t=setTimeout(flush,600);};
+  saveWx=function(){dirty=true;if(!t){const t0=Date.now();const go=()=>{const q=window.__zQuiet?window.__zQuiet():1e9;if(q<1200&&Date.now()-t0<8000){t=setTimeout(go,Math.max(200,1300-q));return;}if(window.requestIdleCallback)requestIdleCallback(()=>flush(),{timeout:700});else flush();};t=setTimeout(go,1200);}};
   saveWx._zp=1;saveWx.flush=flush;window.saveWx=saveWx;ZX.flushWx=flush;
   addEventListener('pagehide',flush);addEventListener('beforeunload',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
@@ -58273,7 +58273,7 @@ document.addEventListener('click',e=>{
 /* v9.9.58 设置页重新分类：原来的入口全部保留（隐藏），这里按分类重新排一份，点了等于点原来的 */
 (function(){
 const G=[
- ['外观与桌面','主题、字体、桌面和图标',['新版界面','UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
+ ['外观与桌面','主题、字体、桌面和图标',['新版界面','流畅模式','UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
  ['锁屏与安全','',['锁屏与登录','锁屏','隐私与权限']],
  ['通知与操作','',['通知与声音','通知与后台运行','手势与动效']],
  ['AI 与聊天','模型、提示词和角色怎么说话',['模型与 API','提示词','真人模式聊天','扩展工具']],
@@ -69931,6 +69931,77 @@ if(document.documentElement.classList.contains('zx-ready')){try{if(ZX.installApp
 else{var n=0;(function w(){n++;if(document.documentElement.classList.contains('zx-ready')){routes();try{if(ZX.installApps&&!(state.pages||[]).some(function(pg){return Array.isArray(pg)&&pg.indexOf('捏图标')>=0;}))ZX.installApps();}catch(e){}return;}if(n<100)setTimeout(w,200);})();}
 }
 boot();
+})();
+</script>
+<style id="zPerfCss">
+html.zsm *,html.zsm *::before,html.zsm *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script id="zPerf">
+/* 12-13 流畅度：①微信里大图（头像/图片消息）解析时换成 blob 地址，读 src 时仍还原成原图 ②流畅模式（关掉毛玻璃） ③最近有操作时不存盘（saveWx 用 __zQuiet） */
+(function(){
+if(window.__zPerf)return;window.__zPerf=1;
+/* ---- 用户操作时间 ---- */
+var lastIn=0;
+['pointerdown','touchstart','touchmove','keydown','wheel','input'].forEach(function(t){addEventListener(t,function(){lastIn=Date.now();},{capture:true,passive:true});});
+addEventListener('scroll',function(){lastIn=Date.now();},{capture:true,passive:true});
+window.__zQuiet=function(){return Date.now()-lastIn;};
+
+/* ---- 流畅模式 ---- */
+var K='zx_smooth_off';
+function raw(){try{return (window.__zRawGet?window.__zRawGet(K):null)||localStorage.getItem(K);}catch(e){return null;}}
+function off(){return !!raw();}
+function apply(){document.documentElement.classList.toggle('zsm',!off());}
+window.__zsmOn=function(){return !off();};
+window.__zsmSet=function(on){try{if(on){try{localStorage.removeItem(K);}catch(e){}try{window.__zRawSet&&window.__zRawSet(K,'');}catch(e){}}else{window.__zRawSet&&window.__zRawSet(K,'1');localStorage.setItem(K,'1');}}catch(e){}apply();};
+apply();
+
+/* ---- 大图 → blob ---- */
+var MIN=12000,D2B=new Map(),B2D=new Map();
+function toBlob(d){
+  var u=D2B.get(d);if(u)return u;
+  try{
+    var i=d.indexOf(',');if(i<0)return d;var meta=d.slice(5,i);if(meta.indexOf(';base64')<0)return d;
+    var bin=atob(d.slice(i+1)),n=bin.length,a=new Uint8Array(n);for(var k=0;k<n;k++)a[k]=bin.charCodeAt(k);
+    u=URL.createObjectURL(new Blob([a],{type:meta.split(';')[0]||'image/png'}));
+    D2B.set(d,u);B2D.set(u,d);return u;
+  }catch(e){return d;}
+}
+var RE=/(<img\b[^>]*?\bsrc=)(["'])(data:image\/[^"'\s]{12000,})\2/gi;
+function conv(v){return v.replace(RE,function(m,a,q,d){return a+q+toBlob(d)+q;});}
+function inWx(el){try{return !!(el&&el.closest&&el.closest('#wxRoom,#wxApp'));}catch(e){return false;}}
+var dH=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+if(dH&&dH.set){
+  Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:dH.enumerable,get:dH.get,set:function(v){
+    if(typeof v==='string'&&v.length>MIN&&v.indexOf('data:image/')>=0&&inWx(this)){try{v=conv(v);}catch(e){}}
+    return dH.set.call(this,v);}});
+}
+var dI=Object.getOwnPropertyDescriptor(Element.prototype,'insertAdjacentHTML');
+var _iah=Element.prototype.insertAdjacentHTML;
+Element.prototype.insertAdjacentHTML=function(p,v){if(typeof v==='string'&&v.length>MIN&&v.indexOf('data:image/')>=0&&inWx(this)){try{v=conv(v);}catch(e){}}return _iah.call(this,p,v);};
+function back(v){if(typeof v==='string'&&v.charCodeAt(0)===98&&v.indexOf('blob:')===0){var d=B2D.get(v);if(d)return d;}return v;}
+['src','currentSrc'].forEach(function(p){
+  var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,p);if(!d||!d.get)return;
+  Object.defineProperty(HTMLImageElement.prototype,p,{configurable:true,enumerable:d.enumerable,get:function(){return back(d.get.call(this));},set:d.set});
+});
+var _ga=Element.prototype.getAttribute;
+Element.prototype.getAttribute=function(n){var v=_ga.call(this,n);return (n==='src'&&v&&this.tagName==='IMG')?back(v):v;};
+window.__zBlob={D2B:D2B,B2D:B2D,back:back};
+
+/* ---- 设置行 ---- */
+function SV(p){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+function ensureRow(){
+  var w=document.querySelector('#setApp #setGroupsWrap');if(!w)return;
+  var ex=document.getElementById('zsmRow');
+  if(ex&&ex.parentNode===w){var t=ex.querySelector('.zbg-tg');if(t&&t.classList.contains('on')===off())t.classList.toggle('on',!off());return;}
+  if(ex)ex.remove();
+  var b=document.createElement('button');b.type='button';b.className='set-row';b.id='zsmRow';
+  b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>')+'</div><span>流畅模式<small>关掉毛玻璃模糊，手机更跟手</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
+  b.onclick=function(e){e.preventDefault();window.__zsmSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
+  var z=document.getElementById('zbgRow');
+  if(z&&z.parentNode===w)w.insertBefore(b,z.nextSibling);else w.insertBefore(b,w.firstChild);
+}
+var pend=0;
+new MutationObserver(function(){if(!document.getElementById('setGroupsWrap'))return;ensureRow();}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
