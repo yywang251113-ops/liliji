@@ -37705,6 +37705,7 @@ function hookRoom(){
   renderWxRoom=function(chatId){
     const o=_r.apply(this,arguments);
     try{const room=document.getElementById('wxRoom');if(room){room.dataset.zxChat=chatId;room.classList.toggle('zx-no-typing',!cfg(chatId).typing);}stampTimes(chatId);}catch(e){}
+    try{window.ZX_wxTimeApply&&ZX_wxTimeApply(true);}catch(e){}
     return o;
   };
   renderWxRoom._zxcp=1;window.renderWxRoom=renderWxRoom;
@@ -53950,8 +53951,8 @@ function fmt(ts){
 }
 window.ZX_wxTimeFmt=fmt;
 let busy=false;
-function apply(){
-  if(busy)return;const room=document.getElementById('wxRoom');
+function apply(force){
+  if(busy&&force!==true)return;const room=document.getElementById('wxRoom');
   document.body.classList.toggle('zwt-st',stOn());
   if(!room)return;
   const p=pos();if(room.dataset.zwt!==p)room.dataset.zwt=p;
@@ -66988,7 +66989,17 @@ startGlide=function(){};
 function ty(r){try{const t=getComputedStyle(r).transform;if(!t||t==='none')return 0;const m=t.match(/matrix\(([^)]+)\)/);return m?+m[1].split(',')[5]||0:0;}catch(e){return 0;}}
 const lay=r=>r.getBoundingClientRect().top-(r.getAnimations&&r.getAnimations().length?ty(r):0);
 function lastRow(el){const L=el.querySelectorAll('.wx-msg-row[data-msg-idx]');return L.length?L[L.length-1]:null;}
+const STD=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');
+/* 滑动期间别的代码把列表钉到底会把动画顶掉（transform 让可滚高度临时变大），这 330ms 里先不让改 scrollTop，结束再钉到底 */
+function lockScroll(el,ms){
+  try{
+    clearTimeout(el.__zLockT);
+    if(!el.__zLock){el.__zLock=1;Object.defineProperty(el,'scrollTop',{configurable:true,get(){return STD.get.call(this);},set(v){}});}
+    el.__zLockT=setTimeout(()=>{try{delete el.scrollTop;}catch(e){}el.__zLock=0;try{STD.set.call(el,el.scrollHeight);}catch(e){}},ms);
+  }catch(e){}
+}
 function slide(el,dy){
+  lockScroll(el,330);
   const top=el.getBoundingClientRect().top,bt=top+el.clientHeight;
   el.querySelectorAll(':scope .wx-msg-row,:scope .wx-time-row,:scope .wx-sys-row,:scope [class*="tokens"]').forEach(r=>{
     const b=r.getBoundingClientRect();if(b.bottom<top-Math.abs(dy)||b.top>bt+Math.abs(dy))return;
@@ -66996,8 +67007,15 @@ function slide(el,dy){
   });
 }
 function watch(){
+  const r=check();if(r===1){setTimeout(()=>requestAnimationFrame(watch),300);return;}
+  requestAnimationFrame(watch);
+}
+/* 重绘后同一帧里先查一次，免得新消息先在终点闪一帧再滑 */
+function hookR8(){const f=window.renderWxRoom;if(typeof f!=='function'||f._z8)return;const g=function(){const o=f.apply(this,arguments);try{check();}catch(e){}return o;};Object.keys(f).forEach(k=>{try{g[k]=f[k];}catch(e){}});g._z8=1;try{renderWxRoom=g;}catch(e){}window.renderWxRoom=g;}
+setTimeout(hookR8,3000);setInterval(hookR8,2500);
+function check(){
   const room=document.getElementById('wxRoom');const el=room&&room.classList.contains('on')&&!document.hidden?document.getElementById('wxRoomMsgs'):null;
-  if(!el||!el.clientHeight){GL.idx=null;GL.el=null;setTimeout(()=>requestAnimationFrame(watch),300);return;}
+  if(!el||!el.clientHeight){GL.idx=null;GL.el=null;return 1;}
   const lr=lastRow(el);
   if(lr){
     const idx=lr.dataset.msgIdx;
@@ -67006,7 +67024,7 @@ function watch(){
       if(r){
         const dy=lay(r)-GL.top;
         /* 重绘时会先把列表往下弹一下再滚回去：往下的不算，基准保持在重绘前，等滚回来只补新消息那一段 */
-        if(dy>2&&GL.el===el){requestAnimationFrame(watch);return;}
+        if(dy>2&&GL.el===el)return 0;
         if(dy<-2){
           let add=0;const rb=r.getBoundingClientRect().bottom;
           el.querySelectorAll(':scope .wx-msg-row,:scope .wx-time-row,:scope .wx-sys-row').forEach(x=>{const b=x.getBoundingClientRect();if(b.top>=rb-1)add+=b.height;});
@@ -67019,7 +67037,7 @@ function watch(){
     GL.idx=idx;GL.top=lay(lr);GL.el=el;
     GL.bot=el.scrollHeight-el.scrollTop-el.clientHeight<90||(GL.bot&&!userNow()&&!touching);
   }
-  requestAnimationFrame(watch);
+  return 0;
 }
 requestAnimationFrame(watch);
 
