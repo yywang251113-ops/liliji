@@ -58261,7 +58261,7 @@ document.addEventListener('click',e=>{
 /* v9.9.58 设置页重新分类：原来的入口全部保留（隐藏），这里按分类重新排一份，点了等于点原来的 */
 (function(){
 const G=[
- ['外观与桌面','主题、字体、桌面和图标',['UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
+ ['外观与桌面','主题、字体、桌面和图标',['新版界面','UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
  ['锁屏与安全','',['锁屏与登录','锁屏','隐私与权限']],
  ['通知与操作','',['通知与声音','通知与后台运行','手势与动效']],
  ['AI 与聊天','模型、提示词和角色怎么说话',['模型与 API','提示词','真人模式聊天','扩展工具']],
@@ -68324,6 +68324,10 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxMsgInput')fi
 <style id="zBgUiCss">
 /* 12-13 爆改 UI：微信 消息/我 + 设置。html.zbg 开启，设置里「新版界面」切换 */
 html.zbg #wxApp .wx-scroll{padding-bottom:110px!important;overscroll-behavior:contain}
+html.zbg #wxApp[data-tab=chats] .wx-scroll,html.zbg #wxApp[data-tab=me] .wx-scroll{overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-top:0!important;margin-top:0!important;top:0!important}
+html.zbg #wxApp[data-tab=chats] .zbg-wrap{min-height:auto!important}
+html.zbg #setApp .set-hero-bio{display:none!important}
+#setApp:not(.zbg-rdy) #zlgView{visibility:hidden}
 html.zbg #wxApp .wx-nav-wrap::before{content:"";position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(rgba(255,255,255,0),#fff 38%);pointer-events:none}
 /* 底栏：悬浮圆钮 */
 html.zbg #wxApp .wx-nav-wrap{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none}
@@ -68473,15 +68477,17 @@ html.zbg #setApp .set-cta-black{background:#1b1b1b!important;border-radius:999px
   },true);
   // 设置里切换
   function ensureRow(){
-    var sh=document.getElementById('sheet');if(!sh||!sh.classList.contains('zx-app-settings')||!sh.classList.contains('on'))return;
-    var ex=document.getElementById('zbgRow');if(ex&&ex.isConnected&&ex.closest('#zlgView'))return;if(ex)ex.remove();
-    var card=null;[].some.call(document.querySelectorAll('#setApp .set-grp-lbl'),function(l){if(!l.closest('#zlgView')||!/外观/.test(l.textContent))return false;var n=l.nextElementSibling;if(n&&n.classList.contains('set-card')){card=n;return true;}return false;});
-    if(!card)return;
+    var sa=document.getElementById('setApp');if(sa&&sa.classList.contains('zbg-rdy'))window.__zbgRT=Date.now();if(sa&&!sa._zbgR){sa._zbgR=1;var vis=document.getElementById('sheet');if(window.__zbgRT&&Date.now()-window.__zbgRT<4000&&vis&&vis.classList.contains('on')){sa.classList.add('zbg-rdy');window.__zbgRT=Date.now();}else setTimeout(function(){sa.classList.add('zbg-rdy');window.__zbgRT=Date.now();},300);}
+    var w=document.querySelector('#setApp #setGroupsWrap');if(!w)return;
+    var ex=document.getElementById('zbgRow');
+    if(ex&&ex.parentNode===w){var t=ex.querySelector('.zbg-tg');if(t&&t.classList.contains('on')===off())t.classList.toggle('on',!off());return;}
+    if(ex)ex.remove();
     var b=document.createElement('button');b.type='button';b.className='set-row';b.id='zbgRow';
-    b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/>').replace('<svg','<svg width="16" height="16"')+'</div><span>新版界面<small class="zlg-sub" style="display:block">微信消息页 · 我 · 设置，关掉回到原来的样子</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
-    b.onclick=function(e){e.preventDefault();e.stopPropagation();window.__zbgSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
-    card.insertBefore(b,card.firstChild);
+    b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/>').replace('<svg','<svg width="16" height="16"')+'</div><span>新版界面<small>微信消息页 · 我 · 设置，关掉回到原来的样子</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
+    b.onclick=function(e){e.preventDefault();window.__zbgSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
+    w.insertBefore(b,w.firstChild);
   }
+
   // 我的主页 背景图（idb zbg_db/kv cover）
   var COVER=null,cvLoaded=false;
   function db(){return new Promise(function(res,rej){var r=indexedDB.open('zbg_db',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
