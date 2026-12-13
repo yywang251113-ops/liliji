@@ -4283,6 +4283,7 @@ function makeItemEl(id){
     b.innerHTML='<div class="ic">'+icInner+'</div><span class="lb">'+id+'</span>';
   }else{
     const f=state.folders[id];
+    if(!f){b.style.display='none';b.dataset.kind='gone';return b;}
     b.dataset.kind='folder';
     const minis=f.items.slice(0,4).map(a=>'<div class="mini-ic">'+getAppGlyph(a)+'</div>').join('');
     b.innerHTML='<div class="folder-ic">'+minis+'</div><span class="lb">'+f.name+'</span>';
@@ -58965,7 +58966,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <style id="zWxNoAnim">
 /* 微信里所有动效关掉（用户 2026-12-10 要求）：不淡入、不弹、不滑、不闪 */
-#wxApp *:not(#wxSendForm):not(#wxSendForm *),#wxApp *:not(#wxSendForm *)::before,#wxApp *:not(#wxSendForm *)::after,#wxRoom,#wxRoom *:not(#wxSendForm):not(#wxSendForm *),#wxRoom *:not(#wxSendForm *)::before,#wxRoom *:not(#wxSendForm *)::after{animation:none!important;transition:none!important}
+#wxApp *,#wxApp *::before,#wxApp *::after,#wxRoom,#wxRoom *,#wxRoom *::before,#wxRoom *::after{animation:none!important;transition:none!important}
 </style>
 <script id="zStkClean">/*ZBUILD:20261212121500*/
 (function(){
@@ -67001,7 +67002,18 @@ function watch(){
     const idx=lr.dataset.msgIdx;
     if(GL.idx!=null&&GL.bot&&!userNow()&&!touching){
       const r=el.querySelector('.wx-msg-row[data-msg-idx="'+GL.idx+'"]');
-      if(r){const dy=lay(r)-GL.top;if(dy<-2&&-dy<el.clientHeight)slide(el,-dy);}
+      if(r){
+        const dy=lay(r)-GL.top;
+        /* 重绘时会先把列表往下弹一下再滚回去：往下的不算，基准保持在重绘前，等滚回来只补新消息那一段 */
+        if(dy>2&&GL.el===el){requestAnimationFrame(watch);return;}
+        if(dy<-2){
+          let add=0;const rb=r.getBoundingClientRect().bottom;
+          el.querySelectorAll(':scope .wx-msg-row,:scope .wx-time-row,:scope .wx-sys-row').forEach(x=>{const b=x.getBoundingClientRect();if(b.top>=rb-1)add+=b.height;});
+          if(GL.idx===idx)add+=r.getBoundingClientRect().height;
+          const m=Math.min(-dy,add+24);
+          if(m>2&&m<el.clientHeight)slide(el,m);
+        }
+      }
     }
     GL.idx=idx;GL.top=lay(lr);GL.el=el;
     GL.bot=el.scrollHeight-el.scrollTop-el.clientHeight<90||(GL.bot&&!userNow()&&!touching);
