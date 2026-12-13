@@ -42731,7 +42731,7 @@ function zkBars(chatId){
     if(send&&(s==='im'||s==='kk'))send.innerHTML=ZKI.up;
     if(inp){
       inp.placeholder={wx:'',qq:'',im:'iMessage信息',kk:'메시지 입력'}[s];
-      const upd=()=>{const f=inp.closest('form')||form;f.classList.toggle('zk-has',!!inp.value.trim());};upd();if(!inp._zk2){inp._zk2=1;inp.addEventListener('input',upd);}
+      const upd=()=>{const f=inp.closest('form')||form;f.classList.toggle('zk-has',!!inp.value.trim());if(!inp.value.trim()){try{window.__zt41sync&&window.__zt41sync();}catch(e){}try{window.__zmcAsk&&window.__zmcAsk();}catch(e){}}};upd();if(!inp._zk2){inp._zk2=1;inp.addEventListener('input',upd);}
       if(!inp._zk3&&(inp._zk3=1))inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!inp.value.trim()&&send){e.preventDefault();send.click();}});
     }
   }
@@ -55041,10 +55041,10 @@ function askState(){
     const ms=c.msgs||[];let i=ms.length-1;while(i>=0&&ms[i]&&ms[i].sys)i--;
     on=i>=0&&!ms[i].in&&c._zmcAsk!==ms.length;
   }
-  if(on){if(!f.classList.contains('zmc-ask'))f.classList.add('zmc-ask','zk-has');}
+  if(on){if(!f.classList.contains('zmc-ask'))f.classList.add('zmc-ask');if(!f.classList.contains('zk-has'))f.classList.add('zk-has');}
   else if(f.classList.contains('zmc-ask')){f.classList.remove('zmc-ask');if(!(inp&&inp.value.trim())&&!f.classList.contains('zt40-on'))f.classList.remove('zk-has');}
 }
-setInterval(function(){if(document.hidden)return;askState();},250);
+setInterval(function(){if(document.hidden)return;askState();},250);window.__zmcAsk=askState;
 document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest&&e.target.closest('#wxRoom #wxActBtn');if(!b)return;
   const f=b.closest('form');const inp=document.querySelector('#wxRoom #wxMsgInput');
@@ -67006,7 +67006,7 @@ function slide(el,dy){
   const top=el.getBoundingClientRect().top,bt=top+el.clientHeight;
   el.querySelectorAll(':scope .wx-msg-row,:scope .wx-time-row,:scope .wx-sys-row,:scope [class*="tokens"]').forEach(r=>{
     const b=r.getBoundingClientRect();if(b.bottom<top-Math.abs(dy)||b.top>bt+Math.abs(dy))return;
-    try{r.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,.9,.3,1)',composite:'add'});}catch(e){}
+    try{r.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:320,easing:'cubic-bezier(.33,0,.2,1)',composite:'add'});}catch(e){}
   });
 }
 function watch(){
@@ -68308,6 +68308,17 @@ document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.
 const start=()=>{mo.observe(document.getElementById('sheet')||document.body,{childList:true,subtree:true});scan();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.zFfPlus={settings:S,openSettings:()=>setSheet(null),db:DB,rescan:()=>{const rd=document.querySelector('#zffReader');if(rd)delete rd.dataset.zffp;scan();}};
+})();
+</script>
+<script id="zSendBtnFix">
+/* 12-13 发送后右下角按钮「发送 → ⊕ → 发送」闪一下：重画/清空输入框的同一帧里就把按钮状态算好 */
+(function(){
+if(window.__zSendBtnFix)return;window.__zSendBtnFix=1;
+let busy=0;
+function fix(){if(busy)return;busy=1;try{if(window.__zt41sync)window.__zt41sync();}catch(e){}try{if(window.__zmcAsk)window.__zmcAsk();}catch(e){}busy=0;}
+function hit(n){return n&&n.nodeType===1&&(n.id==='wxSendForm'||n.id==='wxRoom'||(n.querySelector&&n.querySelector('#wxSendForm')));}
+new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(m.type==='attributes'?(t.id==='wxSendForm'||t.id==='wxRoom'):([...m.addedNodes].some(hit)||(t.closest&&t.closest('#wxSendForm')))){const r=document.getElementById('wxRoom');if(r&&r.classList.contains('on'))fix();return;}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxMsgInput')fix();},true);
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
