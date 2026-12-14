@@ -11312,10 +11312,12 @@ function renderPhoneCheckApp(){
 
 
 // === Contacts A-Z Initial Grouping (Remark-first) ===
+window.__zLinkChat=function(c){try{if(!c||typeof wxData==='undefined'||!Array.isArray(wxData.chats))return null;const L=wxData.chats.filter(x=>x&&!x.isGroup);
+  return L.find(x=>x.cid===c.id||x.rosterId===c.id||x.id===c.id||(c.rosterId&&(x.id===c.rosterId||x.rosterId===c.rosterId))||(c.chatId&&x.id===c.chatId))||L.find(x=>x.name===c.name||(c.remark&&x.name===c.remark))||null;}catch(e){return null;}};
 function getContactDisplayName(c){
   if(!c)return '';
-  const ch=(typeof wxData!=='undefined'&&Array.isArray(wxData.chats))?wxData.chats.find(x=>x.cid===c.id||x.rosterId===c.id):null;
-  return (c.remark&&c.remark.trim())||(ch&&ch.name&&ch.name.trim())||c.name||'';
+  const ch=window.__zLinkChat?window.__zLinkChat(c):null;
+  return (ch&&ch.name&&ch.name.trim())||(c.remark&&c.remark.trim())||c.name||'';
 }
 function getNameInitial(name){
   const s=String(name||'').trim();
@@ -50206,79 +50208,79 @@ body #wxRoom .z9-src i{font-style:normal;color:#e8b400;font-size:10px}
 /* v9.9.50 去掉底层阴影/光晕；顶栏底栏普通微信样；引用在气泡下方 */
 body #wxRoom{--zx-sh:none!important;--zx-sh-sm:none!important;--zx-in:none!important}
 body #wxRoom .z9-card,body #wxRoom .zp-card,body #wxRoom .z9-src,body #wxRoom .wx-pay-card,body #wxRoom .wx-gcard,body #wxRoom .wx-msg:has(> div > .z9-card){box-shadow:none!important;filter:none!important}
-body #wxRoom .wx-top,body #wxRoom .zk-top{background:#ededed!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body #wxRoom .zk-top button,body #wxRoom .zk-top .zk-ic,body #wxRoom .zk-top .wx-top-ic,body #wxRoom .zk-r #wxCallBtn.zk-vis,body #wxRoom .zk-back{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body #wxRoom .zk-back{padding:0 4px!important;gap:4px!important}
-body #wxRoom .zk-back svg{width:24px!important;height:24px!important;stroke-width:1.8!important}
-body #wxRoom .zk-cnt{background:#dcdcdc!important;color:#111!important;border-radius:999px!important;padding:2px 8px!important;font-size:14px!important;font-weight:400!important;line-height:1.3!important;box-shadow:none!important;min-width:0!important}
-body #wxRoom .zk-name{font-weight:500!important;font-size:16.5px!important;color:#111!important;text-shadow:none!important}
-body #wxRoom .wx-room-bar2,body #wxRoom #wxSendForm{background:#f7f7f7!important;box-shadow:none!important;border:0!important;border-top:.5px solid #e2e2e2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body #wxRoom .wx-pill-box{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
-body #wxRoom .wx-bar-inp{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:4px!important}
-body #wxRoom .wx-ghost-ic{background:transparent!important;box-shadow:none!important;border:0!important}
-body #wxRoom .z50-q{display:block;margin:5px 0 0!important;max-width:100%;align-self:flex-start;background:rgba(232,232,232,.92)!important;color:#7a7a7a!important;font-size:13px!important;line-height:1.45;padding:6px 10px!important;border-radius:6px!important;border:0!important;box-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
-body #wxRoom .wx-bar-inp{border:1px solid #ececec!important;border-radius:8px!important;min-height:42px!important;text-align:left}
-body #wxRoom .wx-bar-inp::placeholder{color:#c4c4c4!important;text-align:center;font-size:16px}
-body #wxRoom .wx-ghost-ic svg[viewBox="0 0 28 28"]{width:30px!important;height:30px!important;stroke:#1a1a1a!important;stroke-width:2!important}
-body #wxRoom .z51-ic{width:30px!important;height:30px!important;display:block;pointer-events:none;filter:none!important}
-body #wxRoom .z50-q.out{align-self:flex-end}
-body #wxRoom .z50-q b{font-weight:400!important;color:#7a7a7a!important}
-body #wxRoom .z50-q::before,body #wxRoom .z50-q::after{display:none!important}
+body #wxRoom.zk-on .wx-top,body #wxRoom.zk-on .zk-top{background:#ededed!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body #wxRoom.zk-on .zk-top button,body #wxRoom.zk-on .zk-top .zk-ic,body #wxRoom.zk-on .zk-top .wx-top-ic,body #wxRoom.zk-on .zk-r #wxCallBtn.zk-vis,body #wxRoom.zk-on .zk-back{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body #wxRoom.zk-on .zk-back{padding:0 4px!important;gap:4px!important}
+body #wxRoom.zk-on .zk-back svg{width:24px!important;height:24px!important;stroke-width:1.8!important}
+body #wxRoom.zk-on .zk-cnt{background:#dcdcdc!important;color:#111!important;border-radius:999px!important;padding:2px 8px!important;font-size:14px!important;font-weight:400!important;line-height:1.3!important;box-shadow:none!important;min-width:0!important}
+body #wxRoom.zk-on .zk-name{font-weight:500!important;font-size:16.5px!important;color:#111!important;text-shadow:none!important}
+body #wxRoom.zk-on .wx-room-bar2,body #wxRoom.zk-on #wxSendForm{background:#f7f7f7!important;box-shadow:none!important;border:0!important;border-top:.5px solid #e2e2e2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body #wxRoom.zk-on .wx-pill-box{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important}
+body #wxRoom.zk-on .wx-bar-inp{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:4px!important}
+body #wxRoom.zk-on .wx-ghost-ic{background:transparent!important;box-shadow:none!important;border:0!important}
+body #wxRoom.zk-on .z50-q{display:block;margin:5px 0 0!important;max-width:100%;align-self:flex-start;background:rgba(232,232,232,.92)!important;color:#7a7a7a!important;font-size:13px!important;line-height:1.45;padding:6px 10px!important;border-radius:6px!important;border:0!important;box-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+body #wxRoom.zk-on .wx-bar-inp{border:1px solid #ececec!important;border-radius:8px!important;min-height:42px!important;text-align:left}
+body #wxRoom.zk-on .wx-bar-inp::placeholder{color:#c4c4c4!important;text-align:center;font-size:16px}
+body #wxRoom.zk-on .wx-ghost-ic svg[viewBox="0 0 28 28"]{width:30px!important;height:30px!important;stroke:#1a1a1a!important;stroke-width:2!important}
+body #wxRoom.zk-on .z51-ic{width:30px!important;height:30px!important;display:block;pointer-events:none;filter:none!important}
+body #wxRoom.zk-on .z50-q.out{align-self:flex-end}
+body #wxRoom.zk-on .z50-q b{font-weight:400!important;color:#7a7a7a!important}
+body #wxRoom.zk-on .z50-q::before,body #wxRoom.zk-on .z50-q::after{display:none!important}
 
 /* v9.9.53 状态栏 / 真微信尺寸 / 多图叠放 */
 body #wxRoom.zk-on .wx-top{padding:0 0 0!important;background:#ededed!important}
-body #wxRoom .z53-sb{height:max(48px,env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;box-sizing:border-box;color:#111;-webkit-user-select:none;user-select:none}
-body #wxRoom .z53-t{font:600 15.5px/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:.2px}
-body #wxRoom .z53-ic{display:flex;align-items:center;gap:5px}
-body #wxRoom .z53-bt{width:8px;height:13px}
-body #wxRoom .z53-wf{width:17px;height:13px;margin-left:2px}
-body #wxRoom .z53-sig{width:19px;height:13px;fill:#111}
-body #wxRoom .z53-bat{position:relative;width:24px;height:12px;border-radius:3.5px;background:rgba(0,0,0,.28);margin-left:3px;overflow:hidden;display:block}
-body #wxRoom .z53-bat::after{content:"";position:absolute;right:-3px;top:4px;width:2px;height:4px;border-radius:0 1px 1px 0;background:rgba(0,0,0,.3)}
-body #wxRoom .z53-bl{position:absolute;left:0;top:0;bottom:0;background:#111;display:block}
-body #wxRoom .z53-bn{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 9px/1 Arial,sans-serif}
-body #wxRoom .zk-top{min-height:46px!important;height:46px!important;padding:0 6px 0 10px!important;box-sizing:border-box}
-body #wxRoom .zk-back{height:46px!important;gap:6px!important;padding:0 2px!important}
-body #wxRoom .zk-back svg{width:22px!important;height:22px!important;stroke-width:1.7!important;color:#111!important}
-body #wxRoom .zk-cnt{font-size:15px!important;padding:3px 9px!important;background:#dfdfdf!important;line-height:1.25!important}
-body #wxRoom .zk-name{font-size:17px!important;font-weight:500!important}
-body #wxRoom .zk-r .zk-ic,body #wxRoom .zk-r .wx-top-ic{color:#111!important}
-body #wxRoom #wxSendForm{padding:10px 8px 8px!important;align-items:center!important}
-body #wxRoom .wx-bar-inp{min-height:40px!important;height:40px!important;border-radius:6px!important;font-size:16px!important}
-body #wxRoom .z51-ic{width:27px!important;height:27px!important}
-body #wxRoom .wx-ghost-ic{width:38px!important;height:40px!important;display:grid!important;place-items:center!important;padding:0!important}
-body #wxRoom > .z53-hb{flex:none;height:26px;background:#f7f7f7;position:relative}
-body #wxRoom > .z53-hb i{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#777;display:block}
+body #wxRoom.zk-on .z53-sb{height:max(48px,env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;box-sizing:border-box;color:#111;-webkit-user-select:none;user-select:none}
+body #wxRoom.zk-on .z53-t{font:600 15.5px/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:.2px}
+body #wxRoom.zk-on .z53-ic{display:flex;align-items:center;gap:5px}
+body #wxRoom.zk-on .z53-bt{width:8px;height:13px}
+body #wxRoom.zk-on .z53-wf{width:17px;height:13px;margin-left:2px}
+body #wxRoom.zk-on .z53-sig{width:19px;height:13px;fill:#111}
+body #wxRoom.zk-on .z53-bat{position:relative;width:24px;height:12px;border-radius:3.5px;background:rgba(0,0,0,.28);margin-left:3px;overflow:hidden;display:block}
+body #wxRoom.zk-on .z53-bat::after{content:"";position:absolute;right:-3px;top:4px;width:2px;height:4px;border-radius:0 1px 1px 0;background:rgba(0,0,0,.3)}
+body #wxRoom.zk-on .z53-bl{position:absolute;left:0;top:0;bottom:0;background:#111;display:block}
+body #wxRoom.zk-on .z53-bn{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 9px/1 Arial,sans-serif}
+body #wxRoom.zk-on .zk-top{min-height:46px!important;height:46px!important;padding:0 6px 0 10px!important;box-sizing:border-box}
+body #wxRoom.zk-on .zk-back{height:46px!important;gap:6px!important;padding:0 2px!important}
+body #wxRoom.zk-on .zk-back svg{width:22px!important;height:22px!important;stroke-width:1.7!important;color:#111!important}
+body #wxRoom.zk-on .zk-cnt{font-size:15px!important;padding:3px 9px!important;background:#dfdfdf!important;line-height:1.25!important}
+body #wxRoom.zk-on .zk-name{font-size:17px!important;font-weight:500!important}
+body #wxRoom.zk-on .zk-r .zk-ic,body #wxRoom.zk-on .zk-r .wx-top-ic{color:#111!important}
+body #wxRoom.zk-on #wxSendForm{padding:10px 8px 8px!important;align-items:center!important}
+body #wxRoom.zk-on .wx-bar-inp{min-height:40px!important;height:40px!important;border-radius:6px!important;font-size:16px!important}
+body #wxRoom.zk-on .z51-ic{width:27px!important;height:27px!important}
+body #wxRoom.zk-on .wx-ghost-ic{width:38px!important;height:40px!important;display:grid!important;place-items:center!important;padding:0!important}
+body #wxRoom.zk-on > .z53-hb{flex:none;height:26px;background:#f7f7f7;position:relative}
+body #wxRoom.zk-on > .z53-hb i{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#777;display:block}
 /* 多图：叠放 + 展开 N */
-body #wxRoom div.zm-sw{display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;padding:0!important;position:static!important;transition:none!important}
-body #wxRoom div.zm-sw::after{display:none!important;content:none!important}
-body #wxRoom div.zm-sw.out{flex-direction:row!important}
-body #wxRoom div.zm-sw.in{flex-direction:row-reverse!important}
-body #wxRoom .zm-sw .zm-exp,body #wxRoom .zm-gw .zm-exp{border:0!important;border-radius:999px!important;padding:8px 13px!important;background:rgba(240,240,240,.92)!important;color:#222!important;font:400 15px/1 inherit!important;box-shadow:none!important;letter-spacing:.5px}
-body #wxRoom .zm-sw .zm-exp i{display:none!important}
-body #wxRoom .zm-stack{width:146px!important;height:194px!important;margin:0 18px 0 0!important}
-body #wxRoom .zm-sw.in .zm-stack{margin:0 0 0 18px!important}
-body #wxRoom .zm-stack .zm-back{border-radius:8px!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.9);background-color:#f2f2f2!important;opacity:1!important;width:100%!important}
-body #wxRoom .zm-stack .zm-back{position:absolute!important;display:block!important;background-size:cover!important;background-position:center!important}
-body #wxRoom .zm-stack .zm-b1{left:10px!important;top:12px!important;bottom:auto!important;height:calc(100% - 24px)!important}
-body #wxRoom .zm-stack .zm-b2{left:20px!important;top:24px!important;bottom:auto!important;height:calc(100% - 48px)!important}
-body #wxRoom .zm-sw.in .zm-stack .zm-b1{left:-10px!important}
-body #wxRoom .zm-sw.in .zm-stack .zm-b2{left:-20px!important}
-body #wxRoom .zm-front{border-radius:8px!important;box-shadow:none!important;background:#eee!important}
-body #wxRoom .zm-front b{display:none!important}
+body #wxRoom.zk-on div.zm-sw{display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;padding:0!important;position:static!important;transition:none!important}
+body #wxRoom.zk-on div.zm-sw::after{display:none!important;content:none!important}
+body #wxRoom.zk-on div.zm-sw.out{flex-direction:row!important}
+body #wxRoom.zk-on div.zm-sw.in{flex-direction:row-reverse!important}
+body #wxRoom.zk-on .zm-sw .zm-exp,body #wxRoom.zk-on .zm-gw .zm-exp{border:0!important;border-radius:999px!important;padding:8px 13px!important;background:rgba(240,240,240,.92)!important;color:#222!important;font:400 15px/1 inherit!important;box-shadow:none!important;letter-spacing:.5px}
+body #wxRoom.zk-on .zm-sw .zm-exp i{display:none!important}
+body #wxRoom.zk-on .zm-stack{width:146px!important;height:194px!important;margin:0 18px 0 0!important}
+body #wxRoom.zk-on .zm-sw.in .zm-stack{margin:0 0 0 18px!important}
+body #wxRoom.zk-on .zm-stack .zm-back{border-radius:8px!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.9);background-color:#f2f2f2!important;opacity:1!important;width:100%!important}
+body #wxRoom.zk-on .zm-stack .zm-back{position:absolute!important;display:block!important;background-size:cover!important;background-position:center!important}
+body #wxRoom.zk-on .zm-stack .zm-b1{left:10px!important;top:12px!important;bottom:auto!important;height:calc(100% - 24px)!important}
+body #wxRoom.zk-on .zm-stack .zm-b2{left:20px!important;top:24px!important;bottom:auto!important;height:calc(100% - 48px)!important}
+body #wxRoom.zk-on .zm-sw.in .zm-stack .zm-b1{left:-10px!important}
+body #wxRoom.zk-on .zm-sw.in .zm-stack .zm-b2{left:-20px!important}
+body #wxRoom.zk-on .zm-front{border-radius:8px!important;box-shadow:none!important;background:#eee!important}
+body #wxRoom.zk-on .zm-front b{display:none!important}
 
 /* v9.9.54 按真微信截图对齐高度/尺寸（按 377 宽实测：状态栏46 / 导航44 / 底栏 10+38+26） */
-body #wxRoom .z53-sb{height:46px!important;padding:0 22px 0 28px!important}
-body #wxRoom .z53-t{font-size:15px!important}
-body #wxRoom .zk-top{min-height:44px!important;height:44px!important}
-body #wxRoom .zk-back{height:44px!important}
+body #wxRoom.zk-on .z53-sb{height:46px!important;padding:0 22px 0 28px!important}
+body #wxRoom.zk-on .z53-t{font-size:15px!important}
+body #wxRoom.zk-on .zk-top{min-height:44px!important;height:44px!important}
+body #wxRoom.zk-on .zk-back{height:44px!important}
 body #wxRoom.zk-on #wxSendForm{padding:10px 5px 0!important;gap:0!important;min-height:0!important;height:48px!important;box-sizing:border-box!important;align-items:flex-start!important}
-body #wxRoom .wx-pill-box{gap:3px!important;padding:0!important;min-height:0!important;align-items:center!important;margin:0!important;height:38px!important;flex:1 1 auto!important}
-body #wxRoom .wx-bar-inp{min-height:38px!important;height:38px!important;flex:1 1 auto!important;margin:0 3px!important;padding:0 10px!important;border-radius:5px!important}
-body #wxRoom .wx-ghost-ic{width:33px!important;height:38px!important;min-width:0!important;flex:none!important}
-body #wxRoom .z51-ic{width:25px!important;height:25px!important}
-body #wxRoom > .z53-hb{height:26px!important}
-body #wxRoom > .z53-hb i{bottom:8px!important;width:126px!important;margin-left:-63px!important;height:4.5px!important}
+body #wxRoom.zk-on .wx-pill-box{gap:3px!important;padding:0!important;min-height:0!important;align-items:center!important;margin:0!important;height:38px!important;flex:1 1 auto!important}
+body #wxRoom.zk-on .wx-bar-inp{min-height:38px!important;height:38px!important;flex:1 1 auto!important;margin:0 3px!important;padding:0 10px!important;border-radius:5px!important}
+body #wxRoom.zk-on .wx-ghost-ic{width:33px!important;height:38px!important;min-width:0!important;flex:none!important}
+body #wxRoom.zk-on .z51-ic{width:25px!important;height:25px!important}
+body #wxRoom.zk-on > .z53-hb{height:26px!important}
+body #wxRoom.zk-on > .z53-hb i{bottom:8px!important;width:126px!important;margin-left:-63px!important;height:4.5px!important}
 
 /* v9.9.55 深色（跟随系统） */
 body #wxRoom.z55-dark{background-color:#111!important}
@@ -53463,7 +53465,7 @@ function editInfo(c,done){
   d.innerHTML='<div><h4>朋友资料</h4><label>备注名</label><input data-rm value="'+E(c.remark||'')+'" placeholder="'+E(c.name)+'"><label>地区</label><input data-rg value="'+E(c.region||(roster(c.id)||{}).region||'')+'" placeholder="例如：日本 东京都"><div class="r"><button type="button" data-n>取消</button><button type="button" class="k" data-y>保存</button></div></div>';
   d.onclick=e=>{if(e.target===d)d.remove();};
   d.querySelector('[data-n]').onclick=()=>d.remove();
-  d.querySelector('[data-y]').onclick=()=>{c.remark=d.querySelector('[data-rm]').value.trim();c.region=d.querySelector('[data-rg]').value.trim();
+  d.querySelector('[data-y]').onclick=()=>{const _lk=window.__zLinkChat&&window.__zLinkChat(c);c.remark=d.querySelector('[data-rm]').value.trim();if(_lk){_lk.name=c.remark||c.name;try{saveWx();}catch(e){}}c.region=d.querySelector('[data-rg]').value.trim();
     const r=roster(c.id);if(r){r.region=c.region;try{saveRoster();}catch(e){}}
     save();d.remove();done&&done();try{renderWxApp();}catch(e){}};
   document.body.appendChild(d);
@@ -70100,6 +70102,8 @@ html body .home .grid>.slot.w-slot-lg{grid-row:span 4!important}
 .home .grid>.slot.w-slot-md>.w-card[data-wid="w1"] .w1-foot,.home .grid>.slot.w-slot-sm>.w-card[data-wid="w1"] .w1-foot,.home .grid>.slot.w-slot-sq>.w-card[data-wid="w1"] .w1-foot{display:none}
 .home .grid>.slot.w-slot-md>.w-card[data-wid="w1"] .w1-media{margin-bottom:6px}
 .home .grid>.slot.w-slot-md>.w-card[data-wid="w1"] .w1-quote{margin-bottom:8px}
+/* 每条时间 / 已读 只属于微信美化，默认样式不显示 */
+#wxRoom:not(.zk-on) .zx-read,#wxRoom:not(.zk-on) .zx-msg-time{display:none!important}
 </style>
 <style id="zMultiFix">
 /* 12-13 多选：自己发的消息勾选圈也贴左边对齐，不跟着气泡跑 */
@@ -70136,6 +70140,20 @@ html body .home .grid>.slot.w-slot-lg{grid-row:span 4!important}
 .zcr-form small{display:block!important;color:#999!important;font-size:11.5px!important;margin-bottom:2px!important}
 .zcr-form input,.zcr-form textarea{width:100%!important;border:0!important;outline:0!important;background:none!important;font-size:14px!important;font-family:inherit!important;resize:none!important;padding:0!important;color:#222!important}
 #sheet .zcr-del{display:block!important;width:100%!important;margin-top:10px!important;color:#e0473a!important;font-size:13px!important;background:none!important;padding:6px!important}
+</style>
+<style id="zOrigSkinFix">
+/* 默认样式顶栏：电话、心声显示；三点去圆圈；语音键去圆圈 */
+#wxRoom:not(.zk-on) #wxCallBtn,#wxRoom:not(.zk-on) #wxThoughtTopBtn{opacity:1!important;color:#222!important;background:transparent!important}
+#wxRoom:not(.zk-on) #wxChatSetBtn{background:transparent!important;box-shadow:none!important;border:0!important}
+#wxRoom:not(.zk-on) #wxSendForm #wxVoiceModeBtn{border:0!important;box-shadow:none!important;background:transparent!important}
+#wxRoom:not(.zk-on) .z51-ic{width:18px!important;height:18px!important;display:block;pointer-events:none}
+#wxRoom:not(.zk-on) #wxSendForm #wxVoiceModeBtn{display:grid!important;place-items:center!important;padding:0!important;overflow:hidden;flex:none!important;margin:0 4px 0 2px!important}
+/* 原始聊天样式：头像别被挤成椭圆，长名字两行省略，右上按钮常在 */
+#wxRoom #wxRoomBack{flex:0 0 auto!important;min-width:38px!important;width:38px!important;height:38px!important;aspect-ratio:1}
+#wxRoom .wx-top-l{min-width:0!important;flex:1 1 auto!important}
+#wxRoom .wx-title-wrap{min-width:0!important;flex:1 1 auto!important}
+#wxRoom .wx-top-r{flex:0 0 auto!important}
+#wxRoom:not(.zk-on) .wx-title{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all;min-width:0}
 </style>
 <script id="zSetFix">/* 12-13 设置：从子页面退回来不回顶；子页面不透明 */
 (function(){
