@@ -8400,10 +8400,8 @@ let wxData={
     localStorage.setItem(WX_STORE,JSON.stringify(sk));
     if((all||clean)&&ok.length){try{const live=new Set(ok.map(c=>key(c))),rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(PK)===0&&!live.has(k))rm.push(k);}rm.forEach(k=>{localStorage.removeItem(k);C.delete(k.slice(PK.length));});}catch(e){}}
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){try{window.__zWxSave(false,true);}catch(e){}}});
+
   /* 闲着的时候一个一个核对聊天（抓改了旧消息但条数没变的情况），每次只核对一个，不会卡 */
-  let vi=0;setInterval(()=>{try{if(document.hidden||(window.__zQuiet&&window.__zQuiet()<3000))return;const Z=window.__zxBig;if(Z&&Z.pending&&Z.pending.has(WX_STORE))return;
-    const L=(wxData&&Array.isArray(wxData.chats))?wxData.chats.filter(c=>c&&c.id&&Array.isArray(c.msgs)):[];if(!L.length||!C.size)return;wr(L[vi++%L.length],true);}catch(e){}},2500);
 })();
 try{
   const savedWx=localStorage.getItem(WX_STORE);
@@ -8412,7 +8410,7 @@ try{
     if(parsed&&Array.isArray(parsed.chats)&&Array.isArray(parsed.contacts))wxData=parsed;
   }
 }catch(e){}
-function saveWx(){try{window.__zWxSave();}catch(e){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(_){}}}
+function saveWx(){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(e){}}
 
 let wxMenuOpen=false;
 let wxActiveChatId=null;
@@ -47407,7 +47405,9 @@ async function importItems(items,label,statusEl){
   if(!r){say('里面没有哩哩机的数据（'+label+'）');return;}
   const ok=await apply(r.m,r.msgs);
   if(!ok){say('一项完整的数据都没有：'+(r.msgs.join('；')||'备份是空的'));return;}
-  say('已导入 '+ok+' 项'+(r.msgs.length?'。'+r.msgs.join('；'):'')+'。正在重启…');
+  say('已导入 '+ok+' 项'+(r.msgs.length?'。'+r.msgs.join('；'):'')+'。正在保存，别关…');
+  try{const Z=window.__zidb;if(Z&&Z.flush){await Z.flush();await new Promise(r=>setTimeout(r,800));await Z.flush();}}catch(e){}
+  say('已恢复，正在重启…');
   setTimeout(()=>location.reload(),r.msgs.length?4000:1500);
 }
 async function importFiles(files,statusEl){
@@ -47476,7 +47476,7 @@ function openImport(){
   ov.querySelector('[data-f]').onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;/* 不限类型：安卓上 .json 过滤会把文件藏起来 */i.onchange=()=>{st.textContent='正在读取…';importFiles(i.files,st);};i.click();};
   ov.querySelector('[data-t]').onclick=()=>{const t=ta.value.trim();if(!t){st.textContent='先把备份文字粘贴进来';return;}st.textContent='正在读取…';importItems(parseMany(t),'粘贴的文字 '+t.length+' 字',st);};
 }
-window.ZL_BACKUP={openExport,openImport,importFiles,parseMany,merge,build,gather};
+window.ZL_BACKUP={openExport,openImport,importFiles,importItems,parseMany,merge,build,gather};
 
 document.addEventListener('click',e=>{
   const t=e.target&&e.target.closest&&e.target.closest('#sBackupImport,#sBackupPasteBtn,#sBackupExport,#sBackupCopy,.zxo-btns [data-imp],.zxo-btns [data-exp]');
