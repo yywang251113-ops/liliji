@@ -70989,6 +70989,92 @@ window.zsg={open:openBook,tidy:tidy,nb:nb,cidOf:cidOf,block:function(cid){var c=
 loadAll();
 })();
 </script>
+<style id="zPolCss">
+#zpolBox{margin:2px 0 14px}
+#zpolBox .zp-rb{position:relative;height:186px}
+#zpolBox .zp-pol{position:absolute;top:10px;width:128px;background:#fff;padding:7px 7px 26px;box-shadow:0 4px 14px rgba(0,0,0,.1);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#zpolBox .zp-img{height:124px;background:#e9e9ec center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:38px;color:#aaa;font-weight:700}
+#zpolBox .zp-pol em{position:absolute;bottom:6px;left:4px;right:4px;text-align:center;font-style:normal;font-size:11px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zpolBox .zp-a{left:calc(50% - 140px);transform:rotate(-7deg)}
+#zpolBox .zp-b{left:calc(50% + 8px);transform:rotate(6deg);top:18px}
+#zpolBox .zp-fav{margin:6px 14px 0}
+#zpolBox .zp-fh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#888}
+#zpolBox .zp-fh b{font-size:22px;color:#111;font-weight:700;margin-right:4px}
+#zpolBox .zp-fh span.up{color:#111;font-size:11px}
+#zpolBox .zp-bar{height:4px;border-radius:2px;background:#e2e2e6;margin-top:7px;position:relative}
+#zpolBox .zp-bar i{position:absolute;left:0;top:0;bottom:0;background:#111;border-radius:2px}
+#zpolBox .zp-bar s{position:absolute;top:-3px;width:1px;height:10px;background:#bbb}
+#zpolBox .zp-lv{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:6px}
+#zpolBox .zp-lv .on{color:#111;font-weight:700}
+#zpolBox .zp-none{font-size:11px;color:#aaa;margin-top:2px}
+#zpolBox .zp-cnt{display:flex;align-items:center;gap:10px;margin:16px 14px 0}
+#zpolBox .zp-cl,#zpolBox .zp-cr{width:64px;flex:none}
+#zpolBox .zp-cr{text-align:right}
+#zpolBox .zp-cnt b{display:block;font-size:17px;color:#111}
+#zpolBox .zp-cnt small{font-size:11px;color:#999}
+#zpolBox .zp-ratio{flex:1;height:7px;border-radius:4px;background:#d6d6dc;overflow:hidden}
+#zpolBox .zp-ratio i{display:block;height:100%;background:#111}
+#zpolBox .zp-days{font-size:11px;color:#999;text-align:center;margin-top:12px;display:block!important;height:auto!important;min-height:0!important}
+.zp-shbg{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.zp-sh{width:100%;background:#fff;border-radius:18px 18px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
+.zp-sh button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f0f0f2;background:none;font-size:15px;color:#111;padding:15px 20px;font-family:inherit}
+.zp-sh button:last-child{border:0;color:#999}
+</style>
+<script id="zPolaroid">/* 聊天信息页顶部拍立得：TA 和我两张（可换真人照）+ TA 对你的好感（读心声）+ 消息条数 + 在一起天数 */
+(function(){
+'use strict';
+if(window.zPol)return;
+var DBN='zl_pol_db',PH={},db=null;
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function open(){return new Promise(function(res){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){db=r.result;res(db)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function load(){return open().then(function(d){if(!d)return;return new Promise(function(res){try{var q=d.transaction('kv','readonly').objectStore('kv').openCursor();q.onsuccess=function(){var c=q.result;if(c){PH[c.key]=c.value;c.continue()}else res()};q.onerror=function(){res()}}catch(e){res()}})}).then(draw)}
+function put(k,v){if(v==null)delete PH[k];else PH[k]=v;if(!db)return;try{var s=db.transaction('kv','readwrite').objectStore('kv');if(v==null)s.delete(k);else s.put(v,k)}catch(e){}}
+function curChat(){try{return wxData.chats.find(function(c){return c.id===wxActiveChatId})}catch(e){return null}}
+function keyTA(chat){var r=null;try{r=getChatPartnerInfo(chat).r}catch(e){}return 'ta:'+(r&&r.id?r.id:chat.id)}
+function keyMe(chat){return 'me:'+chat.id}
+function aff(th){var m=String(th||'').match(/好感度[:：]\s*(\d{1,3})/);return m?Math.min(100,+m[1]):null}
+var STG=['陌生','熟悉','心动','喜欢','离不开'];
+function shrink(url,cb){var im=new Image();im.onload=function(){var s=Math.min(1,700/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{cb(c.toDataURL('image/jpeg',0.85))}catch(e){cb(url)}};im.onerror=function(){cb(url)};im.src=url}
+function stats(chat){
+  var ms=(chat.msgs||[]).filter(function(m){return m&&!m.sys&&!m.recalled}),ta=0,me=0,first=0,cur=null,prev=null,today=new Date();today.setHours(0,0,0,0);
+  ms.forEach(function(m){if(m.in)ta++;else me++;if(m.ts&&(!first||m.ts<first))first=m.ts;if(m.in&&m.thought){var v=aff(m.thought);if(v!=null){if(m.ts&&m.ts<today.getTime())prev=v;cur=v}}});
+  var vn=Date.now();try{if(window.zxCTime)vn=zxCTime.vnow(chat.cid||chat.id)}catch(e){}
+  return {ta:ta,me:me,n:ms.length,days:first?Math.max(1,Math.floor((vn-first)/86400000)+1):0,cur:cur,diff:(cur!=null&&prev!=null)?cur-prev:null};
+}
+function pol(cls,img,glyph,name,who){return '<div class="zp-pol '+cls+'" data-zp="'+who+'"><div class="zp-img"'+(img?' style="background-image:url(&quot;'+E(img)+'&quot;)"':'')+'>'+(img?'':E(glyph))+'</div><em>'+E(name)+'</em></div>'}
+function draw(){
+  var pg=document.getElementById('wxRoomSet');if(!pg||!pg.classList.contains('on')||pg.querySelector('.zx-cs'))return;
+  var sc=pg.querySelector('.set-scroll:not(.zx-cs)');if(!sc||!sc.querySelector('[data-rs-tab="pro"],[data-rs-tab="char"]'))return;
+  var chat=curChat();if(!chat||chat.isGroup)return;
+  var box=sc.querySelector('#zpolBox');
+  if(!box){box=document.createElement('div');box.id='zpolBox';var first=sc.querySelector('.zlr-lbl');if(first)first.parentNode.insertBefore(box,first);else sc.insertBefore(box,sc.firstChild)}
+  var P={av:'',glyph:'T'},me={av:'',name:'我',glyph:'我'};try{P=getChatPartnerInfo(chat)}catch(e){}try{me=getMyChatInfo()}catch(e){}
+  var ta=PH[keyTA(chat)]||P.av,mi=PH[keyMe(chat)]||me.av,s=stats(chat);
+  var h='<div class="zp-rb">'+pol('zp-a',ta,P.glyph||(chat.name||'T')[0],chat.name,'ta')+pol('zp-b',mi,me.glyph||'我',me.name||'我','me')+'</div>';
+  if(s.cur!=null){var si=Math.min(4,Math.floor(s.cur/20));
+    h+='<div class="zp-fav"><div class="zp-fh"><span>TA 对你的好感</span><span><b>'+s.cur+'</b>'+(s.diff!=null&&s.diff!==0?'<span class="up">较昨天 '+(s.diff>0?'+':'')+s.diff+'</span>':'')+'</span></div><div class="zp-bar"><i style="width:'+s.cur+'%"></i><s style="left:20%"></s><s style="left:40%"></s><s style="left:60%"></s><s style="left:80%"></s></div><div class="zp-lv">'+STG.map(function(t,i){return '<span'+(i===si?' class="on"':'')+'>'+t+'</span>'}).join('')+'</div></div>'}
+  else h+='<div class="zp-fav"><div class="zp-fh"><span>TA 对你的好感</span><span class="zp-none">打开心声后显示</span></div></div>';
+  var pct=s.n?Math.round(s.ta/s.n*100):50;
+  h+='<div class="zp-cnt"><div class="zp-cl"><b>'+s.ta.toLocaleString()+'</b><small>TA 发的</small></div><div class="zp-ratio"><i style="width:'+pct+'%"></i></div><div class="zp-cr"><b>'+s.me.toLocaleString()+'</b><small>我发的</small></div></div>';
+  h+='<div class="zp-days">'+(s.days?'认识第 '+s.days+' 天 · ':'')+'一共 '+s.n.toLocaleString()+' 条</div>';
+  if(box._h===h)return;box._h=h;box.innerHTML=h;
+  box.querySelectorAll('[data-zp]').forEach(function(el){el.onclick=function(e){e.stopPropagation();menu(chat,el.dataset.zp)}});
+}
+function menu(chat,who){
+  var bg=document.createElement('div');bg.className='zp-shbg';bg.innerHTML='<div class="zp-sh"><button type="button" data-a="pic">换成照片</button><button type="button" data-a="set">进入设置</button><button type="button" data-a="av">恢复用头像</button><button type="button" data-a="x">取消</button></div>';
+  var close=function(){bg.remove()};bg.onclick=function(e){if(e.target===bg)close()};document.body.appendChild(bg);
+  var k=who==='ta'?keyTA(chat):keyMe(chat);
+  bg.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var a=b.dataset.a;close();
+    if(a==='pic'){try{pickWidgetImage(function(u){if(!u)return;shrink(u,function(v){put(k,v);draw()})})}catch(err){}}
+    else if(a==='av'){put(k,null);draw()}
+    else if(a==='set'){try{openWxRoomSettings(chat.id,who==='ta'?'char':'me')}catch(err){}}
+  }});
+}
+try{new MutationObserver(function(){var pg=document.getElementById('wxRoomSet');if(pg&&pg.classList.contains('on')&&!pg.querySelector('#zpolBox'))setTimeout(draw,90)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+window.zPol={draw:draw,P:PH};
+load();
+})();
+</script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
 <style id="zIosSaCss">html.zl-ios-sa #iosStatusBar{display:none!important}html.zl-ios-sa #wxRoom .z53-sb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb i{display:none!important}</style>
 <script id="zIosSa">(function(){try{var ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var sa=navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));if((ios&&sa)||window.__zIosSaTest)document.documentElement.classList.add('zl-ios-sa')}catch(e){}})();</script>
