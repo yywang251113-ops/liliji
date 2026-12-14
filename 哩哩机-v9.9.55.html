@@ -8410,7 +8410,24 @@ try{
     if(parsed&&Array.isArray(parsed.chats)&&Array.isArray(parsed.contacts))wxData=parsed;
   }
 }catch(e){}
-function saveWx(){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(e){}}
+/* 12-14 11:50 存储格式不变（仍是一整份 zhili_wx_v1），只是把每个聊天转好的文字缓存起来，没变的聊天直接拼接，不再每次全部重转 */
+const __zWxC=new Map();let __zWxRot=0,__zWxN=0;
+function __zWxStr(d){
+  if(!d||!Array.isArray(d.chats))return JSON.stringify(d);
+  const full=(++__zWxN%25)===0;const open=(typeof wxActiveChatId!=='undefined'&&wxActiveChatId)||'';
+  const pick=d.chats.length?d.chats[__zWxRot++%d.chats.length]:null;const seen=new Set();
+  const parts=d.chats.map(c=>{
+    if(!c||typeof c!=='object'||!c.id||!Array.isArray(c.msgs))return JSON.stringify(c===undefined?null:c);
+    seen.add(c.id);const m=c.msgs,n=m.length,last=m[n-1],e=__zWxC.get(c.id);
+    let ms;if(!full&&c!==pick&&c.id!==open&&e&&e.m===m&&e.n===n&&e.last===last)ms=e.s;else{ms=JSON.stringify(m);__zWxC.set(c.id,{m,n,last,s:ms});}
+    const x={};for(const j in c)if(j!=='msgs'&&j!=='zm')x[j]=c[j];
+    const h=JSON.stringify(x);return h==='{}'?'{"msgs":'+ms+'}':h.slice(0,-1)+',"msgs":'+ms+'}';
+  });
+  if(__zWxC.size>seen.size)for(const k of [...__zWxC.keys()])if(!seen.has(k))__zWxC.delete(k);
+  const rest={};for(const k in d)if(k!=='chats')rest[k]=d[k];
+  const r=JSON.stringify(rest);return '{"chats":['+parts.join(',')+']'+(r==='{}'?'}':','+r.slice(1));
+}
+function saveWx(){try{localStorage.setItem(WX_STORE,__zWxStr(wxData));}catch(e){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(_){}}}
 
 let wxMenuOpen=false;
 let wxActiveChatId=null;
