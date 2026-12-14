@@ -47500,7 +47500,7 @@ async function openExport(){
 function openImport(){
   const ov=sheet('<h3>导入备份</h3><p class="t">选导出的那个备份文件就行，会覆盖现在的数据。</p><button class="b" data-f>选择备份文件</button><div class="sec">或者粘贴备份文字</div><textarea placeholder="把复制的备份文字粘贴到这里"></textarea><button class="b g" data-t>导入粘贴的文字</button><div class="st"></div>');
   const st=ov.querySelector('.st'),ta=ov.querySelector('textarea');
-  ov.querySelector('[data-f]').onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;/* 不限类型：安卓上 .json 过滤会把文件藏起来 */i.onchange=()=>{st.textContent='正在读取…';importFiles(i.files,st);};i.click();};
+  ov.querySelector('[data-f]').onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;/* 不限类型：安卓上 .json 过滤会把文件藏起来 */i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px';document.body.appendChild(i);i.onchange=()=>{st.textContent='正在读取…';importFiles(i.files,st);setTimeout(()=>{try{i.remove()}catch(e){}},60000);};i.click();};
   ov.querySelector('[data-t]').onclick=()=>{const t=ta.value.trim();if(!t){st.textContent='先把备份文字粘贴进来';return;}st.textContent='正在读取…';importItems(parseMany(t),'粘贴的文字 '+t.length+' 字',st);};
 }
 window.ZL_BACKUP={openExport,openImport,importFiles,importItems,parseMany,merge,build,gather};
@@ -70305,7 +70305,7 @@ html.zbg:not(.zx-setg) #setApp .set-sub{background:#f4f4f6!important}
 if(window.LLJ||window.LLJDY)return;
 var sa=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;if(sa)return;
 var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)return;
-var done=false;function go(e){if(done)return;if(e&&e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable],select'))return;done=true;off();if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rq.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(x){}}
+var done=false;function go(e){if(done)return;if(e&&e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable],select,button,a,label,[data-f]'))return;done=true;off();if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rq.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(x){}}
 function off(){document.removeEventListener('click',go,true);document.removeEventListener('touchend',go,true)}
 document.addEventListener('click',go,true);document.addEventListener('touchend',go,true);
 }catch(e){}})();</script>
