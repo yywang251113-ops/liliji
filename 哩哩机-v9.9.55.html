@@ -12359,7 +12359,7 @@ function renderWxRoom(chatId){
       }else if(m.type==='redpacket'){
         const done=!!m.opened;
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-pay-card rp'+(done?' done':'')+'" data-pay-idx="'+mi+'"><div class="wx-pay-top"><div class="wx-pay-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9c4 3 12 3 16 0"/><circle cx="12" cy="11" r="1.5" fill="currentColor"/></svg></div><div style="min-width:0;flex:1"><div class="wx-pay-amt">'+escHtml(m.note||'恭喜发财，大吉大利')+'</div><div class="wx-pay-note">'+(done?'已领取 ¥'+Number(m.amount||0).toFixed(2):'查看红包')+'</div></div></div><div class="wx-pay-foot">微信红包'+(m.fav?' ★':'')+'</div></div></div>';
-      }else if(m.type==='zav_pair'&&window.__zavCard){bubble=window.__zavCard(m,mi);}else if(m.type==='couple_invite'){
+      }else if(m.type==='zsp'&&window.__zspCard){bubble=window.__zspCard(m,mi);}else if(m.type==='zav_pair'&&window.__zavCard){bubble=window.__zavCard(m,mi);}else if(m.type==='couple_invite'){
         const cst=m.status||'pending';
         const cstTxt=cst==='accepted'?'已开启情侣空间':(cst==='rejected'?'已婉拒邀请':(cst==='modified'?'已修改关系并开启':'等待你的回应 · '+escHtml(m.rel||'恋人')));
         bubble='<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="wx-pay-card tr'+(cst!=='pending'?' done':'')+'" data-wx-cp-open="'+(m.charId||'')+'" style="min-width:214px;background:linear-gradient(135deg,#24242b,#141418);border:1px solid rgba(255,255,255,.16);color:#f5f5f7;cursor:pointer">'+
@@ -21802,7 +21802,8 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
     {id:'灵魂伴侣',desc:'精神共鸣的唯一知己'},
     {id:'契约搭档',desc:'互相罩着的可靠拍档'},
     {id:'青梅竹马',desc:'从小一起长大的默契'},
-    {id:'秘密关系',desc:'只属于两人的隐秘角落'}
+    {id:'秘密关系',desc:'只属于两人的隐秘角落'},
+    {id:'小三',desc:'TA 有正牌对象，你是见不得光的那个'}
   ];
   const COUPON_POOL=[
     {title:'和好券',desc:'不管谁先闹脾气，出示此券立刻无条件和好',icon:'✧'},
@@ -21940,6 +21941,11 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
     };
   }
   function safeSaveCp(d){try{localStorage.setItem(CP_KEY,JSON.stringify(d));}catch(e){}}
+  function _zcpStore(){const live=window.__cpApp&&document.getElementById('coupleApp')===window.__cpApp;return live?window.__cpStoreRef:safeReadCp();}
+  window.__cpCharInvite=function(cid,rel,msg){try{const r=(typeof rosterList!=='undefined'?rosterList:[]).find(x=>x.id===cid);if(!r)return false;const store=_zcpStore();const sp=ensureSpace(store,r);if(sp.status==='active'||sp.status==='pending_from_char')return false;sp.status='pending_from_char';sp.pendingInvite={rel:rel,message:msg||getFallbackReaction(r,'invite',rel),ts:Date.now()};safeSaveCp(store);try{if(window.__cpDraw&&document.getElementById('coupleApp'))window.__cpDraw();}catch(e){}return true;}catch(e){return false;}};
+  window.__cpRelOf=function(cid){try{const s=_zcpStore();const sp=s&&s.spaces&&s.spaces[cid];return sp?{status:sp.status,rel:sp.relationship,start:sp.startDate,rival:sp.zRival||''}:null;}catch(e){return null;}};
+  window.__cpSetRival=function(cid,v){try{const s=_zcpStore();const sp=s&&s.spaces&&s.spaces[cid];if(sp){sp.zRival=v;safeSaveCp(s);}}catch(e){}};
+  window.__cpActive=function(){try{const s=_zcpStore();return s&&s.activeCharId||'';}catch(e){return '';}};
 
   function ensureSpace(store,ch){
     if(!ch)return null;
@@ -22635,7 +22641,7 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
       });
       const proInv=app.querySelector('#cpCharProInviteBtn');
       if(proInv)proInv.onclick=async()=>{
-        const pick=REL_TYPES[Math.floor(Math.random()*REL_TYPES.length)].id;
+        const _rp=REL_TYPES.filter(r=>r.id!=='小三');const pick=_rp[Math.floor(Math.random()*_rp.length)].id;
         notifyCp(ch.name+' 正在发起邀请…');
         const msg=await generateCharText(ch,'你想主动邀请用户开通情侣空间，你挑选了「'+pick+'」关系，请说一句邀请的话。',getFallbackReaction(ch,'invite',pick));
         sp.status='pending_from_char';
@@ -71391,6 +71397,211 @@ function ensureStRow(){var w=document.querySelector('#setApp #setGroupsWrap');if
   b.onclick=function(e){e.preventDefault();stPage()};w.appendChild(b)}
 new MutationObserver(function(){var s=document.getElementById('sheet');if(s&&s.classList.contains('on')&&document.getElementById('setApp'))ensureStRow()}).observe(document.documentElement,{childList:true,subtree:true});
 window.zRos2={D:D,render:render,stPage:stPage,ready:ready};
+})();
+</script>
+<style id="zSurpCss">
+.zsp-card{width:210px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e6e6ea;cursor:pointer;text-align:left;color:#111}
+.zsp-card .pic{height:92px;background:#16171f;display:flex;align-items:center;justify-content:center}
+.zsp-card .pic svg{width:44px;height:44px}
+.zsp-card .tx{padding:10px 12px}.zsp-card .tx b{font-size:14px;display:block}.zsp-card .tx p{font-size:11px;color:#888;margin:3px 0 0;line-height:1.45}
+.zsp-card .ft{border-top:1px solid #f0f0f2;padding:6px 12px;font-size:10px;color:#aaa;display:flex;justify-content:space-between}
+#zspView{position:fixed;inset:0;z-index:99990;background:#0e0f14;display:flex;flex-direction:column}
+#zspView iframe{flex:1;border:0;width:100%;background:#fff}
+#zspView .bar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+#zspView .bar button{pointer-events:auto;font-size:12px;padding:6px 12px;border-radius:14px;border:0;background:rgba(0,0,0,.45);color:#fff;font-family:inherit}
+#zspPop{position:fixed;inset:0;z-index:99980;background:rgba(10,10,14,.62);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}
+#zspPop.on{opacity:1}
+#zspPop .bx{width:78%;max-width:320px;background:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;transform:translateY(16px);transition:transform .3s}
+#zspPop.on .bx{transform:none}
+#zspPop .av{width:64px;height:64px;border-radius:50%;margin:0 auto;background:#ddd center/cover no-repeat}
+#zspPop .k{font-size:12px;color:#999;margin-top:12px}
+#zspPop b{display:block;font-size:17px;color:#111;margin-top:4px}
+#zspPop p{font-size:13px;color:#555;margin:10px 0 0;line-height:1.6}
+#zspPop .gift{width:70px;height:70px;margin:16px auto 0}
+#zspPop .go{width:100%;height:42px;border-radius:21px;background:#111;color:#fff;border:0;font-size:14px;margin-top:16px;font-family:inherit}
+#zspPop .no{width:100%;height:36px;border:0;background:none;color:#999;font-size:12px;margin-top:4px;font-family:inherit}
+.zsp-pg{position:fixed;inset:0;z-index:99970;background:#f3f3f5;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);color:#111}
+.zsp-pg.on{transform:none}
+.zsp-pg .top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 8px}
+.zsp-pg .top button{width:36px;height:36px;border-radius:50%;border:1.5px solid #222;background:none;display:flex;align-items:center;justify-content:center}
+.zsp-pg .top b{font-size:18px}
+.zsp-pg .bd{flex:1;overflow-y:auto;padding:4px 16px 40px}
+.zsp-pg .lb{font-size:11px;color:#999;margin:16px 2px 6px}
+.zsp-pg .cd{background:#fff;border-radius:16px;overflow:hidden}
+.zsp-pg .it{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:13px;border:0;border-bottom:1px solid #f1f1f3;background:none;width:100%;text-align:left;font-family:inherit;color:#111}
+.zsp-pg .it:last-child{border-bottom:0}.zsp-pg .it small{display:block;font-size:10px;color:#aaa;margin-top:2px}
+.zsp-pg .it .v{font-size:12px;color:#888}
+.zsp-pg .sw{width:36px;height:21px;border-radius:11px;background:#d6d6dc;position:relative;flex:none}.zsp-pg .sw:after{content:'';position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .2s}
+.zsp-pg .sw.on{background:#111}.zsp-pg .sw.on:after{left:17px}
+.zsp-pg .chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
+.zsp-pg .chips button{font-size:12px;padding:5px 11px;border-radius:13px;border:1px solid #e0e0e4;background:#fff;color:#333;font-family:inherit}
+.zsp-pg .chips button.on{background:#111;color:#fff;border-color:#111}
+.zsp-pg .box{display:flex;gap:8px;padding:12px 14px;overflow-x:auto}
+.zsp-pg .box button{width:78px;height:100px;border-radius:12px;background:#16171f;flex:none;position:relative;border:0;padding:0;color:#fff;font-family:inherit}
+.zsp-pg .box button em{position:absolute;left:6px;right:6px;bottom:6px;font-style:normal;font-size:10px;text-align:left;line-height:1.3}
+.zsp-pg .none{font-size:12px;color:#aaa;padding:14px;text-align:center}
+.zsp-pg .go{width:100%;height:44px;border-radius:22px;background:#111;color:#fff;border:0;font-size:14px;margin-top:18px;font-family:inherit}
+.zsp-pg .go:disabled{opacity:.5}
+.zsp-pg .hint{font-size:11px;color:#aaa;margin:8px 2px 0;line-height:1.6}
+.zsx-card{background:#151517;color:#eee;border-radius:18px;padding:14px;margin:10px 0}
+.zsx-card .hd{display:flex;justify-content:space-between;font-size:11px;color:#888}
+.zsx-card .n{font-size:24px;font-weight:700;margin-top:4px}
+.zsx-card .bar{height:6px;border-radius:3px;background:#333;margin-top:8px;overflow:hidden}.zsx-card .bar i{display:block;height:100%;background:#c9c9cf}
+.zsx-card .row{display:flex;gap:8px;margin-top:12px}
+.zsx-card .row button{flex:1;padding:8px 0;border-radius:14px;border:1px solid #3a3a3e;background:none;color:#eee;font-size:12px;font-family:inherit}
+.zsx-card .row button.p{background:#eee;color:#111;border-color:#eee}
+</style>
+<script id="zSurprise">/* 角色节日/纪念日小惊喜（角色写整页 HTML）+ 情侣空间：角色自己决定发邀请、「小三」关系 */
+(function(){
+'use strict';
+if(window.zSurp)return;
+var DBN='zl_surp_db',db=null,D={cfg:{},items:[],my:''};
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function open(){return new Promise(function(res){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()}}catch(e){res()}})}
+function get(k){return new Promise(function(res){if(!db)return res(null);try{var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}}catch(e){res(null)}})}
+function put(k){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(D[k],k)}catch(e){}}
+var ready=open().then(function(){return Promise.all([get('cfg'),get('items'),get('my')])}).then(function(a){if(a[0])D.cfg=a[0];if(Array.isArray(a[1]))D.items=a[1];if(a[2])D.my=a[2]});
+function RL(){try{return rosterList||[]}catch(e){return []}}
+function rById(id){return RL().find(function(r){return r.id===id})}
+function chats(){try{return wxData.chats||[]}catch(e){return []}}
+function chatOf(cid){return chats().find(function(c){return c&&!c.isGroup&&c.cid===cid})}
+function toast(m){try{(window.ZX&&ZX.toast||window.toast)(m)}catch(e){}}
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+var GIFT='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>';
+/* ---------- 日子 ---------- */
+var FIX={'01-01':'新年','02-14':'情人节','05-20':'520','12-24':'平安夜','12-25':'圣诞节','12-31':'跨年夜'};
+var LUNAR={'2026-08-19':'七夕','2026-09-25':'中秋节','2027-02-06':'春节','2027-08-08':'七夕','2027-09-15':'中秋节','2028-01-26':'春节','2028-08-26':'七夕','2028-10-03':'中秋节'};
+var KINDS=[['mybd','我的生日'],['tabd','TA 的生日'],['meet','认识纪念日'],['love','在一起纪念日'],['新年','新年'],['情人节','情人节'],['520','520'],['七夕','七夕'],['平安夜','平安夜'],['圣诞节','圣诞节'],['跨年夜','跨年夜'],['春节','春节'],['中秋节','中秋节']];
+var DEF_ON=['mybd','tabd','meet','love','情人节','七夕','圣诞节','跨年夜','春节'];
+function cfg(cid){var c=D.cfg[cid];if(!c){c={on:null,kinds:DEF_ON.slice(),tabd:''};}if(!c.kinds)c.kinds=DEF_ON.slice();return c}
+function mdT(m){return m?(+m.slice(0,2))+'月'+(+m.slice(3))+'日':''}
+function md(s){var m=String(s||'').match(/(\d{1,2})\s*[-\/月.]\s*(\d{1,2})/);return m?pad(+m[1])+'-'+pad(+m[2]):''}
+function taBd(r,c){if(c.tabd)return md(c.tabd);var t=String((r.persona||'')+' '+(r.detail||'')+' '+(r.birthday||''));var m=t.match(/生日[^\d]{0,4}(\d{1,2})\s*[月\-\/.]\s*(\d{1,2})/);return m?pad(+m[1])+'-'+pad(+m[2]):''}
+function firstTs(ch){var ms=ch&&ch.msgs||[];for(var i=0;i<ms.length;i++)if(ms[i]&&ms[i].ts)return ms[i].ts;return 0}
+function cpOf(cid){try{return window.__cpRelOf?window.__cpRelOf(cid):null}catch(e){return null}}
+function occasion(cid,d){
+  var r=rById(cid);if(!r)return null;var c=cfg(cid),K=c.kinds,k=ymd(d),mmdd=k.slice(5),out=null;
+  function hit(kind,name){if(!out&&K.indexOf(kind)>=0)out={kind:kind,name:name}}
+  if(D.my&&md(D.my)===mmdd)hit('mybd','你的生日');
+  var tb=taBd(r,c);if(tb&&tb===mmdd)hit('tabd',r.name+'的生日');
+  var ch=chatOf(cid),f=firstTs(ch);if(f){var fd=new Date(f);fd=new Date(fd.getFullYear(),fd.getMonth(),fd.getDate());var days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-fd)/864e5);
+    if(days>0&&ymd(fd).slice(5)===mmdd)hit('meet','认识 '+(d.getFullYear()-fd.getFullYear())+' 周年');
+    if([100,200,520,1000].indexOf(days)>=0)hit('meet','认识第 '+days+' 天')}
+  var cp=cpOf(cid);if(cp&&cp.status==='active'&&cp.start){var sd=new Date(String(cp.start).replace(/-/g,'/'));if(!isNaN(sd)){var dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(sd.getFullYear(),sd.getMonth(),sd.getDate()))/864e5);if(dd>0&&ymd(sd).slice(5)===mmdd)hit('love','在一起 '+(d.getFullYear()-sd.getFullYear())+' 周年');if([100,365,520,1000].indexOf(dd)>=0)hit('love','在一起第 '+dd+' 天')}}
+  var fx=FIX[mmdd]||LUNAR[k];if(fx)hit(fx,fx);
+  return out;
+}
+/* 默认谁会准备：自己打开的 + 最近聊过的 3 位（20 条以上） */
+function enabledIds(){var ids=[];Object.keys(D.cfg).forEach(function(id){if(D.cfg[id].on===true&&rById(id))ids.push(id)});
+  var rec=chats().filter(function(c){return !c.isGroup&&c.cid&&rById(c.cid)&&(c.msgs||[]).length>=20&&!(D.cfg[c.cid]&&D.cfg[c.cid].on===false)}).map(function(c){var ms=c.msgs,t=0;for(var i=ms.length-1;i>=0;i--)if(ms[i].ts){t=ms[i].ts;break}return {id:c.cid,t:t}}).sort(function(a,b){return b.t-a.t}).slice(0,3);
+  rec.forEach(function(x){if(ids.indexOf(x.id)<0)ids.push(x.id)});return ids}
+/* ---------- 生成 ---------- */
+var busy={};
+function recentText(ch,n){var ms=(ch&&ch.msgs||[]).filter(function(m){return m&&!m.sys&&typeof m.text==='string'&&m.text&&!m.type}).slice(-n);return ms.map(function(m){return (m.in?'TA':'用户')+'：'+m.text.slice(0,80)}).join('\n')}
+function gen(cid,occ,silent){
+  var r=rById(cid);if(!r)return Promise.reject(new Error('角色不在名册'));
+  if(!(window.ZX&&ZX.hasAI&&ZX.hasAI()))return Promise.reject(new Error('先在设置里配好模型 API'));
+  var key=cid+'|'+ymd(new Date())+'|'+occ.name;if(busy[key])return busy[key];
+  var per='';try{per=String(getRosterFullPersona(r)||r.persona||'')}catch(e){per=r.persona||''}
+  var me={name:'用户'};try{var mi=getMyChatInfo();me.name=(mi.p&&mi.p.name)||mi.name||'用户';me.detail=(mi.p&&mi.p.detail)||''}catch(e){}
+  var sys='你是「'+r.name+'」。人设：'+per.slice(0,1500)+'\n用户叫「'+me.name+'」'+(me.detail?'，用户人设：'+String(me.detail).slice(0,300):'')+'。\n'+
+    '今天是「'+occ.name+'」。你瞒着用户，亲手做了一个网页小惊喜送给TA。\n输出格式（严格）：\n第一行：标题|一句你发给TA的微信消息（口语，20字内）\n第二行起：完整的单文件 HTML，以 <!doctype html> 开头，以 </html> 结尾。\n'+
+    'HTML 要求：手机竖屏（宽 360~420）全屏好看；CSS 和 JS 全部内联；不能用任何外部链接、图片、字体、库（画面用 CSS / SVG / canvas 自己画，比如圣诞节有圣诞树和雪、生日有蛋糕和蜡烛、情人节有花）；要有一个互动（点信封拆信、点礼物盒打开、吹蜡烛、刮刮卡、星星许愿之类，选最适合这个日子和你性格的）；互动后露出你写给TA的一封信，80~200字，按你的人设和你们最近的聊天来写，像你本人；风格配色符合你的性格；不要 emoji；不要解释，不要 markdown 代码块。';
+  var user='你们最近的聊天：\n'+(recentText(chatOf(cid),24)||'（还没怎么聊过）')+'\n\n现在开始做。';
+  var p=ZX.ai(sys,user,7000,0.95).then(function(out){out=String(out||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/```html|```/g,'').trim();
+    var i=out.search(/<!doctype html|<html/i);if(i<0)throw new Error('没生成出页面');var head=out.slice(0,i).trim().split('\n').filter(Boolean)[0]||'';var html=out.slice(i);var j=html.search(/<\/html>/i);if(j>=0)html=html.slice(0,j+7);
+    var hp=head.split(/[|｜]/);var title=(hp[0]||occ.name).replace(/^标题[:：]/,'').trim().slice(0,20)||occ.name;var line=(hp[1]||'给你做了个东西').trim().slice(0,40);
+    var it={id:'sp_'+Date.now().toString(36),cid:cid,occ:occ.name,day:ymd(new Date()),title:title,line:line,html:html,ts:Date.now(),seen:false};
+    D.items.unshift(it);if(D.items.length>80)D.items.length=80;put('items');
+    deliver(it);return it}).finally(function(){delete busy[key]});
+  busy[key]=p;return p;
+}
+function deliver(it){var r=rById(it.cid);var ch=chatOf(it.cid);
+  if(ch){var now=Date.now(),d=new Date();ch.msgs.push({in:true,text:it.line,ts:now});ch.msgs.push({in:true,type:'zsp',spId:it.id,title:it.title,occ:it.occ,text:'[小惊喜] '+it.title,ts:now+1});ch.time=d.getHours()+':'+pad(d.getMinutes());if(typeof wxActiveChatId==='undefined'||wxActiveChatId!==ch.id)ch.unread=(ch.unread||0)+2;try{saveWx()}catch(e){}try{var room=document.getElementById('wxRoom');if(room&&wxActiveChatId===ch.id&&typeof renderWxRoom==='function')renderWxRoom(ch.id)}catch(e){}}
+  pend.push(it.id);showPending();
+}
+/* ---------- 卡片 / 打开 / 弹窗 ---------- */
+window.__zspCard=function(m){return '<div class="wx-msg '+(m.in?'in':'out')+'" style="background:none;padding:0"><div class="zsp-card" data-zsp-open="'+E(m.spId)+'"><div class="pic">'+GIFT+'</div><div class="tx"><b>'+E(m.title||'小惊喜')+'</b><p>给你准备了一个惊喜，点开看看</p></div><div class="ft"><span>小惊喜</span><span>'+E(m.occ||'')+'</span></div></div></div>'};
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-zsp-open]');if(!c)return;e.preventDefault();e.stopPropagation();view(c.getAttribute('data-zsp-open'))},true);
+function view(id){var it=D.items.find(function(x){return x.id===id});if(!it){toast('这个惊喜找不到了');return}it.seen=true;put('items');
+  var v=document.getElementById('zspView');if(v)v.remove();v=document.createElement('div');v.id='zspView';
+  v.innerHTML='<div class="bar"><button type="button" data-x>关闭</button><button type="button" data-r>重新播放</button></div>';
+  var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('referrerpolicy','no-referrer');
+  var csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:">';
+  var h=it.html.replace(/<head([^>]*)>/i,'<head$1>'+csp);if(h===it.html)h=csp+h;f.srcdoc=h;v.appendChild(f);document.body.appendChild(v);
+  v.querySelector('[data-x]').onclick=function(){v.remove()};v.querySelector('[data-r]').onclick=function(){f.srcdoc=h}}
+var pend=[];
+function showPending(){if(document.hidden||document.getElementById('zspPop')||document.getElementById('zspView'))return;var id=pend.shift();if(!id)return;var it=D.items.find(function(x){return x.id===id});if(!it||it.seen)return showPending();var r=rById(it.cid)||{name:'TA'};
+  var p=document.createElement('div');p.id='zspPop';p.innerHTML='<div class="bx"><div class="av" style="'+(r.av?'background-image:url(&quot;'+E(r.av)+'&quot;)':'')+'"></div><div class="k">'+E(it.occ)+'</div><b>'+E(r.name)+' 给你准备了礼物</b><p>“'+E(it.line)+'”</p><div class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg></div><button type="button" class="go">拆开看看</button><button type="button" class="no">等会儿再看</button></div>';
+  document.body.appendChild(p);requestAnimationFrame(function(){p.classList.add('on')});
+  p.querySelector('.go').onclick=function(){p.remove();view(it.id)};p.querySelector('.no').onclick=function(){p.remove();setTimeout(showPending,400)}}
+/* ---------- 上线时检查 ---------- */
+var lastCheck=0;
+function check(){if(Date.now()-lastCheck<60000)return;lastCheck=Date.now();ready.then(function(){if(!(window.ZX&&ZX.hasAI&&ZX.hasAI()))return;var d=new Date(),k=ymd(d);
+  D.items.forEach(function(it){if(it.day===k&&!it.seen&&pend.indexOf(it.id)<0)pend.push(it.id)});showPending();
+  enabledIds().forEach(function(cid,i){var o=occasion(cid,d);if(!o)return;if(D.items.some(function(it){return it.cid===cid&&it.day===k&&it.occ===o.name}))return;setTimeout(function(){gen(cid,o,true).catch(function(){})},i*4000)})})}
+setTimeout(check,9000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(check,1500);setTimeout(showPending,800)}});
+/* ---------- 设置页（聊天信息页入口） ---------- */
+function page(cid){var r=rById(cid);if(!r){toast('这个聊天对象不在名册里');return}var c=cfg(cid);
+  var pg=document.getElementById('zspPg');if(pg)pg.remove();pg=document.createElement('div');pg.id='zspPg';pg.className='zsp-pg';document.body.appendChild(pg);
+  function onNow(){var c2=D.cfg[cid];if(c2&&c2.on!=null)return c2.on;return enabledIds().indexOf(cid)>=0}
+  function save(){D.cfg[cid]=c;put('cfg')}
+  function draw(){var mine=D.items.filter(function(x){return x.cid===cid});var tb=taBd(r,c);
+    pg.innerHTML='<div class="top"><button type="button" data-x><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>小惊喜</b></div><div class="bd">'+
+    '<div class="cd"><button type="button" class="it" data-a="on"><div>'+E(r.name)+' 会准备惊喜<small>到日子 TA 自己做，你一上线就能收到</small></div><i class="sw'+(onNow()?' on':'')+'"></i></button></div>'+
+    '<div class="lb">会准备的日子</div><div class="cd"><div class="chips">'+KINDS.map(function(k){return '<button type="button" data-k="'+k[0]+'"'+(c.kinds.indexOf(k[0])>=0?' class="on"':'')+'>'+k[1]+'</button>'}).join('')+'</div></div>'+
+    '<div class="lb">生日</div><div class="cd"><button type="button" class="it" data-a="my">我的生日<span class="v">'+(D.my?E(mdT(md(D.my))):'未填 ›')+'</span></button><button type="button" class="it" data-a="ta">'+E(r.name)+' 的生日<span class="v">'+(tb?E(mdT(tb))+(c.tabd?'':' · 人设里读的'):'未填 ›')+'</span></button></div>'+
+    '<div class="lb">惊喜盒 · 收到过的</div><div class="cd">'+(mine.length?'<div class="box">'+mine.map(function(x){return '<button type="button" data-v="'+x.id+'"><em>'+E(x.title)+'<br>'+E(x.day.slice(5).replace('-','.'))+'</em></button>'}).join('')+'</div>':'<div class="none">还没有收到过</div>')+'</div>'+
+    '<button type="button" class="go" data-a="try">现在让 TA 做一个试试</button><div class="hint">纪念日：认识纪念日从你们第一条消息算，在一起纪念日从情侣空间开始那天算。每个惊喜要调用一次 API。长按惊喜盒里的卡片可以删除。</div></div>';
+    pg.querySelector('[data-x]').onclick=function(){pg.classList.remove('on');setTimeout(function(){pg.remove()},300)};
+    pg.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,i=c.kinds.indexOf(k);if(i>=0)c.kinds.splice(i,1);else c.kinds.push(k);save();b.classList.toggle('on')}});
+    pg.querySelectorAll('[data-v]').forEach(function(b){var t=null;b.onclick=function(){if(b._lp)return;view(b.dataset.v)};b.addEventListener('pointerdown',function(){b._lp=0;t=setTimeout(function(){b._lp=1;if(confirm('删掉这个惊喜？')){D.items=D.items.filter(function(x){return x.id!==b.dataset.v});put('items');draw()}},600)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(t)})})});
+    pg.querySelector('[data-a="on"]').onclick=function(){c.on=!onNow();save();draw()};
+    pg.querySelector('[data-a="my"]').onclick=function(){var v=prompt('你的生日（例：3月18日）',D.my?mdT(md(D.my)):'');if(v==null)return;D.my=md(v)||'';put('my');draw()};
+    pg.querySelector('[data-a="ta"]').onclick=function(){var v=prompt(r.name+' 的生日（例：10月2日，留空就从人设里读）',c.tabd||'');if(v==null)return;c.tabd=md(v)||'';save();draw()};
+    var tr=pg.querySelector('[data-a="try"]');tr.onclick=function(){var o=occasion(cid,new Date())||{kind:'none',name:'没什么理由的一天'};tr.disabled=true;tr.textContent=r.name+' 正在偷偷做…';gen(cid,o,false).then(function(it){draw()}).catch(function(e){tr.disabled=false;tr.textContent='现在让 TA 做一个试试';toast('没做成：'+(e&&e.message||e))})};
+  }
+  draw();requestAnimationFrame(function(){pg.classList.add('on')});
+}
+function ensureRow(){try{var pg=document.getElementById('wxRoomSet');if(!pg||!pg.classList.contains('on')||pg.querySelector('#zspRow'))return;var sc=pg.querySelector('.set-scroll:not(.zx-cs)');if(!sc)return;var anc=pg.querySelector('#zctRow')||pg.querySelector('#zt2Row');if(!anc)return;
+  var ch=chats().find(function(c){return c.id===wxActiveChatId});if(!ch||ch.isGroup||!ch.cid)return;var cid=ch.cid;
+  var row=document.createElement('button');row.type='button';row.className='set-row';row.id='zspRow';row.innerHTML='<div class="set-row-l"><span>小惊喜</span></div><div class="set-row-r"><span>纪念日 · 节日</span><span>›</span></div>';
+  row.onclick=function(e){e.stopPropagation();page(cid)};
+  anc.parentNode.insertBefore(row,anc.nextSibling);}catch(e){}}
+try{new MutationObserver(function(){var pg=document.getElementById('wxRoomSet');if(pg&&pg.classList.contains('on')&&!pg.querySelector('#zspRow'))setTimeout(ensureRow,160)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+
+/* ================= 情侣空间：角色自己决定邀请 + 小三 ================= */
+var RELS=['恋人','挚友','暧昧期','灵魂伴侣','契约搭档','青梅竹马','秘密关系','小三'];
+function nameFromSys(t){var m=String(t).match(/扮演微信联系人「([^」]+)」/);return m?m[1]:''}
+function rivalOf(r,cp){if(cp&&cp.rival)return cp.rival;var t=String(r.persona||'');var m=t.match(/(?:女朋友|男朋友|未婚妻|未婚夫|老婆|老公|妻子|丈夫|对象|女友|男友)(?:是|叫|：|:)?\s*「?([\u4e00-\u9fa5]{2,4})/);return m?m[1]:''}
+(function(){var of=window.fetch;if(!of||of._zsx)return;var f=function(u,o){try{if(o&&typeof o.body==='string'&&o.body.indexOf('你现在扮演微信联系人')>=0&&o.body.indexOf('【情侣空间邀请】')<0&&o.body.indexOf('【秘密关系】')<0){var b=JSON.parse(o.body);var sm=b.messages&&b.messages.find(function(x){return x.role==='system'&&typeof x.content==='string'});var nm=sm&&nameFromSys(sm.content);var r=nm&&RL().find(function(x){return x.name===nm});
+  if(r){var cp=cpOf(r.id),add='';
+    if(cp&&cp.status==='active'&&cp.rel==='小三'){var rv=rivalOf(r,cp);add='\n【秘密关系】你和用户是见不得光的关系：你'+(rv?'有正牌对象「'+rv+'」':'有正牌对象')+'，用户是你偷偷在一起的人。聊天要有偷偷摸摸的感觉（怕被发现、挑对方不在的时候、偶尔突然说“她来了先不聊”之类）。偶尔可以说正牌在查岗、在旁边。别每句都提，自然一点。'}
+    else if(!cp||cp.status==='none'||!cp.status){add='\n【情侣空间邀请】你可以自己决定要不要邀请用户开通「情侣空间」。只有你真心觉得关系到了（聊了很久、感情很深、气氛刚好）才发，平时绝对不要发，绝大多数回复都不发。要发时在回复最后单独一行写：[邀请情侣空间:关系]，关系从这些里选一个最符合你们的：'+RELS.join('、')+'。其中「小三」只在你本来就有正牌对象、又忍不住想和用户偷偷在一起时才选。'}
+    if(add){sm.content+=add;o=Object.assign({},o,{body:JSON.stringify(b)})}}}}catch(e){}return of.call(this,u,o)};Object.keys(of).forEach(function(k){try{f[k]=of[k]}catch(e){}});f._zsx=1;window.fetch=f})();
+var RX=/\[\s*邀请情侣空间\s*[:：]\s*([^\]\s]{1,8})\s*\]/;
+function scanChat(ch){if(!ch||ch.isGroup||!ch.cid||!Array.isArray(ch.msgs))return false;var hit=false;for(var i=Math.max(0,ch.msgs.length-6);i<ch.msgs.length;i++){var m=ch.msgs[i];if(!m||!m.in||typeof m.text!=='string'||!RX.test(m.text))continue;var rel=m.text.match(RX)[1];if(RELS.indexOf(rel)<0)rel='恋人';m.text=m.text.replace(RX,'').trim();hit=true;
+  var ok=false;try{ok=window.__cpCharInvite&&window.__cpCharInvite(ch.cid,rel,'')}catch(e){}
+  if(!m.text){ch.msgs.splice(i,1);i--}
+  if(ok){ch.msgs.splice(i+1,0,{in:true,type:'couple_invite',charId:ch.cid,rel:rel,status:'pending',text:'[情侣空间邀请] 关系：'+rel,ts:Date.now()});i++}}return hit}
+function scanAll(){var any=false;chats().slice(0,30).forEach(function(c){if(scanChat(c))any=true});return any}
+function wrapSave(){var o=window.saveWx;if(typeof o!=='function'||o._zsx)return;var w=function(){try{scanAll()}catch(e){}return o.apply(this,arguments)};Object.keys(o).forEach(function(k){try{w[k]=o[k]}catch(e){}});w._zsx=1;window.saveWx=w;try{saveWx=w}catch(e){}}
+wrapSave();setTimeout(wrapSave,1500);
+setInterval(function(){wrapSave();try{if(scanAll()){window.saveWx();var ch=chats().find(function(c){return c.id===wxActiveChatId});if(ch&&document.getElementById('wxRoom')&&typeof renderWxRoom==='function')renderWxRoom(ch.id)}}catch(e){}},1500);
+/* 情侣空间里「小三」关系的面板 */
+function riskOf(cid){var ch=chatOf(cid);if(!ch)return 10;var now=Date.now(),n=0;(ch.msgs||[]).forEach(function(m){if(m&&m.ts&&now-m.ts<864e5)n++});var h=new Date().getHours();return Math.max(5,Math.min(95,Math.round(8+n*0.9+(h>=22||h<6?10:0))))}
+function ensureSx(){var btn=document.getElementById('cpRelDrawerBtn');if(!btn||!/小三/.test(btn.textContent))return;var host=btn.closest('.cpx-hero')||btn.closest('.cp-card');if(!host||!host.parentNode||host.parentNode.querySelector('.zsx-card'))return;
+  var cid='';try{cid=localStorage.getItem('zhili_couple_jump_cid')||''}catch(e){}var cpS=window.__cpActive&&window.__cpActive();if(cpS)cid=cpS;var r=rById(cid);if(!r)return;var cp=cpOf(cid)||{};var rv=rivalOf(r,cp);
+  var days=1;try{var sd=new Date(String(cp.start).replace(/-/g,'/'));days=Math.max(1,Math.round((Date.now()-sd)/864e5)+1)}catch(e){}var rk=riskOf(cid);
+  var c=document.createElement('div');c.className='zsx-card';c.innerHTML='<div class="hd"><span>偷偷第 '+days+' 天</span><span>正牌：'+E(rv||'未设定')+'</span></div><div class="hd" style="margin-top:10px"><span>被发现的风险</span><span>聊得越多越危险</span></div><div class="n">'+rk+'%</div><div class="bar"><i style="width:'+rk+'%"></i></div><div class="row"><button type="button" data-a="rv">设正牌</button><button type="button" class="p" data-a="up">申请转正</button></div>';
+  host.parentNode.insertBefore(c,host.nextSibling);
+  c.querySelector('[data-a="rv"]').onclick=function(){var v=prompt('TA 的正牌对象叫什么（名册里的名字或随便写）',rv||'');if(v==null)return;try{window.__cpSetRival&&window.__cpSetRival(cid,v.trim())}catch(e){}c.remove();ensureSx()};
+  c.querySelector('[data-a="up"]').onclick=function(){try{sheet.classList.remove('on')}catch(e){}try{openApp('微信');openOrCreateChatForContact(cid)}catch(e){}setTimeout(function(){var i=document.querySelector('#wxRoom textarea,#wxRoom input[type="text"]');if(i){i.value='我不想再躲了，我们能不能光明正大地在一起？';i.dispatchEvent(new Event('input',{bubbles:true}))}},400)};
+}
+try{new MutationObserver(function(){if(document.getElementById('cpRelDrawerBtn'))ensureSx()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+window.zSurp={D:D,gen:gen,view:view,occasion:occasion,page:page,check:check,scanAll:scanAll,ready:ready,_pend:pend,showPending:showPending};
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
