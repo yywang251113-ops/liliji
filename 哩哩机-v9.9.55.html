@@ -6,7 +6,7 @@
 <title>哩哩机</title>
 <script id="zPerfPatch">
 /* 性能补丁：把所有 MutationObserver 的回调合并成 60ms 一批，避免 DOM 一动就全页面监听器连环触发 */
-(function(){var MO=window.MutationObserver;if(!MO||MO.__zp)return;
+(function(){var MO=window.MutationObserver;window.__zNMO=MO;if(!MO||MO.__zp)return;
 function P(cb){var self=this,q=[],t=0;
 var ob=new MO(function(ms){for(var i=0;i<ms.length;i++)q.push(ms[i]);if(t)return;
 t=setTimeout(function(){t=0;var b=q;q=[];if(!b.length)return;try{cb.call(self,b,self)}catch(e){try{console.error(e)}catch(_){}}},60);});
@@ -14,6 +14,64 @@ this.observe=function(n,o){return ob.observe(n,o)};
 this.disconnect=function(){clearTimeout(t);t=0;q=[];ob.disconnect()};
 this.takeRecords=function(){var r=q.concat(ob.takeRecords());q=[];return r};}
 P.__zp=1;P.prototype=MO.prototype;window.MutationObserver=P;})();
+</script>
+<script id="zHold">
+/* 12-14 页面固定：点了删除/开关/置顶等按钮后页面重画，滚动位置不再跳回顶部（全部 App 通用；聊天页、线下正文有自己的滚动逻辑，不管） */
+(function(){
+if(window.__zHold)return;window.__zHold=1;
+var NMO=window.__zNMO||window.MutationObserver;
+var lastAct=0,lastUser=0,snaps=[],busy=false;
+var SKIP='#wxRoom,#olBody,#wxRoomMsgs,#zlagV';
+function head(el){try{return (el.textContent||'').replace(/[\d\s]+/g,'').slice(0,40);}catch(e){return '';}}
+function sigOf(el){
+  if(el.id)return {id:el.id};
+  var a=el.parentElement,depth=0;while(a&&!a.id&&depth<12){a=a.parentElement;depth++;}
+  var cls=(el.getAttribute('class')||'').trim();if(!cls)return null;
+  return {anc:a&&a.id?a.id:'',cls:cls,c0:cls.split(/\s+/)[0]};
+}
+function find(s){
+  if(s.id)return document.getElementById(s.id);
+  var root=s.anc?document.getElementById(s.anc):document;if(!root)return null;
+  var L=root.getElementsByClassName(s.c0),best=null;
+  for(var i=0;i<L.length;i++){if(L[i].getAttribute('class').trim()===s.cls){best=L[i];break;}if(!best)best=L[i];}
+  return best;
+}
+var tracked=new Set();
+addEventListener('scroll',function(e){var el=e.target;if(!el||el.nodeType!==1)return;if(el.scrollTop>0)tracked.add(el);},{capture:true,passive:true});
+['touchmove','wheel'].forEach(function(t){addEventListener(t,function(){lastUser=Date.now();},{capture:true,passive:true});});
+function snap(){
+  snaps=[];
+  tracked.forEach(function(el){
+    if(!el.isConnected){tracked.delete(el);return;}
+    if(el.scrollTop<8)return;
+    try{if(el.closest(SKIP))return;}catch(e){}
+    var s=sigOf(el);if(!s)return;
+    var t=el.textContent||'';
+    snaps.push({el:el,s:s,top:el.scrollTop,h:head(el),len:t.length});
+  });
+}
+addEventListener('pointerdown',function(){lastAct=Date.now();snap();},{capture:true,passive:true});
+addEventListener('click',function(){lastAct=Date.now();if(!snaps.length)snap();},{capture:true,passive:true});
+function fix(){
+  if(!snaps.length||Date.now()-lastAct>2500||lastUser>lastAct)return;
+  snaps.forEach(function(p){
+    var el=p.el.isConnected?p.el:find(p.s);if(!el)return;
+    if(el.scrollTop>=p.top-2)return;
+    var len=(el.textContent||'').length;
+    if(!p.len||Math.abs(len-p.len)/p.len>0.35)return;     /* 内容大变 = 换了页面，不管 */
+    var h=head(el);if(p.h&&h&&h.slice(0,12)!==p.h.slice(0,12))return;
+    var max=el.scrollHeight-el.clientHeight;if(max<=0)return;
+    el.scrollTop=Math.min(p.top,max);
+    if(el!==p.el){p.el=el;tracked.add(el);}
+  });
+}
+function go(){
+  if(!document.body)return setTimeout(go,300);
+  new NMO(function(){if(busy||!snaps.length||Date.now()-lastAct>2500)return;busy=true;try{fix();}finally{busy=false;}
+    requestAnimationFrame(function(){fix();});}).observe(document.body,{childList:true,subtree:true});
+}
+go();
+})();
 </script>
 <style id="zPerfCss">
 /* 性能补丁：去掉全页面毛玻璃（iPhone 上最吃性能的一项） */
@@ -8318,14 +8376,43 @@ let wxData={
 
   ]
 };
+(function(){
+  const PK='zhili_wxm:',C=new Map();let rot=0;
+  const key=c=>PK+c.id;
+  /* 读：骨架里标了 zm 的聊天，从单独的格子把消息放回来 */
+  window.__zWxJoin=function(o){try{if(!o||!Array.isArray(o.chats))return o;o.chats.forEach(c=>{if(!c||!c.id)return;
+      const marked=c.zm===1;if(!marked&&Array.isArray(c.msgs)&&c.msgs.length)return;
+      const s=localStorage.getItem(key(c));if(!s){if(marked&&!Array.isArray(c.msgs))c.msgs=[];delete c.zm;return;}
+      try{const m=JSON.parse(s);if(Array.isArray(m)){c.msgs=m;C.set(c.id,{m,n:m.length,last:m[m.length-1],s});}}catch(e){}
+      delete c.zm;});}catch(e){}return o;};
+  function wr(c,force){const m=c.msgs,n=m.length,last=m[n-1],e=C.get(c.id);
+    if(!force&&e&&e.m===m&&e.n===n&&e.last===last)return;
+    const s=JSON.stringify(m);if(e&&e.s===s){e.m=m;e.n=n;e.last=last;return;}
+    localStorage.setItem(key(c),s);C.set(c.id,{m,n,last,s});}
+  window.__zWxSave=function(all,clean){
+    try{const Z=window.__zxBig;if(Z&&Z.pending&&Z.pending.has(WX_STORE))return;}catch(e){}
+    const d=wxData;if(!d||!Array.isArray(d.chats))return localStorage.setItem(WX_STORE,JSON.stringify(d));
+    const open=(typeof wxActiveChatId!=='undefined'&&wxActiveChatId)||'';
+    const ids=new Set(),ok=d.chats.filter(c=>c&&c.id&&Array.isArray(c.msgs)&&!ids.has(c.id)&&ids.add(c.id));
+    const pick=ok.length?ok[rot++%ok.length]:null;
+    ok.forEach(c=>wr(c,all||c.id===open||c===pick));
+    const sk={};for(const k in d){if(k!=='chats')sk[k]=d[k];else sk.chats=d.chats.map(c=>{if(!c||!ids.has(c.id)||ok.indexOf(c)<0)return c;const x={};for(const j in c)if(j!=='msgs')x[j]=c[j];x.msgs=[];x.zm=1;return x;});}
+    localStorage.setItem(WX_STORE,JSON.stringify(sk));
+    if((all||clean)&&ok.length){try{const live=new Set(ok.map(c=>key(c))),rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(PK)===0&&!live.has(k))rm.push(k);}rm.forEach(k=>{localStorage.removeItem(k);C.delete(k.slice(PK.length));});}catch(e){}}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){try{window.__zWxSave(false,true);}catch(e){}}});
+  /* 闲着的时候一个一个核对聊天（抓改了旧消息但条数没变的情况），每次只核对一个，不会卡 */
+  let vi=0;setInterval(()=>{try{if(document.hidden||(window.__zQuiet&&window.__zQuiet()<3000))return;const Z=window.__zxBig;if(Z&&Z.pending&&Z.pending.has(WX_STORE))return;
+    const L=(wxData&&Array.isArray(wxData.chats))?wxData.chats.filter(c=>c&&c.id&&Array.isArray(c.msgs)):[];if(!L.length||!C.size)return;wr(L[vi++%L.length],true);}catch(e){}},2500);
+})();
 try{
   const savedWx=localStorage.getItem(WX_STORE);
   if(savedWx){
-    const parsed=JSON.parse(savedWx);
+    const parsed=window.__zWxJoin(JSON.parse(savedWx));
     if(parsed&&Array.isArray(parsed.chats)&&Array.isArray(parsed.contacts))wxData=parsed;
   }
 }catch(e){}
-function saveWx(){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(e){}}
+function saveWx(){try{window.__zWxSave();}catch(e){try{localStorage.setItem(WX_STORE,JSON.stringify(wxData));}catch(_){}}}
 
 let wxMenuOpen=false;
 let wxActiveChatId=null;
@@ -42907,7 +42994,7 @@ function restore(){
   return Z.ready.then(out=>{
     let changed=false;
     try{
-      if(out.zhili_wx_v1){const o=JSON.parse(out.zhili_wx_v1);if(o&&o.chats){Object.keys(wxData).forEach(k=>{delete wxData[k];});Object.assign(wxData,o);changed=true;}}
+      if(out.zhili_wx_v1){const o=window.__zWxJoin?window.__zWxJoin(JSON.parse(out.zhili_wx_v1)):JSON.parse(out.zhili_wx_v1);if(o&&o.chats){Object.keys(wxData).forEach(k=>{delete wxData[k];});Object.assign(wxData,o);changed=true;}}
     }catch(e){console.warn('zx restore wx',e);}
     try{if(out.zhili_wx_stickers_v1&&typeof wxStickers!=='undefined'){const o=JSON.parse(out.zhili_wx_stickers_v1);if(Array.isArray(wxStickers)&&Array.isArray(o)){wxStickers.length=0;o.forEach(x=>wxStickers.push(x));}else if(o&&typeof o==='object'&&wxStickers&&typeof wxStickers==='object'){Object.keys(wxStickers).forEach(k=>delete wxStickers[k]);Object.assign(wxStickers,o);}}}catch(e){}
     Z.pending.clear();
@@ -53268,7 +53355,7 @@ function resetStores(ids,name){
   for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k)keys.push(k.indexOf('zxbig:')===0?k.slice(6):k);}
   const big=(window.__zxBig&&window.__zxBig.cache)||{};Object.keys(big).forEach(k=>{if(!keys.includes(k))keys.push(k);});
   [...new Set(keys)].forEach(k=>{
-    if(SKIP.test(k)||k==='zhili_wx_v1')return;
+    if(SKIP.test(k)||k==='zhili_wx_v1'||k.indexOf('zhili_wxm:')===0)return;
     const raw=LS.getItem(k);if(!raw||raw.length<2||(raw[0]!=='{'&&raw[0]!=='['))return;
     let o;try{o=JSON.parse(raw);}catch(e){return;}
     const m=walk(o,ids,name,0);
