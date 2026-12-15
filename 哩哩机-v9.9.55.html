@@ -6932,7 +6932,7 @@ try{
     }
   }
 }catch(e){}
-function saveSettings(){try{localStorage.setItem(SET_STORE,JSON.stringify(setState));}catch(e){}}
+function saveSettings(){try{var _o=setState;try{if(window.__zSysClean&&_o&&_o.sysPrompt){var _c=window.__zSysClean(_o.sysPrompt);if(_c.ch)_o=Object.assign({},_o,{sysPrompt:_c.s});}}catch(_e){}localStorage.setItem(SET_STORE,JSON.stringify(_o));}catch(e){}}
 try{
   let mig=false;
   if(setState.statusText==='zhili机'){setState.statusText='哩哩机';mig=true;}
@@ -38840,12 +38840,14 @@ function rosHub(){
 (function(){
 'use strict';
 const ZX=window.ZX,E=ZX.esc,I=ZX.ic;
-const BROKERS=[['EMQX 公共','wss://broker.emqx.io:8084/mqtt'],['HiveMQ 公共','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto 测试','wss://test.mosquitto.org:8081/mqtt']];
+const MYBROKER='ws://43.143.9.194:8083/mqtt';
+const BROKERS=[['EMQX 公共','wss://broker.emqx.io:8084/mqtt'],['HiveMQ 公共','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto 测试','wss://test.mosquitto.org:8081/mqtt'],['我的服务器（需先开通）',MYBROKER]];
 const NS='zxphone/v2/';
 const KEY='zx_net_v1';
 let P=ZX.ls.get(KEY,null);
 if(!P||typeof P!=='object')P={};
 P=Object.assign({me:null,friends:{},reqs:[],sent:{},groups:{},broker:BROKERS[0][1],auto:true,notify:true},P);
+if(!P._own2){P._own2=1;if(false&&BROKERS.slice(1).some(b=>b[1]===P.broker)||!P.broker)P.broker=MYBROKER;P.auto=true;try{ZX.ls.set(KEY,P);}catch(e){}}
 const saveP=()=>ZX.ls.set(KEY,P);
 /* 会话消息存 IndexedDB（图片大） */
 let C={};let cLoaded=false;let cTimer=null;
@@ -38864,13 +38866,16 @@ const MQ={ws:null,st:'off',subs:new Set(),q:[],pid:1,buf:new Uint8Array(0),retry
     if(!P.me)return;
     this.st='ing';ui();
     let ws;try{ws=new WebSocket(P.broker,['mqtt']);}catch(e){this.st='off';ui();return;}
-    this.ws=ws;ws.binaryType='arraybuffer';
+    this.ws=ws;ws.binaryType='arraybuffer';this.rx=Date.now();
+    clearTimeout(this.ct);this.ct=setTimeout(()=>{if(this.ws===ws&&this.st==='ing'){try{ws.close();}catch(e){}}},9000);
     ws.onopen=()=>{const cid='zx'+P.me.uid+'_'+Math.random().toString(36).slice(2,7);const body=[...str('MQTT'),4,2,0,60,...str(cid)];ws.send(pkt(0x10,body));};
-    ws.onmessage=e=>this.feed(new Uint8Array(e.data));
-    ws.onclose=()=>{this.st='off';clearInterval(this.ka);ui();if(P.auto&&P.me){const d=Math.min(30000,1500*Math.pow(2,this.retry++));setTimeout(()=>this.connect(),d);}};
+    ws.onmessage=e=>{this.rx=Date.now();this.feed(new Uint8Array(e.data));};
+    ws.onclose=()=>{if(this.ws!==ws)return;clearTimeout(this.ct);this.st='off';clearInterval(this.ka);ui();if(P.auto&&P.me){const d=Math.min(30000,1500*Math.pow(2,this.retry++));setTimeout(()=>this.connect(),d);}};
     ws.onerror=()=>{};
   },
   close(){P.auto=false;try{this.ws&&this.ws.close();}catch(e){}},
+  kick(){const w=this.ws;this.ws=null;this.st='off';clearInterval(this.ka);try{w&&w.close();}catch(e){}ui();if(P.me&&P.auto!==false){this.retry=0;setTimeout(()=>this.connect(),300);}},
+  check(){if(!P.me||P.auto===false)return;if(this.st!=='on'){if(this.st!=='ing')this.connect();return;}const t=Date.now();try{this.ws.send(new Uint8Array([0xC0,0]));}catch(e){this.kick();return;}setTimeout(()=>{if(this.st==='on'&&this.rx<t)this.kick();},5000);},
   feed(d){
     const b=new Uint8Array(this.buf.length+d.length);b.set(this.buf);b.set(d,this.buf.length);this.buf=b;
     while(this.buf.length>=2){
@@ -38887,7 +38892,7 @@ const MQ={ws:null,st:'off',subs:new Set(),q:[],pid:1,buf:new Uint8Array(0),retry
       if(p[h+1]===0){this.st='on';this.retry=0;ui();
         this.subs.forEach(s=>this._sub(s));
         const q=this.q;this.q=[];q.forEach(([a,b])=>this.pub(a,b));
-        clearInterval(this.ka);this.ka=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]));}catch(e){}},30000);
+        clearInterval(this.ka);this.ka=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]));}catch(e){}if(Date.now()-this.rx>80000)this.kick();},25000);clearTimeout(this.ct);
         onOnline();
       }else{this.st='off';ui();ZX.toast('联机服务器拒绝连接（'+p[h+1]+'）');}
     }else if(t===3){
@@ -38904,6 +38909,7 @@ const MQ={ws:null,st:'off',subs:new Set(),q:[],pid:1,buf:new Uint8Array(0),retry
     try{this.ws.send(pkt(0x30,body));}catch(e){this.q.push([topic,obj]);}
   }
 };
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>MQ.check(),400);});window.addEventListener('online',()=>MQ.check());
 const T={u:id=>NS+'u/'+id,g:id=>NS+'g/'+id};
 const uidGen=()=>String(ZX.rand(1,9))+Array.from({length:7},()=>ZX.rand(0,9)).join('');
 const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -51562,7 +51568,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
       if(chat&&!chat.isGroup&&chat.zBlk&&(chat.zBlk.me||chat.zBlk.them))return;
       if(!chat||chat.isGroup||typeof setState==='undefined')return o.apply(this,arguments);
       const old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
-      try{return await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
+      try{return await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=RULE,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
     };
     Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zt48=1;w._zx=o._zx;
     window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
@@ -51808,7 +51814,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     const w=async function(chat){
       if(!chat||typeof setState==='undefined')return o.apply(this,arguments);
       const old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
-      try{return await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
+      try{return await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=RULE,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
     };
     Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zt49=1;w._zx=o._zx;
     window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
@@ -52119,7 +52125,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
         if(g.length)rule='\n【你能看到并分享的手机内容】（用户手机里各个 App 已有的东西，编号在前）\n'+invText(g)+
           '\n想把其中某条分享给用户时（安利、吐槽、想起TA、给TA看你写的/发的东西，也可以把你自己发的朋友圈、或者用户发的朋友圈转给TA看、调侃TA），单独一行写 [分享:编号]，例如 [分享:'+g[0][1][0].code+']，前后可以再配一句话。编号只能用上面列出的，别编；不用每次都分享，自然的时候偶尔用，一次最多一条。';}catch(e){console.warn('zt56 collect',e);}
       const old=setState.sysPrompt||'';if(rule)setState.sysPrompt=old+rule;
-      try{return await o.apply(this,arguments);}finally{if(rule&&setState.sysPrompt===old+rule)setState.sysPrompt=old;}
+      try{return await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=rule,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
     };
     Object.keys(o).forEach(k=>{try{w[k]=o[k];}catch(e){}});w._zt56=1;w._zx=o._zx;
     window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
@@ -55685,7 +55691,7 @@ function wrapReply(){
     const add='\n（用户刚邀请你一起听歌《'+(pend.song||'')+'》'+(pend.artist?'（'+pend.artist+'）':'')+'。想一起听就自然回应，系统会自动让你加入；如果确实不想或没空，就单独一行写 [一起听:拒绝]。）';
     setState.sysPrompt=old+add;
     let out;
-    try{out=await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+add)setState.sysPrompt=old;}
+    try{out=await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=add,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
     try{
       const nw=chat.msgs.slice(n0).filter(x=>x&&x.in);
       if(nw.length){
@@ -56002,7 +56008,7 @@ function wrapReply(){
   const w=async function(chat){
     if(!chat||chat.isGroup||typeof setState==='undefined')return o.apply(this,arguments);
     const n0=(chat.msgs||[]).length;const old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
-    let out;try{out=await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
+    let out;try{out=await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=RULE,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
     try{
       let wantShot=false,shotSel='';chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&new RegExp(SHOT_TOK.source).test(m.text)){const mm=m.text.match(new RegExp(SHOT_TOK.source));wantShot=true;if(mm&&mm[1]&&!shotSel)shotSel=mm[1];m.text=m.text.replace(SHOT_TOK,'').trim();}});if(wantShot){for(let i=chat.msgs.length-1;i>=n0;i--){const x=chat.msgs[i];if(x&&x.in&&!x.sys&&(!x.type||x.type==='text')&&!x.img&&!String(x.text||'').replace(/[\s\u200b\u200c\u200d\ufeff\u3000]/g,'').trim())chat.msgs.splice(i,1);}try{saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}{const endI=n0;setTimeout(()=>sendShot(chat,shotSel,shotSel?null:endI),700);}}const reqs=[];
       chat.msgs.slice(n0).forEach(m=>{if(m&&m.in&&typeof m.text==='string'&&TOK.test(m.text)){const g=new RegExp(TOK.source,'g');let mm;while((mm=g.exec(m.text))){reqs.push(mm[1]);}m.text=m.text.replace(new RegExp(TOK.source,'g'),'').trim();}});
@@ -66180,7 +66186,7 @@ function wrapReply(){
   var w=async function(chat){
     if(!chat||chat.isGroup||typeof setState==='undefined')return o.apply(this,arguments);
     var old=setState.sysPrompt||'';setState.sysPrompt=old+RULE;
-    try{return await o.apply(this,arguments);}finally{if(setState.sysPrompt===old+RULE)setState.sysPrompt=old;}
+    try{return await o.apply(this,arguments);}finally{try{const _s=String(setState.sysPrompt||''),_x=RULE,_i=_s.lastIndexOf(_x);if(_x&&_i>=0)setState.sysPrompt=_s.slice(0,_i)+_s.slice(_i+_x.length);}catch(_e){}}
   };
   Object.keys(o).forEach(function(k){try{w[k]=o[k]}catch(e){}});w._zf4=1;w._zt56=o._zt56;w._zx=o._zx;
   window.triggerCharacterReply=w;try{triggerCharacterReply=w;}catch(e){}
@@ -72269,6 +72275,30 @@ function hookSheet(){
 }
 hookSheet();setTimeout(hookSheet,1000);setTimeout(hookSheet,4000);
 
+})();
+</script>
+<script id="zSysClean">
+/* 12-15 系统提示词泄漏修复：几个回复包装临时往 setState.sysPrompt 加规则，并发时没删掉，越积越长（实测 15 万 token）。开机清掉 */
+(function(){
+var FIX=['\n（可选：如果你真的被对方伤透了心、气到想拉黑对方，可以单独一行写 [拉黑]，非常少用。）','\n（可选：你也可以单独一行发这些：[位置:地点名|地址]、[礼物:礼物名]、[名片:某人名字]、[音乐:歌名|歌手]。自然时才用。）','\n（可选：想发朋友圈时单独一行写 [朋友圈:文案|画面描述]，画面描述可空；想把你们的聊天截图发朋友圈就写 [朋友圈:截图|文案]；想把聊天记录截图私发给对方（比如对方让你截图、你想翻旧账、想留证据）就单独一行写 [截图]（截最近几句；对方说只要一两句就照做，最好用下面的写法指定是哪几句），想截特定的那段就写 [截图:那段第一句里的几个字|最后一句里的几个字]，只截一句就写 [截图:那句里的几个字]。偶尔、自然时才用。）','\n【分享规则】只要你在消息里提到自己刷到/看到了什么视频、笔记、帖子（不管说没说是小红书还是抖音，包括让用户快看这个），就一定要顺手分享给用户看：单独一行写 [刷到:小红书|标题|笔记正文30~80字]（视频用 [刷到:抖音|视频标题|画面描述30~70字]）。标题和内容写的是那条内容本身：发帖的是陌生博主，正文用博主自己的口吻写（博主不认识用户，正文里不能出现“你”、不能提截屏/发给谁/像谁），你想对用户说的话写在这一行外面。前后照常配你的话。没刷到就别提。'];
+function clean(s){
+  s=String(s||'');var o=s;
+  FIX.forEach(function(r){if(r)s=s.split(r).join('');});
+  s=s.replace(/\n【你能看到并分享的手机内容】[\s\S]*?一次最多一条。/g,'');
+  s=s.replace(/\n（用户刚邀请你一起听歌《[^\n]*?\[一起听:拒绝\]。）/g,'');
+  return {s:s,ch:s!==o,cut:o.length-s.length};
+}
+window.__zSysClean=clean;
+function run(){
+  try{
+    if(typeof setState==='undefined'||!setState)return;
+    if(window.__zSysBusy>0)return;
+    var r=clean(setState.sysPrompt);
+    if(r.ch){setState.sysPrompt=r.s;try{saveSettings();}catch(e){}try{console.log('[zSysClean] 清掉',r.cut,'字');}catch(e){}}
+  }catch(e){}
+}
+window.__zSysRun=run;
+[1500,5000,12000].forEach(function(t){setTimeout(run,t);});
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
