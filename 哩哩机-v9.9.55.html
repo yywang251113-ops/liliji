@@ -58621,7 +58621,7 @@ document.addEventListener('click',e=>{
 /* v9.9.58 设置页重新分类：原来的入口全部保留（隐藏），这里按分类重新排一份，点了等于点原来的 */
 (function(){
 const G=[
- ['外观与桌面','主题、字体、桌面和图标',['新版界面','流畅模式','UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
+ ['外观与桌面','主题、字体、桌面和图标',['新版界面','流畅模式','极速模式','UI 工坊','设置页磨砂与 CSS','显示','自定义字体','桌面装修','哩哩 图标','沉浸式全屏','聊天名字下的状态','悬浮快捷圆点（桌宠）']],
  ['锁屏与安全','',['锁屏与登录','锁屏','隐私与权限']],
  ['通知与操作','',['通知与声音','通知与后台运行','手势与动效']],
  ['AI 与聊天','模型、提示词和角色怎么说话',['模型与 API','提示词','真人模式聊天','扩展工具']],
@@ -72416,6 +72416,46 @@ var ro=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function
 function scan(){document.querySelectorAll(SEL).forEach(function(f){if(f.__zf12o)return;f.__zf12o=1;f.__zf12h=f.clientHeight;f.__zf12n=Math.round(f.scrollTop/(f.clientHeight||1));if(ro)ro.observe(f);
   setTimeout(function(){align(f,false)},60);setTimeout(function(){align(f,false)},400);});}
 setInterval(scan,500);
+})();
+</script>
+<style id="zFastCss">
+html.zfast *,html.zfast *::before,html.zfast *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important;background-attachment:scroll!important}
+html.zfast [style*="blur("]{filter:none!important}
+</style>
+<script id="zFast">/* 12-15 极速模式：关动画/过渡/阴影/模糊，滑动和开关 App 更跟手；关掉恢复原样。开关存原生 localStorage zx_fast_off（默认开） */
+(function(){
+if(window.__zFast)return;window.__zFast=1;
+var K='zx_fast_off';
+function raw(){try{return (window.__zRawGet?window.__zRawGet(K):null)||localStorage.getItem(K);}catch(e){return null;}}
+function off(){return !!raw();}
+function apply(){document.documentElement.classList.toggle('zfast',!off());if(!off())blurRules();}
+window.__zFastSet=function(on){try{if(on){try{localStorage.removeItem(K);}catch(e){}try{window.__zRawSet&&window.__zRawSet(K,'');}catch(e){}}else{try{window.__zRawSet&&window.__zRawSet(K,'1');}catch(e){}localStorage.setItem(K,'1');}}catch(e){}apply();};
+/* 样式表里带 blur 的 filter 规则 → 极速模式下改 none（只扫一次，新加的样式表再补） */
+var done=new WeakSet(),st=null;
+function blurRules(){
+  var go=function(){try{var out=[];
+    [].forEach.call(document.styleSheets,function(s){if(done.has(s))return;done.add(s);var r;try{r=s.cssRules}catch(e){return}
+      (function walk(L){for(var i=0;i<L.length;i++){var x=L[i];if(x.cssRules&&!x.selectorText){walk(x.cssRules);continue}
+        if(x.style&&x.selectorText&&/blur\(/.test(x.style.filter||'')){x.selectorText.split(',').forEach(function(sel){sel=sel.trim();if(sel&&!/::?(before|after)/.test(sel)||sel)out.push('html.zfast '+sel.replace(/^html(\.[\w-]+)*\s*/,''));});}}})(r);});
+    if(out.length){if(!st){st=document.createElement('style');st.id='zFastBlur';document.head.appendChild(st);}st.textContent+=out.join(',')+'{filter:none!important}\n';}
+  }catch(e){}};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000});else setTimeout(go,500);
+}
+apply();
+setTimeout(function(){if(!off())blurRules();},4000);setTimeout(function(){if(!off())blurRules();},15000);
+function SV(p){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+function ensureRow(){
+  var w=document.querySelector('#setApp #setGroupsWrap');if(!w)return;
+  var ex=document.getElementById('zfastRow');
+  if(ex&&ex.parentNode===w){var t=ex.querySelector('.zbg-tg');if(t&&t.classList.contains('on')===off())t.classList.toggle('on',!off());return;}
+  if(ex)ex.remove();
+  var b=document.createElement('button');b.type='button';b.className='set-row';b.id='zfastRow';
+  b.innerHTML='<div class="set-row-l"><div class="set-row-ic">'+SV('<path d="M4 17l5-5-5-5M12 17l5-5-5-5"/>')+'</div><span>极速模式<small>关掉动画、阴影和模糊，滑动更跟手</small></span></div><div class="set-row-r"><i class="zbg-tg'+(off()?'':' on')+'"></i></div>';
+  b.onclick=function(e){e.preventDefault();window.__zFastSet(off());var t=b.querySelector('.zbg-tg');if(t)t.classList.toggle('on',!off());};
+  var z=document.getElementById('zsmRow')||document.getElementById('zbgRow');
+  if(z&&z.parentNode===w)w.insertBefore(b,z.nextSibling);else w.insertBefore(b,w.firstChild);
+}
+var q=0;new MutationObserver(function(){if(q)return;var sh=document.getElementById('sheet');if(!sh||!sh.classList.contains('zx-app-settings'))return;q=1;Promise.resolve().then(function(){q=0;ensureRow();});}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
