@@ -51034,7 +51034,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     const chat=cur();if(!chat)return;
     if(busy(chat)||b.classList.contains('zt40-stop')){e.preventDefault();e.stopImmediatePropagation();stop(chat);return;}
     const inp=inpEl();
-    if(inp&&inp.value.trim()){tapT=Date.now();chat._zt41Grace=Date.now()+3500;try{ZX._zmSkip=null;}catch(_){}markAsk();}
+    if(inp&&inp.value.trim()&&(function(){try{return !!JSON.parse(localStorage.getItem('zl_fix_v1')||'{}').autoReply;}catch(_){return false;}})()){tapT=Date.now();chat._zt41Grace=Date.now()+3500;try{ZX._zmSkip=null;}catch(_){}markAsk();}
   },true);
   /* 回车（或输入法的发送键）提交：这一条不让 TA 回 */
   document.addEventListener('submit',e=>{
@@ -63547,7 +63547,7 @@ function ttsAud(){return window.__ztnAud;}
 function stopTTS(){try{speechSynthesis.cancel();}catch(e){}try{const a=window.__ztnAud;if(a){a.onended=null;a.pause();}}catch(e){}window.__ztnAud=null;window.__ztnPre={};S.tts=null;S.ttsPi=-1;}
 function ttsFetch(va,txt){return fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:String(txt).slice(0,900),voice:va.novelVoice||va.voice||'alloy',speed:D.set.rate||va.speed||1})}).then(r=>{if(!r.ok)throw new Error('语音接口 '+r.status);return r.blob();}).then(b=>URL.createObjectURL(b));}
 function startTTS(id,ch){
-  if(!ttsVA()&&!('speechSynthesis' in window)){toast('这台设备不支持朗读');return;}
+  /* 不再拦：没有系统朗读就用在线朗读 */
   const b=book(id);const c=b&&b.chapters[ch];if(!c){toast('这一章还没生成');return;}
   stopTTS();const ps=String(c.x).split(/\n+/).map(s=>s.trim()).filter(Boolean);
   S.tts={id,ch,pi:0,paused:false};
@@ -63557,16 +63557,24 @@ function startTTS(id,ch){
     S.tts.pi=i;S.ttsPi=i;
     const r=root();if(r){r.querySelectorAll('.ztn-paper p.tts').forEach(x=>x.classList.remove('tts'));const p=r.querySelector('.ztn-paper p[data-pi="'+i+'"]');if(p){p.classList.add('tts');p.scrollIntoView({block:'center',behavior:'smooth'});}}
     const va=ttsVA();
-    if(va&&!S.tts.sys){
-      const pre=window.__ztnPre=window.__ztnPre||{};const key=id+'|'+ch+'|';
-      const get=k=>{if(k>=ps.length)return null;if(!pre[key+k])pre[key+k]=ttsFetch(va,ps[k]);return pre[key+k];};
-      get(i).then(url=>{if(!S.tts||S.tts.id!==id||S.tts.pi!==i)return;get(i+1);
-        const a=new Audio(url);window.__ztnAud=a;a.onended=()=>{if(S.tts&&!S.tts.paused&&S.tts.pi===i)say(i+1);};
-        if(!S.tts.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});}
-      }).catch(e=>{if(!S.tts||S.tts.id!==id)return;toast('AI 朗读失败，改用系统朗读');S.tts.sys=true;say(i);});
+    const sysOk=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined'&&!window.__ztnNoSys;
+    const mode=S.tts.mode||(va?'ai':(sysOk?'sys':'net'));S.tts.mode=mode;
+    if(mode==='ai'||mode==='net'){
+      const pre=window.__ztnPre=window.__ztnPre||{};const key=id+'|'+ch+'|'+mode+'|';
+      const chunks=k=>{const t=ps[k];if(mode==='ai')return [t];const o=[];let cur='';String(t).split(/(?<=[，。！？；、,.!?;：:”"…])/).forEach(x=>{while(x.length>90){if(cur){o.push(cur);cur='';}o.push(x.slice(0,90));x=x.slice(90);}if((cur+x).length>90){o.push(cur);cur=x;}else cur+=x;});if(cur)o.push(cur);return o.filter(y=>y.trim());};
+      const netUrl=(txt,alt)=>alt?'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q='+encodeURIComponent(txt):'https://fanyi.baidu.com/gettts?lan=zh&source=web&spd='+Math.round(Math.min(9,Math.max(2,5*(D.set.rate||1))))+'&text='+encodeURIComponent(txt);
+      const get=k=>{if(k>=ps.length)return null;if(!pre[key+k])pre[key+k]=mode==='ai'?ttsFetch(va,ps[k]).then(u=>[u]):Promise.resolve(chunks(k).map(c=>netUrl(c)));return pre[key+k];};
+      get(i).then(urls=>{if(!S.tts||S.tts.id!==id||S.tts.pi!==i)return;get(i+1);
+        let j=0,alt=false;
+        const play=()=>{if(!S.tts||S.tts.id!==id||S.tts.pi!==i)return;if(j>=urls.length){say(i+1);return;}
+          const a=new Audio(alt?netUrl(chunks(i)[j],true):urls[j]);window.__ztnAud=a;
+          a.onended=()=>{if(S.tts&&S.tts.pi===i){j++;alt=false;if(!S.tts.paused)play();else S.tts.resume=play;}};
+          a.onerror=()=>{if(!S.tts||S.tts.pi!==i)return;if(mode==='net'&&!alt){alt=true;play();return;}if(mode==='ai'){toast('AI 朗读失败，改用'+(sysOk?'系统':'在线')+'朗读');S.tts.mode=sysOk?'sys':'net';say(i);return;}toast('在线朗读连不上，检查一下网络');stopTTS();draw();};
+          if(!S.tts.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});}};
+        play();
+      }).catch(e=>{if(!S.tts||S.tts.id!==id)return;toast('AI 朗读失败，改用'+(sysOk?'系统':'在线')+'朗读');S.tts.mode=sysOk?'sys':'net';say(i);});
       return;
     }
-    if(!('speechSynthesis' in window)){toast('这台设备不支持朗读');stopTTS();draw();return;}
     const u=new SpeechSynthesisUtterance(ps[i]);u.lang='zh-CN';u.rate=D.set.rate||1;u.onend=()=>{if(S.tts&&!S.tts.paused)say(i+1);};u.onerror=()=>{};
     try{speechSynthesis.speak(u);}catch(e){}
   };
@@ -72388,7 +72396,7 @@ var sendT=0,askT=0;
 function inp(){return document.querySelector('#wxRoom #wxMsgInput');}
 document.addEventListener('pointerdown',function(e){
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest('#wxRoom #wxActBtn')){var i=inp();if(i&&i.value.trim())sendT=Date.now();else askT=Date.now();return;}
+  if(t.closest('#wxRoom #wxActBtn')){var i=inp();if(i&&i.value.trim())sendT=Date.now();else{askT=Date.now();try{window.ZX&&(ZX._zmSkip=null);window.__zNoRep=null;}catch(_){}}return;}
   if(t.closest('#wxEmojiPanel .wx-sticker-grid, #wxEmojiPanel [data-stk], #wxEmojiPanel img')){sendT=Date.now();return;}
   if(t.closest('#wxMsgInput,#wxEmojiBtn,#wxMoreBtn,#wxPlusBtn,#wxRoomMsgs'))return;
   if(t.closest('button,[role=button],[data-fn],[data-zl-ask],.zm-reply'))askT=Date.now();
@@ -72403,7 +72411,7 @@ function hookReply(){
   var g=function(chat,txt,pro){
     try{if(!autoOn()&&chat&&!pro&&sendT>askT&&Date.now()-sendT<120000&&chat.id===act()){
       var ms=chat.msgs||[];var last=null;for(var i=ms.length-1;i>=0;i--){if(!ms[i].sys){last=ms[i];break;}}
-      if(last&&!last.in)return Promise.resolve();
+      if(last&&!last.in){try{chat._zt41Grace=0;if(chat._isTyping){chat._isTyping=false;var x=document.getElementById('wxLiveTypingRow');if(x)x.remove();if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(chat);}if(window.__zt41sync)window.__zt41sync();}catch(_){}return Promise.resolve();}
     }}catch(e){}
     return f.apply(this,arguments);
   };
@@ -72718,6 +72726,34 @@ hookOpen();var n=0,t=setInterval(function(){hookOpen();if(++n>20)clearInterval(t
   try{Object.keys(F).forEach(function(k){w[k]=F[k];});}catch(e){}
   w._z13=1;window.fetch=w;
 })();
+})();
+</script>
+<script id="zRepDiag">
+/* 12-15 TA 不回时说清楚原因：回复请求失败 / 返回空内容 → 提示；回复 max_tokens 至少 800（推理模型 180 会被想光，回空） */
+(function(){
+if(window.__zRepDiag)return;window.__zRepDiag=1;
+function tip(t){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483000;max-width:82vw;background:rgba(20,20,20,.88);color:#fff;font-size:13px;line-height:1.5;padding:9px 14px;border-radius:10px;text-align:center;pointer-events:none';document.body.appendChild(d);setTimeout(function(){d.remove();},4200);}catch(e){}}
+var _f=window.fetch;
+window.fetch=function(url,init){
+  var isRep=false;
+  try{
+    if(/chat\/completions/.test(String(url&&url.url||url))&&init&&typeof init.body==='string'&&init.body.indexOf('你现在扮演微信联系人')>=0){
+      isRep=true;var b=JSON.parse(init.body);
+      if(b&&!b.stream&&(b.max_tokens||0)<800){b.max_tokens=800;init=Object.assign({},init,{body:JSON.stringify(b)});}
+    }
+  }catch(e){}
+  var p=_f.apply(this,[url,init]);
+  if(!isRep)return p;
+  return p.then(function(r){
+    try{r.clone().text().then(function(t){
+      if(!r.ok){var m='';try{var j=JSON.parse(t);m=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){m=t.slice(0,60);}tip('TA 没回上：接口报错 '+r.status+(m?'，'+String(m).slice(0,60):''));return;}
+      try{var j2=JSON.parse(t);var c=j2.choices&&j2.choices[0];var x=c&&c.message&&c.message.content;
+        if(!x||!String(x).trim())tip('TA 没回上：模型返回了空内容'+(c&&c.finish_reason?'（'+c.finish_reason+'）':'')+'，可以换个模型试试');
+      }catch(e){}
+    });}catch(e){}
+    return r;
+  },function(e){if(!(e&&e.name==='AbortError'))tip('TA 没回上：连不上接口（'+String(e&&e.message||e).slice(0,40)+'）');throw e;});
+};
 })();
 </script>
 <script id="zHuo">
