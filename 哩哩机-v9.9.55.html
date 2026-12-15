@@ -32,7 +32,7 @@ P.__zp=1;P.prototype=MO.prototype;window.MutationObserver=P;})();
 if(window.__zHold)return;window.__zHold=1;
 var NMO=window.__zNMO||window.MutationObserver;
 var lastAct=0,lastUser=0,snaps=[],busy=false;
-var SKIP='#wxRoom,#olBody,#wxRoomMsgs,#zlagV';
+var SKIP='#wxRoom,#olBody,#wxRoomMsgs,#zlagV,.zdy-feed,.zig-reels';
 function head(el){try{var c=el.firstElementChild;return c?(c.className||'')+'|'+c.tagName+'|'+el.childElementCount:'';}catch(e){return '';}}
 function sigOf(el){
   if(el.id)return {id:el.id};
@@ -72399,6 +72399,23 @@ function hookRoom(){
 }
 hookRoom();setInterval(hookRoom,2000);
 setInterval(function(){try{if(wxMultiMode)chk();}catch(e){}var id=act();if(id)try{stamp(id);}catch(e){}},600);
+})();
+</script>
+<script id="zFix12">/* zFix12 20261215: 抖音/刷视频流停不准、错位 → 停下后对齐到整条；尺寸变了按当前条重新对齐；页面固定逻辑不碰视频流 */
+(function(){
+if(window.__zf12)return;window.__zf12=1;
+var SEL='.zdy-feed,.zig-reels';var touch=0,tmr=new WeakMap();
+addEventListener('touchstart',function(){touch++;},{capture:true,passive:true});
+addEventListener('touchend',function(){touch=Math.max(0,touch-1);},{capture:true,passive:true});
+addEventListener('touchcancel',function(){touch=0;},{capture:true,passive:true});
+function align(f,smooth){var h=f.clientHeight;if(!h)return;var n=Math.round(f.scrollTop/h),y=n*h;if(Math.abs(f.scrollTop-y)<=1)return;
+  f.__zf12n=n;try{f.scrollTo({top:y,behavior:smooth?'smooth':'auto'});}catch(e){f.scrollTop=y;}}
+addEventListener('scroll',function(e){var f=e.target;if(!f||f.nodeType!==1||!f.matches||!f.matches(SEL))return;
+  clearTimeout(tmr.get(f));tmr.set(f,setTimeout(function chk(){if(touch){tmr.set(f,setTimeout(chk,120));return;}align(f,true);f.__zf12n=Math.round(f.scrollTop/(f.clientHeight||1));},180));},{capture:true,passive:true});
+var ro=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(en){var f=en.target,h=f.clientHeight;if(!h)return;var n=f.__zf12n;if(n==null)n=Math.round(f.scrollTop/(f.__zf12h||h));f.__zf12h=h;var y=n*h;if(Math.abs(f.scrollTop-y)>1)f.scrollTop=y;});}):null;
+function scan(){document.querySelectorAll(SEL).forEach(function(f){if(f.__zf12o)return;f.__zf12o=1;f.__zf12h=f.clientHeight;f.__zf12n=Math.round(f.scrollTop/(f.clientHeight||1));if(ro)ro.observe(f);
+  setTimeout(function(){align(f,false)},60);setTimeout(function(){align(f,false)},400);});}
+setInterval(scan,500);
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
