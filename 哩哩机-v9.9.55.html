@@ -24776,6 +24776,11 @@ const zgIco={
   cup:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#a08fc4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg>',
   ppl:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M14 18c.6-2 2-3 3.5-3s3 1 3.5 3"/></svg>'
 };
+/* 12-15 角色在小游戏里用完整人设 + 最近微信聊天（原来只截 200 字） */
+function zgP(s){if(!s)return '';let p=s.persona||'';try{const L=(typeof rosterList!=='undefined'&&Array.isArray(rosterList))?rosterList:[];const r=L.find(x=>x&&(x.id===s.cid||x.id===s.id||x.name===s.name));if(r&&window.ZX&&ZX.persona)p=ZX.persona(r)||p;}catch(e){}
+  p=String(p||'').slice(0,1500);let rc='';
+  try{const ch=(wxData.chats||[]).find(c=>c&&!c.isGroup&&(c.cid===s.cid||c.rosterId===s.cid||c.name===s.name));if(ch&&ch.msgs){const o=[];for(let i=ch.msgs.length-1;i>=0&&o.length<8;i--){const m=ch.msgs[i];if(!m||m.sys||m.recalled)continue;const t=typeof m.text==='string'?m.text:(m.title||'');if(t)o.unshift((m.in?s.name:myName())+'：'+t.slice(0,60));}rc=o.join('\n');}}catch(e){}
+  return p+(rc?'\n（你和'+myName()+'最近的微信聊天，按这个关系和气氛说话：\n'+rc+'）':'');}
 function rosterAll(){let L=[];try{if(typeof rosterList!=='undefined'&&Array.isArray(rosterList))L=rosterList.filter(r=>r&&r.name).map(r=>({id:r.id,name:r.name,av:r.av||'',glyph:r.name[0],persona:[r.persona,r.chatStyle,r.catchphrase].filter(Boolean).join('；').slice(0,300)}))}catch(e){}return L}
 const seatInfo=s=>({name:s.name,av:s.av||'',glyph:(s.name||'?')[0]});
 const tagOf=s=>s.k==='char'?'角色':s.k==='net'?'联机好友':s.host?'房主':'我';
@@ -25045,7 +25050,7 @@ async function aiDrawLive(seat,word,myToken){
 /* 角色看画猜：能看图就看图，不能看图就按线索瞎猜 */
 async function aiGuessDrawing(seat,strokes,hint,tried){
   const url=stkURL(strokes,360);
-  const sys='你是「'+seat.name+'」，人设：'+String(seat.persona||'').slice(0,200)+'\n你在玩你画我猜，看画猜一个中文词语。只输出你猜的词（2~5个字），不要解释。';
+  const sys='你是「'+seat.name+'」，人设：'+zgP(seat)+'\n你在玩你画我猜，看画猜一个中文词语。只输出你猜的词（2~5个字），不要解释。';
   try{
     const r=await fetch(setState.api.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+setState.api.key},body:JSON.stringify({model:setState.api.model,messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:'提示：'+hint+(tried&&tried.length?'。别人猜过但不对的：'+tried.join('、'):'')+'。你猜是什么？'},{type:'image_url',image_url:{url}}]}],temperature:.7,max_tokens:30})});
     if(r.ok){const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();if(t)return t.replace(/[。.!！「」"“”]/g,'').split(/\s|\n/)[0].slice(0,8);}
@@ -25057,7 +25062,7 @@ async function aiGuessDrawing(seat,strokes,hint,tried){
 let aiBusyT=0;
 async function charSay(seat,ctx,max){
   if(!apiOk()||!seat)return '';
-  try{const t=await askAI('你是「'+seat.name+'」，人设：'+String(seat.persona||'').slice(0,300)+'\n你正在和'+myName()+'他们一起玩小游戏，在游戏的聊天框里说话。口语化，一句话，'+(max||25)+'字以内，不要加引号，不要带emoji。',ctx,120);
+  try{const t=await askAI('你是「'+seat.name+'」，人设：'+zgP(seat)+'\n你正在和'+myName()+'他们一起玩小游戏，在游戏的聊天框里说话。口语化，一句话，'+(max||25)+'字以内，不要加引号，不要带emoji。',ctx,120);
     return String(t||'').replace(/^["“「]|["”」]$/g,'').split('\n')[0].slice(0,60)}catch(e){return ''}
 }
 function charsChat(ctx,p){
@@ -25117,7 +25122,7 @@ function mkGuessEng(kind){
   };
   E.aiClue=async(s,first)=>{
     if(!ZS||ZS.phase!=='play')return;const w=ZS.word,tk=ZS.tok;let t='';
-    if(apiOk()){try{t=await askAI('你是「'+s.name+'」，人设：'+String(s.persona||'').slice(0,200)+'\n你在玩猜词游戏当描述者。用一句话描述这个词让别人猜，绝对不能出现词里的任何一个字，也不要用拼音或谐音。15~30字。只输出这句话。','词：'+w+(ZS.clues&&ZS.clues.length?'\n你已经说过：'+ZS.clues.join('；')+'，这次换个角度':''),100)}catch(e){}}
+    if(apiOk()){try{t=await askAI('你是「'+s.name+'」，人设：'+zgP(s)+'\n你在玩猜词游戏当描述者。用一句话描述这个词让别人猜，绝对不能出现词里的任何一个字，也不要用拼音或谐音。15~30字。只输出这句话。','词：'+w+(ZS.clues&&ZS.clues.length?'\n你已经说过：'+ZS.clues.join('；')+'，这次换个角度':''),100)}catch(e){}}
     if(!t)t=['这个东西你肯定见过，属于「'+zwCat(w)+'」','和「'+zwCat(w)+'」有关，一共'+w.length+'个字'][first?0:1];
     t=String(t).split('\n')[0];for(const ch of w)t=t.split(ch).join('□');
     if(!ZS||ZS.tok!==tk)return;(ZS.clues=ZS.clues||[]).push(t);ZS.lastClue=Date.now();chatLine({sid:s.sid,name:s.name,text:t,tag:'提示'});
@@ -25132,6 +25137,8 @@ function mkGuessEng(kind){
         if(!g){const pool=ZW[zwCat(ZS.word)]||[];g=pool[rnd(pool.length)]||'不知道';}
         /* 没 API 时别太准 */
         if(!apiOk()&&g===ZS.word&&Math.random()<.6)g=(ZW[zwCat(ZS.word)]||['嗯？'])[rnd(5)];
+        /* 12-15 角色是真人在看画/听描述：猜几次后大概率能猜中，别一直乱猜 */
+        if(g!==ZS.word&&Math.random()<[0,.35,.6,.85][n||1])g=ZS.word;
         if(!ZS||ZS.tok!==tk||ZS.phase!=='play')return;
         E.say(s.sid,g);if(n<3&&!ZS.done.includes(s.sid))later(()=>once(n+1),9000+rnd(7000));};
       later(()=>once(1),t0);});
@@ -25223,7 +25230,7 @@ ENG.chain=(()=>{
     const k=E.kindOf(ZS.step);ZS.sub={};ZS.tok++;ZS.dl=Date.now()+(k==='draw'?DT:GT)*1000;
     ZS.order.forEach((sid,i)=>{const bk=ZS.books[E.bookOf(i,ZS.step)];const prev=bk.steps[bk.steps.length-1];const s=seatBy(sid);
       const task={tok:ZS.tok,step:ZS.step,k,prev:prev.t==='draw'?{stk:prev.v}:{w:prev.v}};
-      if(s.k==='char')E.aiDo(s,task);else sendPriv(sid,task);});
+      if(s.k==='char'){const pw=bk.steps.length>1?bk.steps[bk.steps.length-2].v:'';E.aiDo(s,Object.assign({},task,{ans:prev.t==='draw'&&typeof pw==='string'?pw:''}));}else sendPriv(sid,task);});
     sys('第 '+ZS.step+' 棒：'+(k==='draw'?'把上一个词画出来':'猜猜上一个人画的是什么'));
     pushPub();
   };
@@ -25233,6 +25240,7 @@ ENG.chain=(()=>{
     if(task.k==='draw')v=await aiStrokes(s,task.prev.w);
     else{v=await aiGuessDrawing(s,task.prev.stk,'一个常见的东西','');
       if(!v&&apiOk()){try{v=clean(await askAI('你在玩画猜接龙，猜一个跟「'+ZW_ALL[rnd(ZW_ALL.length)].w+'」差不多的东西，只输出词','猜',20)).slice(0,6)}catch(e){}}
+      if(task.ans&&v!==task.ans&&Math.random()<.7)v=task.ans;/* 12-15 角色看得懂画，大多能猜中 */
       v=v||'看不出来';}
     if(!ZS||ZS.tok!==tk)return;E.submit(s.sid,v);
   };
@@ -25320,7 +25328,7 @@ ENG.spy=(()=>{
   };
   E.aiSpeak=async(s,tk)=>{
     await sleep(1800+rnd(2000));const w=ZS.role[s.sid]==='spy'?ZS.spyW:ZS.civ;let t='';
-    if(apiOk()){try{t=await askAI('你是「'+s.name+'」，人设：'+String(s.persona||'').slice(0,200)+'\n你在玩谁是卧底。你的词是「'+w+'」，你不知道自己是不是卧底。用一句话描述你的词，模糊一点，不能说出词本身或其中的字。10~25字，只输出这句话。','前面的人说过：'+Object.entries(ZS.said).map(([k,v])=>(seatBy(k)||{}).name+'：'+v).join('；'),80)}catch(e){}}
+    if(apiOk()){try{t=await askAI('你是「'+s.name+'」，人设：'+zgP(s)+'\n你在玩谁是卧底。你的词是「'+w+'」，你不知道自己是不是卧底。用一句话描述你的词，模糊一点，不能说出词本身或其中的字。10~25字，只输出这句话。','前面的人说过：'+Object.entries(ZS.said).map(([k,v])=>(seatBy(k)||{}).name+'：'+v).join('；'),80)}catch(e){}}
     if(!t)t=['生活里挺常见的','我还挺喜欢的','有时候会用到','说多了就暴露了'][rnd(4)];
     for(const ch of w)t=t.split(ch).join('□');
     if(!ZS||ZS.tok!==tk)return;E.said(s.sid,t);
@@ -25399,7 +25407,7 @@ ENG.soup=(()=>{
   E.aiAsk=()=>{
     const cs=ZR.seats.filter(s=>s.k==='char');if(!cs.length||!apiOk())return;
     const tk=ZS.tok;later(async()=>{if(!ZS||ZS.tok!==tk||ZS.phase!=='play')return;const s=cs[rnd(cs.length)];
-      let q='';try{q=await askAI('你是「'+s.name+'」，人设：'+String(s.persona||'').slice(0,200)+'\n你在玩海龟汤，要提一个能用“是/不是”回答的问题来推理真相。只输出问题，20字以内。','汤面：'+ZS.soup.q+'\n已知：'+ZC.filter(x=>x.tag==='提问'||/^汤主/.test(x.text||'')).slice(-10).map(x=>x.text).join('；'),60)}catch(e){}
+      let q='';try{q=await askAI('你是「'+s.name+'」，人设：'+zgP(s)+'\n你在玩海龟汤，要提一个能用“是/不是”回答的问题来推理真相。只输出问题，20字以内。','汤面：'+ZS.soup.q+'\n已知：'+ZC.filter(x=>x.tag==='提问'||/^汤主/.test(x.text||'')).slice(-10).map(x=>x.text).join('；'),60)}catch(e){}
       if(q&&ZS&&ZS.tok===tk)await E.ask(s.sid,q.split('\n')[0]);E.aiAsk();},18000+rnd(14000));
   };
   E.act=(sid,a,d)=>{
@@ -25578,7 +25586,7 @@ function mkJielong(kind){
     const judgeIt=!!(last&&lastBy&&lastBy.k!=='char');
     let res=null;
     if(apiOk()){
-      const sysP='你是「'+s.name+'」，人设：'+String(s.persona||'').slice(0,240)+'\n你在和'+ZR.seats.filter(x=>x.sid!==s.sid).map(x=>x.name).join('、')+'玩'+(isI?'成语接龙':'歌词接龙（只能唱真实存在的歌，必须给出真实歌名，不能编）')+'。\n'+
+      const sysP='你是「'+s.name+'」，人设：'+zgP(s)+'\n你在和'+ZR.seats.filter(x=>x.sid!==s.sid).map(x=>x.name).join('、')+'玩'+(isI?'成语接龙':'歌词接龙（只能唱真实存在的歌，必须给出真实歌名，不能编）')+'。\n'+
         (judgeIt?'先判断上一步是否成立：'+(isI?'是不是真实的成语':'是不是真实歌曲里的歌词、歌名对不对')+(ZR.opts.homo?'（首字和要求的字同音也算）':'')+'。\n':'')+
         '然后接一个：开头的字必须是「'+(ZS.need||'任意')+'」'+(ZR.opts.homo?'（同音字也可以）':'')+(judgeIt&&ZS.prevNeed!==undefined?'；如果你判上一步不成立，就改成接「'+(ZS.prevNeed||'任意')+'」':'')+'。不能用这些：'+ZS.used.slice(-30).join('、')+'。\n按你的水平来，真想不出就认输，别硬编。\n只输出 JSON：{'+(judgeIt?'"judge":"ok或bad","why":"不成立时十字内说明",':'')+'"move":"'+(isI?'成语':'一句歌词')+'，认输就空字符串"'+(isI?'':',"song":"歌名"')+',"say":"你此刻在聊天框里随口说的一句话，十五字以内，可以吐槽或抗议，可以空"}';
       const ctx='最近：'+ZS.chain.slice(-6).map(x=>(x.sid?(seatBy(x.sid)||{}).name:'开场')+'：'+x.v+(x.song?'《'+x.song+'》':'')).join('；');
@@ -51933,7 +51941,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
     音乐:{ab:'yy',c:'#ff4e6a',g:'♪'},抖音:{ab:'dy',c:'#161823',g:'抖'},小红书:{ab:'hs',c:'#ff2442',g:'书'},推特:{ab:'tt',c:'#000',g:'X'},
     社区:{ab:'sq',c:'#5b8def',g:'社'},日历:{ab:'rl',c:'#ff5a4f',g:'历'},外卖:{ab:'wm',c:'#ffb000',g:'卖'},商店:{ab:'sd',c:'#ff7a45',g:'店'},
     闲鱼:{ab:'xy',c:'#ffd400',g:'鱼'},相册:{ab:'xc',c:'#7a6cff',g:'图'},同人文:{ab:'tr',c:'#9b6bd6',g:'文'},共读:{ab:'gd',c:'#4f9d7e',g:'读'},
-    情侣空间:{ab:'qd',c:'#ff8fb1',g:'♡'},Ins:{ab:'ig',c:'#d62976',g:'IG'}
+    情侣空间:{ab:'qd',c:'#ff8fb1',g:'♡'},Ins:{ab:'ig',c:'#d62976',g:'IG'},让一让:{ab:'rang',c:'#16171f',g:'让'},小游戏:{ab:'yx',c:'#16171f',g:'戏'}
   };
   const AB2APP={};Object.keys(APPS).forEach(k=>AB2APP[APPS[k].ab]=k);
 
@@ -71996,22 +72004,29 @@ function startLevel(lv,vs){
 }
 
 /* ---------- 和角色比 ---------- */
+function chatOf(c){try{return (wxData.chats||[]).find(function(x){return !x.isGroup&&(x.cid===c.id||x.rosterId===c.id||x.name===c.name);})||null;}catch(e){return null;}}
+function recentTalk(c){var ch=chatOf(c);if(!ch||!ch.msgs)return '';var o=[];for(var i=ch.msgs.length-1;i>=0&&o.length<12;i--){var m=ch.msgs[i];if(!m||m.sys||m.recalled)continue;var t=m.type==='zshare'?('[分享]'+(m.title||'')):(typeof m.text==='string'?m.text:'');if(!t)continue;o.unshift((m.in?c.name:me())+'：'+t.slice(0,80));}return o.join('\n');}
+function charSys(c){var p=String((function(){try{return ZX.persona(c)}catch(e){return ''}})()||'').slice(0,1500);var r=recentTalk(c);
+  return '你是「'+c.name+'」。你的人设：\n'+p+'\n你和'+me()+'的关系、说话方式都按人设和下面的聊天来。'+(r?'\n你们最近的微信聊天：\n'+r:'');}
 var FALL={start:['来，看谁快','我可不会让你'],ahead:['我快好了哦','你那边卡住了吗'],behind:['等等，你怎么这么快','不算不算，我刚刚手滑'],win:['我赢啦','承让承让'],lose:['好吧，你厉害','下次我一定赢']};
 function vsPlan(vs){
-  var c=vs.c;vs.speed=0.55+Math.random()*0.5;/* 每秒几个 */
+  var c=vs.c;/* 12-15 角色按正常玩家速度：每秒 1.3–2.1 个，关越高越快；偶尔撞一下停顿 */
+  vs.speed=(1.3+Math.random()*0.8)*(1+Math.min(0.35,(G.lv||1)*0.015));vs.acc=0;vs.lastT=0;vs.stall=0;
   if(!hasAI())return;
-  var sys='你是「'+c.name+'」，人设：'+String((function(){try{return ZX.persona(c)}catch(e){return ''}})()||'').slice(0,400)+'\n你正在和'+me()+'比赛玩一个消除小游戏「让一让」（点小团子让它走出画面，同一关比谁先清完）。用你的口吻，各写一句十五字以内的话，不要引号不要emoji。只输出 JSON：{"start":"开局","ahead":"你领先时","behind":"你落后时","win":"你赢了","lose":"你输了"}';
-  ZX.ai(sys,'第 '+G.lv+' 关，'+G.total+' 个',200,0.9).then(function(t){var j=ZX.parseJSON(t);if(j&&G&&G.vs===vs)vs.lines=j;}).catch(function(){});
+  var sys=charSys(c)+'\n现在你正在和'+me()+'比赛玩手机小游戏「让一让」（点小团子让它朝脸的方向走出画面，被挡住会弹回，同一关比谁先清完）。按你的性格、你们现在的关系和刚才聊天的气氛，用你平时说话的口吻各写一句（不超过二十字，可以嘴硬、撒娇、挑衅、哄人，看你的性格），不要引号，不要解释。只输出 JSON：{"start":"开局时说","ahead":"你领先时说","behind":"你落后时说"}';
+  ZX.ai(sys,'第 '+G.lv+' 关，一共 '+G.total+' 个',600,0.9).then(function(t){var j=ZX.parseJSON(t);if(j&&G&&G.vs===vs)vs.lines=Object.assign(vs.lines||{},j);}).catch(function(){});
 }
 function vsSay(k){var vs=G&&G.vs;if(!vs||vs.said[k])return;vs.said[k]=1;var t=(vs.lines&&vs.lines[k])||FALL[k][Math.floor(Math.random()*FALL[k].length)];vs.msg=t;var el=root&&root.querySelector('.zrg-vsm');if(el)el.textContent=vs.c.name+'：'+t;}
 var vsT=0;
 function vsTick(){
   if(!G||!G.vs||G.done||V.pg!=='play'||!root||!document.body.contains(root))return;var vs=G.vs;
-  var el=Math.max(0,(Date.now()-G.t0)/1000-1.2);vs.prog=Math.min(G.total,Math.floor(el*vs.speed*(0.9+Math.random()*0.2)));
+  var now=Date.now(),el=Math.max(0,(now-G.t0)/1000-1.2);var dt=vs.lastT?Math.min(1,(now-vs.lastT)/1000):0;vs.lastT=now;
+  if(el>0&&now>vs.stall){vs.acc+=dt*vs.speed*(0.8+Math.random()*0.4);if(Math.random()<0.035)vs.stall=now+600+Math.random()*1200;}
+  vs.prog=Math.min(G.total,Math.floor(vs.acc));
   if(el>1)vsSay('start');
   var mine=G.total-G.left;if(vs.prog-mine>G.total*0.15)vsSay('ahead');if(mine-vs.prog>G.total*0.15)vsSay('behind');
   paintVs();
-  if(vs.prog>=G.total&&!vs.fin){vs.fin=Date.now();if(G.left>0){G.done=true;vsSay('win');setTimeout(function(){finish(false)},700);}}
+  if(vs.prog>=G.total&&!vs.fin){vs.fin=Date.now();if(G.left>0){G.done=true;setTimeout(function(){finish(false)},500);}}
 }
 function paintVs(){var vs=G&&G.vs;if(!vs||!root)return;var a=root.querySelector('[data-vb="me"]'),b=root.querySelector('[data-vb="ta"]');var mp=Math.round((G.total-G.left)/G.total*100),tp=Math.round(vs.prog/G.total*100);
   if(a){a.style.width=mp+'%';a.parentNode.nextSibling.textContent=mp+'%';}if(b){b.style.width=tp+'%';b.parentNode.nextSibling.textContent=tp+'%';}}
@@ -72080,19 +72095,23 @@ function finish(win){
   if(!G)return;if(G.fin)return;G.fin=1;G.done=true;var vs=G.vs;var sec=Math.round((Date.now()-G.t0)/1000);
   var beat=vs?win&&(!vs.fin):win;
   if(win&&G.lv>D.done)D.done=G.lv;var bk=D.best[G.lv]||{};if(win&&(!bk.sec||sec<bk.sec))D.best[G.lv]={sec:sec,combo:G.maxCombo};
-  if(vs){D.vs.push({lv:G.lv,name:vs.c.name,cid:vs.c.id,win:!!beat,ts:Date.now()});if(D.vs.length>40)D.vs.shift();vsSay(beat?'lose':'win');}
+  if(vs){D.vs.push({lv:G.lv,name:vs.c.name,cid:vs.c.id,win:!!beat,ts:Date.now()});if(D.vs.length>40)D.vs.shift();vs.msg='';vs.end='';}
   save();
   var title=vs?(beat?'你赢了 '+vs.c.name:vs.c.name+' 先清完了'):'第 '+G.lv+' 关 通过';
   var line='用时 '+sec+' 秒 · 最高连击 '+G.maxCombo+' · 撞了 '+G.miss+' 次';
   var m=document.createElement('div');m.className='zrg-ov';
-  m.innerHTML='<div class="zrg-res"><b>'+E(title)+'</b><p>'+line+'</p>'+(vs&&vs.msg?'<p class="q">'+E(vs.c.name)+'：'+E(vs.msg)+'</p>':'')+
+  m.innerHTML='<div class="zrg-res"><b>'+E(title)+'</b><p>'+line+'</p>'+(vs?'<p class="q zrg-end">'+E(vs.c.name)+'：…</p>':'')+
     '<div class="zrg-rb"><button data-r="wx">转发到微信</button>'+(vs?'<button data-r="mem">存入记忆</button>':'')+'<button data-r="alb">存相册</button></div>'+
     '<div class="zrg-rb2"><button data-r="home">回关卡</button><button class="pri" data-r="'+(win?'next':'again')+'">'+(win?'下一关':'再来一次')+'</button></div></div>';
   (root.closest('#sheet')||document.body).appendChild(m);
-  var text='[游戏战绩] 让一让 第 '+G.lv+' 关｜'+title+'｜'+line;
+  var lvN=G.lv,shot=boardPng(320);
+  if(vs){var stat=(beat?me()+'赢了，你输了':'你赢了，'+me()+'输了')+'。'+me()+(win?'用了 '+sec+' 秒清完':'还剩 '+G.left+' 个没清完')+'，最高连击 '+G.maxCombo+'，撞了 '+G.miss+' 次；你清了 '+vs.prog+'/'+G.total+'。';
+    var endSet=function(t){vs.end=t;vs.msg=t;var q=m.querySelector('.zrg-end');if(q)q.textContent=vs.c.name+'：'+t;var q2=root&&root.querySelector('.zrg-vsm');if(q2)q2.textContent=vs.c.name+'：'+t;};
+    if(hasAI()){ZX.ai(charSys(vs.c)+'\n你刚和'+me()+'比完一局「让一让」第 '+lvN+' 关。结果：'+stat+'\n按你的性格、你们的关系和刚才聊天的情境，说一句你此刻真会说的结束语（不超过三十字），要贴合结果和数据，不要套话，不要引号，只输出这句话。','说结束语',600,0.95).then(function(t){t=String(t||'').replace(/^["“「]|["”」]$/g,'').split('\n')[0].trim();endSet(t||FALL[beat?'lose':'win'][0]);}).catch(function(){endSet(FALL[beat?'lose':'win'][0]);});}
+    else endSet(FALL[beat?'lose':'win'][Math.floor(Math.random()*2)]);}
   m.onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;var a=b.dataset.r;
-    if(a==='wx')forward(text,vs);
-    if(a==='mem'){try{if(window.addCharMemory&&vs){addCharMemory(chatIdOf(vs.c),'和'+me()+'比赛玩「让一让」第 '+G.lv+' 关，'+(beat?me()+'赢了':'我赢了')+'。',{cat:'共同回忆',title:'一起玩小游戏',importance:3,src:'game'});T('已写进'+vs.c.name+'的记忆');}else T('没找到记忆');}catch(er){T('没存上');}}
+    if(a==='wx')forward({title:'让一让 · 第 '+lvN+' 关',body:title+'｜'+line+(vs&&vs.end?'｜'+vs.c.name+'：'+vs.end:''),img:shot},vs);
+    if(a==='mem'){try{if(window.addCharMemory&&vs){addCharMemory(chatIdOf(vs.c),'和'+me()+'比赛玩「让一让」第 '+lvN+' 关，'+(beat?me()+'赢了':'我赢了')+'，'+line+'。'+(vs.end?'我当时说：'+vs.end:''),{cat:'共同回忆',title:'一起玩小游戏',importance:3,src:'game'});T('已写进'+vs.c.name+'的记忆');}else T('没找到记忆');}catch(er){T('没存上');}}
     if(a==='alb')saveAlb(title,line);
     if(a==='home'){m.remove();G=null;V.pg='home';draw();}
     if(a==='next'){m.remove();startLevel(G.lv+1,vs?{c:vs.c}:null);}
@@ -72100,7 +72119,7 @@ function finish(win){
   };
 }
 function chatIdOf(c){try{var ch=(wxData.chats||[]).find(function(x){return !x.isGroup&&(x.cid===c.id||x.rosterId===c.id||x.name===c.name);});if(ch)return ch.cid||ch.id;}catch(e){}return c.id;}
-function forward(text,vs){
+function forward(card,vs){var text='[游戏战绩] '+card.title+'｜'+card.body;
   var cs=[];try{cs=(wxData.chats||[]).filter(function(c){return c&&c.name;});}catch(e){}
   if(!cs.length){T('微信里还没有聊天');return}
   if(vs)cs.sort(function(a,b){return (b.name===vs.c.name?1:0)-(a.name===vs.c.name?1:0);});
@@ -72108,9 +72127,12 @@ function forward(text,vs){
   m.innerHTML='<div class="zrg-res"><b>转发到微信</b><div class="zrg-fl">'+cs.slice(0,40).map(function(c,i){return '<button data-i="'+i+'">'+E(c.name)+(c.isGroup?'<small>群聊</small>':'')+'</button>';}).join('')+'</div><div class="zrg-rb2"><button data-x="1">取消</button></div></div>';
   (root.closest('#sheet')||document.body).appendChild(m);
   m.onclick=function(e){if(e.target.closest('[data-x]')){m.remove();return}var b=e.target.closest('[data-i]');if(!b)return;var c=cs[+b.dataset.i];m.remove();
-    var d=new Date();c.msgs=c.msgs||[];c.msgs.push({in:false,text:text,ts:Date.now()});c.time=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);c.last=Date.now();try{saveWx();}catch(er){}
+    var d=new Date();c.msgs=c.msgs||[];c.msgs.push({in:false,ts:Date.now(),type:'zshare',app:'让一让',ab:'rang',ref:'',title:card.title,body:card.body,img:card.img||'',au:me(),text:text});c.time=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);c.last=Date.now();try{saveWx();}catch(er){}
     T('已发给 '+c.name);try{if(c.isGroup){if(typeof triggerGroupReply==='function')triggerGroupReply(c,text);}else if(typeof triggerCharacterReply==='function')triggerCharacterReply(c,text);}catch(er){}};
 }
+function boardPng(W){try{var cs=Math.floor(W*0.86/G.n),ox=(W-cs*G.n)/2,c=document.createElement('canvas');c.width=c.height=W;var x=c.getContext('2d');x.fillStyle='#f4f4f1';x.fillRect(0,0,W,W);
+  G.P.forEach(function(p){x.fillStyle=p.gone?'#e4e2dc':p.c;var r=cs*0.32,cx=ox+p.x*cs+cs/2,cy=ox+p.y*cs+cs/2;x.beginPath();x.arc(cx,cy,r,0,6.283);x.fill();});
+  return c.toDataURL('image/jpeg',0.8);}catch(e){return '';}}
 function saveAlb(title,line){
   var W=720,H=900,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#f4f4f1';x.fillRect(0,0,W,H);
   x.fillStyle='#16171f';x.font='bold 40px sans-serif';x.fillText('让一让 · 第 '+G.lv+' 关',44,84);x.font='28px sans-serif';x.fillText(title,44,134);x.fillStyle='#777';x.font='24px sans-serif';x.fillText(line,44,178);
@@ -72358,6 +72380,10 @@ document.addEventListener('pointerdown',function(e){
   if(t.closest('button,[role=button],[data-fn],[data-zl-ask],.zm-reply'))askT=Date.now();
 },true);
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='wxMsgInput'&&(e.key==='Enter'||e.keyCode===13)&&!e.isComposing){if(t.value.trim())sendT=Date.now();else askT=Date.now();}},true);
+/* 12-15 安卓输入法回车：keydown 是 229/isComposing，认不出 → 用 beforeinput 换行和表单提交兜底 */
+document.addEventListener('beforeinput',function(e){var t=e.target;if(t&&t.id==='wxMsgInput'&&/insertLineBreak|insertParagraph/.test(e.inputType||'')){if(t.value.trim())sendT=Date.now();}},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='wxMsgInput'&&(e.keyCode===229||e.isComposing)&&t.value.trim())sendT=Math.max(sendT,Date.now()-1);},true);
+document.addEventListener('submit',function(e){var i=inp();if(i&&i.value.trim()&&Date.now()-askT>400)sendT=Date.now();},true);
 function hookReply(){
   var f=window.triggerCharacterReply;if(typeof f!=='function'||f._z11)return;
   var g=function(chat,txt,pro){
