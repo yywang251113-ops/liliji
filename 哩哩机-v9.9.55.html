@@ -66569,7 +66569,7 @@ try{window.generateAiMomentComments=genCmts;generateAiMomentComments=genCmts;}ca
 /* ================= 朋友圈消息提示（谁评论 / 点赞了你） ================= */
 const NK='zl_momn_v1';
 let N=ls(NK)||{seen:{},list:[],init:false};
-const nSave=()=>lw(NK,N);
+let nLast='';const nSave=()=>{let j='';try{j=JSON.stringify(N);}catch(e){}if(j&&j===nLast)return;nLast=j;lw(NK,N);};/* 12-15 没变就不写，免得每 3 秒写一次盘 */
 function avOf(name){
   try{const c=(wxData.contacts||[]).find(x=>x.name===name||x.remark===name);if(c&&c.av)return c.av;const ch=(wxData.chats||[]).find(x=>x.name===name);if(ch){try{return getChatPartnerInfo(ch).av||ch.av||'';}catch(e){return ch.av||'';}}}catch(e){}
   return '';
@@ -67140,14 +67140,16 @@ window.ZCSSP={bind:bindP};
 })();
 </script>
 <script id="zBgSafe">
-/* 20261212 切屏回来白屏：
+/* 12-15 用户要求：自动备份一天只做一次（GAP 24 小时，按上次备份时间算，重开 App 也不重置）。
+   20261212 切屏回来白屏：
    1) 壳的自动备份在切后台那一刻（onPause / 隐藏）把全部数据打包成一个大字符串，内存暴涨，系统容易把页面进程杀掉，回来就白屏。
       改成：切后台时不备份，回到前台稳定 20 秒后再补；两次至少隔 20 分钟；手动强制备份照常。
    2) 回到前台强制重绘一次，避免 WebView 合成层丢失只剩白底。 */
 (function(){
 if(window.__zBgSafe)return;window.__zBgSafe=1;
-var GAP=20*60*1000,IDLE=20000,last=0,pend=false,tm=0,visAt=Date.now();
-function realRun(f){try{last=Date.now();pend=false;f(false);}catch(e){}}
+var GAP=24*3600*1000,IDLE=20000,last=0,pend=false,tm=0,visAt=Date.now();
+try{var _bi=window.LLJ&&LLJ.backupInfo&&JSON.parse(LLJ.backupInfo()||'null');if(_bi&&_bi.time)last=+_bi.time||0;}catch(e){}
+function realRun(f){try{last=Date.now();pend=false;window.__zbkGo=1;f(false);}catch(e){}}
 function plan(){
   clearTimeout(tm);if(!pend||document.hidden)return;
   var wait=Math.max(IDLE-(Date.now()-visAt),Date.now()-last<GAP?GAP-(Date.now()-last):0,1000);
@@ -67157,7 +67159,7 @@ function hook(){
   var f=window.__lljBackup;if(typeof f!=='function'||f._zr)return;
   window.__zrOrig=f;
   var g=function(force){
-    if(force){last=Date.now();return f.apply(this,arguments);}
+    if(force){last=Date.now();window.__zbkGo=1;return f.apply(this,arguments);}
     if(window.__zxExpAt&&Date.now()-window.__zxExpAt<15*60*1000)return;
     pend=true;plan();
   };
@@ -72456,6 +72458,67 @@ function ensureRow(){
   if(z&&z.parentNode===w)w.insertBefore(b,z.nextSibling);else w.insertBefore(b,w.firstChild);
 }
 var q=0;new MutationObserver(function(){if(q)return;var sh=document.getElementById('sheet');if(!sh||!sh.classList.contains('zx-app-settings'))return;q=1;Promise.resolve().then(function(){q=0;ensureRow();});}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="zBakLite">/* 12-15 卡死真因：壳的自动备份（启动后 45 秒连打包两次、每 30 分钟、切后台）把全部数据 JSON 打包 3 遍再逐字算校验码，数据大时主线程卡死好几秒，点什么都没反应。
+   改成：①只在你停手 4 秒后才打包 ②数据没变就直接用上次的结果，不再重打包 ③打包只做一遍，不算逐字校验码（导入照样认）。手动导出不等待。 */
+(function(){
+if(window.__zBakLite)return;window.__zBakLite=1;
+var dirty=Date.now(),cache=null,cacheAt=0;
+function mark(){dirty=Date.now();}
+try{['put','add','delete','clear'].forEach(function(m){var o=IDBObjectStore.prototype[m];if(!o||o._zbl)return;var w=function(){mark();return o.apply(this,arguments);};w._zbl=1;IDBObjectStore.prototype[m]=w;});}catch(e){}
+try{['setItem','removeItem','clear'].forEach(function(m){var o=Storage.prototype[m];if(!o||o._zbl)return;var w=function(){mark();return o.apply(this,arguments);};w._zbl=1;Storage.prototype[m]=w;});}catch(e){}
+function manual(){return window.__zxExpAt&&Date.now()-window.__zxExpAt<8000;}
+var lastIn=0;['pointerdown','touchstart','touchmove','keydown','wheel','scroll'].forEach(function(t){addEventListener(t,function(){lastIn=Date.now();},{capture:true,passive:true});});
+function quiet(){return new Promise(function(res){(function chk(){var q=Date.now()-lastIn;if(document.hidden||q>=4000)res();else setTimeout(chk,4000-q+50);})();});}
+function hook(){
+  var B=window.ZL_BACKUP;if(!B||B._zbl||!B.gather||!B.build)return;B._zbl=1;
+  var og=B.gather,ob=B.build;
+  B.gather=function(){
+    if(manual())return og.apply(this,arguments);
+    if(cache&&dirty<=cacheAt)return Promise.resolve({__zblCached:1,ls:{},big:{},store:{}});
+    var self=this,args=arguments;
+    return quiet().then(function(){var t=Date.now();return og.apply(self,args).then(function(g){g.__zblT=t;return g;});});
+  };
+  B.build=function(all,LIM){
+    if(all&&all.__zblCached&&cache)return [cache];
+    if(!(LIM>=1e14))return ob.apply(this,arguments);
+    var id=Date.now().toString(36),ts=Date.now(),day=new Date().toISOString().slice(0,10);
+    var s=JSON.stringify({zhili:'backup-part',app:'哩哩机',v:3,id:id,ts:ts,i:1,n:1,ls:all.ls||{},big:all.big||{},store:all.store||{},pieces:[]});
+    var f={name:'哩哩机备份-'+day+'-'+id+'.json',text:s,size:s.length};
+    if(all.__zblT){cache=f;cacheAt=all.__zblT;}
+    return [f];
+  };
+}
+hook();var n=0,t=setInterval(function(){hook();if(++n>20)clearInterval(t);},1000);
+window.__zBakLiteDbg=function(){return {dirty:dirty,cacheAt:cacheAt,cached:!!cache,size:cache&&cache.size};};
+})();
+</script>
+<script id="zBakDay">/* 12-15 自动备份一天一次：壳在启动 45 秒会先整份打包一次用来查「数据是不是变少了」。
+   改成：24 小时内备份过、且聊天条数没少一半以上，就跳过这次打包（不卡）；条数明显变少才真打包对比，照样会问要不要恢复。 */
+(function(){
+if(window.__zBakDay)return;window.__zBakDay=1;
+var DAY=24*3600*1000,FK='zx_bak_fp';
+function info(){try{return JSON.parse(LLJ.backupInfo()||'null');}catch(e){return null;}}
+function fp(){try{var d=window.wxData||wxData;if(!d||!d.chats)return -1;var n=d.chats.length;d.chats.forEach(function(c){n+=(c.msgs&&c.msgs.length)||0;});return n;}catch(e){return -1;}}
+function saved(){try{return +localStorage.getItem(FK)||0;}catch(e){return 0;}}
+function hook(){
+  var B=window.ZL_BACKUP;if(!B||B._zbd||!B.gather)return;B._zbd=1;
+  var og=B.gather;
+  B.gather=function(){
+    var go=window.__zbkGo;window.__zbkGo=0;
+    var exp=window.__zxExpAt&&Date.now()-window.__zxExpAt<8000;
+    if(!go&&!exp&&performance.now()<240000){
+      var i=info(),now=fp(),s=saved();
+      if(i&&i.time&&Date.now()-i.time<DAY&&now>0&&s>0&&now>=s*0.5)return Promise.reject(new Error('zbd-skip'));
+    }
+    var r=og.apply(this,arguments);
+    if(go)try{var f=fp();if(f>0)localStorage.setItem(FK,String(f));}catch(e){}
+    return r;
+  };
+}
+hook();var n=0,t=setInterval(function(){hook();if(++n>30)clearInterval(t);},1000);
+window.__zBakDayDbg=function(){return {fp:fp(),saved:saved(),info:info()};};
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
