@@ -12295,7 +12295,7 @@ const WX_FAV_KEY='zhili_wx_favs_v1';
 function getWxFavs(){try{return JSON.parse(localStorage.getItem(WX_FAV_KEY)||'[]')}catch(e){return[]}}
 function saveWxFavs(arr){try{localStorage.setItem(WX_FAV_KEY,JSON.stringify(arr))}catch(e){}}
 async function translateWxText(txt){
-  const isZh=/[\u4e00-\u9fa5]/.test(txt);
+  const isZh=/[\u4e00-\u9fa5]/.test(txt)&&!(window.zlIsForeign&&window.zlIsForeign(txt));
   if(typeof setState!=='undefined'&&setState.api&&setState.api.base&&setState.api.key&&setState.api.model){
     const r=await fetch(setState.api.base.replace(/\/+$/,'')+'/chat/completions',{
       method:'POST',
@@ -12370,7 +12370,7 @@ function renderWxRoom(chatId){
         }else{
           actHtml='<div style="margin-top:7px;font-size:11.5px;color:#888;background:#f5f5f7;border-radius:8px;padding:6px 8px">✕ 你拒绝了 TA 的查手机请求</div>';
         }
-        return '<div class="wx-msg-row in">'+pAvHtml+'<div class="wx-msg-col"><div class="wx-msg in" style="'+bStyle+'"><div>'+escHtml(m.text)+'</div>'+actHtml+'</div></div></div>';
+        return '<div class="wx-msg-row in" data-msg-idx="'+mi+'">'+(wxMultiMode?'<div class="wx-msg-chk'+(wxSelectedMsgs.has(mi)?' on':'')+'">'+(wxSelectedMsgs.has(mi)?'✓':'')+'</div>':'')+pAvHtml+'<div class="wx-msg-col"><div class="wx-msg in" style="'+bStyle+'"><div>'+escHtml(m.text)+'</div>'+actHtml+'</div></div></div>';
       }
       let bubble='';
       if(m.ltInvite){
@@ -49753,9 +49753,10 @@ function onVV(){
   const H=document.documentElement;
   if(!vv){return;}
   const kb=window.innerHeight-vv.height;
-  if(kb>80){H.classList.add('zl-kb');H.style.setProperty('--zl-vh',vv.height+'px');H.style.setProperty('--zl-vt',vv.offsetTop+'px');}
+  const _ae=document.activeElement;const _ed=!!(_ae&&(/^(INPUT|TEXTAREA)$/.test(_ae.tagName)||_ae.isContentEditable));const _was=H.classList.contains('zl-kb');
+  if(kb>80&&_ed){H.classList.add('zl-kb');H.style.setProperty('--zl-vh',vv.height+'px');H.style.setProperty('--zl-vt',vv.offsetTop+'px');}
   else{H.classList.remove('zl-kb');}
-  const l=document.querySelector('#wxRoom #wxRoomMsgs');if(l&&document.activeElement&&document.activeElement.id==='wxMsgInput')stick(true);
+  const l=document.querySelector('#wxRoom #wxRoomMsgs');if(l&&kb>80&&!_was&&_ae&&_ae.id==='wxMsgInput')stick(true);
 }
 if(vv){vv.addEventListener('resize',onVV);vv.addEventListener('scroll',onVV);}
 document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='wxMsgInput'){setTimeout(onVV,60);setTimeout(onVV,350);}});
@@ -58913,7 +58914,8 @@ function isForeign(t){
   if(/[\u3040-\u30ff\uac00-\ud7af]/.test(t))return true;
   const lat=(t.match(/[A-Za-z\u00c0-\u024f\u0400-\u04ff]/g)||[]).length;
   const cjk=(t.match(/[\u4e00-\u9fa5]/g)||[]).length;
-  return lat>=4&&lat>cjk*2;
+  if((t.match(/[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u0e00-\u0e7f]/g)||[]).length>=2)return true;
+  return lat>=4&&(lat>cjk*2||(cjk>0&&lat>=cjk*0.5));
 }
 window.zlIsForeign=isForeign;
 const TC_KEY='zl_trc_v1';
@@ -71036,7 +71038,7 @@ function openBook(cid,tab){
     var kinds=['全部','礼物','地点','合照','歌'];if(kinds.indexOf(st.fk)<0)st.fk='全部';
     h+='<div class="zsg-chips">'+kinds.map(function(k){return '<button type="button" data-fk="'+k+'"'+(st.fk===k?' class="on"':'')+'>'+k+'</button>'}).join('')+'</div>';
     var fs=n.favs.filter(function(f){return !f.del&&(st.fk==='全部'||f.kind===st.fk)}).slice().reverse();
-    var imgs=[];if(st.fk==='全部'||st.fk==='合照'){realMsgs(chat).forEach(function(m){var u=m.img||(m.type==='image'&&m.url)||'';if(u&&typeof u==='string'&&!/^\[/.test(u))imgs.push({u:u,ts:m.ts})});imgs=imgs.slice(-6).reverse()}
+    var imgs=[];if(st.fk==='全部'||st.fk==='合照'){realMsgs(chat).forEach(function(m){if(m.type!=='img'&&m.type!=='image')return;var u=m.img||(m.type==='image'&&m.url)||'';if(u&&typeof u==='string'&&!/^\[/.test(u))imgs.push({u:u,ts:m.ts})});imgs=imgs.slice(-6).reverse()}
     if(!fs.length&&!imgs.length)return h+'<div class="zsg-empty">TA 送的、你们去过的地方、一起听的歌，整理时会收进来。</div>';
     h+='<div class="zsg-grid">'+fs.map(function(f,i){return '<div data-fav="'+f.id+'"><i>'+(f.ts?(new Date(f.ts).getMonth()+1)+'/'+new Date(f.ts).getDate():'')+'</i><span>'+E(f.kind)+' · '+E(f.text)+'</span></div>'}).join('')+imgs.map(function(x){return '<div class="img" style="background-image:url(&quot;'+E(x.u)+'&quot;)"><i>'+(x.ts?(new Date(x.ts).getMonth()+1)+'/'+new Date(x.ts).getDate():'')+'</i><span>聊天里的照片</span></div>'}).join('')+'</div>';
     return h;
@@ -72242,7 +72244,19 @@ window.__zxhsSoft=function(r,h){
 
 /* ---------- 2. 返回：一级一级退 ---------- */
 var bkT=0;
-function wrapBack(){var b=window.LLJ_back;if(typeof b!=='function'||b._z10)return;var w=function(){bkT=Date.now();return b.apply(this,arguments);};w._z10=1;window.LLJ_back=w;}
+var bkStuck=0,bkLast=0;
+function bkSig(){try{var s=document.getElementById('sheet'),r=document.getElementById('wxRoom');return [s&&s.className,r&&r.className,(window.wxData&&wxData.tab)||'',[].filter.call(document.querySelectorAll('.on'),function(e){return !e.closest('#wxRoomMsgs')}).length].join('|');}catch(e){return ''}}
+function roomOpen(){var r=document.getElementById('wxRoom'),sh=document.getElementById('sheet');return !!(r&&r.classList.contains('on')&&sh&&sh.classList.contains('on'));}
+function closeRoom(){var b=document.getElementById('wxRoomBack');if(b){b.click();return true}try{closeWxRoom();return true}catch(e){}return false}
+function forceBack(){if(roomOpen()&&!document.querySelector('#wxRoomSet.on')&&closeRoom())return true;return false}
+function wrapBack(){var b=window.LLJ_back;if(typeof b!=='function'||b._z10)return;var w=function(){
+  var now=Date.now();bkT=now;
+  if(bkStuck>=1&&now-bkLast<5000){bkStuck=0;bkLast=now;try{if(forceBack())return true;}catch(e){}}
+  /* 聊天里：找到的「返回」如果在消息区里（误认的元素），直接退出聊天 */
+  try{if(roomOpen()&&window.ZX&&ZX.findBack){var fb=ZX.findBack();if(fb&&fb.id!=='wxRoomBack'&&fb.closest('#wxRoomMsgs')){bkLast=now;return closeRoom();}if(!fb&&!document.querySelector('#wxRoomSet.on')){var _sh=document.getElementById('sheet'),_m=b.apply(this,arguments);if(!_sh.classList.contains('on')){_sh.classList.add('on');closeRoom();}bkLast=now;return _m;}}}catch(e){}
+  var before=bkSig(),res=b.apply(this,arguments);
+  setTimeout(function(){bkStuck=(res&&roomOpen()&&bkSig()===before)?bkStuck+1:0;bkLast=Date.now();},450);
+  return res;};w._z10=1;window.LLJ_back=w;}
 wrapBack();setInterval(wrapBack,2000);
 window.addEventListener('pointermove',function(){if(document.querySelector('.zx-sb-shade.on'))bkT=Date.now();},true);
 var prevTab='chats';
@@ -72275,6 +72289,12 @@ function hookSheet(){
 }
 hookSheet();setTimeout(hookSheet,1000);setTimeout(hookSheet,4000);
 
+
+/* ---------- 3. 键盘收起后聊天区卡在半屏：zl-kb 兜底清掉 ---------- */
+setInterval(function(){try{var H=document.documentElement;if(!H.classList.contains('zl-kb'))return;var vv=window.visualViewport;var ae=document.activeElement;
+  var ed=!!(ae&&(/^(INPUT|TEXTAREA)$/.test(ae.tagName)||ae.isContentEditable));
+  if(!vv||!ed||window.innerHeight-vv.height<=80){H.classList.remove('zl-kb');}
+  else{H.style.setProperty('--zl-vh',vv.height+'px');H.style.setProperty('--zl-vt',vv.offsetTop+'px');}}catch(e){}},400);
 })();
 </script>
 <script id="zSysClean">
@@ -72299,6 +72319,86 @@ function run(){
 }
 window.__zSysRun=run;
 [1500,5000,12000].forEach(function(t){setTimeout(run,t);});
+})();
+</script>
+<style id="zFix11css">
+#wxRoom .wx-msg-chk{display:grid!important;visibility:visible!important;opacity:1!important}
+/* 表情包：不加白底和边框，透明背景的表情直接显示 */
+#wxRoom .wx-msg .wx-stk-img{background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
+<script id="zFix11">
+(function(){
+'use strict';
+function act(){try{return wxActiveChatId;}catch(e){return null;}}
+function chatOf(id){try{return wxData.chats.find(function(c){return c.id===id;});}catch(e){return null;}}
+
+/* ---------- 1. 查看更早的消息：每次都能点（事件委托，不靠重画后绑定） ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#wxRoom [data-zx-older]');if(!b)return;
+  e.stopPropagation();e.preventDefault();
+  var id=act();var c=chatOf(id);if(!c)return;
+  var l=document.getElementById('wxRoomMsgs');var h0=l?l.scrollHeight:0,t0=l?l.scrollTop:0;
+  c._zxWin=Math.max(c._zxWin||30,(document.querySelectorAll('#wxRoomMsgs .wx-msg-row[data-msg-idx]').length||30))+30;
+  try{renderWxRoom(id);}catch(err){}
+  var keep=function(){var n=document.getElementById('wxRoomMsgs');if(n&&h0)n.scrollTop=t0+(n.scrollHeight-h0);};
+  keep();requestAnimationFrame(keep);setTimeout(keep,120);
+},true);
+
+/* ---------- 2. 关了「我发消息后 TA 自动回复」：发消息不触发回复 ---------- */
+function autoOn(){try{return !!JSON.parse(localStorage.getItem('zl_fix_v1')||'{}').autoReply;}catch(e){return false;}}
+var sendT=0,askT=0;
+function inp(){return document.querySelector('#wxRoom #wxMsgInput');}
+document.addEventListener('pointerdown',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#wxRoom #wxActBtn')){var i=inp();if(i&&i.value.trim())sendT=Date.now();else askT=Date.now();return;}
+  if(t.closest('#wxEmojiPanel .wx-sticker-grid, #wxEmojiPanel [data-stk], #wxEmojiPanel img')){sendT=Date.now();return;}
+  if(t.closest('#wxMsgInput,#wxEmojiBtn,#wxMoreBtn,#wxPlusBtn,#wxRoomMsgs'))return;
+  if(t.closest('button,[role=button],[data-fn],[data-zl-ask],.zm-reply'))askT=Date.now();
+},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='wxMsgInput'&&(e.key==='Enter'||e.keyCode===13)&&!e.isComposing){if(t.value.trim())sendT=Date.now();else askT=Date.now();}},true);
+function hookReply(){
+  var f=window.triggerCharacterReply;if(typeof f!=='function'||f._z11)return;
+  var g=function(chat,txt,pro){
+    try{if(!autoOn()&&chat&&!pro&&sendT>askT&&Date.now()-sendT<120000&&chat.id===act()){
+      var ms=chat.msgs||[];var last=null;for(var i=ms.length-1;i>=0;i--){if(!ms[i].sys){last=ms[i];break;}}
+      if(last&&!last.in)return Promise.resolve();
+    }}catch(e){}
+    return f.apply(this,arguments);
+  };
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._z11=1;
+  window.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}
+}
+hookReply();setInterval(hookReply,2000);
+
+/* ---------- 3. 新消息没带时间的补上（中间时间戳 TA 的消息也能出现） ---------- */
+var seen={};
+function stamp(id){
+  var c=chatOf(id);if(!c||!Array.isArray(c.msgs))return;var n=c.msgs.length;
+  if(seen[id]==null){seen[id]=n;return;}
+  if(n>seen[id]){var now=Date.now();try{if(window.zxCTime&&zxCTime.vnow)now=zxCTime.vnow(id)||now;}catch(e){}
+    for(var i=seen[id];i<n;i++){var m=c.msgs[i];if(m&&!m.ts&&!m.sys)m.ts=now;}}
+  seen[id]=n;
+}
+/* ---------- 4. 多选：勾选框没出来就补上 ---------- */
+function chk(){
+  var mm=false,sel=null;try{mm=wxMultiMode;sel=wxSelectedMsgs;}catch(e){return;}
+  var room=document.getElementById('wxRoom');if(!room)return;
+  room.querySelectorAll('#wxRoomMsgs .wx-msg-row[data-msg-idx]').forEach(function(r){
+    var c=r.querySelector(':scope > .wx-msg-chk');
+    if(!mm){return;}
+    var on=!!(sel&&sel.has(+r.dataset.msgIdx));
+    if(!c){c=document.createElement('div');r.insertBefore(c,r.firstChild);}
+    var cls='wx-msg-chk'+(on?' on':'');if(c.className!==cls)c.className=cls;var tx=on?'\u2713':'';if(c.textContent!==tx)c.textContent=tx;
+  });
+}
+function hookRoom(){
+  var f=window.renderWxRoom;if(typeof f!=='function'||f._z11)return;
+  var g=function(id){try{stamp(id);}catch(e){}var r=f.apply(this,arguments);try{chk();}catch(e){}return r;};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._z11=1;
+  window.renderWxRoom=g;try{renderWxRoom=g;}catch(e){}
+}
+hookRoom();setInterval(hookRoom,2000);
+setInterval(function(){try{if(wxMultiMode)chk();}catch(e){}var id=act();if(id)try{stamp(id);}catch(e){}},600);
 })();
 </script>
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
