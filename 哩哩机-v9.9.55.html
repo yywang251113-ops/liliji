@@ -50980,7 +50980,7 @@ body #wxRoom.z55-dark .zm-exp{background:rgba(44,44,44,.92)!important;color:#d6d
   /* 自己记一份进行中的请求，暂停时只掐掉它们 */
   const live=new Set();const liveFor=c=>{for(const a of live)if(c&&a.__cid===c.id&&Date.now()-(a.__t0||0)<180000&&(a.__rep||Date.now()-(a.__t0||0)<6000))return true;return false;};
   const _f=window.fetch;
-  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;ac.__cid=window.__zrChat;ac.__t0=Date.now();try{ac.__rep=typeof init.body==='string'&&init.body.indexOf('你现在扮演')>=0;}catch(_){}live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
+  if(_f&&!_f._zt40){const w=function(url,init){try{if(/chat\/completions/.test(String(url&&url.url||url))){const ac=new AbortController();init=Object.assign({},init||{});if(init.signal){try{init.signal.addEventListener('abort',()=>ac.abort());}catch(e){}}init.signal=ac.signal;ac.__cid=window.__zrChat;ac.__t0=Date.now();try{ac.__rep=typeof init.body==='string'&&/你现在扮演|【发消息格式】|【拍一拍】对方拍你/.test(init.body);}catch(_){}live.add(ac);const p=_f.call(this,url,init);p.finally(()=>live.delete(ac)).catch(()=>{});return p;}}catch(e){}return _f.apply(this,arguments);};w._zt40=1;window.fetch=w;}
   /* 让旧逻辑把这一下当成「让 TA 回复」 */
   let tok=null;
   const markAsk=()=>{if(!tok){tok=document.createElement('span');tok.className='zm-reply';tok.style.display='none';document.body.appendChild(tok);}tok.click();};
@@ -63542,9 +63542,12 @@ async function startGen(b,ch){
 let rT=0;function startReadTimer(){if(rT)return;rT=setInterval(()=>{const t=top();if(!root()||!t||t.v!=='read'||document.hidden)return;const d=new Date().toDateString();if(D.earn.day!==d){D.earn.day=d;D.earn.readMin=0;D.earn.claimed={};}D.earn.readMin+=0.5;svProg();},30000);}
 
 /* ---------- 听书（系统朗读） ---------- */
-function stopTTS(){try{speechSynthesis.cancel();}catch(e){}S.tts=null;S.ttsPi=-1;}
+function ttsVA(){try{const va=setState.voiceApi;return va&&va.key&&va.base?va:null;}catch(e){return null;}}
+function ttsAud(){return window.__ztnAud;}
+function stopTTS(){try{speechSynthesis.cancel();}catch(e){}try{const a=window.__ztnAud;if(a){a.onended=null;a.pause();}}catch(e){}window.__ztnAud=null;window.__ztnPre={};S.tts=null;S.ttsPi=-1;}
+function ttsFetch(va,txt){return fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:String(txt).slice(0,900),voice:va.novelVoice||va.voice||'alloy',speed:D.set.rate||va.speed||1})}).then(r=>{if(!r.ok)throw new Error('语音接口 '+r.status);return r.blob();}).then(b=>URL.createObjectURL(b));}
 function startTTS(id,ch){
-  if(!('speechSynthesis' in window)){toast('这台设备不支持朗读');return;}
+  if(!ttsVA()&&!('speechSynthesis' in window)){toast('这台设备不支持朗读');return;}
   const b=book(id);const c=b&&b.chapters[ch];if(!c){toast('这一章还没生成');return;}
   stopTTS();const ps=String(c.x).split(/\n+/).map(s=>s.trim()).filter(Boolean);
   S.tts={id,ch,pi:0,paused:false};
@@ -63553,6 +63556,17 @@ function startTTS(id,ch){
     if(i>=ps.length){const nb=b.chapters[ch+1];if(nb){S.tts=null;const t=top();if(t&&t.v==='read'){openRead(id,ch+1);setTimeout(()=>startTTS(id,ch+1),300);}return;}stopTTS();draw();toast('本章听完了');return;}
     S.tts.pi=i;S.ttsPi=i;
     const r=root();if(r){r.querySelectorAll('.ztn-paper p.tts').forEach(x=>x.classList.remove('tts'));const p=r.querySelector('.ztn-paper p[data-pi="'+i+'"]');if(p){p.classList.add('tts');p.scrollIntoView({block:'center',behavior:'smooth'});}}
+    const va=ttsVA();
+    if(va&&!S.tts.sys){
+      const pre=window.__ztnPre=window.__ztnPre||{};const key=id+'|'+ch+'|';
+      const get=k=>{if(k>=ps.length)return null;if(!pre[key+k])pre[key+k]=ttsFetch(va,ps[k]);return pre[key+k];};
+      get(i).then(url=>{if(!S.tts||S.tts.id!==id||S.tts.pi!==i)return;get(i+1);
+        const a=new Audio(url);window.__ztnAud=a;a.onended=()=>{if(S.tts&&!S.tts.paused&&S.tts.pi===i)say(i+1);};
+        if(!S.tts.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});}
+      }).catch(e=>{if(!S.tts||S.tts.id!==id)return;toast('AI 朗读失败，改用系统朗读');S.tts.sys=true;say(i);});
+      return;
+    }
+    if(!('speechSynthesis' in window)){toast('这台设备不支持朗读');stopTTS();draw();return;}
     const u=new SpeechSynthesisUtterance(ps[i]);u.lang='zh-CN';u.rate=D.set.rate||1;u.onend=()=>{if(S.tts&&!S.tts.paused)say(i+1);};u.onerror=()=>{};
     try{speechSynthesis.speak(u);}catch(e){}
   };
@@ -63820,7 +63834,7 @@ async function act(a,el){
     case 'night':D.set.night=!D.set.night;save();draw();break;
     case 'rset':setPanel();break;
     case 'wish':wish(book(t.id));break;
-    case 'tts':{if(S.tts&&S.tts.id===t.id){if(S.tts.paused){S.tts.paused=false;try{speechSynthesis.resume();}catch(e){}}else{S.tts.paused=true;try{speechSynthesis.pause();}catch(e){}}draw();}else startTTS(t.id,t.ch);break;}
+    case 'tts':{if(S.tts&&S.tts.id===t.id){if(S.tts.paused){S.tts.paused=false;try{speechSynthesis.resume();}catch(e){}try{const a=window.__ztnAud;if(a)a.play();}catch(e){}}else{S.tts.paused=true;try{speechSynthesis.pause();}catch(e){}try{const a=window.__ztnAud;if(a)a.pause();}catch(e){}}draw();}else startTTS(t.id,t.ch);break;}
     case 'dl':{const b=book(t.id);toast(hasAI()&&b.src!=='fanfic'?'开始缓存后 3 章…':'已缓存到本地');if(hasAI()&&b.src!=='fanfic'){for(let k=t.ch+1;k<=t.ch+3&&k<b.total;k++){if(!b.chapters[k]){try{await genChapter(b,k);}catch(e){break;}}}toast('缓存完成');}break;}
     case 'chsay':case 'circle':push({v:'circle',id:t.id});{const L=D.posts[t.id];if((!L||!L.length)&&hasAI())act('genpost',el);}break;
     case 'post':{const bid=t.id;prompt2('发讨论','聊聊这本书、这一章……',(txt,title)=>{(D.posts[bid]=D.posts[bid]||[]).unshift({n:meInfo().name,t:txt,title,me:1,ts:now(),lk:0,cm:0});save();const tt=top();if(tt.v!=='circle')push({v:'circle',id:bid});else draw();toast('已发布');},true);break;}
@@ -63940,7 +63954,7 @@ try{ZX.registerApp('小说',AppIcon);if(ZX.SLUG)ZX.SLUG['小说']='novel';}catch
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.tts&&!S.tts.paused){}});
 });
-window.ZNovel={open,load,book:id=>book(id),state:S};
+window.ZNovel={open,load,book:id=>book(id),state:S,tts:(id,ch)=>startTTS(id,ch),stopTts:()=>stopTTS(),D:()=>D};
 })();
 </script>
 <script type="text/plain" id="zLzNovelCss">
@@ -72723,7 +72737,7 @@ function addRow(){var a=document.querySelector('#zlAutoRep');if(!a||document.que
   row.parentNode.insertBefore(r,row.nextSibling);
   r.querySelector('#zhuoSw').onclick=function(e){e.stopPropagation();var nowOff=!off();try{localStorage.setItem('zl_huo_off',nowOff?'1':'0');}catch(x){}e.currentTarget.classList.toggle('on',!nowOff);try{toast(nowOff?'已关闭活人感准则（所有聊天）':'已开启活人感准则（所有聊天）');}catch(x){}};}
 hookSet();setInterval(function(){hookSet();if(document.getElementById('wxRoomSet'))addRow();},500);
-var MK=['你现在扮演','线下面对面剧情演绎','你现在在微信'];
+var MK=['你现在扮演','【发消息格式】','【拍一拍】对方拍你','线下面对面剧情演绎','你现在在微信'];
 var of=window.fetch;if(!of||of._zhuo)return;
 var nf=function(url,init){
   try{
