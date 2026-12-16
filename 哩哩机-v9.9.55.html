@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>window.__lljBakSetup=1;</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>哩哩机</title>
@@ -81993,6 +81994,17 @@ function start(){measure();beat(!D.hidden);
   if(W.__zCrashNew){var n=0;(function w(){n++;if(D.documentElement.classList.contains('zx-ready')||n>60){setTimeout(function(){banner(W.__zCrashNew);},1500);return;}setTimeout(w,250);})();}
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
+})();
+</script>
+
+<script>
+/* 12-16 限量自动备份：替换 bars.js 那个不限大小的备份（它把几百 MB 一次塞给 Java，直接 OOM 闪退） */
+(function(){var W=window;W.__lljBakSetup=1;var busy=0,lastT=0,LIM=24e6;
+function run(){if(busy||!W.LLJ||!LLJ.autoBackup||!W.ZL_BACKUP)return;if(Date.now()-lastT<5*60*1000)return;busy=1;lastT=Date.now();
+  Promise.resolve().then(function(){return ZL_BACKUP.gather();}).then(function(g){var parts=ZL_BACKUP.build(g,LIM);var t=parts&&parts[0]&&parts[0].text||'';
+    if(parts.length===1&&t.length>50&&t.length<LIM){try{LLJ.autoBackup(t,false);}catch(e){}}W.__zBakInfo={t:Date.now(),parts:parts.length,len:t.length};busy=0;}).catch(function(){busy=0;});}
+/* 12-16 用户要求：自动备份关掉。只有手动点「备份」（force）才跑 */
+W.__lljBackup=function(force){if(!force)return;lastT=0;setTimeout(run,300);};
 })();
 </script>
 <style id="zStoreCss">
