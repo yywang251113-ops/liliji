@@ -38869,7 +38869,7 @@ function rosHub(){
 'use strict';
 const ZX=window.ZX,E=ZX.esc,I=ZX.ic;
 const MYBROKER='ws://43.143.9.194:8083/mqtt';
-const BROKERS=[['EMQX 公共','wss://broker.emqx.io:8084/mqtt'],['HiveMQ 公共','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto 测试','wss://test.mosquitto.org:8081/mqtt'],['我的服务器（需先开通）',MYBROKER]];
+const BROKERS=[['EMQX 公共','wss://broker.emqx.io:8084/mqtt'],['HiveMQ 公共','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto 测试','wss://test.mosquitto.org:8081/mqtt'],['专用线路',MYBROKER]];
 const NS='zxphone/v2/';
 const KEY='zx_net_v1';
 let P=ZX.ls.get(KEY,null);
@@ -39178,7 +39178,7 @@ function homeHtml(){
   if(N.tab==='me'){
     body='<div class="zxn-mecard">'+av(P.me.av,P.me.nick,'lg')+'<div><b>'+E(P.me.nick)+'</b><span>联机号 '+E(P.me.uid)+'</span><span>'+E(P.me.sig||'')+'</span></div><button type="button" class="zxn-mini" data-act="share">复制</button></div>'+
       '<div class="zxn-card"><label class="zxn-f"><span>昵称</span><input id="zxnMeNick" maxlength="16" value="'+E(P.me.nick)+'"></label><label class="zxn-f"><span>签名</span><input id="zxnMeSig" maxlength="30" value="'+E(P.me.sig||'')+'"></label><div class="zxn-f"><span>头像</span><button type="button" class="zxn-mini ghost" data-act="avup">换头像</button></div></div>'+
-      '<div class="zxn-lbl">服务器（双方要选同一个）</div><div class="zxn-card">'+BROKERS.map(([n,u])=>'<button type="button" class="zxn-opt'+(P.broker===u?' on':'')+'" data-broker="'+E(u)+'"><b>'+n+'</b><span>'+E(u)+'</span></button>').join('')+'<label class="zxn-f"><span>自定义</span><input id="zxnBroker" placeholder="wss://你的服务器/mqtt" value="'+(BROKERS.some(b=>b[1]===P.broker)?'':E(P.broker))+'"></label></div>'+
+      '<div class="zxn-lbl">服务器（双方要选同一个）</div><div class="zxn-card">'+BROKERS.map(([n,u])=>'<button type="button" class="zxn-opt'+(P.broker===u?' on':'')+'" data-broker="'+E(u)+'"><b>'+n+'</b></button>').join('')+'<label class="zxn-f"><span>自定义</span><input id="zxnBroker" placeholder="wss://你的服务器/mqtt" value="" autocomplete="off"></label></div>'+
       '<div class="zxn-card"><div class="zxn-f"><span style="flex:1">消息横幅提醒</span><button type="button" class="zx-switch'+(P.notify?' on':'')+'" data-act="notify"><i></i></button></div><div class="zxn-f"><span style="flex:1">自动保持在线</span><button type="button" class="zx-switch'+(P.auto?' on':'')+'" data-act="auto"><i></i></button></div></div>'+
       '<div class="zxn-btns"><button type="button" class="zxn-mini ghost" data-act="reconnect">重新连接</button><button type="button" class="zxn-mini ghost" data-act="clear">清空聊天记录</button></div>';
   }
@@ -57403,7 +57403,7 @@ function toast(t){try{if(typeof showWxToast==='function')return showWxToast(t)}c
 
 /* 回复如果还是一整大段，就按空格/标点拆成几条（一行一个气泡） */
 function splitText(t){
-  t=String(t||'');
+  t=String(t||'');t=t.replace(/[ \t]*(\[表情包[:：][^\]\n]*\])[ \t]*/g,'\n$1\n').replace(/\[[^\]\n]{0,12}$/,'').replace(/\n{3,}/g,'\n\n');
   const lines=t.split('\n');
   const out=[];
   for(const ln of lines){
@@ -82903,7 +82903,7 @@ window.fetch=function(url,init){
   if(!init||typeof init.body!=='string'||String(url).indexOf('/chat/completions')<0)return _f.apply(this,arguments);
   var b=null;try{b=JSON.parse(init.body);}catch(e){}
   var sys=b&&Array.isArray(b.messages)&&b.messages[0]&&b.messages[0].role==='system'?String(b.messages[0].content||''):'';
-  if(!b||sys.indexOf('你现在扮演微信联系人')<0||b.stream)return _f.apply(this,arguments);
+  if(!b||!/扮演|人设/.test(sys)||b.stream)return _f.apply(this,arguments);
   if((Number(b.max_tokens)||0)<900){b.max_tokens=900;init=Object.assign({},init,{body:JSON.stringify(b)});}
   return _f.call(this,url,init).then(function(res){
     if(!res||!res.ok)return res;var ct=res.headers.get('content-type')||'';if(ct.indexOf('event-stream')>=0)return res;
@@ -83531,4 +83531,4 @@ document.addEventListener('click',go,true);document.addEventListener('touchend',
 }catch(e){}})();</script>
 </body>
 </html>
-<!-- r1216b -->
+<!-- r1216d -->
