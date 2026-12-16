@@ -81934,6 +81934,7 @@ function wrapRoom(){var f=W.renderWxRoom;if(typeof f!=='function'||f._zcr)return
   var g=function(){inRoom++;try{return f.apply(this,arguments);}finally{inRoom--;}};
   Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zcr=1;W.renderWxRoom=g;try{renderWxRoom=g;}catch(e){}}
 W.__zBlob=blobOf;
+W.__zMark=function(p){W.__zPhase=p;try{if(!D.hidden&&W.__zBeat)W.__zBeat(true);}catch(e){}};
 function hookAll(){try{wrapInfo('getChatPartnerInfo');wrapInfo('getMyChatInfo');wrapRoom();}catch(e){}}
 hookAll();var hn=0,ht=setInterval(function(){hookAll();if(++hn>40)clearInterval(ht);},1500);
 
@@ -81951,14 +81952,16 @@ var trail=[],errs=[];
 D.addEventListener('click',function(e){try{var t=e.target,el=t.closest&&t.closest('[data-a],[data-id],button,[data-n]')||t;var s=(el.getAttribute&&(el.getAttribute('data-a')||'')+(el.getAttribute('data-n')?':'+el.getAttribute('data-n'):'')+(el.getAttribute('data-t')?':'+el.getAttribute('data-t'):'')+(el.getAttribute('data-id')?'#'+el.getAttribute('data-id'):''))||'';if(!s)s=(el.textContent||'').trim().slice(0,8);trail.push(s.slice(0,30));if(trail.length>6)trail.shift();if(!D.hidden)beat(true);}catch(x){}},true);
 addEventListener('error',function(e){try{errs.push(String(e.message||'').slice(0,60));if(errs.length>3)errs.shift();}catch(x){}});
 addEventListener('unhandledrejection',function(e){try{errs.push('P:'+String(e.reason&&e.reason.message||e.reason).slice(0,60));if(errs.length>3)errs.shift();}catch(x){}});
-function beat(fg){try{var o={tap:trail.join('>'),err:errs.join(' | '),t:Date.now(),fg:fg?1:0,at:where(),dom:D.getElementsByTagName('*').length,img:D.images.length,data:+(total/1048576).toFixed(1),big:bigKeys};
+function beat(fg){try{var o={ph:W.__zPhase||'',tap:trail.join('>'),err:errs.join(' | '),t:Date.now(),fg:fg?1:0,at:where(),dom:D.getElementsByTagName('*').length,img:D.images.length,data:+(total/1048576).toFixed(1),big:bigKeys};
   try{if(performance.memory)o.heap=Math.round(performance.memory.usedJSHeapSize/1048576);}catch(e){}rs(HB,JSON.stringify(o));}catch(e){}}
+var nat='';try{nat=(W.LLJ&&typeof LLJ.lastCrash==='function')?String(LLJ.lastCrash()||''):'';}catch(e){}
 try{var prev=JSON.parse(rg(HB)||'null');
+  if(nat){if(!prev)prev={t:Date.now(),at:'?',dom:0,img:0,data:0,big:''};prev.fg=1;prev.nat=nat.replace(/\n\s+at (android|java|com\.android|dalvik)[^\n]*/g,'').slice(-700);}
   if(prev&&prev.fg&&Date.now()-prev.t<15*60000){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
     prev.ua=navigator.userAgent.slice(0,120);log.unshift(prev);log=log.slice(0,10);try{localStorage.setItem(LOG,JSON.stringify(log));}catch(e){}W.__zCrashNew=prev;}
 }catch(e){}
 function report(){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
-  return '哩哩机闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big+(x.tap?' | 点了:'+x.tap:'')+(x.err?' | 报错:'+x.err:'');}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
+  return '哩哩机闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big+(x.tap?' | 点了:'+x.tap:'')+(x.ph?' | 阶段:'+x.ph:'')+(x.err?' | 报错:'+x.err:'')+(x.nat?'\n  原生:'+x.nat:'');}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
 W.zCrashReport=report;
 function banner(p){try{var b=D.createElement('div');b.id='zCrashTip';
   b.style.cssText='position:fixed;left:12px;right:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px);z-index:2147483000;background:#111;color:#fff;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.5;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)';
@@ -81966,6 +81969,7 @@ function banner(p){try{var b=D.createElement('div');b.id='zCrashTip';
   b.addEventListener('click',function(e){if(e.target.closest('[data-x]'))b.remove();else if(e.target.closest('[data-c]')){var t=report();
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.querySelector('[data-c]').textContent='已复制';},function(){var ta=D.createElement('textarea');ta.value=t;D.body.appendChild(ta);ta.select();try{D.execCommand('copy');}catch(x){}ta.remove();b.querySelector('[data-c]').textContent='已复制';});}});
   D.body.appendChild(b);setTimeout(function(){if(b.isConnected)b.remove();},15000);}catch(e){}}
+W.__zBeat=beat;
 function start(){measure();beat(!D.hidden);
   setInterval(function(){if(!D.hidden)beat(true);},4000);setInterval(measure,90000);
   D.addEventListener('visibilitychange',function(){beat(!D.hidden);});
@@ -82208,13 +82212,24 @@ addEventListener('message',function(e){var m=e.data;if(!m||m.zst!==1||!run)retur
 var W={desc:'',html:'',name:'',icon:'moon',persona:true,charId:'',busy:false,code:false,err:'',editId:''};
 function genPrompt(){return '你是一个前端工程师，给一个模拟手机里的小应用写代码。\n要求：\n1. 只输出一个完整的 HTML 文件（含 <style> 和 <script>），不要任何解释，不要 markdown 代码块。\n2. 竖屏手机，宽 390 左右，自适应；黑白灰配色为主，白卡片、圆角、细线图标；不用 emoji；不用 backdrop-filter。\n3. 不能用任何外部资源（不引网络字体、图片、库）。\n4. 页面里已经有 window.LILI 可用：\n   - LILI.ask(提示词) → Promise<字符串>，让角色用自己的口吻回一句（没有角色时就是普通 AI 回答）；调用时要显示加载状态并处理失败。\n   - LILI.get(键) / LILI.set(键, 值) → Promise，用来存这个应用自己的数据（不能用 localStorage）。\n   - LILI.char（角色，可能为 null，有 name）、LILI.me（有 name）。\n5. 文案全部中文，原创，不要照搬现实作品和品牌。代码尽量短而完整，能直接运行。';}
 function cleanHtml(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();var m=t.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m)t=m[1].trim();var i=t.search(/<!doctype|<html|<style|<div|<body/i);if(i>0)t=t.slice(i);return t;}
+function rawAI(sys,user,max,temp){return new Promise(function(res,rej){try{
+  var A=(typeof setState!=='undefined'&&setState.api)||{};if(!A.base||!A.key)return rej(new Error('先在设置里填聊天 API'));
+  var x=new XMLHttpRequest();x.open('POST',String(A.base).replace(/\/+$/,'')+'/chat/completions');x.timeout=180000;
+  x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Authorization','Bearer '+A.key);
+  x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+    if(x.status<200||x.status>=300)return rej(new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+x.status)));
+    var c=j&&j.choices&&j.choices[0];res(String(c&&c.message&&c.message.content||'').trim());};
+  x.onerror=function(){rej(new Error('连不上接口'));};x.ontimeout=function(){rej(new Error('接口超时'));};
+  x.send(JSON.stringify({model:A.model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:temp,max_tokens:max,stream:false}));
+}catch(e){rej(e);}});}
 function gen(){if(W.busy)return;var d=W.desc.trim();if(!d)return toast('先说说想要什么');
   if(!window.ZX||typeof ZX.ai!=='function'||(ZX.hasAI&&!ZX.hasAI()))return toast('先在设置里填聊天 API');
   W.busy=true;W.err='';draw();
   var prev=W.html?('\n\n这是上一版代码，在它的基础上改：\n'+W.html.slice(0,12000)):'';
-  ZX.ai(genPrompt(),'想要的小应用：'+d+prev,6000,0.7).then(function(t){W.html=cleanHtml(t);W.busy=false;if(!W.html||W.html.length<40){W.err='没写出来，再试一次';W.html='';}
-    if(!W.name){var m=d.match(/[「“"]([^」”"]{1,8})[」”"]/);W.name=m?m[1]:'';}draw();},
-   function(e){W.busy=false;W.err=String(e&&e.message||e).slice(0,80);draw();});}
+  var mk=function(x){try{window.__zMark&&__zMark(x);}catch(e){}};mk('工坊:等AI');
+  rawAI(genPrompt(),'想要的小应用：'+d+prev,4000,0.7).then(function(t){mk('工坊:收到'+String(t||'').length);W.html=cleanHtml(t);W.busy=false;if(!W.html||W.html.length<40){W.err='没写出来，再试一次';W.html='';}
+    if(!W.name){var m=d.match(/[「“"]([^」”"]{1,8})[」”"]/);W.name=m?m[1]:'';}draw();mk('工坊:已显示');},
+   function(e){mk('工坊:失败');W.busy=false;W.err=String(e&&e.message||e).slice(0,80);draw();});}
 function draftApp(){return {id:W.editId||('a'+Date.now().toString(36)),name:W.name.trim()||'小应用',icon:W.icon,html:W.html,persona:W.persona,charId:W.charId,desc:W.desc.trim()};}
 function putDesk(){if(!W.html)return toast('先让 AI 写好');var a=draftApp();
   if(!W.editId&&exists(a.name))return toast('名字和已有的应用重了，换一个');
