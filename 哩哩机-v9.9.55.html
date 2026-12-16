@@ -81910,7 +81910,432 @@ function ffRules(w){
 window.ZXPov={explicitG,inferG,charGender,userInfo,block,novelLead,ffCast,ffRules};
 })();
 </script>
-<style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style></template>
+<style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style><script id="zCrash">
+/* 12-16 闪退：
+   1) 聊天页里每条消息都带一份头像 base64（60 条就是 60 份，头像是照片时一份就上 MB），内存顶满后系统会直接把网页杀掉。
+      现在只在画聊天页时把头像换成 blob 短地址（同一张图只解码一次），存档里的头像不动。
+   2) 闪退记录：前台时每 4 秒记一次现场；下次打开发现上次是在前台突然没的 → 记一条，顶上提示，可复制发给开发者。 */
+(function(){
+if(window.__zCrash)return;window.__zCrash=1;
+var D=document,W=window;
+/* ---------- 1. 头像去重 ---------- */
+var cache=new Map(),MIN=30000,inRoom=0;
+function hid(s){var a=0x811c9dc5,n=s.length,st=n>100000?Math.floor(n/100000)+1:1;for(var i=0;i<n;i+=st){a^=s.charCodeAt(i);a=Math.imul(a,16777619)>>>0;}return a.toString(36)+'_'+n.toString(36);}
+function blobOf(d){
+  if(typeof d!=='string'||d.length<MIN||d.indexOf('data:image')!==0)return d;
+  var id=hid(d),u=cache.get(id);if(u)return u;
+  try{var c=d.indexOf(','),mime=d.slice(5,d.indexOf(';')),b=atob(d.slice(c+1)),n=b.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=b.charCodeAt(i);
+    u=URL.createObjectURL(new Blob([a],{type:mime}));cache.set(id,u);return u;}catch(e){return d;}
+}
+function wrapInfo(name){var f=W[name];if(typeof f!=='function'||f._zcr)return;
+  var g=function(){var r=f.apply(this,arguments);if(inRoom>0&&r&&typeof r.av==='string'&&r.av.length>=MIN){var o={};for(var k in r)o[k]=r[k];o.av=blobOf(r.av);return o;}return r;};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zcr=1;W[name]=g;try{if(name==='getChatPartnerInfo')getChatPartnerInfo=g;else getMyChatInfo=g;}catch(e){}}
+function wrapRoom(){var f=W.renderWxRoom;if(typeof f!=='function'||f._zcr)return;
+  var g=function(){inRoom++;try{return f.apply(this,arguments);}finally{inRoom--;}};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zcr=1;W.renderWxRoom=g;try{renderWxRoom=g;}catch(e){}}
+function hookAll(){try{wrapInfo('getChatPartnerInfo');wrapInfo('getMyChatInfo');wrapRoom();}catch(e){}}
+hookAll();var hn=0,ht=setInterval(function(){hookAll();if(++hn>40)clearInterval(ht);},1500);
+
+/* ---------- 2. 闪退记录 ---------- */
+var HB='zcrash_hb',LOG='zcrash_log_v1';
+function rg(k){try{return localStorage.getItem(k)||(W.__zRawGet?W.__zRawGet(k):null);}catch(e){return null;}}
+function rs(k,v){try{if(W.__zRawSet)W.__zRawSet(k,v);else localStorage.setItem(k,v);}catch(e){}}
+var bigKeys='',total=0;
+function measure(){try{var arr=[];total=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k);var n=v?v.length:0;total+=n;arr.push([k,n]);}
+  arr.sort(function(a,b){return b[1]-a[1];});bigKeys=arr.slice(0,5).map(function(x){return x[0]+' '+(x[1]/1048576).toFixed(1)+'M';}).join(', ');}catch(e){}}
+function where(){var s='';try{s=(W.ZX&&ZX.curApp)||'';var sh=D.getElementById('sheet');if(!s&&sh&&sh.classList.contains('on'))s=sh.classList.contains('wx-mode')?'微信':'App';
+  var r=D.getElementById('wxRoom');if(r&&typeof wxActiveChatId!=='undefined'&&wxActiveChatId){var c=(wxData.chats||[]).find(function(x){return x.id===wxActiveChatId;});if(c)s+=' · 聊天「'+c.name+'」'+(c.msgs||[]).length+'条';}
+  ['zst','zwh','zstRun'].forEach(function(id){var e=D.getElementById(id);if(e&&e.classList.contains('on'))s+=' · '+id;});}catch(e){}return s||'桌面';}
+function beat(fg){try{var o={t:Date.now(),fg:fg?1:0,at:where(),dom:D.getElementsByTagName('*').length,img:D.images.length,data:+(total/1048576).toFixed(1),big:bigKeys};
+  try{if(performance.memory)o.heap=Math.round(performance.memory.usedJSHeapSize/1048576);}catch(e){}rs(HB,JSON.stringify(o));}catch(e){}}
+try{var prev=JSON.parse(rg(HB)||'null');
+  if(prev&&prev.fg&&Date.now()-prev.t<15*60000){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
+    prev.ua=navigator.userAgent.slice(0,120);log.unshift(prev);log=log.slice(0,10);try{localStorage.setItem(LOG,JSON.stringify(log));}catch(e){}W.__zCrashNew=prev;}
+}catch(e){}
+function report(){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
+  return '哩哩机闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big;}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
+W.zCrashReport=report;
+function banner(p){try{var b=D.createElement('div');b.id='zCrashTip';
+  b.style.cssText='position:fixed;left:12px;right:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px);z-index:2147483000;background:#111;color:#fff;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.5;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+  b.innerHTML='<div style="flex:1">刚才闪退了，现场已记下<br><span style="color:#aaa;font-size:11.5px">'+String(p.at).replace(/[<>&]/g,'')+'</span></div><button type="button" data-c style="background:#fff;color:#111;border:0;border-radius:99px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700">复制记录</button><button type="button" data-x style="background:none;border:0;color:#aaa;font-size:20px;line-height:1;padding:0 2px">×</button>';
+  b.addEventListener('click',function(e){if(e.target.closest('[data-x]'))b.remove();else if(e.target.closest('[data-c]')){var t=report();
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.querySelector('[data-c]').textContent='已复制';},function(){var ta=D.createElement('textarea');ta.value=t;D.body.appendChild(ta);ta.select();try{D.execCommand('copy');}catch(x){}ta.remove();b.querySelector('[data-c]').textContent='已复制';});}});
+  D.body.appendChild(b);setTimeout(function(){if(b.isConnected)b.remove();},15000);}catch(e){}}
+function start(){measure();beat(!D.hidden);
+  setInterval(function(){if(!D.hidden)beat(true);},4000);setInterval(measure,90000);
+  D.addEventListener('visibilitychange',function(){beat(!D.hidden);});
+  addEventListener('pagehide',function(){beat(false);});
+  if(W.__zCrashNew){var n=0;(function w(){n++;if(D.documentElement.classList.contains('zx-ready')||n>60){setTimeout(function(){banner(W.__zCrashNew);},1500);return;}setTimeout(w,250);})();}
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
+})();
+</script>
+<style id="zStoreCss">
+/* 12-16 应用商店（预览 应用商店-v5.png）：发现 / 分类 / 工坊 / 我的。只作用在 #zst 和 #zstRun */
+#zst,#zstRun{position:fixed;inset:0;z-index:27;background:#e4e4e4;color:#141414;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent;contain:layout paint}
+#zstRun{z-index:28;background:#fff}
+#zst.on,#zstRun.on{transform:none}
+#zst *,#zstRun *{box-sizing:border-box;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#zst button,#zstRun button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-appearance:none}
+#zst input,#zst textarea{font:inherit;color:inherit}
+#zst svg.i{stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#zst .pg{position:absolute;left:0;right:0;top:0;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 6px) 0 24px}
+#zst .tbar{display:flex;justify-content:space-between;align-items:center;padding:4px 14px}
+#zst .tbar button{width:36px;height:36px;display:grid;place-items:center;color:#555}
+#zst .ttl{padding:6px 22px 14px}
+#zst .ttl small{font-size:12px;color:#a0a0a0;font-weight:600;letter-spacing:1px}
+#zst .ttl h1{font-size:30px;font-weight:700;margin:2px 0 0;display:flex;align-items:baseline;gap:10px;line-height:1.2}
+#zst .ttl h1 em{font-style:normal;font-size:13px;color:#a0a0a0;font-weight:500}
+#zst .tile{border-radius:24%;background:#efefef;display:grid;place-items:center;flex:none;color:#111;overflow:hidden;font-weight:700}
+#zst .tile.dk{background:#111;color:#fff}
+#zst .tile.ht{background-color:#efefef;background-image:radial-gradient(#c8c8c8 1px,transparent 1.2px);background-size:5px 5px}
+#zst .tile svg{width:46%!important;height:46%!important}
+#zst .tile>*:not(svg):not(img):not(span){width:100%;height:100%;display:grid;place-items:center}
+#zst .tile.dk svg,#zst .tile.dk *{color:#fff}
+#zst .tile img{width:100%;height:100%;object-fit:cover}
+#zst .btn{font-size:12.5px;font-weight:700;background:#111;color:#fff;border-radius:99px;padding:7px 16px;flex:none;white-space:nowrap}
+#zst .btn.o{background:#efefef;color:#111}
+#zst .rail{display:flex;gap:12px;padding:0 22px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#zst .rail::-webkit-scrollbar{display:none}
+#zst .feat{width:268px;flex:none;background:#fff;border-radius:26px;overflow:hidden;scroll-snap-align:start;text-align:left}
+#zst .feat .art{height:170px;position:relative;background:#efefef;overflow:hidden}
+#zst .feat .art .st{position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(0,0,0,.035) 14px 15px)}
+#zst .feat .art .hb{position:absolute;right:-14px;bottom:-22px}
+#zst .feat .art .hb .tile{width:118px;height:118px}
+#zst .feat .art .ln{position:absolute;left:16px;bottom:16px;font-size:20px;font-weight:700;line-height:1.3;max-width:150px}
+#zst .tag{position:absolute;left:14px;top:14px;font-size:10.5px;font-weight:700;letter-spacing:1px;background:#141414;color:#fff;border-radius:6px;padding:3px 8px}
+#zst .feat .bt{padding:12px 14px;display:flex;align-items:center;gap:10px}
+#zst .feat .bt .t{flex:1;min-width:0}
+#zst .nm{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zst .ds{font-style:normal;font-size:11.5px;color:#9a9a9a;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zst .h2{display:flex;justify-content:space-between;align-items:baseline;padding:20px 22px 8px}
+#zst .h2 b{font-size:18px}
+#zst .h2 span{font-size:12px;color:#9a9a9a}
+#zst .rk{display:flex;align-items:center;gap:12px;padding:9px 22px}
+#zst .rk .n{width:22px;font-size:15px;font-weight:700;color:#c4c4c4}
+#zst .rk .n.a{color:#141414}
+#zst .rk .tile{background:#fff}
+#zst .rk .t{flex:1;min-width:0;border-bottom:1px solid #d9d9d9;padding:4px 0 12px;display:flex;align-items:center;gap:8px}
+#zst .rk .t>div{flex:1;min-width:0}
+#zst .rk .nm{font-size:14px}
+#zst .chips{display:flex;gap:8px;padding:0 22px 6px;overflow-x:auto;scrollbar-width:none}
+#zst .chips::-webkit-scrollbar{display:none}
+#zst .chips button{font-size:12px;padding:6px 13px;border-radius:99px;background:#fff;color:#666;white-space:nowrap}
+#zst .chips button.on{background:#141414;color:#fff}
+#zst .grp{margin:0 18px;background:#fff;border-radius:26px;padding:6px 14px}
+#zst .gl{font-size:12px;color:#9a9a9a;padding:16px 26px 8px;display:flex;justify-content:space-between}
+#zst .gl button{color:#9a9a9a;font-size:12px}
+#zst .gl button.on{color:#111;font-weight:700}
+#zst .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f1f1}
+#zst .li:last-child{border:0}
+#zst .li .t{flex:1;min-width:0}
+#zst .li .nm{font-size:14.5px}
+#zst .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:10px 4px 8px}
+#zst .g4>button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#444;position:relative}
+#zst .g4>button span{max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zst .g4 .x{position:absolute;top:-5px;right:6px;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:14px;line-height:1}
+#zst .empty{font-size:12.5px;color:#9a9a9a;padding:14px 4px;text-align:center}
+#zst .stp{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f1f1f1}
+#zst .stp:last-child{border:0}
+#zst .stp .k{width:24px;height:24px;border-radius:50%;background:#141414;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+#zst .stp .k.o{background:#ececec;color:#999}
+#zst .stp b{font-size:14px;display:block}
+#zst .stp .ds{white-space:normal}
+#zst textarea.inp,#zst input.inp{display:block;width:100%;margin-top:8px;background:#efefef;border:0;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#333;line-height:1.6;outline:none;resize:none}
+#zst textarea.inp{min-height:74px}
+#zst .pv{margin-top:8px;display:flex;gap:8px}
+#zst .pv button{flex:1;font-size:12px;border:1px solid #e4e4e4;border-radius:12px;padding:8px 0;display:flex;align-items:center;justify-content:center;gap:5px}
+#zst .pv button:disabled{opacity:.35}
+#zst .icp{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#zst .icp button{width:38px;height:38px;border-radius:12px;background:#efefef;display:grid;place-items:center}
+#zst .icp button.on{background:#111;color:#fff}
+#zst .sw{width:40px;height:24px;border-radius:12px;background:#dcdcdc;position:relative;flex:none;transition:background .2s}
+#zst .sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+#zst .sw.on{background:#141414}
+#zst .sw.on:after{transform:translateX(16px)}
+#zst .who{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
+#zst .who button{font-size:12px;padding:5px 11px;border-radius:99px;background:#efefef}
+#zst .who button.on{background:#111;color:#fff}
+#zst .cta{display:block;width:calc(100% - 36px);margin:14px 18px 0;background:#141414;color:#fff;border-radius:18px;height:52px;font-weight:700;font-size:14.5px}
+#zst .cta:disabled{opacity:.35}
+#zst .busy{display:flex;align-items:center;gap:8px;font-size:12px;color:#777;margin-top:8px}
+#zst .busy i{width:14px;height:14px;border-radius:50%;border:2px solid #ccc;border-top-color:#111;animation:zstSpin .8s linear infinite}
+@keyframes zstSpin{to{transform:rotate(360deg)}}
+#zst .code{margin-top:8px;background:#111;color:#ddd;border-radius:14px;padding:10px 12px;font:11px/1.5 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+#zst .tb{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 64px);background:#e4e4e4;border-top:1px solid #d6d6d6;display:flex;padding-top:9px;z-index:2}
+#zst .tb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#9a9a9a;position:relative}
+#zst .tb button svg{width:21px;height:21px}
+#zst .tb button.on{color:#141414;font-weight:700}
+#zst .tb button.on:before{content:"";width:4px;height:4px;border-radius:50%;background:#141414;position:absolute;top:-6px}
+#zstRun .rt{position:absolute;left:0;right:0;top:0;height:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 44px);padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 4px) 10px 0;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid #eee}
+#zstRun .rt b{flex:1;font-size:15px;text-align:center;margin-right:36px}
+#zstRun .rt button{width:36px;height:36px;display:grid;place-items:center}
+#zstRun iframe{position:absolute;left:0;right:0;bottom:0;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 44px);width:100%;height:calc(100% - var(--llj-sat,env(safe-area-inset-top,0px)) - 44px);border:0;background:#fff}
+</style>
+<script id="zStore">
+/* 12-16 应用商店：发现（上新 + 常打开）、分类、工坊（让 AI 拼一个小应用，放到桌面）、我的（桌面上的 / 收起来的）。
+   收起：从桌面拿掉，数据不动；放回：放到第一个空位。数据：zst_hidden_v1 / zst_use_v1 / zst_apps_v1 / zst_ad_<id>（都走 IndexedDB） */
+(function(){
+if(window.__zStore)return;window.__zStore=1;
+var NAME='应用商店',HK='zst_hidden_v1',UK='zst_use_v1',AK='zst_apps_v1';
+var D=document;
+function L(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function SV(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('存储空间不足');return false;}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(t){try{if(window.ZX&&ZX.toast)return ZX.toast(t);}catch(e){}}
+var P={
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  layers:'<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+  blocks:'<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><rect x="8.5" y="4" width="7" height="7" rx="1.5"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6"/>',
+  play:'<path d="M8 5v14l11-7z"/>',code:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',chev:'<path d="m9 6 6 6-6 6"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  heart:'<path d="M12 20s-7-4.5-9-8.5C1.5 8.5 3.5 5 7 5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"/>',
+  dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+  music:'<circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/><path d="M9.5 18V6l10-2v12"/>',
+  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  cup:'<path d="M5 8h12v5a6 6 0 0 1-12 0z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/>',
+  leaf:'<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15z"/><path d="M5 19l7-7"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M10 13.5l2 2 3-3.5"/>'
+};
+function I(k,s){return '<svg class="i" viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'">'+(P[k]||P.spark)+'</svg>';}
+var ICON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+P.bag+'</svg>';
+var GEN_ICONS=['moon','star','heart','dice','music','book','cam','cal','spark','cup','leaf','q'];
+
+/* ---------- 应用目录 ---------- */
+var DESC={'微信':'和 TA 聊天、朋友圈','备忘录':'随手记，TA 也会记','查手机':'偷偷看看 TA 的手机','日历':'重要的日子','设置':'API、存储和偏好','美化':'壁纸、图标和组件','线下':'和 TA 见面','世界书':'设定和背景','音乐':'一起听歌','名册':'所有角色的人设','剧场':'小剧场','游戏':'和角色一起玩小游戏','日记':'TA 的日记','天气':'今天的天气','抖音':'刷视频','记忆':'TA 记得的事','商店':'逛街下单','外卖':'点外卖','银行':'钱包和账单','情侣空间':'你们两个人的地方','推特':'TA 的推','联机':'和朋友一起玩','小红书':'笔记和私信','电话':'打给 TA','信息':'短信','监控':'看看 TA 在干嘛','同人文':'写同人','哩哩':'哩哩','关系网':'谁和谁认识','相册':'照片和生图','闲鱼':'二手买卖','经期':'记录周期，TA 会提前关心你','共读':'陪你读书，划线处留批注','控制台':'调试和日志','屏幕使用':'今天用了多久','Ins':'Instagram','小说':'看小说','地图':'约会和打车','日签':'每天一句','捏图标':'自己画图标','让一让':'让 TA 让一让','提问箱':'匿名问，看 TA 怎么答','小卡':'收集 TA 的拍立得','转盘':'纠结时让 TA 替你转','应用商店':'找应用、自己拼一个'};
+var CATS=[['社交',['微信','信息','电话','推特','小红书','Ins','抖音','联机','关系网','提问箱']],['恋爱',['情侣空间','查手机','监控','经期','共读','小卡','日签','让一让']],['娱乐',['游戏','剧场','音乐','转盘','哩哩','同人文','小说']],['生活',['外卖','商店','银行','闲鱼','地图','天气','日历']],['记录',['备忘录','日记','记忆','相册','屏幕使用']],['工具',['设置','美化','捏图标','世界书','名册','控制台','线下','应用商店']]];
+var FEAT=[['转盘','纠结的时候<br>转一下','NEW'],['提问箱','匿名问<br>TA 不知道是你','NEW'],['小卡','TA 的拍立得<br>一张张收','NEW'],['共读','一起读<br>划线处有批注','推荐']];
+var LOCK={'设置':1,'应用商店':1};
+function allApps(){var o={};try{Object.keys(APP_MAP).forEach(function(n){o[n]=1;});}catch(e){}try{Object.keys(ZX._NA||ZX.NEW_APPS||{}).forEach(function(n){o[n]=1;});}catch(e){}
+  myApps().forEach(function(a){o[a.name]=1;});delete o[''];return Object.keys(o);}
+function exists(n){return allApps().indexOf(n)>=0;}
+function hidden(){return L(HK,[]);}
+function isHidden(n){return hidden().indexOf(n)>=0;}
+var icCache={};
+function cssEsc(n){try{return CSS.escape(n);}catch(e){return n.replace(/"/g,'\\"');}}
+function glyph(n,s){
+  var a=myApps().find(function(x){return x.name===n;});if(a)return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(P[a.icon]||P.spark)+'</svg>';
+  try{var el=D.querySelector('.app[data-id="'+cssEsc(n)+'"] .ic');if(el&&el.innerHTML.trim()){icCache[n]=el.innerHTML;}}catch(e){}
+  var h=icCache[n];
+  if(!h){try{var na=(ZX._NA||ZX.NEW_APPS||{})[n];if(na)h=na;}catch(e){}}
+  if(!h){try{var g=typeof getAppGlyph==='function'?getAppGlyph(n):'';if(g)h=String(g);}catch(e){}}
+  if(!h)h=n[0]||'?';
+  if(!/^\s*</.test(h))return '<span style="font-size:'+Math.round((s||44)*.36)+'px">'+esc(h)+'</span>';
+  return h;
+}
+function tile(n,s,cls){return '<div class="tile '+(cls||'')+'" style="width:'+s+'px;height:'+s+'px">'+glyph(n,s)+'</div>';}
+function useOf(){return L(UK,{});}
+
+/* ---------- 桌面：在不在、收起、放回 ---------- */
+function onDesk(n){try{return (state.pages||[]).some(function(pg){return Array.isArray(pg)&&pg.indexOf(n)>=0;})||(state.dock||[]).indexOf(n)>=0||Object.values(state.folders||{}).some(function(f){return f&&Array.isArray(f.items)&&f.items.indexOf(n)>=0;});}catch(e){return true;}}
+function strip(n){var ch=false;try{
+  (state.pages||[]).forEach(function(pg){if(!Array.isArray(pg))return;for(var i=0;i<pg.length;i++)if(pg[i]===n){pg[i]=null;ch=true;}});
+  if(Array.isArray(state.dock))for(var i=state.dock.length-1;i>=0;i--)if(state.dock[i]===n){state.dock.splice(i,1);ch=true;}
+  Object.keys(state.folders||{}).forEach(function(f){var it=state.folders[f]&&state.folders[f].items;if(Array.isArray(it))for(var i=it.length-1;i>=0;i--)if(it[i]===n){it.splice(i,1);ch=true;}});
+}catch(e){}return ch;}
+function place(n){try{if(onDesk(n))return;
+  var slots=(typeof PAGE_SLOTS!=='undefined'?PAGE_SLOTS:20);
+  for(var pi=0;pi<state.pages.length;pi++){var pg=state.pages[pi];if(!Array.isArray(pg))continue;
+    var used=(typeof pageUsedCells==='function')?pageUsedCells(pg):pg.filter(Boolean).length;
+    var k=pg.indexOf(null);if(k>=0&&used+1<=slots){pg[k]=n;return;}}
+  var np=Array(slots).fill(null);np[0]=n;state.pages.push(np);
+}catch(e){}}
+function relayout(){try{if(typeof saveLayout==='function')saveLayout();}catch(e){}try{if(typeof renderAll==='function')renderAll();}catch(e){}}
+function hideApp(n){if(LOCK[n])return toast('这个不能收起');var h=hidden();if(h.indexOf(n)<0)h.push(n);SV(HK,h);strip(n);relayout();toast('已收起「'+n+'」，数据都还在');}
+function showApp(n){var h=hidden().filter(function(x){return x!==n;});SV(HK,h);place(n);relayout();toast('「'+n+'」放回桌面了');}
+/* 新应用自动安装（ZX.installApps）不再把收起的放回去：给它看的列表里去掉收起的 */
+function guardNew(){try{if(!window.ZX||!ZX.NEW_APPS||ZX._NA)return;var T=ZX.NEW_APPS;ZX._NA=T;
+  ZX.NEW_APPS=new Proxy(T,{ownKeys:function(t){var h=hidden();return Reflect.ownKeys(t).filter(function(k){return h.indexOf(k)<0;});},
+    getOwnPropertyDescriptor:function(t,k){if(hidden().indexOf(k)>=0)return undefined;return Reflect.getOwnPropertyDescriptor(t,k);}});
+}catch(e){}}
+function enforce(){var h=hidden(),ch=false;h.forEach(function(n){if(strip(n))ch=true;});if(ch)relayout();}
+
+/* ---------- 自己做的应用 ---------- */
+function myApps(){var a=L(AK,[]);return Array.isArray(a)?a:[];}
+function saveMy(a){return SV(AK,a);}
+function regMine(){try{if(!window.ZX||typeof ZX.registerApp!=='function')return;ZX.routes=ZX.routes||{};
+  myApps().forEach(function(a){if(!a.placed)return;ZX.registerApp(a.name,'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(P[a.icon]||P.spark)+'</svg>');ZX.routes[a.name]=function(){runApp(a.id);};});
+}catch(e){}}
+
+/* ---------- 运行自己做的应用（沙盒 iframe） ---------- */
+var run=null,runId='';
+function charOf(a){try{if(!a||!a.persona)return null;var cs=ZX.chars();return cs.find(function(c){return c.id===a.charId;})||cs[0]||null;}catch(e){return null;}}
+function bridgeJs(a){var c=charOf(a),me='我';try{me=ZX.myName();}catch(e){}
+  var ctx={char:c?{name:c.name}:null,me:{name:me},app:{name:a.name}};
+  return '<script>(function(){var q={},n=0;function call(t,d){return new Promise(function(r,j){var id=++n;q[id]=[r,j];parent.postMessage({zst:1,t:t,id:id,d:d},"*");});}'
+   +'addEventListener("message",function(e){var m=e.data;if(!m||!m.zstR||!q[m.id])return;var p=q[m.id];delete q[m.id];m.err?p[1](new Error(m.err)):p[0](m.v);});'
+   +'window.LILI={char:'+JSON.stringify(ctx.char)+',me:'+JSON.stringify(ctx.me)+',app:'+JSON.stringify(ctx.app)+',ask:function(p){return call("ask",String(p||""));},get:function(k){return call("get",String(k));},set:function(k,v){return call("set",{k:String(k),v:v});}};})();<\/script>';
+}
+function srcdoc(a){var h=String(a.html||'');var b=bridgeJs(a);
+  if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,function(m){return m+'<meta name="viewport" content="width=device-width,initial-scale=1">'+b;});
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+b+'</head><body>'+h+'</body></html>';}
+function runApp(id,draft){
+  var a=draft||myApps().find(function(x){return x.id===id;});if(!a)return toast('找不到这个应用');
+  if(!run||!D.body.contains(run)){run=D.createElement('div');run.id='zstRun';D.body.appendChild(run);
+    run.addEventListener('click',function(e){if(e.target.closest('[data-rx]'))closeRun();});}
+  runId=a.id;run._app=a;
+  run.innerHTML='<div class="rt"><button type="button" data-rx>'+I('back',22)+'</button><b>'+esc(a.name||'试玩')+'</b></div><iframe sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer"></iframe>';
+  run.querySelector('iframe').srcdoc=srcdoc(a);
+  requestAnimationFrame(function(){run.classList.add('on');});
+}
+function closeRun(){if(!run)return;run.classList.remove('on');var r=run;setTimeout(function(){if(!r.classList.contains('on'))r.innerHTML='';},320);runId='';}
+function runOpen(){return !!(run&&run.classList.contains('on'));}
+addEventListener('message',function(e){var m=e.data;if(!m||m.zst!==1||!run)return;var f=run.querySelector('iframe');if(!f||e.source!==f.contentWindow)return;
+  var a=run._app||{};function rep(v,err){try{e.source.postMessage({zstR:1,id:m.id,v:v,err:err},'*');}catch(x){}}
+  if(m.t==='get'){var o=L('zst_ad_'+a.id,{});rep(o[m.d]);return;}
+  if(m.t==='set'){var o2=L('zst_ad_'+a.id,{});try{var s=JSON.stringify(m.d.v);if(s&&s.length>200000)return rep(null,'太大了');}catch(x){return rep(null,'存不了');}o2[m.d.k]=m.d.v;SV('zst_ad_'+a.id,o2);rep(true);return;}
+  if(m.t==='ask'){if(!window.ZX||typeof ZX.ai!=='function')return rep(null,'没有配置 API');
+    var c=charOf(a),sys='你在一个叫「'+(a.name||'小应用')+'」的手机小应用里，按要求给出简短的内容，只输出内容本身。';
+    if(c){try{sys='你是'+c.name+'。人设：'+String(ZX.persona(c)).slice(0,1200)+'\n你在一个叫「'+(a.name||'小应用')+'」的手机小应用里回应'+ZX.myName()+'。用你自己的口吻，简短自然，只输出你说的话。';}catch(x){}}
+    ZX.ai(sys,String(m.d).slice(0,4000),600).then(function(t){rep(String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim());},function(err){rep(null,String(err&&err.message||err));});}
+});
+
+/* ---------- 工坊：AI 写代码 ---------- */
+var W={desc:'',html:'',name:'',icon:'moon',persona:true,charId:'',busy:false,code:false,err:'',editId:''};
+function genPrompt(){return '你是一个前端工程师，给一个模拟手机里的小应用写代码。\n要求：\n1. 只输出一个完整的 HTML 文件（含 <style> 和 <script>），不要任何解释，不要 markdown 代码块。\n2. 竖屏手机，宽 390 左右，自适应；黑白灰配色为主，白卡片、圆角、细线图标；不用 emoji；不用 backdrop-filter。\n3. 不能用任何外部资源（不引网络字体、图片、库）。\n4. 页面里已经有 window.LILI 可用：\n   - LILI.ask(提示词) → Promise<字符串>，让角色用自己的口吻回一句（没有角色时就是普通 AI 回答）；调用时要显示加载状态并处理失败。\n   - LILI.get(键) / LILI.set(键, 值) → Promise，用来存这个应用自己的数据（不能用 localStorage）。\n   - LILI.char（角色，可能为 null，有 name）、LILI.me（有 name）。\n5. 文案全部中文，原创，不要照搬现实作品和品牌。代码尽量短而完整，能直接运行。';}
+function cleanHtml(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();var m=t.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m)t=m[1].trim();var i=t.search(/<!doctype|<html|<style|<div|<body/i);if(i>0)t=t.slice(i);return t;}
+function gen(){if(W.busy)return;var d=W.desc.trim();if(!d)return toast('先说说想要什么');
+  if(!window.ZX||typeof ZX.ai!=='function'||(ZX.hasAI&&!ZX.hasAI()))return toast('先在设置里填聊天 API');
+  W.busy=true;W.err='';draw();
+  var prev=W.html?('\n\n这是上一版代码，在它的基础上改：\n'+W.html.slice(0,12000)):'';
+  ZX.ai(genPrompt(),'想要的小应用：'+d+prev,6000,0.7).then(function(t){W.html=cleanHtml(t);W.busy=false;if(!W.html||W.html.length<40){W.err='没写出来，再试一次';W.html='';}
+    if(!W.name){var m=d.match(/[「“"]([^」”"]{1,8})[」”"]/);W.name=m?m[1]:'';}draw();},
+   function(e){W.busy=false;W.err=String(e&&e.message||e).slice(0,80);draw();});}
+function draftApp(){return {id:W.editId||('a'+Date.now().toString(36)),name:W.name.trim()||'小应用',icon:W.icon,html:W.html,persona:W.persona,charId:W.charId,desc:W.desc.trim()};}
+function putDesk(){if(!W.html)return toast('先让 AI 写好');var a=draftApp();
+  if(!W.editId&&exists(a.name))return toast('名字和已有的应用重了，换一个');
+  a.placed=1;a.ts=Date.now();var list=myApps().filter(function(x){return x.id!==a.id;});
+  var old=myApps().find(function(x){return x.id===a.id;});
+  if(old&&old.name!==a.name){strip(old.name);try{delete ZX.routes[old.name];}catch(e){}}
+  list.unshift(a);if(!saveMy(list))return;
+  regMine();var h=hidden().filter(function(x){return x!==a.name;});SV(HK,h);place(a.name);relayout();
+  toast('「'+a.name+'」放到桌面了');W={desc:'',html:'',name:'',icon:'moon',persona:true,charId:'',busy:false,code:false,err:'',editId:''};S.tab='me';draw();}
+function delMine(id){var a=myApps().find(function(x){return x.id===id;});if(!a)return;if(!confirm('删除「'+a.name+'」？它存的数据也会删掉'))return;
+  strip(a.name);try{delete ZX.routes[a.name];delete (ZX._NA||ZX.NEW_APPS)[a.name];}catch(e){}
+  saveMy(myApps().filter(function(x){return x.id!==id;}));try{localStorage.removeItem('zst_ad_'+id);}catch(e){}relayout();draw();}
+function editMine(id){var a=myApps().find(function(x){return x.id===id;});if(!a)return;W={desc:a.desc||'',html:a.html,name:a.name,icon:a.icon||'moon',persona:!!a.persona,charId:a.charId||'',busy:false,code:false,err:'',editId:a.id};S.tab='make';draw();}
+
+/* ---------- 页面 ---------- */
+var root=null,S={tab:'home',cat:0,manage:false,meSeg:'desk'};
+function ensure(){if(root&&D.body.contains(root))return root;root=D.createElement('div');root.id='zst';D.body.appendChild(root);
+  root.addEventListener('click',onClick);root.addEventListener('input',onInput);return root;}
+function actBtn(n){if(isHidden(n)||!onDesk(n))return '<button type="button" class="btn" data-a="get" data-n="'+esc(n)+'">获取</button>';return '<button type="button" class="btn o" data-a="open" data-n="'+esc(n)+'">打开</button>';}
+function rowRk(n,i){return '<div class="rk"><span class="n'+(i<2?' a':'')+'">'+String(i+1).padStart(2,'0')+'</span><button type="button" data-a="open" data-n="'+esc(n)+'">'+tile(n,44)+'</button><div class="t"><div><b class="nm">'+esc(n)+'</b><em class="ds">'+esc(DESC[n]||'')+'</em></div>'+actBtn(n)+'</div></div>';}
+function pgHome(){
+  var d=new Date(),wk=['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()];
+  var fs=FEAT.filter(function(f){return exists(f[0]);});
+  var mine=myApps().slice(0,2).map(function(a){return [a.name,esc(a.desc||'').slice(0,12)||'自己拼的','自制'];});
+  var cards=fs.concat(mine).map(function(f,i){return '<div class="feat"><div class="art"><div class="st"></div><span class="tag">'+f[2]+'</span><div class="ln">'+f[1]+'</div><div class="hb">'+tile(f[0],118,i%2?'ht':'dk')+'</div></div>'
+    +'<div class="bt">'+tile(f[0],40,'dk')+'<div class="t"><b class="nm">'+esc(f[0])+'</b><em class="ds">'+esc(DESC[f[0]]||'')+'</em></div>'+actBtn(f[0])+'</div></div>';}).join('');
+  var u=useOf(),rank=allApps().filter(function(n){return n!==NAME;}).sort(function(a,b){return (u[b]||0)-(u[a]||0);}).slice(0,8);
+  return '<div class="ttl"><small>'+(d.getMonth()+1)+'.'+d.getDate()+' '+wk+'</small><h1>发现<em>本周上新 '+fs.length+' 款</em></h1></div>'
+    +'<div class="rail">'+cards+'</div>'
+    +'<div class="h2"><b>常打开的</b><span>按打开次数</span></div>'+rank.map(rowRk).join('');
+}
+function pgCat(){var cs=CATS.map(function(c){return c[0];});var all=allApps(),known={};CATS.forEach(function(c){c[1].forEach(function(n){known[n]=1;});});
+  var other=all.filter(function(n){return !known[n];});if(other.length)cs.push('其他');
+  var cur=cs[S.cat]||cs[0];var list=cur==='其他'?other:(CATS.find(function(c){return c[0]===cur;})||[0,[]])[1].filter(exists);
+  return '<div class="ttl"><small>CATEGORIES</small><h1>分类<em>'+all.length+' 个应用</em></h1></div>'
+    +'<div class="chips">'+cs.map(function(c,i){return '<button type="button" data-a="cat" data-i="'+i+'" class="'+(c===cur?'on':'')+'">'+c+'</button>';}).join('')+'</div>'
+    +'<div class="grp" style="margin-top:10px">'+(list.length?list.map(function(n){return '<div class="li"><button type="button" data-a="open" data-n="'+esc(n)+'">'+tile(n,44)+'</button><div class="t"><b class="nm">'+esc(n)+'</b><em class="ds">'+esc(DESC[n]||(myApps().find(function(a){return a.name===n;})||{}).desc||'')+'</em></div>'+actBtn(n)+'</div>';}).join(''):'<div class="empty">这一类还没有应用</div>')+'</div>';
+}
+function pgMake(){
+  var cs=[];try{cs=ZX.chars();}catch(e){}if(W.persona&&!W.charId&&cs[0])W.charId=cs[0].id;
+  var has=!!W.html;
+  var mine=myApps();
+  return '<div class="tbar"><button type="button" data-a="tab" data-t="home">'+I('back',22)+'</button><button type="button" data-a="help">'+I('q',20)+'</button></div>'
+   +'<div class="ttl"><small>自己做一个</small><h1>工坊'+(W.editId?'<em>正在改「'+esc(W.name)+'」</em>':'')+'</h1></div>'
+   +'<div class="grp" style="padding:4px 16px">'
+   +'<div class="stp"><span class="k">1</span><div style="flex:1;min-width:0"><b>说说想要什么</b><textarea class="inp" data-f="desc" placeholder="比如：每天抽一张牌，抽完让 TA 用自己的口吻解读一句">'+esc(W.desc)+'</textarea></div></div>'
+   +'<div class="stp"><span class="k'+(has||W.busy?'':' o')+'">2</span><div style="flex:1;min-width:0"><b>AI 写好代码</b><em class="ds">用你在设置里填的 API'+(has?' · 已写好':'，约 20 秒')+'</em>'
+     +(W.busy?'<div class="busy"><i></i>正在写…</div>':'')+(W.err?'<div class="busy" style="color:#b33">'+esc(W.err)+'</div>':'')
+     +'<div class="pv"><button type="button" data-a="try"'+(has?'':' disabled')+'>'+I('play',13)+'试玩</button><button type="button" data-a="code"'+(has?'':' disabled')+'>'+I('code',13)+'看代码</button><button type="button" data-a="gen"'+(W.busy?' disabled':'')+'>'+I('refresh',13)+(has?'重写':'写代码')+'</button></div>'
+     +(W.code&&has?'<div class="code">'+esc(W.html)+'</div>':'')+'</div></div>'
+   +'<div class="stp"><span class="k'+(has?'':' o')+'">3</span><div style="flex:1;min-width:0"><b>起名、挑图标</b><input class="inp" data-f="name" maxlength="8" placeholder="名字，最多 8 个字" value="'+esc(W.name)+'">'
+     +'<div class="icp">'+GEN_ICONS.map(function(k){return '<button type="button" data-a="ic" data-k="'+k+'" class="'+(W.icon===k?'on':'')+'">'+I(k,18)+'</button>';}).join('')+'</div></div></div>'
+   +'</div>'
+   +'<div class="grp" style="margin-top:12px"><div class="li" style="border:0"><div class="t"><b class="nm">能读取角色人设</b><em class="ds">打开后 TA 会出现在这个应用里</em></div><button type="button" class="sw'+(W.persona?' on':'')+'" data-a="persona"></button></div>'
+     +(W.persona&&cs.length?'<div class="who">'+cs.slice(0,12).map(function(c){return '<button type="button" data-a="who" data-id="'+esc(c.id)+'" class="'+(W.charId===c.id?'on':'')+'">'+esc(c.name)+'</button>';}).join('')+'</div>':'')+'</div>'
+   +'<button type="button" class="cta" data-a="put"'+(has?'':' disabled')+'>'+(W.editId?'保存修改':'放到桌面')+'</button>'
+   +(mine.length?'<div class="gl"><span>做好的</span><span>'+mine.length+'</span></div><div class="grp">'+mine.map(function(a){return '<div class="li"><button type="button" data-a="run" data-id="'+a.id+'">'+tile(a.name,40)+'</button><div class="t"><b class="nm">'+esc(a.name)+'</b><em class="ds">'+esc(a.desc||'')+'</em></div><button type="button" class="btn o" data-a="edit" data-id="'+a.id+'">改</button><button type="button" class="btn o" data-a="del" data-id="'+a.id+'">删</button></div>';}).join('')+'</div>':'');
+}
+function dataSize(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);var v=localStorage.getItem(k);n+=(k||'').length+(v?v.length:0);}}catch(e){}return n;}
+function fmt(b){return b>1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';}
+function pgMe(){
+  var all=allApps(),desk=all.filter(function(n){return onDesk(n);}),hid=all.filter(function(n){return !onDesk(n);});
+  var size=S._size==null?(S._size=dataSize()):S._size;
+  var fresh=FEAT.map(function(f){return f[0];}).filter(function(n){return exists(n)&&onDesk(n);}).slice(0,2);
+  return '<div class="tbar"><button type="button" data-a="tab" data-t="home">'+I('back',22)+'</button><button type="button" data-a="re">'+I('refresh',20)+'</button></div>'
+   +'<div class="ttl"><small>我的</small><h1>已装 '+desk.length+'<em>本机 '+fmt(size*2)+'</em></h1></div>'
+   +(fresh.length?'<div class="gl"><span>新到的</span><span>'+fresh.length+'</span></div><div class="grp">'+fresh.map(function(n){return '<div class="li">'+tile(n,46,'dk')+'<div class="t"><b class="nm">'+esc(n)+'</b><em class="ds">'+esc(DESC[n]||'')+'</em></div><button type="button" class="btn" data-a="open" data-n="'+esc(n)+'">打开</button></div>';}).join('')+'</div>':'')
+   +'<div class="gl"><span>桌面</span><button type="button" data-a="manage" class="'+(S.manage?'on':'')+'">'+(S.manage?'完成':'管理')+'</button></div>'
+   +'<div class="grp"><div class="g4">'+desk.map(function(n){return '<button type="button" data-a="'+(S.manage?'hide':'open')+'" data-n="'+esc(n)+'">'+tile(n,52)+'<span>'+esc(n)+'</span>'+(S.manage&&!LOCK[n]?'<i class="x">−</i>':'')+'</button>';}).join('')+'</div></div>'
+   +'<div class="gl"><span>从桌面收起的</span><span>'+hid.length+'</span></div>'
+   +'<div class="grp">'+(hid.length?hid.map(function(n){return '<div class="li">'+tile(n,40)+'<div class="t"><b class="nm">'+esc(n)+'</b><em class="ds">收起 · 数据保留</em></div><button type="button" class="btn o" data-a="get" data-n="'+esc(n)+'">放回</button></div>';}).join(''):'<div class="empty">点「管理」可以把不用的收起来</div>')+'</div>';
+}
+var TABS=[['home','compass','发现'],['cat','layers','分类'],['make','blocks','工坊'],['me','me','我的']];
+function draw(){if(!root)return;var st=root.querySelector('.pg');var keep=st&&st.dataset.t===S.tab?st.scrollTop:0;
+  var html=S.tab==='cat'?pgCat():S.tab==='make'?pgMake():S.tab==='me'?pgMe():pgHome();
+  root.innerHTML='<div class="pg" data-t="'+S.tab+'">'+html+'</div><div class="tb">'+TABS.map(function(t){return '<button type="button" data-a="tab" data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+I(t[1],21)+t[2]+'</button>';}).join('')+'</div>';
+  var p=root.querySelector('.pg');if(p&&keep)p.scrollTop=keep;
+}
+function onInput(e){var f=e.target.dataset&&e.target.dataset.f;if(!f)return;W[f]=e.target.value;}
+function openReal(n){close(true);setTimeout(function(){try{window.openApp(n);}catch(e){}},60);}
+function onClick(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.dataset.a,n=b.dataset.n;
+  if(a==='tab'){S.tab=b.dataset.t;S.manage=false;S._size=null;draw();root.querySelector('.pg').scrollTop=0;return;}
+  if(a==='open'){var mine=myApps().find(function(x){return x.name===n;});if(mine)return runApp(mine.id);return openReal(n);}
+  if(a==='get'){showApp(n);draw();return;}
+  if(a==='hide'){hideApp(n);draw();return;}
+  if(a==='cat'){S.cat=+b.dataset.i;draw();return;}
+  if(a==='manage'){S.manage=!S.manage;draw();return;}
+  if(a==='re'){S._size=null;draw();return;}
+  if(a==='gen')return gen();
+  if(a==='try'){if(W.html)runApp(null,draftApp());return;}
+  if(a==='code'){W.code=!W.code;draw();return;}
+  if(a==='ic'){W.icon=b.dataset.k;draw();return;}
+  if(a==='persona'){W.persona=!W.persona;draw();return;}
+  if(a==='who'){W.charId=b.dataset.id;draw();return;}
+  if(a==='put')return putDesk();
+  if(a==='run')return runApp(b.dataset.id);
+  if(a==='edit')return editMine(b.dataset.id);
+  if(a==='del')return delMine(b.dataset.id);
+  if(a==='help'){toast('写一句想要的功能 → AI 写代码 → 试玩满意就放到桌面');return;}
+}
+function open(){ensure();enforce();S.tab=S.tab||'home';S.manage=false;S._size=null;draw();requestAnimationFrame(function(){root.classList.add('on');});}
+function close(fast){if(!root)return;root.classList.remove('on');var r=root;setTimeout(function(){if(!r.classList.contains('on'))r.innerHTML='';},fast?320:320);}
+function isOpen(){return !!(root&&root.classList.contains('on'));}
+function back(){if(runOpen()){closeRun();return;}if(S.tab!=='home'){S.tab='home';draw();return;}close();}
+
+/* ---------- 接入桌面 ---------- */
+function reg(){try{if(!window.ZX||typeof ZX.registerApp!=='function')return false;guardNew();ZX.registerApp(NAME,ICON);if(ZX.SLUG)ZX.SLUG[NAME]='appstore';ZX.routes=ZX.routes||{};ZX.routes[NAME]=function(){open();};regMine();return true;}catch(e){return false;}}
+(function boot(){var n=0;(function w(){n++;var ok=reg();
+  if(ok&&D.documentElement.classList.contains('zx-ready')&&typeof state!=='undefined'){try{(ZX.lateInstall=ZX.lateInstall||[]).push(reg);}catch(e){}
+    try{if(!onDesk(NAME)&&!isHidden(NAME)&&ZX.installApps)ZX.installApps();}catch(e){}
+    try{myApps().forEach(function(a){if(a.placed&&!isHidden(a.name)&&!onDesk(a.name))place(a.name);});}catch(e){}
+    enforce();try{if(typeof renderAll==='function')renderAll();}catch(e){}return;}
+  if(n<120)setTimeout(w,250);})();})();
+function hookOpen(){var o=window.openApp;if(typeof o!=='function'||o._zst)return;
+  var w=function(n){try{var u=useOf();u[n]=(u[n]||0)+1;SV(UK,u);}catch(e){}
+    if(n===NAME){open();return;}var mine=myApps().find(function(x){return x.name===n;});if(mine){runApp(mine.id);return;}
+    if(isOpen())close();if(runOpen())closeRun();return o.apply(this,arguments);};
+  try{Object.keys(o).forEach(function(k){try{w[k]=o[k];}catch(e){}});}catch(e){}w._zst=1;window.openApp=w;try{openApp=w;}catch(e){}}
+hookOpen();var hn=0,ht=setInterval(function(){hookOpen();if(++hn>30)clearInterval(ht);},1000);
+function hookBack(){var b=window.LLJ_back;if(b&&b._zst)return;
+  var w=function(){try{if(isOpen()||runOpen()){back();return true;}}catch(e){}return typeof b==='function'?b.apply(this,arguments):false;};
+  w._zst=1;try{Object.keys(b||{}).forEach(function(k){if(k!=='_zst')w[k]=b[k];});}catch(e){}window.LLJ_back=w;}
+hookBack();var bn=0,bt=setInterval(function(){hookBack();if(++bn>30)clearInterval(bt);},1000);
+addEventListener('keydown',function(e){if(e.key==='Escape'&&(isOpen()||runOpen())){e.preventDefault();back();}});
+window.zStoreApi={open:open,close:close,hide:hideApp,show:showApp,run:runApp};
+})();
+</script>
+</template>
 <style id="zIosSaCss">html.zl-ios-sa #iosStatusBar{display:none!important}html.zl-ios-sa #wxRoom .z53-sb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb i{display:none!important}</style>
 <script id="zIosSa">(function(){try{var ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var sa=navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));if((ios&&sa)||window.__zIosSaTest)document.documentElement.classList.add('zl-ios-sa')}catch(e){}})();</script>
 <script id="zFullTap">(function(){try{
