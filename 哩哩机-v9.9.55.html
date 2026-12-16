@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script>window.__lljBakSetup=1;</script>
+<script>window.__lljBakSetup=1;(function(){var W=window,R=W.__zRS=[];var si=W.setInterval;W.setInterval=function(f,d){try{if(typeof f==='function'&&(+d||0)<=1500&&/wxRoomSet|ensureRow/.test(String(f)))R.push(f);}catch(e){}return si.apply(this,arguments);};var MO=W.MutationObserver;if(MO){var M2=function(cb){var o=new MO(cb);try{if(String(cb).indexOf('wxRoomSet')>=0)R.push(function(){cb([],o)});}catch(e){}return o;};M2.prototype=MO.prototype;W.MutationObserver=M2;}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>哩哩机</title>
@@ -19,7 +19,7 @@
 <script id="zPerfPatch">
 /* 性能补丁：把所有 MutationObserver 的回调合并成 60ms 一批，避免 DOM 一动就全页面监听器连环触发 */
 (function(){var MO=window.MutationObserver;window.__zNMO=MO;if(!MO||MO.__zp)return;
-function P(cb){var self=this,q=[],t=0;
+function P(cb){var self=this,q=[],t=0;try{if(window.__zRS&&/wxRoomSet|ensureRow/.test(String(cb)))window.__zRS.push(function(){cb.call(self,[],self)});}catch(e){}
 var ob=new MO(function(ms){for(var i=0;i<ms.length;i++)q.push(ms[i]);if(t)return;
 t=setTimeout(function(){t=0;var b=q;q=[];if(!b.length)return;try{cb.call(self,b,self)}catch(e){try{console.error(e)}catch(_){}}},60);});
 this.observe=function(n,o){return ob.observe(n,o)};
@@ -82916,10 +82916,24 @@ window.fetch=function(url,init){
 #wxRoomSet[data-ztab]:not([data-ztab="main"]) #zCardRow,#wxRoomSet[data-ztab]:not([data-ztab="main"]) #zgiRow,#wxRoomSet[data-ztab]:not([data-ztab="main"]) .set-row:has(#zs2StSw){display:none!important}
 </style>
 <script id="zfixSubJs">
+/* 17. 聊天信息页一次成型 + 滚动不乱跳：打开时把各插件要加的行同步加完、分好组再画出来；回到主页恢复原来的位置；不是手指滑的大跳动一律拉回 */
+window.__zFlush=function(box){var W=window,R=W.__zRS||[],ST=W.setTimeout,Q=[];
+  W.setTimeout=function(f,d){if(typeof f==='function'&&(+d||0)<=400){Q.push(f);return 0;}return ST.apply(W,arguments);};
+  try{for(var k=0;k<4;k++){R.forEach(function(f){try{f();}catch(e){}});var q=Q.splice(0);q.forEach(function(f){try{f();}catch(e){}});try{W.zlrRun&&W.zlrRun();}catch(e){}}}
+  finally{W.setTimeout=ST;}};
+window.__zScrollLock=function(box,st){var sc=box&&box.querySelector('.set-scroll');if(!sc)return;if(st>0)sc.scrollTop=st;
+  var saved=sc.scrollTop,touch=false,last=0;
+  sc.addEventListener('touchstart',function(){touch=true;last=Date.now();},{passive:true});
+  sc.addEventListener('touchend',function(){touch=false;last=Date.now();},{passive:true});
+  sc.addEventListener('wheel',function(){last=Date.now();},{passive:true});
+  sc.addEventListener('scroll',function(){var c=sc.scrollTop,d=Math.abs(c-saved);
+    if(touch||d<150||Date.now()-last<250){saved=c;if(!touch&&d<150)last=Date.now();if(box.dataset.ztab==='main')box.__zMainSt=c;}
+    else{sc.scrollTop=saved;}},{passive:true});
+  if(box.dataset.ztab==='main')box.__zMainSt=saved;};
 /* 15. 聊天信息的子页面（角色设置/我的人设/世界书…）不再被主页面的插件塞行、重新分组，页面不再乱跳 */
 (function hk(){var W=window,o=W.openWxRoomSettings;if(typeof o!=='function'){setTimeout(hk,1500);return;}if(o._zsub){setTimeout(hk,4000);return;}
-  var g=function(id,tab){var box=document.getElementById('wxRoomSet');var t=tab||'main';if(box)box.dataset.ztab=t;var r=o.apply(this,arguments);
-    try{box=document.getElementById('wxRoomSet');if(box){box.dataset.ztab=t;if(t!=='main'&&!box.querySelector(':scope>i.zx-cs.zsub-blk')){var i=document.createElement('i');i.className='zx-cs zsub-blk';i.hidden=true;box.appendChild(i);}if(t==='main'){var b=box.querySelector(':scope>i.zsub-blk');if(b)b.remove();}}}catch(e){}
+  var g=function(id,tab){var box=document.getElementById('wxRoomSet');var t=tab||'main';var st=0;if(box){var wasOn=box.classList.contains('on'),sameChat=box.dataset.zid===String(id);var sc0=box.querySelector('.set-scroll');if(wasOn&&sameChat&&box.dataset.ztab===t)st=sc0?sc0.scrollTop:0;else if(t==='main'&&sameChat&&wasOn)st=box.__zMainSt||0;if(!sameChat)box.__zMainSt=0;box.dataset.ztab=t;box.dataset.zid=String(id);}var r=o.apply(this,arguments);
+    try{box=document.getElementById('wxRoomSet');if(box){box.dataset.ztab=t;if(t!=='main'&&!box.querySelector(':scope>i.zx-cs.zsub-blk')){var i=document.createElement('i');i.className='zx-cs zsub-blk';i.hidden=true;box.appendChild(i);}if(t==='main'){var b=box.querySelector(':scope>i.zsub-blk');if(b)b.remove();}}}catch(e){}try{W.__zFlush(box);}catch(e){}try{W.__zScrollLock(box,st);}catch(e){}
     return r;};
   Object.keys(o).forEach(function(k){try{g[k]=o[k];}catch(e){}});g._zsub=1;W.openWxRoomSettings=g;setTimeout(hk,4000);})();
 /* 16. TA 的回复落进聊天记录时再拆一次：表情包单独一条；一行里用空格隔开的几句话拆成几条；末尾半截标签删掉（流式回复不经过 splitText，所以在存档这一步兜底） */
