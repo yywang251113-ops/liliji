@@ -82858,6 +82858,59 @@ setInterval(function(){hook();if(document.querySelector('#wxApp .wx-clean-row'))
 .zl-dev-row{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;margin:2px 10px 6px;border-radius:10px;background:rgba(0,0,0,.045);color:#555;font-size:13px;cursor:pointer}
 .zl-dev-row .ic{width:16px;height:16px;display:inline-flex}.zl-dev-row svg{width:16px;height:16px}
 </style>
+<style id="zfixZwkSw">
+#wxApp .zwk .zx-sw{border-radius:0;max-height:none;background:#fff}
+#wxApp .zwk .zx-sw-acts{padding:0;gap:0}
+#wxApp .zwk .zx-sw-acts button{width:72px;border-radius:0;font-size:13px;font-weight:500;gap:4px}
+#wxApp .zwk .zx-sw-acts .zx-sw-pin{background:#576b95}
+#wxApp .zwk .zx-sw-acts .zx-sw-bty{background:#8a8a8f}
+#wxApp .zwk .zx-sw-acts .zx-sw-css{background:#fa9d3b}
+#wxApp .zwk .zwk-row{touch-action:pan-y}
+#wxApp .zwk .zx-sw>.zwk-row{position:relative;z-index:2;background:inherit;will-change:transform}
+</style>
+<script id="zfixZwkSwJs">
+/* 13. 经典版聊天列表（.zwk-row）左滑：置顶 / 美化 / 重置美化 / 删除。按钮动作转给原列表里藏着的同一行去做 */
+(function(){if(window.__zZwkSw)return;window.__zZwkSw=1;var D=document,AW=4*72,s=null,openRow=null;
+function orig(id){var a=D.getElementById('wxApp');if(!a)return null;var rows=a.querySelectorAll('[data-open-chat]');for(var i=0;i<rows.length;i++){if(rows[i].dataset.openChat===id&&rows[i].parentNode.classList.contains('zx-sw'))return rows[i].parentNode;}return null;}
+function close(r){if(!r)return;r.style.transition='transform .3s cubic-bezier(.2,.9,.25,1)';r.style.transform='';var w=r.parentNode;if(w&&w.classList)w.classList.remove('open');if(openRow===r)openRow=null;}
+function wrap(row){if(row.parentNode.classList.contains('zx-sw'))return row.parentNode;var id=row.dataset.zwkChat;var o=orig(id);if(!o)return null;
+  var w=D.createElement('div');w.className='zx-sw';var acts=D.createElement('div');acts.className='zx-sw-acts';acts.innerHTML=o.querySelector('.zx-sw-acts').innerHTML;
+  row.parentNode.insertBefore(w,row);w.appendChild(acts);w.appendChild(row);
+  acts.addEventListener('click',function(e){var b=e.target.closest('[data-sw]');if(!b)return;e.stopPropagation();e.preventDefault();var k=b.dataset.sw;close(row);var o2=orig(id);var ob=o2&&o2.querySelector('.zx-sw-acts [data-sw="'+k+'"]');if(ob)ob.click();setTimeout(function(){try{renderWxApp();}catch(x){}},k==='del'?320:60);},true);
+  return w;}
+D.addEventListener('pointerdown',function(e){if(e.button>0)return;var row=e.target.closest&&e.target.closest('#wxApp .zwk .zwk-row[data-zwk-chat]');if(openRow&&(!row||row!==openRow)&&!(e.target.closest&&e.target.closest('.zx-sw-acts'))){close(openRow);}
+  if(!row)return;s={row:row,x:e.clientX,y:e.clientY,base:openRow===row?-AW:0,on:false};},true);
+D.addEventListener('pointermove',function(e){if(!s)return;var dx=e.clientX-s.x,dy=e.clientY-s.y,row=s.row;
+  if(!s.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){if(!wrap(row)){s=null;return;}s.on=true;row.style.transition='none';try{row.setPointerCapture(e.pointerId);}catch(_){}}else if(Math.abs(dy)>10){s=null;return;}else return;}
+  var x=s.base+dx;if(x>0)x=x*.25;if(x<-AW)x=-AW+(x+AW)*.3;row.style.transform='translate3d('+x+'px,0,0)';},true);
+function end(e){if(!s)return;var S=s;s=null;if(!S.on)return;var row=S.row,x=S.base+(e.clientX-S.x);
+  var kill=function(ev){ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',kill,{capture:true,once:true});setTimeout(function(){window.removeEventListener('click',kill,{capture:true});},250);
+  row.style.transition='transform .3s cubic-bezier(.2,.9,.25,1)';
+  if(x<-AW*.35){row.style.transform='translate3d(-'+AW+'px,0,0)';row.parentNode.classList.add('open');openRow=row;try{if(navigator.vibrate)navigator.vibrate(8);}catch(_){}}else close(row);}
+D.addEventListener('pointerup',end,true);D.addEventListener('pointercancel',end,true);
+D.addEventListener('click',function(e){if(openRow&&e.target.closest&&e.target.closest('.zwk-row')===openRow){e.stopPropagation();e.preventDefault();close(openRow);}},true);
+})();
+/* 14. 回复掉格式：表情包写在一句话中间时拆成单独一行；回复被截断留下的半截标签（如「[心」）删掉；角色扮演回复的字数上限至少 900，防止心声被截断 */
+(function(){if(window.__zFmtFix)return;window.__zFmtFix=1;var _f=window.fetch;
+function fix(t){t=String(t);
+  t=t.replace(/[ \t]*\[\s*(表情包|表情)\s*[:：]\s*([^\]\n]*?)\s*\][ \t]*/g,function(m,a,b){return '\n['+a+':'+b+']\n';});
+  t=t.replace(/\n{3,}/g,'\n\n');
+  t=t.replace(/\[[^\]\n]{0,12}$/,'');
+  t=t.replace(/(^|\n)[ \t]*\[心声\][ \t]*$/,'');
+  return t.replace(/^\n+/,'').replace(/\s+$/,'');}
+window.__zFmtFixText=fix;
+window.fetch=function(url,init){
+  if(!init||typeof init.body!=='string'||String(url).indexOf('/chat/completions')<0)return _f.apply(this,arguments);
+  var b=null;try{b=JSON.parse(init.body);}catch(e){}
+  var sys=b&&Array.isArray(b.messages)&&b.messages[0]&&b.messages[0].role==='system'?String(b.messages[0].content||''):'';
+  if(!b||sys.indexOf('你现在扮演微信联系人')<0||b.stream)return _f.apply(this,arguments);
+  if((Number(b.max_tokens)||0)<900){b.max_tokens=900;init=Object.assign({},init,{body:JSON.stringify(b)});}
+  return _f.call(this,url,init).then(function(res){
+    if(!res||!res.ok)return res;var ct=res.headers.get('content-type')||'';if(ct.indexOf('event-stream')>=0)return res;
+    return res.clone().json().then(function(j){var c=j&&j.choices&&j.choices[0]&&j.choices[0].message;if(!c||typeof c.content!=='string')return res;var n=fix(c.content);if(n===c.content)return res;c.content=n;
+      return new Response(JSON.stringify(j),{status:res.status,headers:{'Content-Type':'application/json'}});}).catch(function(){return res;});});};
+})();
+</script>
 <style id="zBiliCss" media="not all">
 #zx_bili{position:absolute;inset:0;background:#e4e4e4;color:#111;font-size:14px;line-height:1.4;letter-spacing:0;text-align:left;font-weight:400;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #zx_bili *{box-sizing:border-box}
