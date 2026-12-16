@@ -82735,7 +82735,7 @@ D.addEventListener('scroll',function(e){var bd=e.target;if(!bd||bd.id!=='zdyCBd'
 /* ---------- 10. 发送键：有字时点一下 = 发出去 + TA 回；回车 = 只发 ---------- */
 W.__zTapSendT=0;
 ['pointerdown','touchstart','mousedown'].forEach(function(k){W.addEventListener(k,function(e){var b=e.target&&e.target.closest&&e.target.closest('#wxRoom #wxActBtn');if(!b)return;var i=D.querySelector('#wxRoom #wxMsgInput');if(i&&i.value.trim())W.__zTapSendT=Date.now();},{capture:true,passive:true});});
-W.__zTapOk=function(){var t=W.__zTapSendT||0;return t>(W.__zEnterT||0)&&Date.now()-t<15000;};
+W.__zTapOk=function(){var t=W.__zTapSendT||0;return t>(W.__zEnterT||0)&&Date.now()-t<2500;};
 
 /* ---------- 11. 记忆的角色别名 ---------- */
 W.__zMemAlias=function(id,name){var ids=[],names=[];function ai(x){if(x&&ids.indexOf(String(x))<0)ids.push(String(x));}function an(x){x=String(x||'').trim();if(x&&names.indexOf(x)<0)names.push(x);}
@@ -82910,6 +82910,39 @@ window.fetch=function(url,init){
     return res.clone().json().then(function(j){var c=j&&j.choices&&j.choices[0]&&j.choices[0].message;if(!c||typeof c.content!=='string')return res;var n=fix(c.content);if(n===c.content)return res;c.content=n;
       return new Response(JSON.stringify(j),{status:res.status,headers:{'Content-Type':'application/json'}});}).catch(function(){return res;});});};
 })();
+</script>
+
+<style id="zfixSubCss">
+#wxRoomSet[data-ztab]:not([data-ztab="main"]) #zCardRow,#wxRoomSet[data-ztab]:not([data-ztab="main"]) #zgiRow,#wxRoomSet[data-ztab]:not([data-ztab="main"]) .set-row:has(#zs2StSw){display:none!important}
+</style>
+<script id="zfixSubJs">
+/* 15. 聊天信息的子页面（角色设置/我的人设/世界书…）不再被主页面的插件塞行、重新分组，页面不再乱跳 */
+(function hk(){var W=window,o=W.openWxRoomSettings;if(typeof o!=='function'){setTimeout(hk,1500);return;}if(o._zsub){setTimeout(hk,4000);return;}
+  var g=function(id,tab){var box=document.getElementById('wxRoomSet');var t=tab||'main';if(box)box.dataset.ztab=t;var r=o.apply(this,arguments);
+    try{box=document.getElementById('wxRoomSet');if(box){box.dataset.ztab=t;if(t!=='main'&&!box.querySelector(':scope>i.zx-cs.zsub-blk')){var i=document.createElement('i');i.className='zx-cs zsub-blk';i.hidden=true;box.appendChild(i);}if(t==='main'){var b=box.querySelector(':scope>i.zsub-blk');if(b)b.remove();}}}catch(e){}
+    return r;};
+  Object.keys(o).forEach(function(k){try{g[k]=o[k];}catch(e){}});g._zsub=1;W.openWxRoomSettings=g;setTimeout(hk,4000);})();
+/* 16. TA 的回复落进聊天记录时再拆一次：表情包单独一条；一行里用空格隔开的几句话拆成几条；末尾半截标签删掉（流式回复不经过 splitText，所以在存档这一步兜底） */
+(function hk(){var W=window,o=W.saveWx;if(typeof o!=='function'){setTimeout(hk,1500);return;}if(o._zsp){setTimeout(hk,5000);return;}
+  var CJ='\u4e00-\u9fff\u3002\uff01\uff1f!?\uff5e~\u2026\uff0c,\uff09)\u300d"\u201d';
+  var RX=new RegExp('(?<=['+CJ+'])\\s+(?=[\u4e00-\u9fff\uff08(\u300c"\u201c])');
+  function pieces(t){t=String(t);if(/\[心声|\[引用|\[语音|\[图片|\[位置|\[转账|\[红包|<|\n\s*\n/.test(t))return null;
+    t=t.replace(/[ \t]*(\[表情包[:：][^\]\n]*\])[ \t]*/g,'\n$1\n').replace(/\[[^\]\n]{0,12}$/,'');
+    var out=[];t.split('\n').forEach(function(L){L=L.trim();if(!L)return;if(/^\[[^\]]*\]$/.test(L)||L.length<=12||/\[/.test(L)){out.push(L);return;}L.split(RX).forEach(function(x){x=x.trim();if(x)out.push(x);});});
+    return out;}
+  function fixChat(c){if(!c||!Array.isArray(c.msgs))return false;var ch=false;var n=c.msgs.length;
+    for(var i=n-1;i>=Math.max(0,n-6);i--){var m=c.msgs[i];if(!m||!m.in||m.sys||m._zsp||typeof m.text!=='string'||m.type||m.img||m.image||m.voice||m.stk||m.sticker||m.card||m.recall)continue;
+      if(Date.now()-(Number(m.ts)||0)>120000)break;
+      var p=pieces(m.text);m._zsp=1;if(!p||!p.length)continue;if(p.length===1){if(p[0]!==m.text){m.text=p[0];ch=true;}continue;}
+      var add=p.slice(0,-1).map(function(x,k){var y={in:true,text:x,ts:(Number(m.ts)||Date.now())-(p.length-1-k),_zsp:1};if(m.senderId)y.senderId=m.senderId;if(m.senderName)y.senderName=m.senderName;return y;});
+      m.text=p[p.length-1];c.msgs.splice.apply(c.msgs,[i,0].concat(add));ch=true;}
+    return ch;}
+  var rt=0;
+  var g=function(){var ch=false;try{var id=typeof wxActiveChatId!=='undefined'?wxActiveChatId:null;(wxData.chats||[]).forEach(function(c){if(c&&(c.id===id||(c.msgs&&c.msgs.length&&Date.now()-(Number(c.msgs[c.msgs.length-1].ts)||0)<120000))){if(fixChat(c))ch=true;}});}catch(e){}
+    var r=o.apply(this,arguments);
+    if(ch){clearTimeout(rt);rt=setTimeout(function(){try{if(wxActiveChatId)renderWxRoom(wxActiveChatId);}catch(e){}},30);}
+    return r;};
+  Object.keys(o).forEach(function(k){try{g[k]=o[k];}catch(e){}});g._zsp=1;W.saveWx=g;setTimeout(hk,5000);})();
 </script>
 <style id="zBiliCss" media="not all">
 #zx_bili{position:absolute;inset:0;background:#e4e4e4;color:#111;font-size:14px;line-height:1.4;letter-spacing:0;text-align:left;font-weight:400;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
@@ -83531,4 +83564,3 @@ document.addEventListener('click',go,true);document.addEventListener('touchend',
 }catch(e){}})();</script>
 </body>
 </html>
-<!-- r1216d -->
