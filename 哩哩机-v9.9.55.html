@@ -81933,6 +81933,7 @@ function wrapInfo(name){var f=W[name];if(typeof f!=='function'||f._zcr)return;
 function wrapRoom(){var f=W.renderWxRoom;if(typeof f!=='function'||f._zcr)return;
   var g=function(){inRoom++;try{return f.apply(this,arguments);}finally{inRoom--;}};
   Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zcr=1;W.renderWxRoom=g;try{renderWxRoom=g;}catch(e){}}
+W.__zBlob=blobOf;
 function hookAll(){try{wrapInfo('getChatPartnerInfo');wrapInfo('getMyChatInfo');wrapRoom();}catch(e){}}
 hookAll();var hn=0,ht=setInterval(function(){hookAll();if(++hn>40)clearInterval(ht);},1500);
 
@@ -81946,14 +81947,18 @@ function measure(){try{var arr=[];total=0;for(var i=0;i<localStorage.length;i++)
 function where(){var s='';try{s=(W.ZX&&ZX.curApp)||'';var sh=D.getElementById('sheet');if(!s&&sh&&sh.classList.contains('on'))s=sh.classList.contains('wx-mode')?'微信':'App';
   var r=D.getElementById('wxRoom');if(r&&typeof wxActiveChatId!=='undefined'&&wxActiveChatId){var c=(wxData.chats||[]).find(function(x){return x.id===wxActiveChatId;});if(c)s+=' · 聊天「'+c.name+'」'+(c.msgs||[]).length+'条';}
   ['zst','zwh','zstRun'].forEach(function(id){var e=D.getElementById(id);if(e&&e.classList.contains('on'))s+=' · '+id;});}catch(e){}return s||'桌面';}
-function beat(fg){try{var o={t:Date.now(),fg:fg?1:0,at:where(),dom:D.getElementsByTagName('*').length,img:D.images.length,data:+(total/1048576).toFixed(1),big:bigKeys};
+var trail=[],errs=[];
+D.addEventListener('click',function(e){try{var t=e.target,el=t.closest&&t.closest('[data-a],[data-id],button,[data-n]')||t;var s=(el.getAttribute&&(el.getAttribute('data-a')||'')+(el.getAttribute('data-n')?':'+el.getAttribute('data-n'):'')+(el.getAttribute('data-t')?':'+el.getAttribute('data-t'):'')+(el.getAttribute('data-id')?'#'+el.getAttribute('data-id'):''))||'';if(!s)s=(el.textContent||'').trim().slice(0,8);trail.push(s.slice(0,30));if(trail.length>6)trail.shift();if(!D.hidden)beat(true);}catch(x){}},true);
+addEventListener('error',function(e){try{errs.push(String(e.message||'').slice(0,60));if(errs.length>3)errs.shift();}catch(x){}});
+addEventListener('unhandledrejection',function(e){try{errs.push('P:'+String(e.reason&&e.reason.message||e.reason).slice(0,60));if(errs.length>3)errs.shift();}catch(x){}});
+function beat(fg){try{var o={tap:trail.join('>'),err:errs.join(' | '),t:Date.now(),fg:fg?1:0,at:where(),dom:D.getElementsByTagName('*').length,img:D.images.length,data:+(total/1048576).toFixed(1),big:bigKeys};
   try{if(performance.memory)o.heap=Math.round(performance.memory.usedJSHeapSize/1048576);}catch(e){}rs(HB,JSON.stringify(o));}catch(e){}}
 try{var prev=JSON.parse(rg(HB)||'null');
   if(prev&&prev.fg&&Date.now()-prev.t<15*60000){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
     prev.ua=navigator.userAgent.slice(0,120);log.unshift(prev);log=log.slice(0,10);try{localStorage.setItem(LOG,JSON.stringify(log));}catch(e){}W.__zCrashNew=prev;}
 }catch(e){}
 function report(){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
-  return '哩哩机闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big;}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
+  return '哩哩机闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big+(x.tap?' | 点了:'+x.tap:'')+(x.err?' | 报错:'+x.err:'');}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
 W.zCrashReport=report;
 function banner(p){try{var b=D.createElement('div');b.id='zCrashTip';
   b.style.cssText='position:fixed;left:12px;right:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px);z-index:2147483000;background:#111;color:#fff;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.5;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)';
@@ -82078,7 +82083,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else se
 (function(){
 if(window.__zStore)return;window.__zStore=1;
 var NAME='应用商店',HK='zst_hidden_v1',UK='zst_use_v1',AK='zst_apps_v1';
-var D=document;
+var D=document,W0=window;
 function L(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function SV(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('存储空间不足');return false;}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -82122,7 +82127,9 @@ var icCache={};
 function cssEsc(n){try{return CSS.escape(n);}catch(e){return n.replace(/"/g,'\\"');}}
 function glyph(n,s){
   var a=myApps().find(function(x){return x.name===n;});if(a)return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(P[a.icon]||P.spark)+'</svg>';
-  try{var el=D.querySelector('.app[data-id="'+cssEsc(n)+'"] .ic');if(el&&el.innerHTML.trim()){icCache[n]=el.innerHTML;}}catch(e){}
+  try{var el=D.querySelector('.app[data-id="'+cssEsc(n)+'"] .ic');if(el){var im=el.querySelector('img'),sv=el.querySelector('svg'),tx=(el.textContent||'').trim();
+    if(im&&im.getAttribute('src')){var u=im.getAttribute('src');try{if(W0.__zBlob)u=W0.__zBlob(u);}catch(e){}icCache[n]='<img src="'+esc(u)+'" alt="">';}
+    else if(sv){icCache[n]=sv.outerHTML;}else if(tx&&tx.length<4){icCache[n]=tx;}}}catch(e){}
   var h=icCache[n];
   if(!h){try{var na=(ZX._NA||ZX.NEW_APPS||{})[n];if(na)h=na;}catch(e){}}
   if(!h){try{var g=typeof getAppGlyph==='function'?getAppGlyph(n):'';if(g)h=String(g);}catch(e){}}
