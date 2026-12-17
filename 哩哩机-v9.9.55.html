@@ -83014,6 +83014,25 @@ hook();var n=0,t=setInterval(function(){hook();if(++n>30)clearInterval(t);},1000
 W.__zBroadBack=broad;
 })();
 </script>
+<script id="zfix20Js">
+/* 20. 12-17 聊天信息里别的插件自己画的子页（禁八股、世界书管理…）：标题不是「聊天信息」就按子页处理，
+       主页那几行（我们的小卡/名字下的状态/游戏邀请）不再塞进来，也不再被重新分组成「外观」「其他」 */
+(function(){var D=document,W=window;
+function isMainTitle(t){return /^聊天信息/.test(String(t||'').trim());}
+function unwrap(sc){sc.querySelectorAll('.zlr-lbl').forEach(function(l){l.remove();});sc.querySelectorAll('.zlr-card').forEach(function(c){while(c.firstChild)sc.insertBefore(c.firstChild,c);c.remove();});
+  ['#zCardRow','#zgiRow'].forEach(function(s){var e=sc.querySelector(s);if(e)e.remove();});var st=sc.querySelector('#zs2StSw');if(st){var r=st.closest('.set-row,.beauty-row');if(r)r.remove();}}
+function sync(){var box=D.getElementById('wxRoomSet');if(!box||!box.classList.contains('on'))return;var t=box.querySelector('.wx-title');if(!t)return;
+  var main=isMainTitle(t.textContent);
+  if(!main){if(box.dataset.ztab==='main'||!box.dataset.ztab){box.dataset.ztab='sub';box.dataset.zsubAuto='1';}
+    if(!box.querySelector(':scope>i.zsub-blk')){var i=D.createElement('i');i.className='zx-cs zsub-blk';i.hidden=true;box.appendChild(i);}
+    var sc=box.querySelector('.set-scroll');if(sc&&(sc.querySelector('.zlr-card,.zlr-lbl,#zCardRow,#zgiRow,#zs2StSw')))unwrap(sc);}
+  else if(box.dataset.zsubAuto==='1'){delete box.dataset.zsubAuto;box.dataset.ztab='main';var b=box.querySelector(':scope>i.zsub-blk');if(b)b.remove();try{W.zlrRun&&W.zlrRun();}catch(e){}}}
+W.__zSubSync=sync;
+function start(){var box=D.getElementById('wxRoomSet');if(!box){setTimeout(start,1500);return;}if(box._z20)return;box._z20=1;
+  var NMO=W.__zNMO||W.MutationObserver;new NMO(function(){sync();}).observe(box,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});}
+start();
+})();
+</script>
 <style id="zBiliCss" media="not all">
 #zx_bili{position:absolute;inset:0;background:#e4e4e4;color:#111;font-size:14px;line-height:1.4;letter-spacing:0;text-align:left;font-weight:400;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #zx_bili *{box-sizing:border-box}
