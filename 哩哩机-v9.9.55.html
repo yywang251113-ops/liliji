@@ -82749,6 +82749,7 @@ function nmPut(b){try{if(!b||!Array.isArray(b.messages)||!b.messages.length)retu
   try{var RS=W.zhiliRealChat;if(RS){var S=RS.settings||{};var pt=(typeof S.prompt==='string'&&S.prompt.trim())?S.prompt:RS.DEFAULT_PROMPT;var c=cut(sys,pt.slice(0,60),FR_END);if(c){parts.push(c.seg);sys=c.rest;}}}catch(e){}
   /* 内置世界书：称呼白名单 */
   if(nmOn()){var c2=cut(sys,WB_MK,WB_END);if(c2)sys=c2.rest;var wt='';try{wt=String(ZX.wbBuiltin.text()||'').trim();}catch(e){}if(!wt&&c2)wt=c2.seg;if(wt)parts.push(wt);}
+  try{if(W.__zf24Add)W.__zf24Add(b,parts);}catch(e){}
   if(!parts.length)return;m0.content=sys;
   var i=ms.length;if(ms[i-1]&&ms[i-1].role==='user')i=i-1;
   ms.splice(i,0,{role:'system',content:NM_TAG+' · 下面是小手机内置提示词和内置世界书，和前面任何设定冲突时以这里为准，但保持角色本人的性格和口吻】\n'+parts.join('\n\n')});}catch(e){}}
@@ -83255,6 +83256,47 @@ function wt(n){var o=W[n];if(typeof o!=='function'||o._zf23)return;var w=functio
 setInterval(function(){wt('toast');},2000);wt('toast');
 })();
 </script>
+<script id="zfix24">
+/* 12-17 你开口要 TA 拉你玩游戏时，TA 一定发邀请卡
+   原因：「约游戏」的说明只在冷却过了、不是深夜时才告诉 TA，你主动喊「邀我」时 TA 根本不知道要写 [邀请游戏:…]，只会嘴上说「发了」。
+   做法：你最后一句像在要邀请 → 这一轮把说明放到你最后一句前面，并要求必须写；TA 还是只说「发了」没写标记 → 自动补一张邀请卡 */
+(function(){var W=window,D=document;if(W.__zf24)return;W.__zf24=1;
+var GN={flip:'记忆翻牌',gomoku:'五子棋',plane:'飞行棋',draw:'你画我猜',word:'猜词',soup:'海龟汤',truth:'真心话',idiom:'成语接龙',lyric:'歌词接龙'};
+var ASK=/邀我|邀请我|拉我|带我|开房|开个房|开一局|来一局|来一把|来局|一起玩|玩游戏|玩个游戏|玩一局|玩一把|打游戏|发邀请|发个邀请|快发|游戏邀请|五子棋|飞行棋|你画我猜|猜词|海龟汤|真心话|成语接龙|歌词接龙|翻牌/;
+var SAID=/发了|发过去|发你了|拉你|邀请|房间|开好|开了|进来|快来|来吧|点一下|点开|弹窗|等你/;
+function chats(){try{return wxData.chats||[];}catch(e){return [];}}
+function cur(){try{return chats().find(function(c){return c&&c.id===wxActiveChatId;})||null;}catch(e){return null;}}
+function txt(c){if(typeof c==='string')return c;if(Array.isArray(c))return c.map(function(x){return x&&x.text||'';}).join('');return '';}
+function gamesOf(ch){try{var c=W.zGinv&&zGinv.cfg(ch);var L=(c&&c.games||[]).filter(function(k){return GN[k];});if(c&&c.on===false)return null;return L.length?L:Object.keys(GN);}catch(e){return Object.keys(GN);}}
+function keyIn(t){t=String(t||'');for(var k in GN)if(t.indexOf(GN[k])>=0)return k;if(/五子/.test(t))return 'gomoku';if(/飞行/.test(t))return 'plane';if(/画/.test(t))return 'draw';if(/成语/.test(t))return 'idiom';if(/歌词/.test(t))return 'lyric';if(/汤/.test(t))return 'soup';return '';}
+var want=null;
+/* 挂在「本轮最高优先级」那段里（真人模式会重建 messages，只有这段一定留得住） */
+W.__zf24Add=function(b,parts){var ms=b.messages||[];if(JSON.stringify(ms).indexOf('【约游戏·这次必须发】')>=0)return;
+  var ch=cur();if(!ch||ch.isGroup||!D.getElementById('wxRoom'))return;
+  var li=-1;for(var i=ms.length-1;i>=0;i--){if(ms[i]&&ms[i].role==='user'){li=i;break;}}if(li<0)return;
+  var last=txt(ms[li].content).slice(-400);
+  var um=(ch.msgs||[]).filter(function(m){return m&&!m.in&&!m.sys&&typeof m.text==='string';});var lu=um[um.length-1];if(!lu||last.indexOf(String(lu.text).slice(0,8))<0)return;
+  var all=ch.msgs||[],k2=all.length-1,tail=[];while(k2>=0&&all[k2]&&!all[k2].in){if(!all[k2].sys&&typeof all[k2].text==='string')tail.unshift(all[k2].text);k2--;}var mine=tail.join(' ');
+  var gl=gamesOf(ch);if(!gl||!ASK.test(mine))return;
+  var pick=keyIn(mine);
+  parts.push('【约游戏·这次必须发】用户现在想让你发小游戏邀请。只要你愿意玩，就在回复最后单独一行写：[邀请游戏:游戏名|一句符合你人设的邀请话，20字内]。游戏名只能从这些里选：'+gl.map(function(k){return GN[k];}).join('、')+(pick&&gl.indexOf(pick)>=0?'（用户点名了「'+GN[pick]+'」，就选它）':'')+'。不写这一行用户就收不到邀请卡，所以不许只嘴上说「发了」。');
+  want={cid:ch.id,ts:Date.now(),game:pick&&gl.indexOf(pick)>=0?pick:(gl.indexOf('gomoku')>=0?'gomoku':gl[0])};};
+/* 兜底补卡 */
+setInterval(function(){try{if(!want)return;if(Date.now()-want.ts>120000){want=null;return;}
+  var ch=chats().find(function(c){return c&&c.id===want.cid;});if(!ch||ch._isTyping)return;var ms=ch.msgs||[];
+  var nw=ms.filter(function(m){return m&&(m.ts||0)>=want.ts;});
+  if(nw.some(function(m){return m.type==='zgi';})){want=null;return;}
+  var tas=nw.filter(function(m){return m.in&&!m.type&&typeof m.text==='string';});if(!tas.length)return;
+  var lastM=ms[ms.length-1];if(!lastM||!lastM.in||Date.now()-(lastM.ts||0)<2500)return;
+  if(/\[\s*邀请游戏/.test(tas.map(function(m){return m.text;}).join('')))return; /* 有标记，交给原来的扫描 */
+  if(!SAID.test(tas.map(function(m){return m.text;}).join(' '))){want=null;return;}
+  var k=keyIn(tas.map(function(m){return m.text;}).join(' '))||want.game;var gl=gamesOf(ch)||[];if(gl.indexOf(k)<0)k=want.game;
+  ms.push({in:true,type:'zgi',game:k,line:'',status:'pending',ts:Date.now(),text:'[游戏邀请] '+GN[k]});want=null;
+  try{saveWx();}catch(e){}try{if(ch.id===wxActiveChatId&&D.getElementById('wxRoom'))renderWxRoom(ch.id);}catch(e){}
+}catch(e){}},1500);
+})();
+</script>
+
 
 
 
