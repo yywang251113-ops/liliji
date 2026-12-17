@@ -83059,6 +83059,170 @@ function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._zf21)
 hook();setInterval(hook,1500);
 })();
 </script>
+<script id="zfix22">
+/* 12-17 聊天美化：时间显示（中间/头像下方/气泡下方/不显示 + 每条都显示）、头像（隐藏对方/自己/都隐藏 + 连续消息只留第一个头像）；
+   名册删人 → 朋友圈动态、评论、点赞、群里发言一起清掉；朋友圈「…」里加删除 */
+(function(){var W=window,D=document;if(W.__zf22)return;W.__zf22=1;
+var K='zl_look_v1';
+function L(){try{return Object.assign({tp:'',every:1,av:'both',first:0},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){return {tp:'',every:1,av:'both',first:0};}}
+function S(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+var css=D.createElement('style');css.id='zf22css';css.textContent=[
+'#wxRoom[data-zf22t] .zx-msg-time,#wxRoom[data-zf22t] .zwt-av,#wxRoom[data-zf22t] .zwt-sep{display:none!important}',
+'#wxRoom .zf22-sep{align-self:center;display:flex;justify-content:center;width:100%;margin:10px 0 6px;pointer-events:none}',
+'#wxRoom .zf22-sep span{font-size:12px;line-height:1;color:#7f7f7f;background:rgba(222,222,222,.78);padding:5px 7px;border-radius:5px}',
+'#wxRoom .wx-msg-av{position:relative}',
+'#wxRoom .zf22-at{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:10px;line-height:1.1;color:#9a9a9a;white-space:nowrap;pointer-events:none}',
+'#wxRoom .wx-msg-row.zf22-hasat{padding-bottom:14px!important}',
+'#wxRoom .zf22-bt{display:block;font-size:11px;line-height:1.2;color:#9a9a9a;margin-top:3px;align-self:flex-start;white-space:nowrap}',
+'#wxRoom .wx-msg-col.out .zf22-bt,#wxRoom .wx-msg-row.out .zf22-bt{align-self:flex-end;text-align:right}',
+'#wxRoom[data-zf22a="noIn"] .wx-msg-row.in>.wx-msg-av,#wxRoom[data-zf22a="noOut"] .wx-msg-row.out>.wx-msg-av,#wxRoom[data-zf22a="none"] .wx-msg-row>.wx-msg-av{display:none!important}',
+'#wxRoom .wx-msg-row.zf22-nf>.wx-msg-av{visibility:hidden!important}',
+'#wxRoom .wx-msg-row.zf22-nf{margin-top:-6px}',
+'.zf22-tg{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13.5px;color:#222}',
+'.zf22-tg i{width:42px;height:24px;border-radius:12px;background:#d6d6d6;position:relative;flex:none;transition:background .2s}',
+'.zf22-tg i:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}',
+'.zf22-tg.on i{background:#111}.zf22-tg.on i:after{left:20px}',
+'.zf22-tg.dis{opacity:.4;pointer-events:none}',
+'.zf22-h{font-size:12px;color:#999;margin-top:8px;line-height:1.5}'
+].join('\n');D.head.appendChild(css);
+
+function pad(n){return String(n).padStart(2,'0');}
+function fmt(t){try{if(W.ZX_wxTimeFmt)return W.ZX_wxTimeFmt(t);}catch(e){}var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());}
+function hm(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());}
+function chat(){try{var id=W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);return (wxData.chats||[]).find(function(c){return c&&c.id===id;})||null;}catch(e){return null;}}
+var busy=0;
+function apply(){
+  var room=D.getElementById('wxRoom');if(!room||!room.classList.contains('on'))return;
+  var o=L(),c=chat();busy=1;
+  try{
+    if(o.tp){if(room.dataset.zf22t!==o.tp)room.dataset.zf22t=o.tp;try{if(setState.zxTimePos!=='bl'){setState.zxTimePos='bl';}}catch(e){}}else if(room.dataset.zf22t!=null)delete room.dataset.zf22t;
+    if(room.dataset.zf22a!==o.av)room.dataset.zf22a=o.av;
+    var rows=[].slice.call(room.querySelectorAll('.wx-msg-row[data-msg-idx]'));
+    var msgs=(c&&c.msgs)||[];
+    var who=function(r){var m=msgs[+r.dataset.msgIdx]||{};return (r.classList.contains('out')?'o':'i:'+(m.senderId||m.sender||m.senderName||''));};
+    var adj=function(a,b){if(!a||!b)return false;var n=a.nextElementSibling;while(n&&n!==b){if(n.matches('.wx-sys-row,.wx-time-row,.zf22-sep,.zwt-sep')||(n.matches('.wx-msg-row')&&!n.dataset.msgIdx))return false;n=n.nextElementSibling;}return n===b;};
+    var hidAv=function(r){var out=r.classList.contains('out');return o.av==='none'||(o.av==='noIn'&&!out)||(o.av==='noOut'&&out);};
+    var pmax=0,lastTxt='';
+    rows.forEach(function(r,i){
+      var m=msgs[+r.dataset.msgIdx]||{};var t=m.ts||0;
+      var prev=rows[i-1],next=rows[i+1];
+      var first=!(prev&&adj(prev,r)&&who(prev)===who(r));
+      var last=!(next&&adj(r,next)&&who(next)===who(r));
+      r.classList.toggle('zf22-nf',!!o.first&&!first);
+      /* 中间 */
+      var a=r;while(a.previousElementSibling&&a.previousElementSibling.classList.contains('zcs-meta'))a=a.previousElementSibling;
+      var sp=a.previousElementSibling;var has=sp&&sp.classList.contains('zf22-sep')?sp:null;
+      var needSep=false;
+      if(o.tp==='center'&&t){needSep=(!pmax||t-pmax>5*60000);if(needSep&&fmt(t)===lastTxt)needSep=false;if(needSep)lastTxt=fmt(t);}
+      if(t>pmax)pmax=t;
+      if(needSep){var tx=fmt(t);if(!has){has=D.createElement('div');has.className='zf22-sep';has.innerHTML='<span></span>';r.parentNode.insertBefore(has,a);}if(has.firstChild.textContent!==tx)has.firstChild.textContent=tx;}else if(has)has.remove();
+      /* 头像下 / 气泡下 */
+      var show=t&&(o.tp==='av'||o.tp==='bub')&&(o.every||last);
+      var av=r.querySelector(':scope > .wx-msg-av');
+      var useAv=show&&o.tp==='av'&&av&&!hidAv(r)&&!(o.first&&!first);
+      var at=av&&av.querySelector(':scope > .zf22-at');
+      if(useAv){if(!at){at=D.createElement('span');at.className='zf22-at';av.appendChild(at);}var h=hm(t);if(at.textContent!==h)at.textContent=h;}else if(at)at.remove();
+      r.classList.toggle('zf22-hasat',!!useAv);
+      var col=r.querySelector(':scope > .wx-msg-col')||r;var bt=col.querySelector(':scope > .zf22-bt');
+      if(show&&!useAv){if(!bt){bt=D.createElement('span');bt.className='zf22-bt';col.appendChild(bt);}var f=o.tp==='av'?hm(t):fmt(t);if(bt.textContent!==f)bt.textContent=f;}else if(bt)bt.remove();
+    });
+    if(o.tp!=='center')room.querySelectorAll('.zf22-sep').forEach(function(x){x.remove();});
+  }catch(e){}
+  setTimeout(function(){busy=0;},0);
+}
+W.__zf22apply=apply;
+var tm=0;function kick(){if(busy)return;clearTimeout(tm);tm=setTimeout(apply,80);}
+setInterval(apply,1500);
+(function ob(){var el=D.getElementById('wxRoomMsgs')||D.getElementById('wxRoom');if(!el){setTimeout(ob,1500);return;}if(el._zf22)return;el._zf22=1;new (W.__zNMO||MutationObserver)(function(){kick();}).observe(el,{childList:true,subtree:true});setTimeout(ob,3000);})();
+setInterval(function(){var el=D.getElementById('wxRoomMsgs');if(el&&!el._zf22){el._zf22=1;new (W.__zNMO||MutationObserver)(function(){kick();}).observe(el,{childList:true,subtree:true});}},2000);
+
+/* ---------- 美化面板里换成新的「时间显示」和「头像」 ---------- */
+var TP=[['','原样'],['center','中间'],['av','头像下方'],['bub','气泡下方'],['off','不显示']];
+var AV=[['both','都显示'],['noIn','隐藏对方'],['noOut','隐藏自己'],['none','都隐藏']];
+function seg(list,cur,attr){return '<div class="mh-zsg">'+list.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';}
+function tg(k,on,t,dis){return '<div class="zf22-tg'+(on?' on':'')+(dis?' dis':'')+'" data-zf22k="'+k+'"><span>'+t+'</span><i></i></div>';}
+function block(){var o=L();var ev=o.tp==='av'||o.tp==='bub';
+  return '<div class="mh-zb zf22-b">'+seg(TP,o.tp,'data-zf22tp')+tg('every',!!o.every,'每一条都显示',!ev)+
+    '<div class="zf22-h">'+(ev?(o.every?'每条消息都带时间。':'只在连续几条的最后一条下面显示。'):'「每一条都显示」只对头像下方、气泡下方有用。')+'</div></div>';}
+function block2(){var o=L();return '<div class="mh-zb zf22-b2">'+seg(AV,o.av,'data-zf22av')+tg('first',!!o.first,'连续发的几条只显示一个头像')+'<div class="zf22-h">打开后，同一个人连着发的几条，只有第一条带头像。</div></div>';}
+function bind(p){
+  p.querySelectorAll('[data-zf22tp]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();o.tp=b.getAttribute('data-zf22tp');S(o);if(!o.tp){try{setState.zxTimePos='center';saveSettings();}catch(_){}}redraw(p);apply();};});
+  p.querySelectorAll('[data-zf22av]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();o.av=b.getAttribute('data-zf22av');S(o);redraw(p);apply();};});
+  p.querySelectorAll('[data-zf22k]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();var k=b.getAttribute('data-zf22k');o[k]=o[k]?0:1;S(o);redraw(p);apply();};});
+}
+function redraw(p){var a=p.querySelector('.zf22-b'),b=p.querySelector('.zf22-b2');if(a)a.outerHTML=block();if(b)b.outerHTML=block2();bind(p);}
+function inject(){
+  var p=D.querySelector('#zmh .mh-zp[data-p="chat"]');if(!p||p.querySelector('.zf22-b'))return;
+  var lab=[].slice.call(p.querySelectorAll('.mh-zl')).find(function(x){return x.textContent.trim()==='时间显示';});if(!lab)return;
+  var old=lab.nextElementSibling;if(old&&old.classList.contains('mh-zb'))old.remove();
+  lab.insertAdjacentHTML('afterend',block()+'<div class="mh-zl">头像</div>'+block2());
+  bind(p);
+}
+setInterval(function(){if(D.getElementById('zmh'))inject();},300);
+
+/* ---------- 名册删人：朋友圈、评论、点赞、群发言一起清掉 ---------- */
+var DK='zl_dead_v1';
+function dead(){try{return JSON.parse(localStorage.getItem(DK)||'{"ids":[],"names":[]}');}catch(e){return {ids:[],names:[]};}}
+function roster(){try{return (typeof rosterList!=='undefined'&&Array.isArray(rosterList))?rosterList:[];}catch(e){return [];}}
+function namesOf(id){var n=[];function a(x){x=String(x||'').trim();if(x&&n.indexOf(x)<0)n.push(x);}
+  roster().forEach(function(r){if(r&&String(r.id)===String(id)){a(r.name);a(r.nickname);a(r.realName);a(r.remark);}});
+  try{(wxData.contacts||[]).forEach(function(c){if(c&&String(c.id)===String(id)){a(c.name);a(c.remark);a(c.nickname);a(c.realName);}});(wxData.chats||[]).forEach(function(c){if(c&&!c.isGroup&&String(c.cid)===String(id)){a(c.name);a(c.remark);}});}catch(e){}
+  return n;}
+function liveNames(){var s={};roster().forEach(function(r){if(r){[r.name,r.nickname,r.realName,r.remark].forEach(function(x){if(x)s[String(x).trim()]=1;});}});
+  try{var me=(typeof getMyChatInfo==='function'?getMyChatInfo():null);if(me&&me.name)s[me.name]=1;(wxData.accounts||[]).forEach(function(a){if(a&&a.name)s[a.name]=1;});}catch(e){}s['我']=1;return s;}
+function purge(){
+  var d=dead();if(!d.ids.length&&!d.names.length)return 0;
+  var live=liveNames();var ids={},nm={};d.ids.forEach(function(x){ids[String(x)]=1;});d.names.forEach(function(x){if(!live[x])nm[x]=1;});
+  var n=0;
+  var badM=function(m){if(!m)return false;if(m.by==='me')return false;return !!((m.cid&&ids[String(m.cid)])||(m.authorId&&ids[String(m.authorId)])||(m.name&&nm[m.name])||(m.author&&nm[m.author]));};
+  var badC=function(c){return !!(c&&((c.cid&&ids[String(c.cid)])||(c.whoId&&ids[String(c.whoId)])||(c.who&&nm[c.who])||(c.name&&nm[c.name])));};
+  var fixMom=function(m){
+    ['comments','cmts'].forEach(function(k){if(Array.isArray(m[k])){var a=m[k].filter(function(c){return !badC(c);});if(a.length!==m[k].length){n+=m[k].length-a.length;m[k]=a;}m[k].forEach(function(c){if(Array.isArray(c.replies)){var b=c.replies.filter(function(x){return !badC(x);});if(b.length!==c.replies.length){n++;c.replies=b;}}});}});
+    if(Array.isArray(m.likers)){var l=m.likers.filter(function(x){return !nm[x];});if(l.length!==m.likers.length){var dd=m.likers.length-l.length;m.likers=l;if(typeof m.likes==='number')m.likes=Math.max(0,m.likes-dd);n+=dd;}}
+    if(Array.isArray(m.likes)){var l2=m.likes.filter(function(x){return !nm[x];});if(l2.length!==m.likes.length){n++;m.likes=l2;}}
+    if(Array.isArray(m.atNames)){var a2=m.atNames.filter(function(x){return !nm[x];});if(a2.length!==m.atNames.length){m.atNames=a2;n++;}}
+  };
+  var seen=[];
+  (function walk(o,dep){if(!o||typeof o!=='object'||dep>4||seen.indexOf(o)>=0)return;seen.push(o);
+    Object.keys(o).forEach(function(k){var v=o[k];
+      if(k==='moments'&&Array.isArray(v)){var a=v.filter(function(m){return !badM(m);});if(a.length!==v.length){n+=v.length-a.length;o[k]=a;v=a;}v.forEach(fixMom);}
+      else if(k!=='msgs'&&v&&typeof v==='object')walk(v,dep+1);});
+  })(typeof wxData!=='undefined'?wxData:null,0);
+  try{(wxData.chats||[]).forEach(function(c){if(!c||!Array.isArray(c.msgs)||!(c.isGroup||c.group||Array.isArray(c.memberIds)))return;var a=c.msgs.filter(function(m){return !(m&&m.in&&((m.senderId&&ids[String(m.senderId)])||(m.sender&&ids[String(m.sender)])||(m.senderName&&nm[m.senderName])));});if(a.length!==c.msgs.length){n+=c.msgs.length-a.length;c.msgs=a;}});}catch(e){}
+  try{(wxData.contacts||[]).length&&(wxData.contacts=wxData.contacts.filter(function(c){return !(c&&ids[String(c.id)]);}));}catch(e){}
+  if(n){try{saveWx();}catch(e){}try{if(D.getElementById('wxApp')&&typeof renderWxApp==='function')renderWxApp();}catch(e){}}
+  return n;
+}
+W.__zf22purge=purge;
+function bury(id){var d=dead();id=String(id);if(d.ids.indexOf(id)<0)d.ids.push(id);namesOf(id).forEach(function(x){if(d.names.indexOf(x)<0)d.names.push(x);});d.ids=d.ids.slice(-300);d.names=d.names.slice(-600);try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){}}
+/* 名字快照：删之前记住每个 id 的所有名字 */
+var snap={},snapN=0,t0=Date.now();
+function takeSnap(){var R=roster();var cur={};R.forEach(function(r){if(r&&r.id!=null)cur[String(r.id)]=1;});
+  if(snapN&&R.length&&Date.now()-t0>12000){var gone=Object.keys(snap).filter(function(id){return !cur[id];});
+    if(gone.length&&gone.length<=3&&gone.length<snapN){var d=dead();gone.forEach(function(id){if(d.ids.indexOf(id)<0)d.ids.push(id);(snap[id]||[]).forEach(function(x){if(d.names.indexOf(x)<0)d.names.push(x);});});try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){}purge();}}
+  if(R.length){var s={};R.forEach(function(r){if(r&&r.id!=null)s[String(r.id)]=namesOf(r.id);});snap=s;snapN=R.length;}
+}
+setInterval(takeSnap,2000);setTimeout(takeSnap,3000);
+/* 直接接在 rosterPurge 上（批量删除走这里） */
+(function hk(){var Z=W.ZX;if(!Z||typeof Z.rosterPurge!=='function'){setTimeout(hk,1500);return;}if(Z.rosterPurge._zf22)return;var o=Z.rosterPurge;
+  var g=function(id){try{if(!roster().some(function(r){return r&&String(r.id)===String(id);})){bury(id);(snap[String(id)]||[]).forEach(function(x){var d=dead();if(d.names.indexOf(x)<0){d.names.push(x);localStorage.setItem(DK,JSON.stringify(d));}});}}catch(e){}var r=o.apply(this,arguments);try{purge();}catch(e){}return r;};
+  g._zf22=1;Z.rosterPurge=g;})();
+/* 新加的角色和已删的同名：不再当成已删 */
+setInterval(function(){try{var d=dead();if(!d.ids.length)return;var R=roster();var ch=false;R.forEach(function(r){var i=d.ids.indexOf(String(r.id));if(i>=0){d.ids.splice(i,1);ch=true;}});if(ch)localStorage.setItem(DK,JSON.stringify(d));}catch(e){}},5000);
+/* 打开朋友圈时再扫一次 */
+setInterval(function(){var a=D.getElementById('wxApp');if(a&&a.offsetParent!==null&&a.querySelector('.wx-mom-feed,.wx-mom-row'))purge();},4000);
+
+/* ---------- 朋友圈「…」里加删除 ---------- */
+function allMomArrays(){var out=[],seen=[];(function walk(o,dep){if(!o||typeof o!=='object'||dep>4||seen.indexOf(o)>=0)return;seen.push(o);Object.keys(o).forEach(function(k){var v=o[k];if(k==='moments'&&Array.isArray(v))out.push([o,k]);else if(k!=='msgs'&&v&&typeof v==='object')walk(v,dep+1);});})(typeof wxData!=='undefined'?wxData:null,0);return out;}
+setInterval(function(){D.querySelectorAll('.wx-mom-pop').forEach(function(p){if(p.querySelector('[data-zf22-mdel]'))return;var x=p.querySelector('[data-like-moment],[data-mom-open-rep],[data-mom-aicomment],[data-mom-share]');if(!x)return;
+  var id=x.getAttribute('data-like-moment')||x.getAttribute('data-mom-open-rep')||x.getAttribute('data-mom-aicomment')||x.getAttribute('data-mom-share');if(!id)return;
+  var b=D.createElement('button');b.type='button';b.setAttribute('data-zf22-mdel',id);b.textContent='删除';p.appendChild(b);});},250);
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-zf22-mdel]');if(!b)return;e.preventDefault();e.stopPropagation();var id=b.getAttribute('data-zf22-mdel');
+  var go=function(){allMomArrays().forEach(function(a){a[0][a[1]]=a[0][a[1]].filter(function(m){return !(m&&String(m.id)===String(id));});});W._wxMomPopId=null;try{saveWx();}catch(_){}try{renderWxApp();}catch(_){}try{toast('已删除');}catch(_){}};
+  if(W.__zAsk)W.__zAsk('删除这条动态？','删除',go);else go();},true);
+})();
+</script>
+
 
 <style id="zBiliCss" media="not all">
 #zx_bili{position:absolute;inset:0;background:#e4e4e4;color:#111;font-size:14px;line-height:1.4;letter-spacing:0;text-align:left;font-weight:400;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
