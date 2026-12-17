@@ -86699,7 +86699,7 @@ function renderInto(el,ctx){
 }
 (function w(){
   if(!window.zCp2||typeof zCp2.reg!=='function')return setTimeout(w,200);
-  try{zCp2.reg('html',{title:'小页面',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC.page+'</svg>',group:'互动',
+  try{zCp2.reg('html',{title:'小页面',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC.page+'</svg>',group:'slow',sub(){return '我做 · TA 做';},
     render(el,ctx){renderInto(el,ctx);},
     badge(){const cid=curCid();return D.pages.filter(p=>p.cid===cid&&p.by==='ta'&&!p.res&&!p.busy).length||0;}});}catch(e){console.warn('zCpHtml reg',e);}
 })();
