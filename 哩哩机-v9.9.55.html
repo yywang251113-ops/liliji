@@ -9481,16 +9481,8 @@ var wxRoomMode='text';
 var wxRoomPanel='';
 const WX_STK_STORE='zhili_wx_stickers_v1';
 var wxStickers=[
-  {id:'s1',name:'动画表情',text:'[动画表情]',group:'默认',keywords:['动画','表情']},
-  {id:'s2',name:'暗中观察',text:'[暗中观察]',group:'默认',keywords:['观察','暗中','偷看']},
-  {id:'s3',name:'比心',text:'[比心]',group:'日常',keywords:['比心','喜欢','爱']},
-  {id:'s4',name:'贴贴',text:'[贴贴]',group:'日常',keywords:['贴贴','抱抱','亲亲']},
-  {id:'s5',name:'喝奶茶',text:'[喝奶茶]',group:'日常',keywords:['奶茶','喝','开心']},
-  {id:'s6',name:'晚安',text:'[晚安]',group:'日常',keywords:['晚安','睡觉','困']},
-  {id:'s7',name:'收到',text:'[收到]',group:'默认',keywords:['收到','好的','ok']},
-  {id:'s8',name:'摸摸头',text:'[摸摸头]',group:'日常',keywords:['摸摸头','安慰','乖']}
 ];
-var wxStkActiveGroup='全部';
+var wxStkActiveGroup='Emoji';
 var wxStkExpandedGroups={};
 var wxStkBatchMode=false;
 var wxStkSelectedIds=new Set();
@@ -9535,6 +9527,7 @@ try{
   }
 }catch(e){}
 function saveWxStickers(){try{localStorage.setItem(WX_STK_STORE,JSON.stringify(wxStickers));}catch(e){}}
+try{var __zn0=wxStickers.length;wxStickers=wxStickers.filter(function(s){return s&&s.img;});if(wxStickers.length!==__zn0)saveWxStickers();}catch(e){}
 
 function parseStickerNameGroup(rawName,fallbackGroup){
   const clean=String(rawName||'').replace(/\.[^.]+$/,'').replace(/[:：\s]+$/,'').trim()||'表情';
@@ -9550,7 +9543,8 @@ function parseStickerNameGroup(rawName,fallbackGroup){
 }
 
 function getStickerGroups(){
-  return Array.from(new Set(['默认','日常',...wxStickers.map(s=>s.group||'默认')]));
+  wxStickers=wxStickers.filter(s=>s&&s.img);
+  return Array.from(new Set(wxStickers.map(s=>s.group||'默认')));
 }
 
 function matchStickersByText(txt,charObj){
@@ -12504,7 +12498,7 @@ function renderWxRoom(chatId){
       '</form>'+
       '<div class="wx-room-panel'+(wxRoomPanel==='emoji'?' on':'')+'" id="wxEmojiPanel">'+
         '<div class="wx-stk-grp-bar">'+
-          ['Emoji','全部',...getStickerGroups()].map(g=>'<button type="button" class="wx-sticker-pill'+(wxStkActiveGroup===g?' on':'')+'" data-em-grp="'+escHtml(g)+'" style="'+(wxStkActiveGroup===g?'background:#111;color:#fff;border-color:#111':'')+'">'+escHtml(g)+'</button>').join('')+
+          ['Emoji',...(wxStickers.some(s=>s&&s.img)?['全部']:[]),...getStickerGroups()].map(g=>'<button type="button" class="wx-sticker-pill'+(wxStkActiveGroup===g?' on':'')+'" data-em-grp="'+escHtml(g)+'" style="'+(wxStkActiveGroup===g?'background:#111;color:#fff;border-color:#111':'')+'">'+escHtml(g)+'</button>').join('')+
           '<button type="button" class="wx-sticker-pill" id="wxGoStkMgr" style="border-style:dashed">+ 导入/管理</button>'+
         '</div>'+
         (wxStkActiveGroup==='Emoji'
@@ -83033,6 +83027,39 @@ function start(){var box=D.getElementById('wxRoomSet');if(!box){setTimeout(start
 start();
 })();
 </script>
+<script id="zfix21">
+/* 12-17 回车只发不回（最外层，一锤定音）：
+   发出去的那一刻就认定这条是「回车发的」还是「手点发送键发的」，记在这条消息上，不靠几秒的时间窗（手机慢时窗会过期 → 第二次回车 TA 就回了）。
+   只要最后一条是回车发的、且最近没有手点「让 TA 回」，任何回复调用都直接不跑，也不让「暂停/正在输入」亮起来。 */
+(function(){var W=window,D=document;if(W.__zf21)return;W.__zf21=1;
+var tapT=0,askT=0,ENT=new WeakSet();
+function onSend(t){return t&&t.closest&&t.closest('#wxRoom #wxActBtn,#wxRoom .wx-send-btn');}
+function cur(){try{var id=W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);return (wxData.chats||[]).find(function(c){return c&&c.id===id;})||null;}catch(e){return null;}}
+function lastMe(c){var a=(c&&c.msgs)||[];for(var i=a.length-1;i>=0;i--){var m=a[i];if(!m||m.sys)continue;return m.in?null:m;}return null;}
+['pointerdown','touchstart','mousedown'].forEach(function(k){W.addEventListener(k,function(e){if(!e.isTrusted)return;var t=e.target;
+  if(onSend(t)){var i=D.querySelector('#wxRoom #wxMsgInput');if(i&&String(i.value||'').trim())tapT=Date.now();else askT=Date.now();return;}
+  if(t&&t.closest&&t.closest('#wxRoom [data-fn="reply"],#wxRoom .zm-reply,#wxRoom [data-zl-ask]'))askT=Date.now();
+},{capture:true,passive:true});});
+W.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='wxSendForm')return;var i=f.querySelector('#wxMsgInput');if(!i||!String(i.value||'').trim())return;
+  var byTap=Date.now()-tapT<1200;var c=cur();if(!c)return;var n0=(c.msgs||[]).length;
+  var mark=function(){var cc=cur();if(!cc||cc!==c)return;var m=lastMe(c);if(!m)return;if((c.msgs||[]).length<=n0&&m===c._zf21m)return;c._zf21m=m;if(byTap)ENT.delete(m);else{ENT.add(m);m._zEnt=Date.now();}};
+  setTimeout(mark,0);setTimeout(mark,120);setTimeout(mark,500);setTimeout(mark,1500);
+},true);
+function quiet(c){try{c._zt41Grace=0;c._isTyping=false;['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
+function blocked(c,pro){if(!c||c.isGroup)return false;
+  try{if(JSON.parse(localStorage.getItem('zl_fix_v1')||'{}').autoReply)return false;}catch(e){}
+  if(Date.now()-askT<6000)return false;              /* 手点了「让 TA 回」 */
+  var m=lastMe(c);if(!m||!ENT.has(m))return false;    /* 最后一条不是回车发的 */
+  if(pro&&Date.now()-(m._zEnt||0)>120000)return false; /* 很久以后的主动消息照常 */
+  return true;}
+function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._zf21)return;
+  var g=function(chat,txt,pro){if(blocked(chat,pro)){quiet(chat);return Promise.resolve();}return f.apply(this,arguments);};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zf21=1;
+  W.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}}
+hook();setInterval(hook,1500);
+})();
+</script>
+
 <style id="zBiliCss" media="not all">
 #zx_bili{position:absolute;inset:0;background:#e4e4e4;color:#111;font-size:14px;line-height:1.4;letter-spacing:0;text-align:left;font-weight:400;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #zx_bili *{box-sizing:border-box}
