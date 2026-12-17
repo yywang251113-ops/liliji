@@ -88753,6 +88753,128 @@ window.zDuoSplash={cfg:cfg,set:cfgSet,contacts:contacts,sweetOf:function(x){sgSy
 })();
 </script>
 
+<style id="zFixAboutcss">
+/* 12-17 关于本机：去掉「型号」行（zSet2 关于本机页） */
+.zs2-pg .zs2-row[data-md]{display:none!important}
+</style>
+<script id="zFixAbout">
+/* 12-17 用户截图反馈两处
+   A) 设置 → 关于本机：删掉「型号」行；本页和「版本 · 序列号」子页里不出现任何网址 / IP / 仓库地址（出现就整行去掉）。
+      本机名称的改名只写 localStorage zs2_about.name（只是显示名），和更新 / 请求地址无关，这里不动它。
+   B) 猜词：角色当描述者时 AI 报错 → 原版 E.tick 每 500ms 判 lastClue 过期就再调一次 aiClue，请求还没回来时 lastClue 不更新，
+      于是一次报错同时发出一串请求，每个都贴一条兜底提示「和「X」有关，一共N个字」+ 弹一次接口报错。
+      修：aiClue 加在途锁；AI 失败只重试 1 次，再失败本回合不再调 AI；兜底提示每回合最多 1 条。
+      所有小游戏（你画我猜/猜词/画猜接龙/卧底/海龟汤/真心话 等）的 AI 请求加回合熔断：同一回合连续失败 2 次后本回合不再发请求
+      （直接回空内容走各游戏原来的兜底，不联网不报错），用户自己的操作仍可以发一次；接口报错弹窗每回合最多 1 次。 */
+(function(){
+if(window.__zFixAboutOn)return;window.__zFixAboutOn=1;
+var W=window,D=document;
+
+/* ================= A. 关于本机 ================= */
+var URL_RE=/(https?:\/\/|wss?:\/\/|www\.|github|gitee|xiaozhi0727|\b\d{1,3}(\.\d{1,3}){3}\b|\b[\w-]+\.(com|cn|io|net|org|top|xyz|app|dev|me|site|cc|vip)\b)/i;
+function isAboutPg(pg){var h=pg.querySelector('.zs2-hd b,.zx-ov-top b');return !!(h&&/关于本机/.test(h.textContent||''));}
+function scrub(pg){
+  /* 型号行整行删掉（CSS 先藏，这里删 DOM） */
+  pg.querySelectorAll('.zs2-row[data-md]').forEach(function(r){r.remove();});
+  /* 任何带网址的行整行删掉；不是行的小字直接清空 */
+  pg.querySelectorAll('.zs2-row,.zxo-row,.set-row,.mh-zr').forEach(function(r){if(URL_RE.test(r.textContent||''))r.remove();});
+  pg.querySelectorAll('.zxo-about span,.zxo-about b,.zs2-dev small,.zs2-dev b,.zs2-row small,.zxo-row span').forEach(function(e){if(!e.children.length&&URL_RE.test(e.textContent||''))e.textContent='';});
+}
+function scanAbout(){
+  D.querySelectorAll('.zs2-pg,.zxo-page').forEach(function(pg){if(isAboutPg(pg))scrub(pg);});
+  /* zxo 版本页的外壳类名不固定：从 .zxo-about 往上找到整页 */
+  D.querySelectorAll('.zxo-about').forEach(function(a){var p=a.parentElement;for(var i=0;i<4&&p&&p.parentElement;i++){if(p.querySelector('.zxo-card'))break;p=p.parentElement;}if(p)scrub(p);});
+}
+var aT=0;
+function schedA(){if(aT)return;aT=setTimeout(function(){aT=0;try{scanAbout();}catch(e){}},0);}
+function startA(){try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes&&ms[i].addedNodes.length){schedA();return;}}}).observe(D.body||D.documentElement,{childList:true,subtree:true});}catch(e){}schedA();}
+if(D.body)startA();else D.addEventListener('DOMContentLoaded',startA);
+W.__zfaScrub=scanAbout;
+
+/* ================= B. 小游戏 AI 失败不刷屏 ================= */
+var X=null;
+function S(){try{return X.getS();}catch(e){return null;}}
+function ST(){try{return X.st();}catch(e){return {};}}
+var zid=new WeakMap(),zn=0;
+function gid(z){if(!z)return 0;var v=zid.get(z);if(!v){v=++zn;zid.set(z,v);}return v;}
+/* 回合键：同一局同一回合（同一位描述者/画手、同一位发言者、同一次转瓶子…）不变 */
+function turnKey(){var st=ST(),z=S();
+  if(st&&st.view==='zg_play'&&z){var g=(st.ZR||{}).game||'';
+    return [g,gid(z),z.round,z.turn,z.step,z.n,g==='spy'?z.phase:''].map(function(v){return v==null?'':v;}).join('|');}
+  return 'local|'+((st&&st.view)||'');}
+function gamesOpen(){var a=D.getElementById('gamesApp');return !!(a&&a.offsetParent!==null);}
+var GAME_RE=/你在玩|小游戏|游戏|海龟汤|真心话|大冒险|卧底|接龙|你画我猜|猜词|赛后/;
+function isGameCall(url,init){try{var u=typeof url==='string'?url:(url&&url.url)||'';if(!/chat\/completions/.test(u))return false;
+  var b=init&&typeof init.body==='string'?init.body:'';if(!b||b.indexOf('你现在扮演微信联系人')>=0)return false;
+  return gamesOpen()&&GAME_RE.test(b);}catch(e){return false;}}
+var BR={},lastFail={t:0,k:''},act={t:0,used:true},toasted={};
+function br(k){var o=BR[k];if(!o){o=BR[k]={fail:0};var ks=Object.keys(BR);if(ks.length>60)delete BR[ks[0]];}return o;}
+['pointerdown','keydown'].forEach(function(ev){D.addEventListener(ev,function(e){try{var a=D.getElementById('gamesApp');if(a&&a.contains(e.target)&&(ev==='pointerdown'||e.key==='Enter'))act={t:Date.now(),used:false};}catch(_){}},true);});
+function emptyRes(){return new Response(JSON.stringify({choices:[{message:{content:''},finish_reason:'stop'}]}),{status:200,headers:{'Content-Type':'application/json','x-zfa':'blocked'}});}
+var stat={real:0,blocked:0,fail:0,log:[]};W.__zfaStat=stat;
+function wrapFetch(){var f=W.fetch;if(!f||f._zfa||W.__zfaWrapped)return;W.__zfaWrapped=1;
+  var g=function(url,init){
+    if(!isGameCall(url,init))return f.apply(this,arguments);
+    var k=turnKey(),o=br(k);
+    if(o.fail>=2){
+      /* 本回合已经连续失败 2 次：不再联网；用户刚点过（发消息/按钮）放行一次 */
+      if(!act.used&&Date.now()-act.t<5000){act.used=true;}else{stat.blocked++;return Promise.resolve(emptyRes());}
+    }
+    stat.real++;
+    return f.apply(this,arguments).then(function(res){
+      stat.log.length<20&&stat.log.push([k,res&&res.status]);if(res&&!res.ok){o.fail++;stat.fail++;lastFail={t:Date.now(),k:k};}else o.fail=0;
+      return res;},function(e){stat.log.length<20&&stat.log.push([k,String(e&&e.message||e).slice(0,60)]);if(!(e&&e.name==='AbortError')){o.fail++;stat.fail++;lastFail={t:Date.now(),k:k};}throw e;});};
+  try{Object.keys(f).forEach(function(k){g[k]=f[k];});}catch(e){}
+  g._zfa=1;W.fetch=g;}
+W.__zfaBR=BR;W.__zfaKey=turnKey;
+
+/* 接口报错弹窗：同一回合游戏请求失败只弹 1 次（日志照记，只是不重复弹） */
+function wrapL(fn){if(fn._zfa)return fn;var w=function(type,x){
+  try{if(type==='log'&&x&&x.src==='API'&&(x.level==='net'||x.level==='error')&&Date.now()-lastFail.t<6000){
+    var k=lastFail.k;if(toasted[k])return;toasted[k]=1;var ks=Object.keys(toasted);if(ks.length>60)delete toasted[ks[0]];}}catch(e){}
+  return fn.apply(this,arguments);};w._zfa=1;return w;}
+function hookToast(){var Z=W.__ZCS;if(!Z||!Array.isArray(Z.listeners))return;var L=Z.listeners;
+  for(var i=0;i<L.length;i++)if(typeof L[i]==='function'&&!L[i]._zfa)L[i]=wrapL(L[i]);
+  if(!L._zfa){var p=L.push;L.push=function(){for(var j=0;j<arguments.length;j++)if(typeof arguments[j]==='function')arguments[j]=wrapL(arguments[j]);return p.apply(L,arguments);};L._zfa=1;}}
+
+/* 猜词描述者：在途锁 + 失败重试 1 次 + 兜底提示每回合 1 条 */
+function catOf(w){try{var Z=X.ZW;for(var c in Z){if(Z[c].indexOf(w)>=0)return c;}}catch(e){}return '';}
+function patchClue(kind){var E=X.ENG&&X.ENG[kind];if(!E||E._zfa)return;E._zfa=1;
+  E.aiClue=async function(s,first){var z=S();if(!z||z.phase!=='play'||!s)return;
+    var k=[gid(z),z.round,z.turn].join('|');var c=z._zfaC;if(!c||c.k!==k)c=z._zfaC={k:k,busy:0,fails:0,dead:0,hint:0};
+    if(c.busy)return;
+    var w=z.word,tk=z.tok;
+    var post=function(t){var q=S();if(q!==z||!q||q.tok!==tk||q.phase!=='play')return false;
+      t=String(t).split('\n')[0];for(var i=0;i<w.length;i++)t=t.split(w[i]).join('□');
+      (q.clues=q.clues||[]).push(t);q.lastClue=Date.now();X.chatLine({sid:s.sid,name:s.name,text:t,tag:'提示'});return true;};
+    var fallback=function(){z.lastClue=Date.now();if(c.hint)return;c.hint=1;var cat=catOf(w);post(cat?'和「'+cat+'」有关，一共'+w.length+'个字':'一共'+w.length+'个字');};
+    var ok=false;try{ok=!!X.apiOk();}catch(e){}
+    if(!ok||c.dead){fallback();return;}
+    c.busy=1;z.lastClue=Date.now();
+    try{
+      var sys='你是「'+s.name+'」，人设：'+X.zgP(s)+'\n你在玩猜词游戏当描述者。用一句话描述这个词让别人猜，绝对不能出现词里的任何一个字，也不要用拼音或谐音。15~30字。只输出这句话。';
+      var usr='词：'+w+(z.clues&&z.clues.length?'\n你已经说过：'+z.clues.join('；')+'，这次换个角度':'');
+      for(var n=0;n<2;n++){
+        var t='';try{t=String(await X.askAI(sys,usr,100)||'').trim();}catch(e){t='';}
+        var q=S();if(q!==z||!q||q.tok!==tk||q.phase!=='play')return;
+        if(t){c.fails=0;post(t);return;}
+        c.fails++;
+        if(c.fails>=2){c.dead=1;fallback();return;}
+        await new Promise(function(r){setTimeout(r,1500);});
+        q=S();if(q!==z||!q||q.tok!==tk||q.phase!=='play')return;
+      }
+    }finally{c.busy=0;var q2=S();if(q2===z&&z)z.lastClue=Date.now();}
+  };
+}
+function init(){if(!W.ZG||!ZG.ext||!ZG.ext.ENG)return false;X=ZG.ext;if(X._zfa)return true;X._zfa=1;
+  patchClue('word');patchClue('draw');return true;}
+wrapFetch(); /* 只包一次：之后别的模块再包在外面也照样经过这里；重复包会把一次失败算两次 */
+hookToast();setInterval(function(){try{hookToast();}catch(e){}},1500);
+if(!init()){W.addEventListener('zg-ext',init);var n=0,iv=setInterval(function(){if(init()||++n>120)clearInterval(iv);},500);}
+W.zFixAboutApi={scrub:scanAbout,key:turnKey,br:BR,stat:stat};
+})();
+</script>
+
 <style id="zFix3">.wx-me-subpage{z-index:31!important;background:#f6f7f9!important}</style><script id="zCrash">
 /* 12-16 闪退：
    1) 聊天页里每条消息都带一份头像 base64（60 条就是 60 份，头像是照片时一份就上 MB），内存顶满后系统会直接把网页杀掉。
