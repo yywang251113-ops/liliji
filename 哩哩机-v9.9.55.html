@@ -83032,7 +83032,7 @@ start();
    发出去的那一刻就认定这条是「回车发的」还是「手点发送键发的」，记在这条消息上，不靠几秒的时间窗（手机慢时窗会过期 → 第二次回车 TA 就回了）。
    只要最后一条是回车发的、且最近没有手点「让 TA 回」，任何回复调用都直接不跑，也不让「暂停/正在输入」亮起来。 */
 (function(){var W=window,D=document;if(W.__zf21)return;W.__zf21=1;
-var tapT=0,askT=0,ENT=new WeakSet();
+var tapT=0,askT=0,ENT=new WeakSet(),TAP=new WeakSet();
 function onSend(t){return t&&t.closest&&t.closest('#wxRoom #wxActBtn,#wxRoom .wx-send-btn');}
 function cur(){try{var id=W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);return (wxData.chats||[]).find(function(c){return c&&c.id===id;})||null;}catch(e){return null;}}
 function lastMe(c){var a=(c&&c.msgs)||[];for(var i=a.length-1;i>=0;i--){var m=a[i];if(!m||m.sys)continue;return m.in?null:m;}return null;}
@@ -83042,7 +83042,7 @@ function lastMe(c){var a=(c&&c.msgs)||[];for(var i=a.length-1;i>=0;i--){var m=a[
 },{capture:true,passive:true});});
 W.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='wxSendForm')return;var i=f.querySelector('#wxMsgInput');if(!i||!String(i.value||'').trim())return;
   var byTap=Date.now()-tapT<1200;var c=cur();if(!c)return;var n0=(c.msgs||[]).length;
-  var mark=function(){var cc=cur();if(!cc||cc!==c)return;var m=lastMe(c);if(!m)return;if((c.msgs||[]).length<=n0&&m===c._zf21m)return;c._zf21m=m;if(byTap)ENT.delete(m);else{ENT.add(m);m._zEnt=Date.now();}};
+  var mark=function(){var cc=cur();if(!cc||cc!==c)return;var m=lastMe(c);if(!m)return;if((c.msgs||[]).length<=n0&&m===c._zf21m)return;c._zf21m=m;if(byTap){ENT.delete(m);TAP.add(m);}else{TAP.delete(m);ENT.add(m);m._zEnt=Date.now();}};
   setTimeout(mark,0);setTimeout(mark,120);setTimeout(mark,500);setTimeout(mark,1500);
 },true);
 function quiet(c){try{c._zt41Grace=0;c._isTyping=false;['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
@@ -83053,10 +83053,13 @@ function blocked(c,pro){if(!c||c.isGroup)return false;
   if(pro&&Date.now()-(m._zEnt||0)>120000)return false; /* 很久以后的主动消息照常 */
   return true;}
 function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._zf21)return;
-  var g=function(chat,txt,pro){if(blocked(chat,pro)){quiet(chat);return Promise.resolve();}return f.apply(this,arguments);};
+  var g=function(chat,txt,pro){if(blocked(chat,pro)){quiet(chat);return Promise.resolve();}try{if(chat&&!chat.isGroup){chat._zf23T=Date.now();}}catch(e){}return f.apply(this,arguments);};
   Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zf21=1;
   W.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}}
 hook();setInterval(hook,1500);
+/* 旧的几层拦截靠「点发送后 2.5 秒内」判断是不是手点的；TA 看到消息要过一会儿才回，窗口一过就被拦掉（第一次发不回的原因）。
+   改成：最后一条是手点发送键发的，就一直算手点 */
+(function(){var o=W.__zTapOk;W.__zTapOk=function(){try{var m=lastMe(cur());if(m&&TAP.has(m))return true;if(m&&ENT.has(m))return false;}catch(e){}return o?o():false;};})();
 })();
 </script>
 <script id="zfix22">
@@ -83064,7 +83067,7 @@ hook();setInterval(hook,1500);
    名册删人 → 朋友圈动态、评论、点赞、群里发言一起清掉；朋友圈「…」里加删除 */
 (function(){var W=window,D=document;if(W.__zf22)return;W.__zf22=1;
 var K='zl_look_v1';
-function L(){try{return Object.assign({tp:'',every:1,av:'both',first:0},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){return {tp:'',every:1,av:'both',first:0};}}
+function L(){try{return Object.assign({tp:'',every:1,av:'both',first:0,rd:'last'},JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){return {tp:'',every:1,av:'both',first:0};}}
 function S(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
 var css=D.createElement('style');css.id='zf22css';css.textContent=[
 '#wxRoom[data-zf22t] .zx-msg-time,#wxRoom[data-zf22t] .zwt-av,#wxRoom[data-zf22t] .zwt-sep{display:none!important}',
@@ -83083,6 +83086,8 @@ var css=D.createElement('style');css.id='zf22css';css.textContent=[
 '.zf22-tg i:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}',
 '.zf22-tg.on i{background:#111}.zf22-tg.on i:after{left:20px}',
 '.zf22-tg.dis{opacity:.4;pointer-events:none}',
+'#wxRoom .zx-read.zf22-hr{display:none!important}',
+'#wxRoom:not(.zk-on) .wx-msg-col.out .zx-read:not(.zf22-hr){display:block!important;align-self:flex-end;font-size:11px;color:#9a9a9a;margin-top:3px}',
 '.zf22-h{font-size:12px;color:#999;margin-top:8px;line-height:1.5}'
 ].join('\n');D.head.appendChild(css);
 
@@ -83126,6 +83131,8 @@ function apply(){
       var col=r.querySelector(':scope > .wx-msg-col')||r;var bt=col.querySelector(':scope > .zf22-bt');
       if(show&&!useAv){if(!bt){bt=D.createElement('span');bt.className='zf22-bt';col.appendChild(bt);}var f=o.tp==='av'?hm(t):fmt(t);if(bt.textContent!==f)bt.textContent=f;}else if(bt)bt.remove();
     });
+    var rds=[].slice.call(room.querySelectorAll('.wx-msg-row[data-msg-idx] .zx-read'));var lastRd=rds[rds.length-1];
+    rds.forEach(function(x){var h=o.rd==='off'||(o.rd!=='all'&&x!==lastRd);if(x.classList.contains('zf22-hr')!==h)x.classList.toggle('zf22-hr',h);});
     if(o.tp!=='center')room.querySelectorAll('.zf22-sep').forEach(function(x){x.remove();});
   }catch(e){}
   setTimeout(function(){busy=0;},0);
@@ -83138,6 +83145,7 @@ setInterval(function(){var el=D.getElementById('wxRoomMsgs');if(el&&!el._zf22){e
 
 /* ---------- 美化面板里换成新的「时间显示」和「头像」 ---------- */
 var TP=[['','原样'],['center','中间'],['av','头像下方'],['bub','气泡下方'],['off','不显示']];
+var RD=[['last','只在最后一条'],['all','每条都显示'],['off','不显示']];
 var AV=[['both','都显示'],['noIn','隐藏对方'],['noOut','隐藏自己'],['none','都隐藏']];
 function seg(list,cur,attr){return '<div class="mh-zsg">'+list.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';}
 function tg(k,on,t,dis){return '<div class="zf22-tg'+(on?' on':'')+(dis?' dis':'')+'" data-zf22k="'+k+'"><span>'+t+'</span><i></i></div>';}
@@ -83145,17 +83153,19 @@ function block(){var o=L();var ev=o.tp==='av'||o.tp==='bub';
   return '<div class="mh-zb zf22-b">'+seg(TP,o.tp,'data-zf22tp')+tg('every',!!o.every,'每一条都显示',!ev)+
     '<div class="zf22-h">'+(ev?(o.every?'每条消息都带时间。':'只在连续几条的最后一条下面显示。'):'「每一条都显示」只对头像下方、气泡下方有用。')+'</div></div>';}
 function block2(){var o=L();return '<div class="mh-zb zf22-b2">'+seg(AV,o.av,'data-zf22av')+tg('first',!!o.first,'连续发的几条只显示一个头像')+'<div class="zf22-h">打开后，同一个人连着发的几条，只有第一条带头像。</div></div>';}
+function block3(){var o=L();return '<div class="mh-zb zf22-b3">'+seg(RD,o.rd,'data-zf22rd')+'<div class="zf22-h">默认只在你发的最后一条下面显示「已读 / 未读」。</div></div>';}
 function bind(p){
+  p.querySelectorAll('[data-zf22rd]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();o.rd=b.getAttribute('data-zf22rd');S(o);redraw(p);apply();};});
   p.querySelectorAll('[data-zf22tp]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();o.tp=b.getAttribute('data-zf22tp');S(o);if(!o.tp){try{setState.zxTimePos='center';saveSettings();}catch(_){}}redraw(p);apply();};});
   p.querySelectorAll('[data-zf22av]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();o.av=b.getAttribute('data-zf22av');S(o);redraw(p);apply();};});
   p.querySelectorAll('[data-zf22k]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var o=L();var k=b.getAttribute('data-zf22k');o[k]=o[k]?0:1;S(o);redraw(p);apply();};});
 }
-function redraw(p){var a=p.querySelector('.zf22-b'),b=p.querySelector('.zf22-b2');if(a)a.outerHTML=block();if(b)b.outerHTML=block2();bind(p);}
+function redraw(p){var a=p.querySelector('.zf22-b'),b=p.querySelector('.zf22-b2'),c3=p.querySelector('.zf22-b3');if(a)a.outerHTML=block();if(b)b.outerHTML=block2();if(c3)c3.outerHTML=block3();bind(p);}
 function inject(){
   var p=D.querySelector('#zmh .mh-zp[data-p="chat"]');if(!p||p.querySelector('.zf22-b'))return;
   var lab=[].slice.call(p.querySelectorAll('.mh-zl')).find(function(x){return x.textContent.trim()==='时间显示';});if(!lab)return;
   var old=lab.nextElementSibling;if(old&&old.classList.contains('mh-zb'))old.remove();
-  lab.insertAdjacentHTML('afterend',block()+'<div class="mh-zl">头像</div>'+block2());
+  lab.insertAdjacentHTML('afterend',block()+'<div class="mh-zl">已读</div>'+block3()+'<div class="mh-zl">头像</div>'+block2());
   bind(p);
 }
 setInterval(function(){if(D.getElementById('zmh'))inject();},300);
@@ -83222,6 +83232,30 @@ D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
   if(W.__zAsk)W.__zAsk('删除这条动态？','删除',go);else go();},true);
 })();
 </script>
+<script id="zfix23">
+/* 12-17 暂停按钮：TA 的回复请求还在路上时一直算「回复中」，暂停能掐掉它
+   原因：回复函数没等请求回来就先结束了（_zRun 变 0），而请求又没挂上聊天 id（__zrChat 为空），
+   按钮 1 秒多就变回「发送」，结果点不了暂停，再点一下还会当成「让 TA 回」又发一轮。 */
+(function(){var W=window,D=document;if(W.__zf23)return;W.__zf23=1;
+function cur(){try{var id=W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);return (wxData.chats||[]).find(function(c){return c&&c.id===id;})||null;}catch(e){return null;}}
+var F=W.fetch;
+var g=function(u,init){var c=null;
+  try{if(/chat\/completions/.test(String(u&&u.url||u))){var b=init&&typeof init.body==='string'?init.body:'';
+    var x=cur();if(x&&!x.isGroup&&x._zf23T&&Date.now()-x._zf23T<20000&&!(x._zt40Stop&&Date.now()-x._zt40Stop<4000)&&!/本子里原有|最甜的一句原话/.test(b))c=x;}}catch(e){}
+  if(!c)return F.apply(this,arguments);
+  var old=W.__zrChat;W.__zrChat=c.id;c._zRun=(c._zRun||0)+1;c._zf23N=(c._zf23N||0)+1;
+  var done=function(){setTimeout(function(){c._zRun=Math.max(0,(c._zRun||1)-1);c._zf23N=Math.max(0,(c._zf23N||1)-1);},400);};
+  var p;try{p=F.apply(this,arguments);}catch(e){W.__zrChat=old;done();throw e;}W.__zrChat=old;
+  Promise.resolve(p).then(done,done);return p;};
+Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._zf23=1;W.fetch=g;
+/* 暂停后：清掉计数，别再弹「回复超时了」 */
+var pauseT=0;
+W.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#wxRoom #wxActBtn');if(b&&b.classList.contains('zt40-stop')){pauseT=Date.now();var c=cur();if(c){c._zf23T=0;setTimeout(function(){if(c._zf23N){c._zRun=Math.max(0,(c._zRun||0)-c._zf23N);c._zf23N=0;}},300);}}},true);
+function wt(n){var o=W[n];if(typeof o!=='function'||o._zf23)return;var w=function(m){if(/回复超时了/.test(String(m||''))&&Date.now()-pauseT<5000)return;return o.apply(this,arguments);};Object.keys(o).forEach(function(k){try{w[k]=o[k];}catch(e){}});w._zf23=1;W[n]=w;try{if(n==='toast')toast=w;}catch(e){}}
+setInterval(function(){wt('toast');},2000);wt('toast');
+})();
+</script>
+
 
 
 <style id="zBiliCss" media="not all">
