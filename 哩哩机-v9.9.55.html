@@ -91176,21 +91176,11 @@ html[data-zskm="a"] #zmm .mp.cur .zsk-spine{display:flex;position:absolute;left:
 .zsk-spine i{width:46px;height:46px;border-radius:50%;background:#ccc center/cover;display:block}
 .zsk-spine span{writing-mode:vertical-rl;font-size:10.5px;color:#777;letter-spacing:3px}
 html[data-zskm="a"] #zmm .sr+.chs{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important;position:fixed!important}
-html[data-zskm="b"] #zmm .mp{display:grid!important;grid-template-columns:34% 1fr;align-content:start;grid-auto-flow:row dense}
-html[data-zskm="b"] #zmm .mp>*{grid-column:1/-1}
-html[data-zskm="b"] #zmm .mp>.today{grid-column:2;margin-left:8px!important;align-self:start}
 html[data-zskm] #zmm .today .td,html[data-zskm] #zmm .mp>.row{min-height:0!important}
-html[data-zskm="b"] #zmm .mp>.td{grid-column:2;width:auto;margin:0 16px 0 8px;padding:6px 12px;background:#fff radial-gradient(#e4e4e4 1px,transparent 1.4px) 0 0/10px 10px;border-left:1px solid #e6e6e6;border-right:1px solid #e6e6e6}
-html[data-zskm="b"] #zmm .mp>.today:has(+.td){border-bottom:0!important;border-radius:8px 8px 0 0;margin-bottom:0!important}
-html[data-zskm="b"] #zmm .mp>.sec:has(+.row .pin){display:none}
-html[data-zskm="b"] #zmm .mp>.sec+.row:has(.pin){grid-column:1;width:auto;margin:10px 0 8px 16px!important;flex-direction:column;align-self:start;transform:rotate(-4deg)}
-html[data-zskm="b"] #zmm .mp>.sec+.row:has(.pin) .sq{display:none}
-html[data-zskm="b"] #zmm .mp>.sec+.row:has(.pin) .tx b{white-space:normal}
 .zsk-pav{display:none}
 html[data-zskp="c"] #zx_period .zsk-pav{display:block;position:absolute;right:22px;width:86px;height:86px;border-radius:50%;border:4px solid #fff;background:#ccc center/cover;margin-top:-44px;z-index:4}
 html[data-zskp="c"] #zx_period .zp-hero+.zsk-pav+*{margin-top:50px}
 html[data-zskp="d"] #zx_period .zsk-pav{display:block;width:62px;height:62px;border-radius:8px;border:3px solid #fff;background:#ccc center/cover;margin:-48px auto 12px;position:relative;z-index:4;transform:rotate(-3deg)}
-html[data-zskp="c"] #zx_period .zm-scroll{position:relative}
 </style>
 <script id="zfix1218f">
 (function(){var D=document;if(window.__zskF)return;window.__zskF=1;
@@ -91202,6 +91192,58 @@ var q=false;function go(){q=false;try{
 try{new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(go);}).observe(D.body,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
+
+<style id="zfix1218gCss">
+/* 12-18 真机反馈：能滑、D 全屏、查手机黑底白点 */
+html[data-zskm] #zmm .mp,html[data-zskp] #zx_period .zm-scroll,#phoneCheckApp .cp2-pick{overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+html[data-zskm] #zmm .today .td,html[data-zskm] #zmm .mp>.row{min-height:0!important}
+html[data-zskm="b"] #zmm .row:has(.pin){transform:rotate(-1deg);margin-top:6px}
+html[data-zskp="d"] #zx_period{padding:0!important;background:#fff!important}
+html[data-zskp="d"] #zx_period .zm-top{border:0!important;margin:0!important}
+html[data-zskp="d"] #zx_period .zm-scroll{border:0!important}
+html:not([data-zskc="o"]) #phoneCheckApp.cp2-root{--zdot:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px) 0 0/12px 12px;background:#2a2a2a var(--zdot)!important;color:#fff}
+html:not([data-zskc="o"]) #phoneCheckApp .zcp-lbl b{color:#fff}
+html:not([data-zskc="o"]) #phoneCheckApp .zcp-lbl span{color:#aaa}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-ttl b{color:#fff}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero{background:#fff;color:#111}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero .cp2-btn.g{color:#111}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero .cp2-btn.g .zsw{background:#ddd}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero .cp2-btn.g.on .zsw{background:#111}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero .cp2-btn.g.on .zsw:after{background:#fff}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hero .cp2-btn.b{background:#111;color:#fff}
+html:not([data-zskc="o"]) #phoneCheckApp .zcp-last{color:#888;border-bottom-color:#ddd}
+html:not([data-zskc="o"]) #phoneCheckApp .zcp-last b{color:#111}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-home .cp2-wp:not([style*="url("]){background:#2a2a2a var(--zdot)!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-home .cp2-lbl{color:#fff!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-wg-clock{background:#fff!important;color:#111!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .zsk-btn{display:none}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-ttl b{font-size:15px!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-risk .bar{display:none}
+</style><style id="zfix1218hCss">#zmm .mp>.gen{position:sticky!important;bottom:calc(-110px - env(safe-area-inset-bottom,0px))!important;margin-top:-90px}</style>
+<style id="zfix1218iCss">
+/* 查手机进手机后：手机屏铺满整个页面（顶栏浮在上面），背景从顶到底都是黑底白点 */
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk){position:absolute;left:0;right:0;top:0;z-index:80;background:none}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk)~.cp2-dev,html:not([data-zskc="o"]) #phoneCheckApp .cp2-dev{position:absolute!important;inset:0!important;flex:none!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hs{padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-app{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-scr{background:#2a2a2a var(--zdot)!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-ttl{background:#fff;border-radius:99px;padding:2px 12px 2px 2px;flex:0 1 auto}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-ttl b{color:#111!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-ttl+*{margin-left:auto}
+</style>
+<style id="zfix1218jCss">
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-grid .cp2-lbl,html:not([data-zskc="o"]) #phoneCheckApp .cp2-hs .cp2-lbl{color:#fff!important;text-shadow:none!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-dots2 i{background:rgba(255,255,255,.35)!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-dots2 i.on{background:#fff!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-badge{border-color:#2a2a2a!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-hbar{background:rgba(255,255,255,.85)!important}
+</style>
+<style id="zfix1218kCss">
+/* 查手机里不要背景图：桌面纯黑，不铺点点，也不显示壁纸图 */
+html:not([data-zskc="o"]) #phoneCheckApp.cp2-root:has(.cp2-dev),html:not([data-zskc="o"]) #phoneCheckApp .cp2-dev,html:not([data-zskc="o"]) #phoneCheckApp .cp2-home{background:#1c1c1c!important;background-image:none!important}
+html:not([data-zskc="o"]) #phoneCheckApp .cp2-scr,html:not([data-zskc="o"]) #phoneCheckApp .cp2-home .cp2-wp,html:not([data-zskc="o"]) #phoneCheckApp .cp2-home .cp2-wp[style*="url("],html:not([data-zskc="o"]) #phoneCheckApp .cp2-home .cp2-wp:not([style*="url("]){background:#1c1c1c!important;background-image:none!important}
+</style>
+<style id="zfix1218lCss">html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-risk{background:#fff!important;color:#111!important}</style>
 
 </template>
 <style id="zIosSaCss">html.zl-ios-sa #iosStatusBar{display:none!important}html.zl-ios-sa #wxRoom .z53-sb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb i{display:none!important}</style>
