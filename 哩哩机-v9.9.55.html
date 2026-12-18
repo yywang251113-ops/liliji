@@ -91245,6 +91245,328 @@ html:not([data-zskc="o"]) #phoneCheckApp .cp2-scr,html:not([data-zskc="o"]) #pho
 </style>
 <style id="zfix1218lCss">html:not([data-zskc="o"]) #phoneCheckApp .cp2-top:has(.cp2-risk) .cp2-risk{background:#fff!important;color:#111!important}</style>
 
+<style id="zna1218Css">
+#zna{position:fixed;inset:0;z-index:2147482360;background:#fff;color:#111;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-family:inherit;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#zna.on{transform:none}
+#zna *{box-sizing:border-box}#zna button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+#zna .pg{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 110px)}
+#zna .tb{display:flex;justify-content:space-between;align-items:center;padding:0 16px;gap:8px}
+#zna .cb{height:34px;min-width:34px;padding:0 12px;border-radius:99px;background:#f1f1f1;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#zna .cb svg{width:18px;height:18px}
+#zna .who{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none}#zna .who::-webkit-scrollbar{display:none}
+#zna .who button{flex:none;height:30px;border-radius:99px;padding:0 12px 0 3px;background:#f1f1f1;font-size:12.5px;display:flex;align-items:center;gap:6px;color:#666}
+#zna .who button i{width:24px;height:24px;border-radius:50%;background:#ddd center/cover;display:block}
+#zna .who button.on{background:#111;color:#fff}
+#zna h1{margin:14px 20px 0;font-size:28px;font-weight:800;letter-spacing:.5px}
+#zna .sub{margin:4px 20px 0;font-size:12px;color:#999}
+#zna .empty{margin:40px 24px;text-align:center;color:#aaa;font-size:13px;line-height:1.8}
+#zna .btm{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;gap:10px;z-index:5}
+#zna .btm button{flex:1;height:50px;border-radius:16px;font-size:14.5px;font-weight:700;border:1px solid #e2e2e2;background:#fff}
+#zna .btm button.k{background:#111;color:#fff;border-color:#111}
+#zna .btm button[disabled]{opacity:.5}
+/* 弹层 */
+#zna .dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end}
+#zna .sh{width:100%;max-height:88%;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+#zna .sh h3{margin:0 0 12px;font-size:16px}
+#zna .sh textarea,#zna .sh input[type=text],#zna .sh input[type=number],#zna .sh input[type=time]{width:100%;border:1px solid #e6e6e6;border-radius:14px;padding:12px;font:inherit;font-size:14px;background:#fafafa;outline:0}
+#zna .sh textarea{min-height:150px;resize:none;line-height:1.7}
+#zna .sh .lb{font-size:12px;color:#999;margin:14px 0 8px}
+#zna .chips{display:flex;flex-wrap:wrap;gap:8px}
+#zna .chips button{height:34px;padding:0 14px;border-radius:99px;background:#f1f1f1;font-size:13px}
+#zna .chips button.on{background:#111;color:#fff}
+#zna .acts{display:flex;gap:10px;margin-top:16px}#zna .acts button{flex:1;height:46px;border-radius:14px;background:#f1f1f1;font-size:14px;font-weight:600}
+#zna .acts button.k{background:#111;color:#fff}#zna .acts button.d{color:#c33}
+#zna .row2{display:flex;gap:8px;align-items:center}
+#zna .tg{width:46px;height:28px;border-radius:99px;background:#ddd;position:relative;flex:none}#zna .tg:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+#zna .tg.on{background:#111}#zna .tg.on:after{left:21px}
+#zna .set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:14px}
+#zna .busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;font-size:13px;padding:12px 18px;border-radius:14px;z-index:30}
+/* 来信 */
+#zna .env{display:flex;gap:10px;padding:16px 20px 4px;overflow-x:auto;scrollbar-width:none}#zna .env::-webkit-scrollbar{display:none}
+#zna .e{flex:none;width:92px;height:62px;border-radius:10px;background:#f3f3f3;position:relative;overflow:hidden;font-size:10.5px;color:#777;text-align:left}
+#zna .e:before{content:'';position:absolute;left:0;top:0;border-left:46px solid transparent;border-right:46px solid transparent;border-top:26px solid #e4e4e4}
+#zna .e span{position:absolute;bottom:7px;left:8px}#zna .e.on{background:#111;color:#fff}#zna .e.on:before{border-top-color:#333}
+#zna .e.me{background:#fff;border:1px dashed #ccc}#zna .e.me:before{border-top-color:#eee}
+#zna .e.new:after{content:'';position:absolute;right:8px;bottom:10px;width:7px;height:7px;border-radius:50%;background:#111}#zna .e.on.new:after{background:#fff}
+#zna .lt{margin:12px 16px 0;border:1px solid #e8e8e8;border-radius:24px;padding:22px 20px 18px;position:relative;min-height:420px}
+#zna .stp{position:absolute;right:18px;top:18px;width:64px;height:76px;padding:5px;background:#ddd;-webkit-mask:radial-gradient(circle at 4px 4px,transparent 2.6px,#000 3px) -4px -4px/8px 8px;mask:radial-gradient(circle at 4px 4px,transparent 2.6px,#000 3px) -4px -4px/8px 8px}
+#zna .stp div{width:100%;height:100%;background:#bbb center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+#zna .pm{position:absolute;right:74px;top:14px;width:64px;height:64px;border-radius:50%;border:1.5px solid #bbb;font-size:9px;color:#999;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-14deg);line-height:1.3}
+#zna .lt .to{font-family:"Noto Serif SC",serif;font-size:16px;margin-top:84px}
+#zna .lt .bd{font-family:"Noto Serif SC",serif;font-size:14.5px;line-height:2;color:#333;margin:12px 0 0;white-space:pre-wrap;word-break:break-word}
+#zna .lt .sg{font-family:"Noto Serif SC",serif;text-align:right;margin-top:16px;color:#555;font-size:13px}
+#zna .lt .ft{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:22px;padding-top:12px;border-top:1px solid #f0f0f0}
+#zna .lt .mr{position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#bbb}
+/* 一天 */
+#zna.tday .pg{background:#fafafa}
+#zna .hd{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 20px 0;gap:10px}
+#zna .hd .big{font-size:54px;font-weight:800;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#zna .hd .r{text-align:right;font-size:12px;color:#999;line-height:1.6;min-width:0}#zna .hd .r b{font-size:14px;color:#111;display:block}
+#zna .dsw{display:flex;align-items:center;gap:6px;margin:10px 20px 0;font-size:12px;color:#666}
+#zna .dsw button{width:28px;height:28px;border-radius:50%;background:#efefef;display:flex;align-items:center;justify-content:center}
+#zna .pr{margin:14px 20px 0;height:6px;border-radius:99px;background:#e9e9e9;position:relative}#zna .pr u{position:absolute;left:0;top:0;bottom:0;background:#111;border-radius:99px}
+#zna .pr i{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #111;margin-left:-8px}
+#zna .pr s{position:absolute;top:-1px;width:2px;height:8px;background:#bbb;margin-left:-1px}
+#zna .tk{display:flex;justify-content:space-between;margin:6px 20px 0;font-size:10px;color:#bbb}
+#zna .tl{margin:18px 0 0;padding:0 20px}
+#zna .it{display:flex;gap:14px;margin-bottom:10px;width:100%;text-align:left}
+#zna .it .h{width:46px;flex:none;font-size:15px;color:#bbb;padding-top:12px;font-variant-numeric:tabular-nums}
+#zna .it .c{flex:1;min-width:0;background:#fff;border-radius:18px;padding:12px 14px;font-size:13.5px;border:1px solid #eee;line-height:1.5}
+#zna .it .c small{display:block;color:#999;font-size:11.5px;margin-top:3px}
+#zna .it.now .h{color:#111;font-weight:800}
+#zna .it.now .c{background:#111;color:#fff;border-color:#111;display:flex;gap:12px}
+#zna .it.now .c .im{width:72px;height:72px;border-radius:12px;background:#333 center/cover;flex:none}
+#zna .it.now .c b{font-size:15px}#zna .it.now .c small{color:#aaa}
+#zna .it.now .c em{font-style:normal;display:inline-block;margin-top:6px;font-size:10.5px;border:1px solid #555;border-radius:99px;padding:2px 8px;color:#ccc}
+#zna .it.fut .c{background:none;border:1px dashed #ddd;color:#bbb}#zna .it.fut .c small{color:#ccc}
+#zna .qa{margin:4px 0 12px 60px;display:flex;flex-direction:column;gap:6px}
+#zna .qa div{max-width:85%;font-size:13px;line-height:1.5;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid #eee}
+#zna .qa div.me{align-self:flex-end;background:#111;color:#fff;border-color:#111}
+#zna .qa div small{display:block;font-size:10px;color:#aaa;margin-top:2px}
+#zna .askbar{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);height:54px;border-radius:99px;background:#fff;border:1px solid #e6e6e6;display:flex;align-items:center;padding:0 6px 0 18px;gap:8px;z-index:5}
+#zna .askbar input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:14px;background:none}
+#zna .askbar button{background:#111;color:#fff;height:42px;border-radius:99px;padding:0 18px;font-size:13.5px;font-weight:700;flex:none}
+/* 留言墙 */
+#zna.wall .pg{background:#efefef}
+#zna .seg{display:flex;margin:12px 20px 0;background:#e2e2e2;border-radius:99px;padding:3px}#zna .seg button{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:99px;color:#666}#zna .seg .on{background:#fff;color:#111;font-weight:700}
+#zna .wl{columns:2;column-gap:12px;padding:22px 16px 0}
+#zna .nt{display:block;width:100%;text-align:left;break-inside:avoid;margin-bottom:18px;background:#fff;border-radius:6px;padding:20px 14px 12px;font-size:13px;line-height:1.6;position:relative;word-break:break-word;white-space:pre-wrap}
+#zna .nt:before{content:'';position:absolute;top:-8px;left:50%;width:54px;height:16px;margin-left:-27px;background:rgba(40,40,40,.85);transform:rotate(-4deg)}
+#zna .nt.r:before{transform:rotate(5deg);background:rgba(170,170,170,.7)}
+#zna .nt small{display:flex;align-items:center;gap:6px;color:#999;font-size:10.5px;margin-top:10px;white-space:normal}#zna .nt small i{width:16px;height:16px;border-radius:50%;background:#ccc center/cover;flex:none}
+#zna .nt.k{background:#111;color:#fff}#zna .nt.k:before{background:rgba(220,220,220,.9)}
+#zna .nt .im{height:auto;width:100%;border-radius:4px;display:block;margin-bottom:8px}
+#zna .nt.k b{font-size:16px}
+#zna .nt .ck{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;border:1.5px solid #bbb;background:#fff}
+#zna .nt.sel .ck{background:#111;border-color:#111}
+</style>
+<script id="zna1218">
+/* 12-18 新 App：来信 / TA 的一天 / 留言墙 */
+(function(){'use strict';var W=window,D=document;if(W.__zna)return;W.__zna=1;
+var APPS={'来信':'letters','TA 的一天':'tday','留言墙':'wall'};
+var SVG=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';};
+var ICON={'来信':SVG('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>'),
+ 'TA 的一天':SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+ '留言墙':SVG('<rect x="4" y="6" width="16" height="14" rx="1.5"/><path d="M9 4.5h6v3H9z"/><path d="M8 12h8M8 15.5h5"/>')};
+var IC={back:SVG('<path d="M15 5l-7 7 7 7"/>'),set:SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ more:SVG('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),
+ l:SVG('<path d="M15 6l-6 6 6 6"/>'),r:SVG('<path d="M9 6l6 6-6 6"/>'),plus:SVG('<path d="M12 5v14M5 12h14"/>')};
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function T(m){try{ZX.toast(m);}catch(e){try{showWxToast(m);}catch(_){}}}
+function pad(n){return ('0'+n).slice(-2);}
+function ymd(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function hm(d){d=d||new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}
+function md(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate();}
+function mdt(ts){var d=new Date(ts);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm(d);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+/* 数据：IndexedDB，内存缓存 */
+var DB={},KEY={letters:'zna_letters_v1',tday:'zna_tday_v1',wall:'zna_wall_v1'};
+async function load(k){if(DB[k])return DB[k];var v=null;try{v=await ZX.idb.get(KEY[k]);}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(KEY[k])||'null');}catch(e){}}DB[k]=v&&typeof v==='object'?v:{};return DB[k];}
+function save(k){try{ZX.idb.set(KEY[k],DB[k]);}catch(e){try{localStorage.setItem(KEY[k],JSON.stringify(DB[k]));}catch(_){}}}
+/* 角色 */
+function chars(){try{return ZX.chars()||[];}catch(e){return [];}}
+function avOf(c){return (c&&(c.av||c.avatar))||'';}
+function myAv(){try{var m=getMyChatInfo();return m.av||(m.p&&m.p.avatar)||'';}catch(e){return '';}}
+function myName(){try{return ZX.myName();}catch(e){return '我';}}
+function chatOf(c){try{return wxData.chats.find(function(x){return !x.isGroup&&(x.cid===c.id||x.rosterId===c.id||x.name===c.name);})||null;}catch(e){return null;}}
+function sysP(c,extra){var p='';try{p=ZX.persona(c);}catch(e){}var mp='';try{mp=ZX.myPersona();}catch(e){}
+ var h='';try{var ch=chatOf(c);h=ch?ch.msgs.filter(function(m){return !m.sys&&m.text;}).slice(-12).map(function(m){return (m.in?c.name:myName())+'：'+m.text;}).join('\n'):'';}catch(e){}
+ return '你是「'+c.name+'」，完全以这个角色的身份、口吻和认知说话，不要跳出角色，不要提到自己是AI。\n【角色设定】'+String(p).slice(0,1500)+'\n【对方】名字：'+myName()+(mp?'；'+String(mp).slice(0,400):'')+(h?'\n【你们最近的聊天】\n'+h:'')+'\n现在是'+ymd()+' '+hm()+'。'+(extra||'');}
+async function ai(c,extra,user,max,temp){if(!ZX.hasAI||!ZX.hasAI()){T('先在设置里配好聊天 API');throw new Error('noapi');}return await ZX.ai(sysP(c,extra),user,max||600,temp);}
+function chatSys(c,text){try{var ch=chatOf(c);if(!ch)return;ch.msgs.push({sys:true,text:text});saveWx();}catch(e){}}
+/* 根 */
+var root=null,S={app:'',cid:'',pop:null},tick=null;
+function ensure(){if(root&&D.body.contains(root))return root;root=D.createElement('div');root.id='zna';D.body.appendChild(root);root.addEventListener('click',onClick);root.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.askbar input')){e.preventDefault();ask();}});return root;}
+function isOpen(){return !!(root&&root.classList.contains('on'));}
+async function open(name){ensure();S.app=APPS[name];S.pop=null;root.className=S.app;await load(S.app);var cs=chars();var last=DB[S.app]._cid;S.cid=(cs.find(function(c){return c.id===last;})||cs[0]||{}).id||'';
+ if(S.app==='tday'){S.date=ymd();}if(S.app==='letters'){S.cur='';}if(S.app==='wall'){S.f='all';S.sel=null;}
+ draw();requestAnimationFrame(function(){root.classList.add('on');});clearInterval(tick);tick=setInterval(function(){if(isOpen()&&S.app==='tday'&&!S.pop&&S.date===ymd()){var b=root.querySelector('.big');if(b)b.textContent=hm();}},20000);}
+function close(){if(root)root.classList.remove('on');clearInterval(tick);}
+function back(){if(S.pop){S.pop=null;var d=root.querySelector('.dim');if(d)d.remove();return;}close();}
+function cur(){return chars().find(function(c){return c.id===S.cid;})||null;}
+function whoHtml(){var cs=chars();if(cs.length<2)return '';return '<div class="who">'+cs.map(function(c){return '<button type="button" data-a="who" data-v="'+E(c.id)+'" class="'+(c.id===S.cid?'on':'')+'"><i style="background-image:url(\''+E(avOf(c))+'\')"></i>'+E(c.name)+'</button>';}).join('')+'</div>';}
+function bucket(){var d=DB[S.app];d.by=d.by||{};return d.by[S.cid]=d.by[S.cid]||(S.app==='tday'?{}:[]);}
+function draw(){if(!root)return;var c=cur();var h='';
+ if(!c){root.innerHTML='<div class="pg"><div class="tb"><button type="button" class="cb" data-a="close">'+IC.back+'</button><span></span></div><div class="empty">还没有角色，先去名册里加一个吧</div></div>';return;}
+ if(S.app==='letters')h=drawLetters(c);else if(S.app==='tday')h=drawDay(c);else h=drawWall(c);
+ var st=root.querySelector('.pg');var y=st?st.scrollTop:0;var kp=S.keep;root.innerHTML=h;var n=root.querySelector('.pg');if(n&&kp)n.scrollTop=y;S.keep=false;
+ if(S.app==='tday'&&n){var nw=root.querySelector('.it.now');var tgt=S.toQa?(nw&&nw.nextElementSibling&&nw.nextElementSibling.classList.contains('qa')?nw.nextElementSibling:nw):(!kp?nw:null);S.toQa=false;if(tgt)n.scrollTop=Math.max(0,tgt.offsetTop-n.clientHeight/2+tgt.offsetHeight/2);}}
+function busy(t){var b=D.createElement('div');b.className='busy';b.textContent=t||'正在写…';root.appendChild(b);return function(){b.remove();};}
+function pop(html){S.pop=1;var d=D.createElement('div');d.className='dim';d.innerHTML='<div class="sh">'+html+'</div>';d.addEventListener('click',function(e){if(e.target===d){S.pop=null;d.remove();}});root.appendChild(d);return d;}
+function unpop(){S.pop=null;var d=root.querySelector('.dim');if(d)d.remove();}
+
+/* ============ 来信 ============ */
+var STYLES=['温柔','日常','文艺','古风','幽默','克制','热烈'];var LENS=[100,200,400,800];
+function lset(){var d=DB.letters;d.set=d.set||{};var s=d.set[S.cid]=d.set[S.cid]||{};if(!s.style)s.style='温柔';if(!s.len)s.len=200;if(s.autoReply==null)s.autoReply=true;if(s.notify==null)s.notify=true;return s;}
+function drawLetters(c){var L=bucket();var s=lset();
+ var nTa=L.filter(function(x){return x.from==='ta';}).length,nMe=L.length-nTa;
+ if(!S.cur||!L.some(function(x){return x.id===S.cur;}))S.cur=L[0]?L[0].id:'';
+ var it=L.find(function(x){return x.id===S.cur;});
+ if(it&&it.from==='ta'&&!it.read){it.read=Date.now();save('letters');}
+ var h='<div class="pg"><div class="tb"><button type="button" class="cb" data-a="close">'+IC.back+'</button><span style="display:flex;gap:8px"><button type="button" class="cb" data-a="lset">'+IC.set+'</button><button type="button" class="cb" data-a="lwrite">写信</button></span></div>'+whoHtml()+
+ '<h1>来信</h1><div class="sub">'+E(c.name)+' 寄来 '+nTa+' 封 · 你写了 '+nMe+' 封 · 文风「'+E(s.style)+'」约 '+s.len+' 字</div>';
+ if(!L.length){h+='<div class="empty">还没有信<br>点下面「让 TA 写」，'+E(c.name)+' 会给你寄来第一封</div>';}
+ else{h+='<div class="env">'+L.map(function(x){return '<button type="button" class="e'+(x.id===S.cur?' on':'')+(x.from==='me'?' me':'')+(x.from==='ta'&&!x.read?' new':'')+'" data-a="lpick" data-v="'+x.id+'"><span>'+md(x.ts)+(x.from==='me'?' · 你':'')+(x.from==='ta'&&!x.read?' · 新':'')+'</span></button>';}).join('')+'</div>';
+  if(it){var fromTa=it.from==='ta';var idx=L.filter(function(x){return x.from===it.from;}).reverse().indexOf(it)+1;
+   var replied=fromTa&&L.some(function(x){return x.from==='me'&&x.re===it.id;});
+   var av=fromTa?avOf(c):myAv();var d=new Date(it.ts);
+   h+='<div class="lt"><button type="button" class="mr" data-a="lmore">'+IC.more+'</button><div class="stp"><div style="background-image:url(\''+E(av)+'\')">'+(av?'':E((fromTa?c.name:myName())[0]))+'</div></div><div class="pm">'+d.getFullYear()+'<br>'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+'<br>寄出</div>'+
+   '<div class="to">'+E(it.to||((fromTa?myName():c.name)+'：'))+'</div><div class="bd">'+E(it.text)+'</div><div class="sg">'+E(it.sign||(fromTa?c.name:myName()))+'</div>'+
+   '<div class="ft"><span>'+(fromTa?c.name+'的':'你的')+'第 '+idx+' 封'+(it.style?' · '+E(it.style):'')+'</span><span>'+(fromTa?(replied?'已回信':'还没回'):(L.some(function(x){return x.from==='ta'&&x.re===it.id;})?'TA 回信了':'已寄出'))+'</span></div></div>';}}
+ h+='</div><div class="btm"><button type="button" data-a="lgen">让 TA 写</button><button type="button" class="k" data-a="lreply"'+(it&&it.from==='ta'?'':' disabled')+'>回信</button></div>';return h;}
+async function genLetter(c,re){var s=lset();var L=bucket();
+ var prev=L.slice(0,4).map(function(x){return (x.from==='ta'?c.name:myName())+'写过：'+String(x.text).slice(0,120);}).join('\n');
+ var reTxt=re?'\n【对方给你的来信，你这封是回信】\n'+re.text:'';
+ var st=s.style==='自定义'?(s.custom||'自然'):s.style;
+ var extra='\n现在你要亲手给'+myName()+'写一封信。文风：'+st+'。正文大约 '+s.len+' 字（上下浮动不超过两成）。要有具体的生活细节和真实情绪，像真的在纸上写信，不要写成聊天消息，不要用表情符号，不要用 markdown。'+(prev?'\n【之前的信，别重复】\n'+prev:'')+reTxt+
+  '\n只输出 JSON：{"to":"称呼，比如 小迟：","text":"正文，可分段，用\\n换行","sign":"落款"}';
+ var t=await ai(c,extra,re?'写回信吧':'写一封信吧',Math.min(3000,Math.round(s.len*2.2)+200),.9);
+ var j=null;try{j=ZX.parseJSON(t);}catch(e){}if(!j||!j.text)j={text:String(t).replace(/^[\s{]+|[\s}]+$/g,'')};
+ var it={id:'lt_'+uid(),from:'ta',ts:Date.now(),to:j.to||'',text:String(j.text).trim(),sign:j.sign||'',style:st,re:re?re.id:''};
+ L.unshift(it);save('letters');if(s.notify)chatSys(c,c.name+' 给你寄了一封信'+(re?'（回信）':'')+'，在「来信」里');return it;}
+function letterCompose(c,re){var d=pop('<h3>'+(re?'回信给 '+E(c.name):'写信给 '+E(c.name))+'</h3><input type="text" data-k="to" value="'+E(c.name+'：')+'"><div class="lb">正文</div><textarea data-k="tx" placeholder="想说的话写在这里"></textarea><div class="lb">落款</div><input type="text" data-k="sg" value="'+E(myName())+'"><div class="acts"><button type="button" data-a="unpop">取消</button><button type="button" class="k" data-a="lsend" data-v="'+(re?re.id:'')+'">寄出</button></div>');setTimeout(function(){var t=d.querySelector('textarea');t&&t.focus();},200);}
+async function letterSend(reId){var c=cur();var d=root.querySelector('.dim');var tx=d.querySelector('[data-k=tx]').value.trim();if(!tx){T('还没写内容');return;}
+ var L=bucket();var it={id:'lt_'+uid(),from:'me',ts:Date.now(),to:d.querySelector('[data-k=to]').value.trim(),text:tx,sign:d.querySelector('[data-k=sg]').value.trim(),re:reId||''};L.unshift(it);save('letters');unpop();S.cur=it.id;draw();
+ if(lset().notify)chatSys(c,'你给 '+c.name+' 寄了一封信');
+ if(lset().autoReply){var done=busy(c.name+' 在读你的信…');try{var r=await genLetter(c,it);S.cur=r.id;}catch(e){if(e.message!=='noapi')T('回信没写成：'+(e.message||''));}done();draw();}}
+function letterSet(){var s=lset();pop('<h3>来信设置</h3><div class="lb">文风</div><div class="chips">'+STYLES.concat(['自定义']).map(function(x){return '<button type="button" data-a="lsty" data-v="'+x+'" class="'+(s.style===x?'on':'')+'">'+x+'</button>';}).join('')+'</div>'+
+ '<div data-custom style="margin-top:10px;'+(s.style==='自定义'?'':'display:none')+'"><input type="text" data-k="cs" placeholder="比如：民国书信体、带点小脾气、像写日记" value="'+E(s.custom||'')+'"></div>'+
+ '<div class="lb">字数</div><div class="chips">'+LENS.map(function(n){return '<button type="button" data-a="llen" data-v="'+n+'" class="'+(s.len===n?'on':'')+'">约 '+n+'</button>';}).join('')+'</div><div class="row2" style="margin-top:10px"><input type="number" data-k="ln" min="30" max="2000" placeholder="自己填字数" value="'+(LENS.indexOf(s.len)<0?s.len:'')+'"></div>'+
+ '<div class="set"><span>你寄信后 TA 自动回信</span><button type="button" class="tg'+(s.autoReply?' on':'')+'" data-a="ltg" data-v="autoReply"></button></div>'+
+ '<div class="set"><span>在聊天里提示 TA 写了信</span><button type="button" class="tg'+(s.notify?' on':'')+'" data-a="ltg" data-v="notify"></button></div>'+
+ '<div class="acts"><button type="button" class="k" data-a="lsetok">好了</button></div>');}
+function letterMore(){var L=bucket();var it=L.find(function(x){return x.id===S.cur;});if(!it)return;pop('<h3>这封信</h3><div class="acts" style="flex-direction:column"><button type="button" data-a="lcopy">复制全文</button>'+(it.from==='ta'?'<button type="button" data-a="lregen">让 TA 重写这封</button>':'')+'<button type="button" class="d" data-a="ldel">删除这封</button></div>');}
+
+/* ============ TA 的一天 ============ */
+function dayOf(date){var B=bucket();return B[date]||null;}
+function nowIdx(items,date){if(date<ymd())return items.length-1;if(date>ymd())return -1;var t=hm(),k=-1;items.forEach(function(x,i){if(x.t<=t)k=i;});return k;}
+function shiftDate(date,n){var p=date.split('-').map(Number);return ymd(new Date(p[0],p[1]-1,p[2]+n));}
+function drawDay(c){var dd=dayOf(S.date);var items=dd?dd.items:[];var k=nowIdx(items,S.date);var isToday=S.date===ymd();var curIt=k>=0?items[k]:null;
+ var p=S.date.split('-');var frac=isToday?((new Date().getHours()*60+new Date().getMinutes())/1440):(S.date<ymd()?1:0);
+ var h='<div class="pg"><div class="tb"><button type="button" class="cb" data-a="close">'+IC.back+'</button><span style="display:flex;gap:8px">'+(dd?'<button type="button" class="cb" data-a="dadd">'+IC.plus+'</button>':'')+'<button type="button" class="cb" data-a="dmenu">'+IC.more+'</button></span></div>'+whoHtml()+
+ '<div class="hd"><span class="big">'+(isToday?hm():(+p[1])+'/'+(+p[2]))+'</span><div class="r"><b>'+E(c.name)+(curIt?' '+E(curIt.where?('在'+curIt.where):curIt.what):(dd?' 还没起床':''))+'</b>'+(+p[1])+'月'+(+p[2])+'日'+(dd?' · 今天第 '+(k+1)+' 件事 / 共 '+items.length:'')+'</div></div>'+
+ '<div class="dsw"><button type="button" data-a="dprev">'+IC.l+'</button><span>'+(isToday?'今天':S.date)+'</span><button type="button" data-a="dnext"'+(isToday?' style="opacity:.3"':'')+'>'+IC.r+'</button></div>'+
+ '<div class="pr"><u style="width:'+(frac*100).toFixed(1)+'%"></u>'+items.map(function(x){var q=x.t.split(':');return '<s style="left:'+(((+q[0])*60+(+q[1]))/1440*100).toFixed(1)+'%"></s>';}).join('')+(isToday?'<i style="left:'+(frac*100).toFixed(1)+'%"></i>':'')+'</div><div class="tk"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
+ if(!dd){h+='<div class="empty">'+(isToday?'还不知道 '+E(c.name)+' 今天怎么过<br>点下面「生成今天」':'这天没有记录')+'</div>';}
+ else{h+='<div class="tl">'+items.map(function(x,i){var cls=i===k?'now':(i>k?'fut':'');var av=avOf(c);
+   var card=i===k?'<div class="c"><div class="im" style="background-image:url(\''+E(x.img||av)+'\')"></div><div><b>'+E(x.what)+'</b>'+(x.where?'<small>在'+E(x.where)+'</small>':'')+(x.note?'<small>「'+E(x.note)+'」</small>':'')+'<em>正在</em></div></div>'
+    :'<div class="c">'+E(i>k&&isToday&&!dd.peek?'待定':x.what)+(x.where&&!(i>k&&isToday&&!dd.peek)?'<small>在'+E(x.where)+'</small>':'')+(x.note&&i<=k?'<small>「'+E(x.note)+'」</small>':'')+'</div>';
+   var qa=(x.qa||[]).map(function(q){return '<div class="me">'+E(q.q)+'<small>'+q.t+'</small></div><div>'+E(q.a)+'<small>'+E(c.name)+'</small></div>';}).join('');
+   return '<button type="button" class="it '+cls+'" data-a="dit" data-v="'+i+'"><span class="h">'+E(x.t)+'</span>'+card+'</button>'+(qa?'<div class="qa">'+qa+'</div>':'');}).join('')+'</div>';}
+ h+='</div>';
+ if(!dd&&isToday)h+='<div class="btm"><button type="button" class="k" data-a="dgen">生成今天</button></div>';
+ else if(isToday)h+='<div class="askbar"><input type="text" placeholder="问问 '+E(c.name)+' 现在在干嘛" maxlength="120"><button type="button" data-a="dask">在干嘛</button></div>';
+ return h;}
+async function genDay(c,date){var done=busy('正在想 '+c.name+' 今天的安排…');try{
+ var t=await ai(c,'\n按你的身份、职业、作息和最近和对方聊到的事，安排你 '+date+' 这一整天（从起床到睡觉）。7 到 10 件事，时间按先后排，用 24 小时制 HH:MM。每件事要具体，有画面感，可以有一件和对方有关。\n只输出 JSON 数组：[{"t":"08:10","what":"做什么（12字内）","where":"在哪（6字内，可空）","note":"此刻的一句心里话或小细节（20字内，可空）"}]','安排今天',1200,.9);
+ var arr=ZX.parseJSON(t);if(!Array.isArray(arr)||!arr.length)throw new Error('没生成出来，再试一次');
+ arr=arr.filter(function(x){return x&&x.t&&x.what;}).map(function(x){var m=String(x.t).match(/(\d{1,2}):(\d{2})/);return {t:m?pad(+m[1])+':'+m[2]:'12:00',what:String(x.what).slice(0,30),where:String(x.where||'').slice(0,12),note:String(x.note||'').slice(0,40),qa:[]};}).sort(function(a,b){return a.t<b.t?-1:1;});
+ bucket()[date]={items:arr,gen:Date.now(),peek:false};save('tday');}catch(e){if(e.message!=='noapi')T(e.message||'失败了');}done();draw();}
+async function ask(){var c=cur();var inp=root.querySelector('.askbar input');var q=(inp&&inp.value.trim())||'在干嘛呀';var dd=dayOf(S.date);if(!dd)return;var items=dd.items;var k=nowIdx(items,S.date);var it=items[Math.max(0,k)];
+ var btn=root.querySelector('[data-a=dask]');if(btn){btn.disabled=true;btn.textContent='…';}
+ try{var plan=items.map(function(x,i){return x.t+' '+x.what+(x.where?'（'+x.where+'）':'')+(i===k?' ← 现在':'');}).join('\n');
+  var a=await ai(c,'\n【你今天的安排】\n'+plan+'\n对方现在发来一句话问你。按你此刻正在做的事，用聊天的口吻回一两句（40字内），不要用表情符号，只输出回复内容。',q,200,.9);
+  a=String(a).replace(/^["“]|["”]$/g,'').trim();(it.qa=it.qa||[]).push({q:q,a:a,t:hm()});save('tday');
+  try{var ch=chatOf(c);if(ch){ch.msgs.push({in:false,text:q});ch.msgs.push({in:true,text:a});ch.time=hm();saveWx();}}catch(e){}
+ }catch(e){if(e.message!=='noapi')T('没问到：'+(e.message||''));}S.keep=true;S.toQa=true;draw();}
+function dayItem(i){var dd=dayOf(S.date);var x=i==null?{t:hm(),what:'',where:'',note:''}:dd.items[i];
+ pop('<h3>'+(i==null?'加一件事':'改这件事')+'</h3><div class="lb">时间</div><input type="time" data-k="t" value="'+E(x.t)+'"><div class="lb">做什么</div><input type="text" data-k="w" value="'+E(x.what)+'" maxlength="30"><div class="lb">在哪</div><input type="text" data-k="p" value="'+E(x.where)+'" maxlength="12"><div class="lb">心里话</div><input type="text" data-k="n" value="'+E(x.note)+'" maxlength="40">'+
+ '<div class="acts">'+(i==null?'':'<button type="button" class="d" data-a="ddel" data-v="'+i+'">删除</button>')+'<button type="button" class="k" data-a="dsave" data-v="'+(i==null?'':i)+'">保存</button></div>');}
+function dayMenu(){var dd=dayOf(S.date);pop('<h3>TA 的一天</h3><div class="acts" style="flex-direction:column">'+(S.date===ymd()?'<button type="button" data-a="dgen">'+(dd?'重新生成今天':'生成今天')+'</button>':'')+(dd?'<button type="button" data-a="dpeek">'+(dd.peek?'藏起之后的安排':'偷看之后的安排')+'</button><button type="button" class="d" data-a="dclear">清空这天</button>':'')+'</div>');}
+
+/* ============ 留言墙 ============ */
+function drawWall(c){var N=bucket();var f=S.f;var list=N.filter(function(x){return f==='all'||x.by===f;}).sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts;});
+ var nTa=N.filter(function(x){return x.by==='ta';}).length;
+ var h='<div class="pg"><div class="tb"><button type="button" class="cb" data-a="close">'+IC.back+'</button><button type="button" class="cb" data-a="wsel">'+(S.sel?'完成':'整理')+'</button></div>'+whoHtml()+
+ '<h1>留言墙</h1><div class="sub">'+E(c.name)+' 留了 '+nTa+' 条 · 你留了 '+(N.length-nTa)+' 条</div>'+
+ '<div class="seg">'+[['all','全部'],['ta',c.name+' 写的'],['me','我写的']].map(function(x){return '<button type="button" data-a="wf" data-v="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+E(x[1])+'</button>';}).join('')+'</div>';
+ if(!list.length)h+='<div class="empty">墙上还空着<br>写一条贴上去，或者让 '+E(c.name)+' 先留</div>';
+ else h+='<div class="wl">'+list.map(function(x,i){var av=x.by==='ta'?avOf(c):myAv();return '<button type="button" class="nt'+(x.pin?' k':'')+(i%2?' r':'')+(S.sel&&S.sel[x.id]?' sel':'')+'" data-a="wn" data-v="'+x.id+'">'+(S.sel?'<span class="ck"></span>':'')+(x.img?'<img class="im" src="'+E(x.img)+'" alt="">':'')+(x.pin?'<b>'+E(x.text)+'</b>':E(x.text))+'<small><i style="background-image:url(\''+E(av)+'\')"></i>'+E(x.by==='ta'?c.name:'我')+' · '+(x.pin?'置顶 · ':'')+mdt(x.ts)+'</small></button>';}).join('')+'</div>';
+ h+='</div><div class="btm">'+(S.sel?'<button type="button" data-a="wselall">全选</button><button type="button" class="k" data-a="wseldel">删除 ('+Object.keys(S.sel).length+')</button>':'<button type="button" data-a="wgen">让 TA 留一条</button><button type="button" class="k" data-a="wwrite">写一条</button>')+'</div>';return h;}
+async function genNote(c,reTo){var N=bucket();var recent=N.slice(0,6).map(function(x){return (x.by==='ta'?c.name:myName())+'：'+x.text;}).join('\n');
+ var t=await ai(c,'\n你们家有一面留言墙，大家用胶带把纸条贴上去。'+(reTo?'对方刚贴了一张：「'+reTo.text+'」，你贴一张回应它。':'你现在想贴一张纸条给对方，可以是叮嘱、约定、小抱怨、想念、生活琐事。')+(recent?'\n【墙上最近的纸条】\n'+recent:'')+'\n写 8 到 40 个字，像随手写的便条，不要用表情符号，不要加引号，只输出纸条内容。','贴一张',200,.95);
+ t=String(t).replace(/^["“「]|["”」]$/g,'').trim().slice(0,80);var it={id:'wn_'+uid(),by:'ta',text:t,ts:Date.now(),re:reTo?reTo.id:''};N.unshift(it);save('wall');return it;}
+function wallCompose(){pop('<h3>写一条贴上墙</h3><textarea data-k="tx" maxlength="200" placeholder="随手写点什么" style="min-height:110px"></textarea><div class="lb">配图（可不选）</div><div class="row2"><button type="button" class="cb" data-a="wimg">选一张图</button><span data-k="imgn" style="font-size:12px;color:#999"></span></div>'+
+ '<div class="set"><span>贴完让 TA 回一条</span><button type="button" class="tg'+(DB.wall.autoReply!==false?' on':'')+'" data-a="wtg"></button></div><div class="acts"><button type="button" data-a="unpop">取消</button><button type="button" class="k" data-a="wpost">贴上去</button></div>');S.wimg='';}
+function pickImg(){return new Promise(function(res){var i=D.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';D.body.appendChild(i);i.onchange=function(){var f=i.files[0];i.remove();if(!f)return res('');var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,560/Math.max(im.width,im.height));var cv=D.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.82));};im.onerror=function(){res('');};im.src=r.result;};r.readAsDataURL(f);};i.click();});}
+function wallNote(id){var N=bucket();var x=N.find(function(n){return n.id===id;});if(!x)return;var c=cur();
+ pop('<h3>'+(x.by==='ta'?E(c.name)+' 的纸条':'我的纸条')+'</h3><div style="font-size:14px;line-height:1.7;white-space:pre-wrap;background:#fafafa;border-radius:14px;padding:12px">'+E(x.text)+'</div><div class="acts" style="flex-direction:column"><button type="button" data-a="wpin" data-v="'+x.id+'">'+(x.pin?'取消置顶':'置顶')+'</button>'+(x.by==='ta'?'<button type="button" data-a="wre" data-v="'+x.id+'">回一条</button>':'<button type="button" data-a="wedit" data-v="'+x.id+'">改一改</button><button type="button" data-a="wask" data-v="'+x.id+'">让 '+E(c.name)+' 回这条</button>')+'<button type="button" class="d" data-a="wdel" data-v="'+x.id+'">撕掉</button></div>');}
+
+/* ============ 点击 ============ */
+async function onClick(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.dataset.a,v=b.dataset.v;var c=cur();
+ if(a==='close'){close();return;}if(a==='unpop'){unpop();return;}
+ if(a==='who'){S.cid=v;DB[S.app]._cid=v;save(S.app);S.cur='';S.sel=null;draw();return;}
+ /* 来信 */
+ if(a==='lpick'){S.cur=v;S.keep=true;draw();return;}
+ if(a==='lset'){letterSet();return;}
+ if(a==='lsty'){var s=lset();s.style=v;save('letters');b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});var cu=root.querySelector('[data-custom]');if(cu)cu.style.display=v==='自定义'?'':'none';return;}
+ if(a==='llen'){var s2=lset();s2.len=+v;save('letters');b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});var ln=root.querySelector('[data-k=ln]');if(ln)ln.value='';return;}
+ if(a==='ltg'){var s3=lset();s3[v]=!s3[v];b.classList.toggle('on',s3[v]);save('letters');return;}
+ if(a==='lsetok'){var s4=lset();var d=root.querySelector('.dim');var cs=d.querySelector('[data-k=cs]');if(cs)s4.custom=cs.value.trim();var n=+(d.querySelector('[data-k=ln]').value||0);if(n){s4.len=Math.max(30,Math.min(2000,Math.round(n)));}save('letters');unpop();draw();return;}
+ if(a==='lwrite'){letterCompose(c,null);return;}
+ if(a==='lreply'){var it=bucket().find(function(x){return x.id===S.cur;});if(it&&it.from==='ta')letterCompose(c,it);return;}
+ if(a==='lsend'){letterSend(v);return;}
+ if(a==='lgen'){var done=busy(c.name+' 在写信…');try{var r=await genLetter(c,null);S.cur=r.id;}catch(err){if(err.message!=='noapi')T('没写成：'+(err.message||''));}done();draw();return;}
+ if(a==='lmore'){letterMore();return;}
+ if(a==='lcopy'){var it2=bucket().find(function(x){return x.id===S.cur;});try{navigator.clipboard.writeText((it2.to||'')+'\n'+it2.text+'\n'+(it2.sign||''));T('复制好了');}catch(err){T('复制不了');}unpop();return;}
+ if(a==='ldel'){if(!confirm('删除这封信？'))return;var L=bucket();var k=L.findIndex(function(x){return x.id===S.cur;});if(k>=0)L.splice(k,1);save('letters');S.cur='';unpop();draw();return;}
+ if(a==='lregen'){unpop();var L2=bucket();var old=L2.find(function(x){return x.id===S.cur;});var reL=old&&old.re?L2.find(function(x){return x.id===old.re;}):null;var dn=busy(c.name+' 在重写…');try{var nw=await genLetter(c,reL);var oi=L2.indexOf(old);if(oi>=0){L2.splice(oi,1);}S.cur=nw.id;save('letters');}catch(err){if(err.message!=='noapi')T('没写成');}dn();draw();return;}
+ /* 一天 */
+ if(a==='dprev'){S.date=shiftDate(S.date,-1);draw();return;}
+ if(a==='dnext'){if(S.date<ymd()){S.date=shiftDate(S.date,1);draw();}return;}
+ if(a==='dgen'){unpop();if(dayOf(S.date)&&!confirm('重新生成会覆盖今天的安排和问答，继续？'))return;genDay(c,S.date);return;}
+ if(a==='dask'){ask();return;}
+ if(a==='dit'){dayItem(+v);return;}
+ if(a==='dadd'){dayItem(null);return;}
+ if(a==='dmenu'){dayMenu();return;}
+ if(a==='dpeek'){var dd=dayOf(S.date);dd.peek=!dd.peek;save('tday');unpop();draw();return;}
+ if(a==='dclear'){if(!confirm('清空这一天？'))return;delete bucket()[S.date];save('tday');unpop();draw();return;}
+ if(a==='dsave'){var d2=root.querySelector('.dim');var x={t:d2.querySelector('[data-k=t]').value||'12:00',what:d2.querySelector('[data-k=w]').value.trim(),where:d2.querySelector('[data-k=p]').value.trim(),note:d2.querySelector('[data-k=n]').value.trim()};if(!x.what){T('写一下做什么');return;}
+  var dd2=dayOf(S.date);if(v===''){x.qa=[];dd2.items.push(x);}else{x.qa=dd2.items[+v].qa||[];x.img=dd2.items[+v].img;dd2.items[+v]=x;}dd2.items.sort(function(p,q){return p.t<q.t?-1:1;});save('tday');unpop();S.keep=true;draw();return;}
+ if(a==='ddel'){var dd3=dayOf(S.date);dd3.items.splice(+v,1);save('tday');unpop();S.keep=true;draw();return;}
+ /* 留言墙 */
+ if(a==='wf'){S.f=v;draw();return;}
+ if(a==='wsel'){S.sel=S.sel?null:{};draw();return;}
+ if(a==='wselall'){bucket().forEach(function(x){if(S.f==='all'||x.by===S.f)S.sel[x.id]=1;});draw();return;}
+ if(a==='wseldel'){var ks=Object.keys(S.sel);if(!ks.length)return;if(!confirm('撕掉这 '+ks.length+' 张？'))return;var N=bucket();for(var i=N.length-1;i>=0;i--)if(S.sel[N[i].id])N.splice(i,1);save('wall');S.sel=null;draw();return;}
+ if(a==='wn'){if(S.sel){S.sel[v]?delete S.sel[v]:S.sel[v]=1;S.keep=true;draw();return;}wallNote(v);return;}
+ if(a==='wwrite'){wallCompose();return;}
+ if(a==='wimg'){var img=await pickImg();S.wimg=img;var sp=root.querySelector('[data-k=imgn]');if(sp)sp.textContent=img?'已选一张':'';return;}
+ if(a==='wtg'){DB.wall.autoReply=DB.wall.autoReply===false;b.classList.toggle('on',DB.wall.autoReply!==false);save('wall');return;}
+ if(a==='wpost'){var d3=root.querySelector('.dim');var tx=d3.querySelector('[data-k=tx]').value.trim();if(!tx&&!S.wimg){T('写点什么再贴');return;}
+  var N2=bucket();var edit=S.wedit?N2.find(function(x){return x.id===S.wedit;}):null;
+  if(edit){edit.text=tx;if(S.wimg)edit.img=S.wimg;S.wedit='';save('wall');unpop();draw();return;}
+  var it3={id:'wn_'+uid(),by:'me',text:tx,img:S.wimg||'',ts:Date.now()};N2.unshift(it3);save('wall');unpop();draw();
+  if(DB.wall.autoReply!==false){var dn2=busy(c.name+' 看到了…');try{await genNote(c,it3);}catch(err){if(err.message!=='noapi')T('TA 没回上');}dn2();draw();}return;}
+ if(a==='wgen'){var dn3=busy(c.name+' 在写纸条…');try{await genNote(c,null);}catch(err){if(err.message!=='noapi')T('没写成');}dn3();draw();return;}
+ if(a==='wpin'){var n1=bucket().find(function(x){return x.id===v;});n1.pin=!n1.pin;save('wall');unpop();draw();return;}
+ if(a==='wdel'){var N3=bucket();var j=N3.findIndex(function(x){return x.id===v;});if(j>=0)N3.splice(j,1);save('wall');unpop();draw();return;}
+ if(a==='wre'){unpop();wallCompose();return;}
+ if(a==='wedit'){var n2=bucket().find(function(x){return x.id===v;});unpop();wallCompose();S.wedit=v;var ta=root.querySelector('.dim textarea');if(ta)ta.value=n2.text;var tg=root.querySelector('.dim .set');if(tg)tg.style.display='none';return;}
+ if(a==='wask'){var n3=bucket().find(function(x){return x.id===v;});unpop();var dn4=busy(c.name+' 在写…');try{await genNote(c,n3);}catch(err){if(err.message!=='noapi')T('没写成');}dn4();draw();return;}
+}
+/* 让聊天里的 TA 知道这些事 */
+function promptAdd(chat){try{var c=chars().find(function(x){return chat&&(x.id===chat.cid||x.id===chat.rosterId||x.name===chat.name);});if(!c)return '';var o=[];
+ var L=(DB.letters&&DB.letters.by&&DB.letters.by[c.id])||[];if(L[0])o.push('最近一封信（'+(L[0].from==='ta'?'你写给对方':'对方写给你')+'，'+md(L[0].ts)+'）：'+String(L[0].text).slice(0,150));
+ var dd=DB.tday&&DB.tday.by&&DB.tday.by[c.id]&&DB.tday.by[c.id][ymd()];if(dd){var k=nowIdx(dd.items,ymd());if(k>=0)o.push('你此刻按今天的安排正在：'+dd.items[k].what+(dd.items[k].where?'（'+dd.items[k].where+'）':''));}
+ var N=(DB.wall&&DB.wall.by&&DB.wall.by[c.id])||[];if(N.length)o.push('留言墙上最近的纸条：'+N.slice(0,3).map(function(x){return (x.by==='ta'?'你':'对方')+'：'+x.text;}).join('；'));
+ return o.length?'\n【生活里的事】'+o.join('\n'):'';}catch(e){return '';}}
+(async function(){try{await load('letters');await load('tday');await load('wall');}catch(e){}})();
+try{(ZX.chatPromptAdds=ZX.chatPromptAdds||[]).push(promptAdd);}catch(e){}
+W.zNewApps={open:open,close:close,promptAdd:promptAdd,_DB:function(){return DB;}};
+/* 接入桌面 / 打开 / 返回 */
+function reg(){try{if(!W.ZX||typeof ZX.registerApp!=='function')return false;Object.keys(APPS).forEach(function(n){ZX.registerApp(n,ICON[n]);if(ZX.SLUG)ZX.SLUG[n]='zna-'+APPS[n];ZX.routes=ZX.routes||{};ZX.routes[n]=function(){open(n);};});return true;}catch(e){return false;}}
+function onDesk(n){try{return (state.pages||[]).some(function(pg){return Array.isArray(pg)&&pg.indexOf(n)>=0;})||(state.dock||[]).indexOf(n)>=0||Object.values(state.folders||{}).some(function(f){return f&&Array.isArray(f.items)&&f.items.indexOf(n)>=0;});}catch(e){return true;}}
+(function boot(){var n=0;(function w(){n++;var ok=reg();if(ok){try{(ZX.lateInstall=ZX.lateInstall||[]).push(reg);}catch(e){}}
+ if(ok&&D.documentElement.classList.contains('zx-ready')){try{if(ZX.installApps&&Object.keys(APPS).some(function(k){return !onDesk(k);}))ZX.installApps();if(typeof renderAll==='function')renderAll();}catch(e){}return;}
+ if(n<120)setTimeout(w,250);})();})();
+function hookOpen(){var o=W.openApp;if(typeof o!=='function'||o._zna)return;var w=function(n){if(APPS[n]){open(n);return;}if(isOpen())close();return o.apply(this,arguments);};try{Object.keys(o).forEach(function(k){try{w[k]=o[k];}catch(e){}});}catch(e){}w._zna=1;W.openApp=w;try{openApp=w;}catch(e){}}
+hookOpen();var hn=0,ht=setInterval(function(){hookOpen();if(++hn>30)clearInterval(ht);},1000);
+function hookBack(){var b=W.LLJ_back;if(b&&b._zna)return;var w=function(){try{if(isOpen()){back();return true;}}catch(e){}return typeof b==='function'?b.apply(this,arguments):false;};w._zna=1;try{Object.keys(b||{}).forEach(function(k){if(k!=='_zna')w[k]=b[k];});}catch(e){}W.LLJ_back=w;}
+hookBack();var bn=0,bt=setInterval(function(){hookBack();if(++bn>30)clearInterval(bt);},1000);
+})();
+</script>
+
 </template>
 <style id="zIosSaCss">html.zl-ios-sa #iosStatusBar{display:none!important}html.zl-ios-sa #wxRoom .z53-sb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb{display:none!important}html.zl-ios-sa #wxRoom.zk-on>.z53-hb i{display:none!important}</style>
 <script id="zIosSa">(function(){try{var ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var sa=navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));if((ios&&sa)||window.__zIosSaTest)document.documentElement.classList.add('zl-ios-sa')}catch(e){}})();</script>
