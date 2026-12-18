@@ -91710,9 +91710,9 @@ function seed(){var t=Date.parse('2026-12-10T12:00:00+08:00'),day=86400000;retur
 function seedCm(){var t=Date.parse('2026-12-17T20:00:00+08:00');return {s_b1:[{id:'c1',by:'团子',text:'好干净，配灰色壁纸刚好',ts:t,likes:12},{id:'c2',by:'小橘灯',text:'时间戳那里能再小一点吗',ts:t+600000,likes:3,reply:{by:'纸飞机',text:'下个版本改'}}],s_c1:[{id:'c3',by:'拾柒',text:'回消息只有几个字那段太真实了',ts:t-86400000,likes:21}]};}
 /* ---------- 数据 ---------- */
 var KEY='zrepo_v1',R=null;
-async function load(){if(R)return R;var v=null;try{v=await ZX.idb.get(KEY);}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
+async function load(){if(R&&R.works&&R.works.length)return R;var v=null;try{v=await Promise.race([ZX.idb.get(KEY),new Promise(function(r){setTimeout(function(){r(null);},1500);})]);}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
  if(!v||!Array.isArray(v.works)){v={works:seed(),liked:{},imported:{},myCm:[]};var sc=seedCm();v.works.forEach(function(w){if(sc[w.id])w.cm=sc[w.id];});}
- v.liked=v.liked||{};v.imported=v.imported||{};v.myCm=v.myCm||[];R=v;return R;}
+ v.liked=v.liked||{};v.imported=v.imported||{};v.myCm=v.myCm||[];v.gone=v.gone||{};var sc2=seedCm();seed().forEach(function(x){if(!v.works.some(function(w){return w.id===x.id;})&&!v.gone[x.id]){if(sc2[x.id])x.cm=sc2[x.id];v.works.push(x);}});R=v;return R;}
 function save(){try{ZX.idb.set(KEY,R);}catch(e){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(_){}}}
 function wk(id){return R.works.find(function(w){return w.id===id;});}
 /* ---------- 导入到小手机 ---------- */
@@ -91743,7 +91743,7 @@ function mine(k){try{
 var root=null,S={pg:'home',k:'all',q:'',sort:'hot',id:'',meTab:'works',stack:[],post:null,toast:''};
 function ensure(){if(root&&D.body.contains(root))return root;root=D.createElement('div');root.id='zrp';D.body.appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',onInput);root.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('[data-cmin]')){e.preventDefault();sendCm();}});return root;}
 function isOpen(){return !!(root&&root.classList.contains('on'));}
-async function open(){ensure();await load();S.pg='home';S.stack=[];draw();root.classList.add('on');}
+async function open(){ensure();try{await load();}catch(e){}if(!R||!R.works){R={works:seed(),liked:{},imported:{},myCm:[],gone:{}};}S.pg='home';S.stack=[];draw();root.classList.add('on');}
 function close(){if(root)root.classList.remove('on');}
 function go(pg,id){S.stack.push({pg:S.pg,id:S.id});S.pg=pg;if(id!=null)S.id=id;draw();var sc=root.querySelector('.sc');if(sc)sc.scrollTop=0;}
 function back(){if(S.stack.length){var p=S.stack.pop();S.pg=p.pg;S.id=p.id;draw();return;}close();}
@@ -91824,7 +91824,7 @@ function onClick(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b))
  if(a==='clike'){var w=wk(S.id);var c=w&&(w.cm||[]).find(function(x){return x.id===v;});if(c){c.liked=!c.liked;save();draw();}return;}
  if(a==='reply'){var w2=wk(S.id);var c2=w2&&(w2.cm||[]).find(function(x){return x.id===v;});if(c2){S.rep={id:c2.id,by:c2.mine?myName():c2.by};draw();var i=root.querySelector('[data-cmin]');if(i)i.focus();}return;}
  if(a==='delc'){var w3=wk(S.id);if(!w3||!confirm('删除这条评论？'))return;w3.cm=(w3.cm||[]).filter(function(x){return x.id!==v;});R.myCm=R.myCm.filter(function(x){return x.id!==v;});save();draw();return;}
- if(a==='delw'){if(!confirm('删除这个作品？'))return;R.works=R.works.filter(function(x){return x.id!==v;});R.myCm=R.myCm.filter(function(x){return x.wid!==v;});save();back();return;}
+ if(a==='delw'){if(!confirm('删除这个作品？'))return;R.works=R.works.filter(function(x){return x.id!==v;});R.gone[v]=1;R.myCm=R.myCm.filter(function(x){return x.wid!==v;});save();back();return;}
  if(a==='metab'){S.meTab=v;draw();return;}
  if(a==='post'){S.post={k:'char',sel:'',title:'',desc:'',css:''};go('post');return;}
  if(a==='pk'){S.post.k=v;S.post.sel='';draw();return;}
