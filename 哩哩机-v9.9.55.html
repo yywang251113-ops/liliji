@@ -91710,9 +91710,9 @@ function seed(){var t=Date.parse('2026-12-10T12:00:00+08:00'),day=86400000;retur
 function seedCm(){var t=Date.parse('2026-12-17T20:00:00+08:00');return {s_b1:[{id:'c1',by:'团子',text:'好干净，配灰色壁纸刚好',ts:t,likes:12},{id:'c2',by:'小橘灯',text:'时间戳那里能再小一点吗',ts:t+600000,likes:3,reply:{by:'纸飞机',text:'下个版本改'}}],s_c1:[{id:'c3',by:'拾柒',text:'回消息只有几个字那段太真实了',ts:t-86400000,likes:21}]};}
 /* ---------- 数据 ---------- */
 var KEY='zrepo_v1',R=null;
-async function load(){if(R&&R.works&&R.works.length)return R;var v=null;try{v=await Promise.race([ZX.idb.get(KEY),new Promise(function(r){setTimeout(function(){r(null);},1500);})]);}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
- if(!v||!Array.isArray(v.works)){v={works:seed(),liked:{},imported:{},myCm:[]};var sc=seedCm();v.works.forEach(function(w){if(sc[w.id])w.cm=sc[w.id];});}
- v.liked=v.liked||{};v.imported=v.imported||{};v.myCm=v.myCm||[];v.gone=v.gone||{};var sc2=seedCm();seed().forEach(function(x){if(!v.works.some(function(w){return w.id===x.id;})&&!v.gone[x.id]){if(sc2[x.id])x.cm=sc2[x.id];v.works.push(x);}});R=v;return R;}
+async function load(){if(R)return R;var v=null;try{v=await Promise.race([ZX.idb.get(KEY),new Promise(function(r){setTimeout(function(){r(null);},1500);})]);}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
+ if(!v||!Array.isArray(v.works)){v={works:[],liked:{},imported:{},myCm:[]};}
+ v.liked=v.liked||{};v.imported=v.imported||{};v.myCm=v.myCm||[];v.gone=v.gone||{};v.works=v.works.filter(function(w){return !/^s_/.test(w.id);});Object.keys(v.liked).concat(Object.keys(v.imported)).forEach(function(k){if(/^s_/.test(k)){delete v.liked[k];delete v.imported[k];}});v.myCm=v.myCm.filter(function(c){return !/^s_/.test(c.wid);});R=v;return R;}
 function save(){try{ZX.idb.set(KEY,R);}catch(e){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(_){}}}
 function wk(id){return R.works.find(function(w){return w.id===id;});}
 /* ---------- 导入到小手机 ---------- */
@@ -91743,7 +91743,7 @@ function mine(k){try{
 var root=null,S={pg:'home',k:'all',q:'',sort:'hot',id:'',meTab:'works',stack:[],post:null,toast:''};
 function ensure(){if(root&&D.body.contains(root))return root;root=D.createElement('div');root.id='zrp';D.body.appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',onInput);root.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('[data-cmin]')){e.preventDefault();sendCm();}});return root;}
 function isOpen(){return !!(root&&root.classList.contains('on'));}
-async function open(){ensure();try{await load();}catch(e){}if(!R||!R.works){R={works:seed(),liked:{},imported:{},myCm:[],gone:{}};}S.pg='home';S.stack=[];draw();root.classList.add('on');}
+async function open(){ensure();try{await load();}catch(e){}if(!R||!R.works){R={works:[],liked:{},imported:{},myCm:[],gone:{}};}S.pg='home';S.stack=[];draw();root.classList.add('on');}
 function close(){if(root)root.classList.remove('on');}
 function go(pg,id){S.stack.push({pg:S.pg,id:S.id});S.pg=pg;if(id!=null)S.id=id;draw();var sc=root.querySelector('.sc');if(sc)sc.scrollTop=0;}
 function back(){if(S.stack.length){var p=S.stack.pop();S.pg=p.pg;S.id=p.id;draw();return;}close();}
@@ -91769,7 +91769,7 @@ function vHome(){var L=list();var hot=L.slice().sort(function(a,b){return likeN(
  '<div class="kinds">'+[['all','全部']].concat(KIND).map(function(k){return '<button type="button" data-a="kind" data-v="'+k[0]+'" class="'+(S.k===k[0]?'on':'')+'">'+E(k[1])+'<span>'+cnt(k[0])+'</span></button>';}).join('')+'</div>'+
  (L.length?('<div class="st"><b>本周热门</b></div><div class="hs">'+hot.map(function(w){return '<div class="hc" data-a="open" data-v="'+E(w.id)+'">'+pv(w)+'<div class="mt"><div class="x"><b>'+E(w.title)+'</b><span>'+E(kname(w.kind))+' · '+E(w.by)+'</span></div>'+impBtn(w)+'</div></div>';}).join('')+'</div>'+
  '<div class="st"><b>新上架</b><span class="so"><button type="button" data-a="sort" data-v="new" class="'+(S.sort==='new'?'on':'')+'">最新</button><button type="button" data-a="sort" data-v="hot" class="'+(S.sort==='hot'?'on':'')+'">最多赞</button></span></div>'+
- '<div class="ms">'+nw.map(card).join('')+'</div>'):'<div class="empty">没有找到</div>')+'</div>'+nav('home');}
+ '<div class="ms">'+nw.map(card).join('')+'</div>'):'<div class="empty">'+(R.works.length?'没有找到':'还没有作品')+'</div>')+'</div>'+nav('home');}
 function card(w){return '<div class="mc" data-a="open" data-v="'+E(w.id)+'">'+pv(w)+'<b>'+E(w.title)+'</b><div class="f"><span>'+E(kname(w.kind))+'</span>'+lk(w)+'</div></div>';}
 function impBtn(w){return R.imported[w.id]?'<span class="imb done">已导入</span>':'<button type="button" class="imb" data-a="imp" data-v="'+E(w.id)+'">导入</button>';}
 function nav(on){return '<div class="tab"><button type="button" data-a="tab" data-v="home" class="'+(on==='home'?'on':'')+'">'+IC.home+'逛逛</button><button type="button" data-a="post">'+IC.plus+'投稿</button><button type="button" data-a="tab" data-v="me" class="'+(on==='me'?'on':'')+'">'+IC.me+'我的</button></div>';}
