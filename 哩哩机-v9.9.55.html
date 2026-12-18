@@ -227,7 +227,21 @@ try{
   }
   function sched(ms){if(!tm)tm=setTimeout(flush,ms);}
   Z.flush=flush;
-  openDB().then(function(d){db=d;return readAll(d);}).then(function(all){
+  function zOn(){try{return _g.call(LS,'__zidb_on')==='1';}catch(e){return false;}}
+  var zSt=null;
+  function zStuck(){try{if(zSt)return;zSt=D.createElement('div');zSt.id='zIdbWait';zSt.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#f2f2f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:15px/1.5 -apple-system,sans-serif;color:#333');
+    zSt.innerHTML='<div>数据还在读取</div><button style="font-size:15px;padding:9px 26px;border-radius:18px;border:0;background:#333;color:#fff">重新打开</button>';
+    zSt.querySelector('button').onclick=function(){location.reload();};
+    (D.body||D.documentElement).appendChild(zSt);
+    var c=0;try{c=+(sessionStorage.getItem('zidbRe')||0);}catch(e){}
+    if(c<2)setTimeout(function(){if(zSt){try{sessionStorage.setItem('zidbRe',String(c+1));}catch(e){}location.reload();}},9000);
+  }catch(e){}}
+  function zOk(){try{if(zSt){zSt.remove();zSt=null;}sessionStorage.removeItem('zidbRe');}catch(e){}}
+  function loadAll(){return new Promise(function(res,rej){var tries=0,done=false;
+    var go=function(){openDB().then(function(d){db=d;return readAll(d);}).then(function(a){done=true;zOk();res(a);},function(e){
+      if(done)return;if(zOn()){if(tries++<3)setTimeout(go,800);else zStuck();}else{done=true;rej(e);}});};
+    go();setTimeout(function(){if(!done&&zOn())zStuck();},12000);});}
+  loadAll().then(function(all){
     all.forEach(function(v,k){if(typeof v==='string')M.set(k,v);});
     /* localStorage 里还有的（第一次运行，或旧版本刚写的）→ 搬过来 */
     var n=lenD.get.call(LS),take=[],fromN=null;
@@ -236,7 +250,7 @@ try{
       var ks=JSON.parse(N.kvKeys()||'[]')||[];fromN={};
       ks.forEach(function(k){if(k==='__kv_mig')return;var v=N.kvGet(k);if(typeof v!=='string')throw new Error('kvGet '+k);fromN[k]=1;take.push([k,v]);});
     }
-    for(var i=0;i<n;i++){var k=_k.call(LS,i);if(k==null)continue;var v=_g.call(LS,k);if(v==null)continue;if(fromN&&fromN[k])continue;
+    for(var i=0;i<n;i++){var k=_k.call(LS,i);if(k==null)continue;if(k.indexOf('__zraw')===0||k==='__zidb_on')continue;var v=_g.call(LS,k);if(v==null)continue;if(fromN&&fromN[k])continue;
       take.push([k,v]);}
     take.forEach(function(x){M.set(x[0],x[1]);});
     /* 之前挪出去的大图编号 zimg:… 换回原图 */
@@ -262,6 +276,7 @@ try{
     Object.defineProperty(P,'length',{configurable:true,enumerable:true,get:function(){return this===LS?order.length:lenD.get.call(this);}});
     ael0.call(W,'pagehide',function(){flush();});
     ael0.call(D,'visibilitychange',function(){if(D.hidden)flush();});
+    try{_s.call(LS,'__zidb_on','1');}catch(e){}
     Z.ready=true;Z.bytes=function(){var n=0;M.forEach(function(v,k){n+=(k.length+v.length)*2;});return n;};
     try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(p){Z.persisted=true;return;}return navigator.storage.persist().then(function(x){Z.persisted=!!x;});}).catch(function(){});}}catch(e){}
     try{var upd=function(){navigator.storage.estimate().then(function(e){Z.est=e;}).catch(function(){});};upd();setInterval(upd,30000);}catch(e){}
@@ -57984,14 +57999,17 @@ var LLC=(function(){
 var SK=(function(){var x='71fb0452f907fd7ce15510abd4863898117278c299b64443da62b2455990a142',m='85d4ee249fd423de612eb80b952773545e6df097b6a53cd0e1fb63dadf56e4d5',o='';for(var i=0;i<64;i+=2)o+=('0'+(parseInt(x.substr(i,2),16)^parseInt(m.substr(i,2),16)).toString(16)).slice(-2);return o;})();
 var KEY='llj_act_v1',DK='llj_dev_v1',REV=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
-function dev(){var d=ls(DK);if(!d||!/^LL-[2-9A-Z]{10}$/.test(d)){var r=new Uint8Array(10);(window.crypto||{}).getRandomValues?crypto.getRandomValues(r):r.forEach(function(_,i){r[i]=Math.random()*256|0;});d='LL-';for(var i=0;i<10;i++)d+=LLC.AL[r[i]&31];ls(DK,d);}return d;}
-function st(){try{return JSON.parse(ls(KEY)||'null');}catch(e){return null;}}
+function rg(k){try{return window.__zRawGet?window.__zRawGet(k):null;}catch(e){return null;}}
+function rs(k,v){try{if(window.__zRawSet&&rg(k)!==v)window.__zRawSet(k,v);}catch(e){}}
+function dev(){var d=ls(DK),RX=/^LL-[2-9A-Z]{10}$/;var b=rg('__zraw_dev');if((!d||!RX.test(d))&&b&&RX.test(b)){d=b;ls(DK,d);}if(d&&RX.test(d)){rs('__zraw_dev',d);return d;}if(!d||!RX.test(d)){var r=new Uint8Array(10);(window.crypto||{}).getRandomValues?crypto.getRandomValues(r):r.forEach(function(_,i){r[i]=Math.random()*256|0;});d='LL-';for(var i=0;i<10;i++)d+=LLC.AL[r[i]&31];ls(DK,d);}return d;}
+function st(){var s=null;try{s=JSON.parse(ls(KEY)||'null');}catch(e){}if(!s||!s.code){try{var b=JSON.parse(rg('__zraw_act')||'null');if(b&&b.code){s=b;ls(KEY,JSON.stringify(b));}}catch(e){}}return s;}
 function state(){
   var s=st();if(!s||!s.code)return {ok:false,why:''};
   var r=LLC.check(SK,dev(),s.code);if(!r.ok)return {ok:false,why:'激活信息无效，请重新激活'};
   if(REV&&REV.indexOf(LLC.hashCode(s.code))>=0)return {ok:false,why:'这个激活码已被停用'};
   var now=Math.max(Date.now(),s.seen||0);
   if(now>(s.seen||0)+60000){s.seen=now;ls(KEY,JSON.stringify(s));}
+  rs('__zraw_act',JSON.stringify({code:s.code,at:s.at}));
   if(r.days>0){var end=s.at+r.days*864e5;if(now>end)return {ok:false,why:'激活码已到期，请换一个新的'};return {ok:true,days:r.days,end:end};}
   return {ok:true,days:0};
 }
