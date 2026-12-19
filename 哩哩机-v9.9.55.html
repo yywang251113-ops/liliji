@@ -91744,7 +91744,7 @@ function clone(x){return JSON.parse(JSON.stringify(x));}
 function kn(n){n=+n||0;return n>=10000?(n/10000).toFixed(1)+'w':n>=1000?(n/1000).toFixed(1)+'k':String(n);}
 function myName(){try{return ZX.myName()||'我';}catch(e){return '我';}}
 function myAv(){try{var m=getMyChatInfo();return m.av||(m.p&&m.p.avatar)||'';}catch(e){return '';}}
-var KIND=[['char','角色卡','人物'],['wb','世界书','世界书'],['thought','心声美化','聊天里的心声'],['list','列表美化','消息列表'],['bubble','聊天气泡','聊天气泡'],['frame','聊天框架','聊天页面'],['desk','桌面装修','美化预设 · 桌面'],['stk','表情包','表情包'],['font','字体','文字与字体'],['css','CSS','全局 CSS'],['app','小 App','应用商店']];
+var KIND=[['char','角色卡','人物'],['wb','世界书','世界书'],['thought','心声美化','聊天里的心声'],['list','列表美化','消息列表'],['bubble','聊天气泡','聊天气泡'],['frame','聊天框架','聊天页面'],['desk','桌面装修','美化预设 · 桌面'],['stk','表情包','表情包'],['font','字体','文字与字体'],['css','CSS','全局 CSS'],['app','小 App','应用商店'],['file','文件','下载到手机']];
 function kname(k){var r=KIND.find(function(x){return x[0]===k;});return r?r[1]:k;}
 function kdest(k){var r=KIND.find(function(x){return x[0]===k;});return r?r[2]:'';}
 /* ---------- 服务器 ---------- */
@@ -91759,9 +91759,10 @@ var KEY='zrepo_v2',R=null;
 function load(){if(R)return R;var v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!v||typeof v!=='object')v={};v.imported=v.imported||{};v.myCm=v.myCm||[];R=v;R.works=[];R.cache={};R.files={};return R;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({imported:R.imported,myCm:R.myCm}));}catch(e){}}
 function wk(id){return R.cache[id]||R.works.find(function(w){return w.id===id;});}
-function refresh(){S.loading=true;S.err='';draw();return api('/repo/list').then(function(j){R.works=j.works||[];S.loading=false;S.err='';draw();},function(e){S.loading=false;S.err=e.message;draw();});}
-function fetchOne(id){return api('/repo/get?id='+encodeURIComponent(id)).then(function(j){R.cache[id]=j.work;var i=R.works.findIndex(function(w){return w.id===id;});if(i>=0){var x=Object.assign({},j.work);x.cm=(j.work.cm||[]).length;R.works[i]=x;}return j.work;});}
-function setWork(w){R.cache[w.id]=w;var i=R.works.findIndex(function(x){return x.id===w.id;});if(i>=0){var x=Object.assign({},w);x.cm=(w.cm||[]).length;R.works[i]=x;}}
+function fixW(w){if(w&&w.kind==='app'&&/^F\|/.test(w.fname||'')){w.kind='file';w.fname=w.fname.slice(2);}return w;}
+function refresh(){S.loading=true;S.err='';draw();return api('/repo/list').then(function(j){R.works=(j.works||[]).map(fixW);S.loading=false;S.err='';draw();},function(e){S.loading=false;S.err=e.message;draw();});}
+function fetchOne(id){return api('/repo/get?id='+encodeURIComponent(id)).then(function(j){fixW(j.work);R.cache[id]=j.work;var i=R.works.findIndex(function(w){return w.id===id;});if(i>=0){var x=Object.assign({},j.work);x.cm=(j.work.cm||[]).length;R.works[i]=x;}return j.work;});}
+function setWork(w){fixW(w);R.cache[w.id]=w;var i=R.works.findIndex(function(x){return x.id===w.id;});if(i>=0){var x=Object.assign({},w);x.cm=(w.cm||[]).length;R.works[i]=x;}}
 /* ---------- 美化：取当前 / 用到小手机 ---------- */
 function g(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function sset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -91830,7 +91831,7 @@ function addChunk(buf,key,text){var u=new Uint8Array(buf);var dv=new DataView(bu
  var out=new Uint8Array(u.length+ch.length);out.set(u.subarray(0,end),0);out.set(ch,end);out.set(u.subarray(end),end+ch.length);return out;}
 function loadImg(src){return new Promise(function(ok){if(!src){ok(null);return;}var im=new Image();im.crossOrigin='anonymous';im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=src;});}
 function rrect(x,l,t,w,h,r){x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath();}
-function subOf(k,b){try{if(k==='wb')return (b.entries||[]).length+' 条';if(k==='stk')return (b.items||[]).length+' 张';if(k==='char'){var n=(b.wb&&b.wb.length)||(b.data&&b.data.character_book&&(b.data.character_book.entries||[]).length)||0;return n?'带 '+n+' 条世界书':'';}if(k==='font')return b&&b.name||'';}catch(e){}return '';}
+function subOf(k,b){try{if(k==='wb')return (b.entries||[]).length+' 条';if(k==='stk')return (b.items||[]).length+' 张';if(k==='char'){var n=(b.wb&&b.wb.length)||(b.data&&b.data.character_book&&(b.data.character_book.entries||[]).length)||0;return n?'带 '+n+' 条世界书':'';}if(k==='font')return b&&b.name||'';if(k==='file')return (b&&b.name||'')+(b&&b.size?' · '+fsz(b.size):'');}catch(e){}return '';}
 async function makePng(w,files){var Wd=600,Ht=800,CH=500;var cv=D.createElement('canvas');cv.width=Wd;cv.height=Ht;var x=cv.getContext('2d');
  var multi=files.length>1,k0=files[0].kind;
  x.fillStyle='#ffffff';x.fillRect(0,0,Wd,Ht);var g=x.createLinearGradient(0,0,Wd,CH);g.addColorStop(0,'#dedede');g.addColorStop(1,'#c8c8c8');x.fillStyle=g;x.fillRect(0,0,Wd,CH);
@@ -91856,22 +91857,43 @@ async function parseFiles(k,files){files=[].slice.call(files||[]);if(!files.leng
  if(k==='stk'&&files.every(isImg)){var items=[];for(var i=0;i<files.length&&i<80;i++){items.push({name:files[i].name.replace(/\.[^.]+$/,'').slice(0,20),img:await readF(files[i],'url')});}return [it('stk',{group:nm0,items:items})];}
  if(k==='font'&&/\.(ttf|otf|woff2?)$/i.test(f.name))return [it('font',await readF(f,'url'),'font',{name:f.name})];
  if(k==='char'&&isImg(f)){var cj=pngCard(await readBuf(f));if(!cj)throw new Error('这张图里没有角色卡');cj.av=await shrink(await readF(f,'url'),512);return [it('char',cj,'json',{title:((cj.data&&cj.data.name)||cj.name||nm0).slice(0,30),cover:cj.av})];}
- var txt=await readF(f,'text');
+ if(k==='file'||(!/\.docx$/i.test(f.name)&&await isBin(f)))return [it('file',await asFile(f),'file',{name:f.name})];
+ var txt=await readText(f);
  if(k==='css'&&!/^\s*[\[{]/.test(txt))return [it('css',{css:txt})];
  if(k==='app'&&/<\w/.test(txt)&&!/^\s*[\[{]/.test(txt))return [it('app',{name:nm0,html:txt})];
- var j;try{j=JSON.parse(txt);}catch(e){throw new Error('这个文件认不出来');}
+ var j;try{j=JSON.parse(txt);}catch(e){var tb=txtBody(k,nm0,txt);if(tb)return [it(tb.k,tb.b)];return [it('file',await asFile(f),'file',{name:f.name})];}
  if(j&&j.zhili==='repo'){if(Array.isArray(j.files))return j.files.slice(0,3).map(function(x){return it(x.kind,x.body,x.fmt,{title:x.title||nm0,name:x.name});});if(j.data)return [it(j.kind||k,j.data,'json',{title:j.title||nm0})];}
  if(j&&j.zhili==='beauty-preset'){if(!PCAT[k])throw new Error('这是美化预设文件，类型请选美化那几类');return [it(k,fromPreset(k,j))];}
  return [it(k,j)];}
+async function unzipOne(buf,name){var dv=new DataView(buf),u8=new Uint8Array(buf),e=-1;for(var i=u8.length-22;i>=Math.max(0,u8.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+ if(e<0)return null;var cnt=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
+ for(var k=0;k<cnt;k++){if(dv.getUint32(p,true)!==0x02014b50)break;var m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  var nm=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+  if(nm===name){var ln=dv.getUint16(off+26,true),lx=dv.getUint16(off+28,true);var data=u8.slice(off+30+ln+lx,off+30+ln+lx+cs);if(m===0)return new TextDecoder().decode(data);
+   if(typeof DecompressionStream==='undefined')throw new Error('这台手机解不开 docx，另存成 txt 再导入');var out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return new TextDecoder().decode(out);}
+  p+=46+nl+xl+cl;}
+ return null;}
+async function readText(f){var n=String(f.name||'').toLowerCase();
+ if(/\.docx$/.test(n)||/wordprocessingml/.test(f.type||'')){var xml=await unzipOne(await readBuf(f),'word/document.xml');if(xml==null)throw new Error('这个 docx 打不开');
+  return String(xml).replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();}
+ if(/\.doc$/.test(n))throw new Error('老的 .doc 读不了，另存成 docx 或 txt');
+ return await readF(f,'text');}
+async function isBin(f){try{var u=new Uint8Array(await f.slice(0,8000).arrayBuffer());for(var i=0;i<u.length;i++)if(u[i]===0)return true;}catch(e){}return false;}
+async function asFile(f){return {name:f.name,mime:f.type||'',size:f.size,data:await readF(f,'url')};}
+function txtBody(k,nm,t){t=String(t||'').trim();if(!t)return null;
+ if(k==='char')return {k:'char',b:{name:nm,sig:'',persona:t.slice(0,30000),av:''}};
+ if(k==='wb'||k==='txt')return {k:'wb',b:{book:nm,entries:[{title:nm,keys:[],content:t,constant:false}]}};
+ return null;}
 function fsz(n){n=+n||0;return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function normFiles(w,d){if(d&&d.v===2&&Array.isArray(d.files))return d.files;if(d&&d.fmt)return [{kind:w.kind,title:w.title,fmt:d.fmt,body:d.body,name:d.name,size:w.size,fname:w.fname}];return [{kind:w.kind,title:w.title,fmt:'json',body:d,size:w.size}];}
-var KI={char:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',wb:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 8h6"/>',thought:'<path d="M5 6h14v9H10l-4 3v-3H5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',list:'<path d="M5 6h14M5 12h14M5 18h9"/>',bubble:'<path d="M4 5h16v11H9l-5 4z"/>',frame:'<rect x="5" y="3" width="14" height="18" rx="3"/>',desk:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',stk:'<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.5 4.5 1.5 6 0M9 10h.01M15 10h.01"/>',font:'<path d="M5 19L11 5h2l6 14M8 14h8"/>',css:'<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',app:'<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M8 7V5h8v2"/>'};
+var KI={file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',char:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',wb:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 8h6"/>',thought:'<path d="M5 6h14v9H10l-4 3v-3H5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',list:'<path d="M5 6h14M5 12h14M5 18h9"/>',bubble:'<path d="M4 5h16v11H9l-5 4z"/>',frame:'<rect x="5" y="3" width="14" height="18" rx="3"/>',desk:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',stk:'<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.5 4.5 1.5 6 0M9 10h.01M15 10h.01"/>',font:'<path d="M5 19L11 5h2l6 14M8 14h8"/>',css:'<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',app:'<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M8 7V5h8v2"/>'};
 function kic(k){return SV(KI[k]||KI.app);}
 function autoCover(k,body){try{if(k==='char')return body.av||body.avatar||'';if(k==='stk')return (body.items&&body.items[0]&&body.items[0].img)||'';}catch(e){}return '';}
 /* ---------- 导入到小手机 ---------- */
 function normChar(d){if(d.spec||d.data&&d.data.name){var x=d.data||d;return {name:x.name,sig:'',persona:[x.description,x.personality,x.scenario,x.first_mes?('开场白：'+x.first_mes):''].filter(Boolean).join('\n\n'),av:d.av||'',book:x.character_book};}return {name:d.name,sig:d.sig||'',persona:d.persona||d.description||'',av:d.av||d.avatar||''};}
 function normWb(d,title){if(Array.isArray(d.entries)&&!(d.entries[0]&&(d.entries[0].key||d.entries[0].comment!==undefined)))return d;var ent=Array.isArray(d.entries)?d.entries:d.entries&&typeof d.entries==='object'?Object.values(d.entries):[];return {book:d.name||title,entries:ent.map(function(e){return {title:e.comment||e.title||e.name||'条目',keys:e.key||e.keys||[],content:e.content||'',constant:!!e.constant};})};}
 function importData(w,d,chatIds){
+ if(w.kind==='file'){var nmf=String(d&&d.name||w.title||'文件');try{var af=D.createElement('a');af.href=d.data;af.download=nmf;D.body.appendChild(af);af.click();setTimeout(function(){af.remove();},3000);}catch(e){throw new Error('下载失败');}return '已下载 '+nmf;}
  if(w.kind==='char'){if(typeof createRosterCharacter!=='function')throw new Error('人物没加载好');var c=normChar(d);if(!c.name)throw new Error('文件里没有角色名字');var o={name:c.name,sig:c.sig,persona:c.persona,isFriend:true};if(c.av)o.av=c.av;createRosterCharacter(o);try{renderRosterApp&&D.getElementById('rosApp')&&renderRosterApp();}catch(e){}
   var bkN=0;if(c.book&&c.book.entries&&typeof wbState!=='undefined'){try{importData({kind:'wb',title:c.name},{name:c.book.name||c.name,entries:c.book.entries});bkN=1;}catch(e){}}
   return bkN?'已加到人物和世界书，并成为好友':'已加到人物，并成为好友';}
@@ -91972,18 +91994,18 @@ async function guessKind(fl){var f=fl[0],n=String(f.name||'').toLowerCase();
  if(/\.png$/.test(n)||f.type==='image/png'){try{var bf=await readBuf(f);if(pngLiliji(bf))return 'auto';if(pngCard(bf))return 'char';}catch(e){}}
  if([].every.call(fl,isImg))return 'stk';
  if(/\.(ttf|otf|woff2?)$/.test(n))return 'font';
+ if(!/\.docx$/.test(n)&&await isBin(f))return 'file';
  if(/\.css$/.test(n))return 'css';
  if(/\.html?$/.test(n))return 'app';
- var t='';try{t=await readF(f,'text');}catch(e){}
+ var t='';try{t=await readText(f);}catch(e){if(/\.docx?$/.test(n))throw e;}
+ if(/\.(docx|txt|md)$/.test(n)&&!/^\s*[\[{]/.test(t))return /(姓名|名字|性别|年龄|性格|人设|外貌|身份)\s*[:：]/.test(t.slice(0,800))?'char':'txt';
  if(!/^\s*[\[{]/.test(t)){if(/<\w[\s\S]*>/.test(t)&&/<(div|body|script|html)/i.test(t))return 'app';if(/[.#]?[\w-]+\s*\{[^}]*:[^}]*\}/.test(t))return 'css';return 'txt';}
  var j=null;try{j=JSON.parse(t);}catch(e){return 'txt';}
  if(j&&j.zhili==='repo')return 'auto';if(j&&j.zhili==='beauty-preset')return 'frame';
  if(j&&(j.spec||(j.data&&j.data.name)||(j.name&&(j.persona||j.description||j.first_mes))))return 'char';
  if(j&&(j.group&&Array.isArray(j.items)))return 'stk';
  return 'wb';}
-async function readImport(k,fl){var f=fl[0];
- if(k==='txt'||k==='wb'){try{if(k==='wb')return await parseFiles('wb',fl);}catch(e){}var t=await readF(f,'text');var nm=String(f.name||'').replace(/\.[^.]+$/,'').slice(0,30)||'导入';return [{kind:'wb',title:nm,fname:f.name,size:f.size,fmt:'json',body:{book:nm,entries:[{title:nm,keys:[],content:t,constant:false}]}}];}
- return await parseFiles(k==='auto'?'wb':k,fl);}
+async function readImport(k,fl){return await parseFiles(k==='auto'||k==='txt'?'wb':k,fl);}
 function vPhone(){var h='';KIND.forEach(function(k){var L=mine(k[0]);if(!L.length)return;h+='<div class="st" style="margin-top:14px"><b>'+E(k[1])+'</b></div><div class="pick" style="margin:0 18px">'+L.map(function(o){return '<button type="button" data-a="exopen" data-v="'+E(k[0]+'|'+o.id)+'"><span class="li">'+kic(k[0])+E(o.t)+'</span><span>'+E(o.s)+'</span></button>';}).join('')+'</div>';});return h||'<div class="empty">小手机里还没有能导出的</div>';}
 function vMe(){var my=R.works.filter(function(w){return w.mine;});var lk2=my.reduce(function(s,w){return s+w.likes;},0),im=my.reduce(function(s,w){return s+w.imports;},0);
  var body='';if(S.meTab==='phone')body=vPhone();else body=stateBox();if(!body){if(S.meTab==='works')body=my.length?'<div class="ms">'+my.map(card).join('')+'</div>':'<div class="empty">还没有投稿</div>';
@@ -91994,7 +92016,7 @@ function vMe(){var my=R.works.filter(function(w){return w.mine;});var lk2=my.red
  '<div class="pf"><div class="r"><div class="av" style="background-image:url(\''+E(myAv())+'\')"></div><div class="x"><b>'+E(myName())+'</b></div></div>'+
  '<div class="n"><div><b>'+my.length+'</b>作品</div><div><b>'+kn(lk2)+'</b>获赞</div><div><b>'+kn(im)+'</b>被导入</div><div><b>'+R.myCm.length+'</b>评论</div></div></div>'+
  '<div class="seg">'+[['works','作品'],['liked','赞过'],['imp','导入过'],['cm','评论'],['phone','小手机']].map(function(t){return '<button type="button" data-a="metab" data-v="'+t[0]+'" class="'+(S.meTab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+body+'</div>'+nav('me')+sheetH();}
-var ACC={char:'.json,.png,image/png,application/json',wb:'.json,.png,application/json',thought:'.json,.png',list:'.json,.png',bubble:'.json,.png',frame:'.json,.png',desk:'.json,.png',stk:'.json,.png,image/*',font:'.ttf,.otf,.woff,.woff2,.json,.png',css:'.css,.txt,.json,.png',app:'.html,.htm,.json,.png'};
+var ACC={};
 function vPost(){var P=S.post;var fs=P.files;
  return '<div class="sc"><div class="hd"><button type="button" class="ib" data-a="back">'+IC.back+'</button><div class="t"><b style="font-size:20px">投稿</b></div></div>'+
  '<div class="fm"><label>文件</label><div class="fg">'+fs.map(function(f,i){return '<div class="ft"><button type="button" class="x" data-a="frm" data-v="'+i+'">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><span class="ic">'+kic(f.kind)+'</span><span class="k">'+E(kname(f.kind))+'</span><b>'+E(f.title)+'</b></div>';}).join('')+
@@ -92020,7 +92042,7 @@ async function onChange(e){var t=e.target;
 function addFiles(its){var P=S.post;its.forEach(function(x){if(P.files.length<3)P.files.push(x);});var a=its[0];if(a){if(!P.title)P.title=String(a.ptitle||a.title||'').slice(0,30);if(!P.desc&&a.pdesc)P.desc=a.pdesc;if(!P.cover&&a.cover)P.cover=a.cover;}}
 async function savePng(meta,files){var nm=String(meta.title||'作品').replace(/[\\\/:*?"<>|]/g,'')+'.png';
  try{var b=await makePng(meta,files);var u=URL.createObjectURL(b);var a=D.createElement('a');a.href=u;a.download=nm;D.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u);},60000);}catch(e){toast('保存失败');return;}toast('已存成图片 '+nm);}
-async function getData(w){var j=await api('/repo/file?id='+encodeURIComponent(w.id),null,30000);return j.data;}
+async function getData(w){var j=await api('/repo/file?id='+encodeURIComponent(w.id),null,900000);return j.data;}
 function loadFiles(id){var w=wk(id);if(!w||R.files[id])return Promise.resolve(R.files[id]);return getData(w).then(function(d){R.files[id]=normFiles(w,d);if(S.pg==='detail'&&S.id===id)draw();return R.files[id];});}
 async function doImp(id,which,chatIds){var w=wk(id);if(!w)return;var fs;try{fs=await loadFiles(id);}catch(e){toast(e.message);return;}if(!fs||!fs.length)return;
  var idx=which==='all'?fs.map(function(_,i){return i;}):[+which];
@@ -92076,7 +92098,8 @@ async function publish(){var P=S.post;if(S.busy)return;var title=String(P.title|
  var cover=P.cover;if(!cover){var f0=P.files[0];var ac=f0.cover||autoCover(f0.kind,f0.body);if(ac&&/^data:image|^https?:/.test(ac))cover=/^data:/.test(ac)?await shrink(ac,360):ac;}
  var data={v:2,files:P.files.map(function(f){return {kind:f.kind,title:f.title,fname:f.fname||'',size:f.size||0,fmt:f.fmt||'json',body:f.body,name:f.name};})};
  S.busy='post';draw();
- try{await api('/repo/post',{kind:P.files[0].kind,title:title.slice(0,30),desc:String(P.desc||'').trim().slice(0,200),by:myName(),cover:cover||'',fname:P.files.length>1?P.files.length+' 个文件':(P.files[0].fname||''),data:data},60000);
+ var isF=P.files[0].kind==='file';
+ try{await api('/repo/post',{kind:isF?'app':P.files[0].kind,title:title.slice(0,30),desc:String(P.desc||'').trim().slice(0,200),by:myName(),cover:cover||'',fname:(isF?'F|':'')+(P.files.length>1?P.files.length+' 个文件':(P.files[0].fname||'')),data:data},900000);
   S.busy='';await refresh().catch(function(){});S.stack=[];S.pg='me';S.meTab='works';draw(false);toast('发布好了');}
  catch(e){S.busy='';draw();toast('发布失败：'+e.message);}}
 /* ---------- 小手机里任何地方选到仓库 PNG：直接导入 ---------- */
