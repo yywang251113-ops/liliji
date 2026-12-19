@@ -12196,6 +12196,8 @@ async function triggerCharacterReply(chat,userLastText,isProactive){
         return;
       }
     }catch(e){}
+    /*zNoFb1219*/try{chat._isTyping=false;var __x=document.getElementById('wxLiveTypingRow');if(__x)__x.remove();saveWx();if(wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(_){}
+    return;
   }
 
   if(userLastText&&/亲属卡/.test(userLastText)){
@@ -92411,17 +92413,16 @@ var pend=null;
 window.addEventListener('submit',function(e){
   var f=e.target;if(!f||f.id!=='wxSendForm')return;
   var c=chatOf(act());if(!c||!Array.isArray(c.msgs))return;
-  pend={id:c.id,n:c.msgs.length,tap:Date.now()-btnT<1500,t:Date.now()};
+  pend={id:c.id,n:c.msgs.length,tap:Date.now()-btnT<2500,t:Date.now()};window.__zEntSub={id:c.id,n:c.msgs.length,tap:pend.tap,t:pend.t};
 },true);
 window.addEventListener('submit',function(e){
   var f=e.target;if(!f||f.id!=='wxSendForm'||!pend)return;
   var p=pend;pend=null;var c=chatOf(p.id);if(!c||!Array.isArray(c.msgs))return;
-  for(var i=p.n;i<c.msgs.length;i++){var m=c.msgs[i];if(m&&!m.in&&!m.sys){if(p.tap){delete m._zEnt;}else{m._zEnt=p.t;}}}
+  for(var i=p.n;i<c.msgs.length;i++){var m=c.msgs[i];if(m&&!m.in&&!m.sys){if(p.tap){delete m._zEnt;m._zTap=p.t;}else{m._zEnt=p.t;delete m._zTap;}}}
 },false);
 function blocked(chat,pro){
   if(!chat||pro||chat.isGroup||!Array.isArray(chat.msgs))return false;
-  var ms=chat.msgs,i=ms.length-1;while(i>=0&&ms[i]&&ms[i].sys)i--;
-  var m=ms[i];if(!m||m.in||!m._zEnt)return false;
+  var m=window.__zEntLast(chat);if(!m||!m._zEnt)return false;
   return !(askT>m._zEnt);
 }
 function hook(){
@@ -92438,6 +92439,23 @@ function hook(){
 }
 hook();setInterval(hook,1500);
 window.__zEntDbg=function(){return {btnT:btnT,askT:askT};};
+window.__zEntLast=function(chat){var ms=chat&&chat.msgs;if(!Array.isArray(ms))return null;
+  for(var i=ms.length-1;i>=0;i--){var m=ms[i];if(!m||m.sys)continue;if(!m.in)return m;
+    if(typeof m.text==='string'&&m.text.trim()&&(!m.type||m.type==='voice'||m.type==='sticker'))return null;}
+  return null;};
+/* 提交后 4 秒内陆续出现的我方消息也补上标记（分条、慢机器） */
+setInterval(function(){var p=window.__zEntSub;if(!p||Date.now()-p.t>4000)return;var c=chatOf(p.id);if(!c||!Array.isArray(c.msgs))return;
+  for(var i=p.n;i<c.msgs.length;i++){var m=c.msgs[i];if(m&&!m.in&&!m.sys&&!m._zEnt&&!m._zTap){if(p.tap)m._zTap=p.t;else m._zEnt=p.t;}}},120);
+window.__zEntBlk=function(chat){return blocked(chat,false);};
+/* 请求层再拦一次：走别的路发出去的 TA 回复请求，最后一条是回车发的就不发 */
+(function(){var F=window.fetch;if(!F||F._zEnt)return;
+  var g=function(u,o){try{if(o&&typeof o.body==='string'&&/chat\/completions/.test(String(u&&u.url||u))&&o.body.indexOf('你现在扮演微信联系人')>=0&&o.body.indexOf('现在请你主动给用户发一条消息')<0){
+      var mm=o.body.match(/扮演微信联系人「([^」]+)」/);var nm=mm&&mm[1];var c=chatOf(act());
+      if(!c||c.isGroup||(nm&&c.name!==nm)){try{c=(wxData.chats||[]).find(function(x){return x&&!x.isGroup&&x.name===nm;})||null;}catch(e){c=null;}}
+      if(c&&blocked(c,false)){try{c._isTyping=false;c._zt41Grace=0;var x=document.getElementById('wxLiveTypingRow');if(x)x.remove();if(window.__zt41sync)window.__zt41sync();}catch(_){}
+        return Promise.resolve(new Response(JSON.stringify({choices:[{message:{content:''}}]}),{status:200,headers:{'Content-Type':'application/json'}}));}}}catch(e){}
+    return F.apply(this,arguments);};
+  Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._zEnt=1;window.fetch=g;})();
 })();
 </script>
 </body>
