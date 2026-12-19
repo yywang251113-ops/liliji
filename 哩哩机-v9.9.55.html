@@ -4011,7 +4011,7 @@ html #sheet .ol-app [class^="ol-"],html.zx-theme #sheet .ol-app [class^="ol-"]{b
   <div class="status" id="iosStatusBar">
     <div class="status-side" id="statusLeft"><span id="t"></span></div>
     <button type="button" class="dynamic-island" id="dynamicIsland" aria-label="灵动岛">
-      <div class="di-compact"><span class="di-dot"></span><span style="font-size:11px;font-weight:500;letter-spacing:.2px">哩哩</span><span class="di-lens"></span></div>
+      <div class="di-compact"><span class="di-dot"></span><span style="font-size:11px;font-weight:500;letter-spacing:.2px">Liloo</span><span class="di-lens"></span></div>
       <div class="di-expanded">
         <div style="display:flex;align-items:center;gap:8px"><span class="di-dot"></span><div><div style="font-weight:600;line-height:1.2">Liloo</div><div style="font-size:10px;color:rgba(255,255,255,.6)">运行中 · 轻触收起</div></div></div>
         <span style="font-size:11px;color:rgba(255,255,255,.82)" id="diRightTxt">5G</span><span class="di-eq"><span></span><span></span><span></span></span>
@@ -5444,7 +5444,7 @@ document.getElementById('bar').onclick=()=>sheet.classList.remove('on');
 
 // --- Music App & Audio Engine ---
 var musTracks=[
-  {id:'t1',title:'Soft Hours',artist:'哩哩 Lo-Fi',dur:180,notes:[261.63,329.63,392.00,493.88],lyrics:['窗外下着很轻的雨','耳机里循环着慢拍','把今天的心事折叠好','留给明天的早安']},
+  {id:'t1',title:'Soft Hours',artist:'Liloo Lo-Fi',dur:180,notes:[261.63,329.63,392.00,493.88],lyrics:['窗外下着很轻的雨','耳机里循环着慢拍','把今天的心事折叠好','留给明天的早安']},
   {id:'t2',title:'Midnight Coffee',artist:'shark\'s daily',dur:210,notes:[220.00,261.63,329.63,392.00],lyrics:['凌晨一点的冰美式','屏幕还亮着微弱的光','才不是在等你回家','只是刚好听到脚步声']},
   {id:'t3',title:'Cat Nap',artist:'喵星电台',dur:165,notes:[293.66,349.23,440.00,523.25],lyrics:['午后阳光落在沙发上','猫咪蜷成一团打盹','风吹动白色的窗帘','时间慢下来了']}
 ];
@@ -5497,7 +5497,7 @@ function updateDynamicIslandMusic(){
     if(compact)compact.innerHTML='<span class="di-dot"></span><span style="font-size:11px;font-weight:500;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(tr.title)+'</span><span class="di-lens"></span>';
     if(exp)exp.innerHTML='<div style="display:flex;align-items:center;gap:8px;min-width:0"><span class="di-dot"></span><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escHtml(tr.title)+'</div><div style="font-size:10px;color:rgba(255,255,255,.6)">'+escHtml(tr.artist)+'</div></div></div><button type="button" id="diMusToggle" style="border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer">⏸</button>';
   }else{
-    if(compact)compact.innerHTML='<span class="di-dot"></span><span style="font-size:11px;font-weight:500;letter-spacing:.2px">哩哩</span><span class="di-lens"></span>';
+    if(compact)compact.innerHTML='<span class="di-dot"></span><span style="font-size:11px;font-weight:500;letter-spacing:.2px">Liloo</span><span class="di-lens"></span>';
     if(exp)exp.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span class="di-dot"></span><div><div style="font-weight:600;line-height:1.2">Liloo</div><div style="font-size:10px;color:rgba(255,255,255,.6)">运行中 · 轻触收起</div></div></div><span style="font-size:11px;color:rgba(255,255,255,.7)">5G</span>';
   }
   const btn=di.querySelector('#diMusToggle');
@@ -6849,7 +6849,7 @@ const SET_STORE='zhili_settings_v2';
 let setState={
   accountId:'zhili_user',
   accountPassword:'••••••',
-  accountName:'哩哩用户',
+  accountName:'Liloo 用户',
   deviceName:'Liloo Pro',
   usageSeconds:0,usageDays:{},
   activePersonaIdx:0,
@@ -6954,7 +6954,7 @@ try{
   let mig=false;
   if(setState.statusText==='zhili机'){setState.statusText='Liloo';mig=true;}
   if(setState.deviceName==='zhili机 Pro'){setState.deviceName='Liloo Pro';mig=true;}
-  if(setState.accountName==='zhili用户'){setState.accountName='哩哩用户';mig=true;}
+  if(setState.accountName==='zhili用户'||setState.accountName==='哩哩用户'){setState.accountName='Liloo 用户';mig=true;}
   if(setState.statusText==='哩哩机'){setState.statusText='Liloo';mig=true;}
   if(setState.deviceName==='哩哩机 Pro'){setState.deviceName='Liloo Pro';mig=true;}
   if(mig)saveSettings();
@@ -7802,7 +7802,7 @@ function openSetSub(id){
       eye.textContent=show?'隐藏':'显示';
     };
     sub.querySelector('#sAccSave').onclick=()=>{
-      setState.accountName=sub.querySelector('#sAccName').value.trim()||'哩哩用户';
+      setState.accountName=sub.querySelector('#sAccName').value.trim()||'Liloo 用户';
       setState.accountId=sub.querySelector('#sAccId').value.trim()||'zhili_user';
       setState.accountPassword=pwInp.value;
       setState.deviceName=sub.querySelector('#sDevName').value.trim()||'Liloo Pro';
@@ -7915,7 +7915,7 @@ if(k==='notify'&&setState.privacy.notify&&typeof Notification!=='undefined'&&Not
       try{localStorage.removeItem(WX_STORE);}catch(e){}
       showSetToast('已重置微信记录，下次打开生效');
     };
-    sub.querySelector('#sResetLayout').onclick=()=>{
+    sub.querySelector('#sResetLayout').onclick=()=>{if(window.zDeskDefault){if(confirm('恢复成默认桌面？\n现在的摆放、组件、壁纸和图标都会换成默认的'))zDeskDefault.apply();return;}
       try{localStorage.removeItem(STORE_KEY);}catch(e){}
       state={pages:[["日历","美化","线下","备忘录","名册","剧场","天气","抖音","社区",...Array(PAGE_SLOTS-9).fill(null)],["世界书","音乐","游戏","日记","记忆","商店","外卖","银行",...Array(PAGE_SLOTS-8).fill(null)]],dock:["微信","查手机","设置"],folders:{},nextFid:1};currentPage=0;
       renderAll();showSetToast('已恢复默认桌面与 Dock 布局');
@@ -21034,8 +21034,8 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
             loanLimit:typeof p.loanLimit==='number'?p.loanLimit:80000,
             ledger:Array.isArray(p.ledger)?p.ledger:[],
             totalInterest:typeof p.totalInterest==='number'?p.totalInterest:186.42,
-            theme:p.theme&&typeof p.theme==='object'?p.theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'哩哩 BLACK CARD',cardTail:'6618',cardImg:''},
-            cards:Array.isArray(p.cards)&&p.cards.length?p.cards:[{id:'card_main',name:(p.theme&&p.theme.cardName)||'哩哩 BLACK CARD',type:'储蓄卡',tail:(p.theme&&p.theme.cardTail)||'6618',balance:typeof p.balance==='number'?p.balance:52800,img:(p.theme&&p.theme.cardImg)||''}],
+            theme:p.theme&&typeof p.theme==='object'?p.theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'Liloo BLACK CARD',cardTail:'6618',cardImg:''},
+            cards:Array.isArray(p.cards)&&p.cards.length?p.cards:[{id:'card_main',name:(p.theme&&p.theme.cardName)||'Liloo BLACK CARD',type:'储蓄卡',tail:(p.theme&&p.theme.cardTail)||'6618',balance:typeof p.balance==='number'?p.balance:52800,img:(p.theme&&p.theme.cardImg)||''}],
             activeCardId:p.activeCardId||'card_main'
           };
         }
@@ -21058,8 +21058,8 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
         {title:'工资 / 零花钱入账',amt:'+12000.00',cat:'入账',time:'3天前'}
       ],
       totalInterest:186.42,
-      theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'哩哩 BLACK CARD',cardTail:'6618',cardImg:''},
-      cards:[{id:'card_main',name:'哩哩 BLACK CARD',type:'储蓄卡',tail:'6618',balance:52800,img:''}],
+      theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'Liloo BLACK CARD',cardTail:'6618',cardImg:''},
+      cards:[{id:'card_main',name:'Liloo BLACK CARD',type:'储蓄卡',tail:'6618',balance:52800,img:''}],
       activeCardId:'card_main'
     };
   }
@@ -21127,11 +21127,11 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
     const app=document.getElementById('bankApp');
     if(!app)return;
     let store=safeReadBk();
-    if(!store.theme)store.theme={bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'哩哩 BLACK CARD',cardTail:'6618',cardImg:''};
+    if(!store.theme)store.theme={bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'Liloo BLACK CARD',cardTail:'6618',cardImg:''};
     let tab='home',lastTab='',armedDelCardId=null;
     function getActiveCard(){
       if(!Array.isArray(store.cards)||!store.cards.length){
-        store.cards=[{id:'card_main',name:store.theme.cardName||'哩哩 BLACK CARD',type:'储蓄卡',tail:store.theme.cardTail||'6618',balance:store.balance||0,img:store.theme.cardImg||''}];
+        store.cards=[{id:'card_main',name:store.theme.cardName||'Liloo BLACK CARD',type:'储蓄卡',tail:store.theme.cardTail||'6618',balance:store.balance||0,img:store.theme.cardImg||''}];
       }
       let c=store.cards.find(x=>x.id===store.activeCardId)||store.cards[0];
       store.activeCardId=c.id;
@@ -21208,7 +21208,7 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
           '<div class="bk-field"><label>磨砂模糊度：<b id="bkBlurVal">'+(t.blur??22)+'px</b></label><input id="bkBlurInp" type="range" min="6" max="36" step="2" value="'+(t.blur??22)+'" style="padding:0"></div>'+
           '<div class="bk-field"><label>玻璃透明度：<b id="bkAlphaVal">'+Math.round((t.alpha??0.54)*100)+'%</b></label><input id="bkAlphaInp" type="range" min="25" max="85" step="5" value="'+Math.round((t.alpha??0.54)*100)+'" style="padding:0"></div>'+
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
-            '<div class="bk-field"><label>银行卡名称</label><input id="bkCardName" value="'+escB(t.cardName||'哩哩 BLACK CARD')+'"></div>'+
+            '<div class="bk-field"><label>银行卡名称</label><input id="bkCardName" value="'+escB(t.cardName||'Liloo BLACK CARD')+'"></div>'+
             '<div class="bk-field"><label>卡号后4位</label><input id="bkCardTail" maxlength="4" value="'+escB(t.cardTail||'6618')+'"></div>'+
           '</div>'+
           '<div class="bk-field"><label>银行卡自定义卡面图 URL（选填）</label><div style="display:flex;gap:6px"><input id="bkCardImg" placeholder="留空使用黑灰磨砂卡面" value="'+escB(t.cardImg||'')+'"><button type="button" class="bk-pill ghost" id="bkPickCardBg" style="flex:none">内置图</button></div></div>'+
@@ -21243,12 +21243,12 @@ html.zx-theme #shopApp.sp-app,#shopApp.sp-app{background:var(--bg)!important}
       bg.querySelector('#bkPickBuiltBg').onclick=()=>pickFromBuiltIn(bg.querySelector('#bkBgUrl'));
       bg.querySelector('#bkPickCardBg').onclick=()=>pickFromBuiltIn(bg.querySelector('#bkCardImg'));
       bg.querySelector('#bkBtyReset').onclick=()=>{
-        store.theme={bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'哩哩 BLACK CARD',cardTail:'6618',cardImg:''};
+        store.theme={bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'Liloo BLACK CARD',cardTail:'6618',cardImg:''};
         syncCardBal();safeSaveBk(store);applyBankTheme();bg.remove();draw();notifyBk('已恢复默认黑灰磨砂');
       };
       bg.querySelector('#bkBtySave').onclick=()=>{
         t.bgImg=bg.querySelector('#bkBgUrl').value.trim();
-        t.cardName=bg.querySelector('#bkCardName').value.trim()||'哩哩 BLACK CARD';
+        t.cardName=bg.querySelector('#bkCardName').value.trim()||'Liloo BLACK CARD';
         t.cardTail=(bg.querySelector('#bkCardTail').value.trim()||'6618').slice(0,4);
         t.cardImg=bg.querySelector('#bkCardImg').value.trim();
         syncCardBal();safeSaveBk(store);applyBankTheme();bg.remove();draw();notifyBk('银行美化已保存');
@@ -53327,6 +53327,75 @@ def('i09',{n:'翅膀相框',c:'isc',sz:'sq',sh:'round',fx:'glass',f:[['t1','上�
  '<div style="position:absolute;left:4px;top:62px;line-height:0">'+WING+'</div><div style="position:absolute;right:4px;top:62px;line-height:0;transform:scaleX(-1)">'+WING+'</div>'+
  '<span class="wk-t wk-isc-w wk-serif" style="left:0;right:0;bottom:14px;text-align:center;font-style:italic;font-size:11px">'+T('t2')+'</span></div>'});
 
+
+/* ===== 12-19 新默认桌面的组件（照片可换、文字可改、形状可换） ===== */
+SZN.q2=[168,150];SZN.h1=[340,64];SZN.h1t=[340,70];SZN.h2=[340,150];
+function DIMG(t,k){try{const m=t&&t.dimg&&t.dimg[k];return m&&window.ZDK_IMG?(ZDK_IMG[m]||''):'';}catch(e){return '';}}
+const zsh=S=>'zs '+String(S||'').replace(/^s-/,'zs-');
+const zd0=d=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(d||''));return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const zdays=d=>{const a=zd0(d);if(!a)return 0;const n=new Date();const b=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.abs(Math.round((b-a)/864e5));};
+const zdot=d=>{const a=zd0(d);return a?a.getFullYear()+'.'+(a.getMonth()+1)+'.'+a.getDate():'';};
+const zp2=n=>String(n).padStart(2,'0');
+const ZWD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function zcal(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t=n.getDate();const f=new Date(y,m,1).getDay(),L=new Date(y,m+1,0).getDate();
+  let h='<b class="zk-cl-t">'+y+'/'+zp2(m+1)+'</b><div class="zk-cl-g">'+'日一二三四五六'.split('').map(x=>'<i class="h">'+x+'</i>').join('');
+  for(let i=0;i<f;i++)h+='<i></i>';for(let d=1;d<=L;d++){const w=(f+d-1)%7;h+='<i class="'+(d===t?'on':'')+(w===0||w===6?' we':'')+'">'+d+'</i>';}
+  return h+'</div>';}
+window.__zkLive={days:zdays,dot:zdot,cal:zcal,wd:()=>ZWD[new Date().getDay()]};
+let zkU=0;
+const ZKSV={
+  prev:'<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6 5h2.6v14H6zM20 5v14L9.5 12z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" width="24" height="24" class="pl"><path fill="currentColor" d="M7 4.5v15l12.5-7.5z"/></svg><svg viewBox="0 0 24 24" width="24" height="24" class="pa"><path fill="currentColor" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M15.4 5H18v14h-2.6zM4 5v14l10.5-7z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" width="22" height="22" class="zk-hrt"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.7 4.2 1.9C13.1 4.7 14.6 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.4-3 6.1-7.7 10.3z"/></svg>',
+  cat:'<svg viewBox="0 0 64 50" width="60" height="47" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40c-2-6-2-13 0-19L6 7l11 8c4-1.5 9-1.8 14-.6L42 8l-2 13c2 6 2 12 0 18"/><path d="M14 30c1.5-1.2 3-1.2 4.5 0M30 30c1.5-1.2 3-1.2 4.5 0"/><path d="M23 34.5l1.5 1.5 1.5-1.5M24.5 36v1.5c-1 1.5-3 1.5-4 .3M24.5 37.5c1 1.5 3 1.5 4 .3"/><path d="M4 31h7M3.5 35h7.5M38 31h7M38 35h7.5"/><circle cx="53" cy="10" r="2.2"/><path d="M53 7.8c-.6-3 2.8-3.8 3.4-1.2.3-2.7 4-2 3.4.8 2.6-.6 3.4 3 .9 3.6 2.4 1 1 4.4-1.5 3.4.6 2.7-3 3.4-3.5.9-1 2.4-4.4 1-3.4-1.4-2.6.3-3.2-3.3-.6-3.9-2.2-1.4-.4-4.4 1.9-2.9"/></svg>',
+  arm:'<svg viewBox="0 0 168 150" width="168" height="150" style="position:absolute;left:0;top:0;pointer-events:none"><path d="M147 30 L149 72 L124 113" fill="none" stroke="#c7c7c7" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M147 30 L149 72 L124 113" fill="none" stroke="#e9e9e9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="116" y="108" width="15" height="9" rx="2.5" fill="#9d9d9d" transform="rotate(-58 123.5 112.5)"/><circle cx="147" cy="22" r="10.5" fill="#fff" stroke="#353535" stroke-width="3.2"/><circle cx="147" cy="22" r="4.2" fill="none" stroke="#b5b5b5" stroke-width="1.6"/></svg>',
+  planet:'<svg viewBox="0 0 168 64" width="168" height="64" style="position:absolute;left:0;top:2px"><defs><radialGradient id="zkPg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".55" stop-color="#2c2c2c"/><stop offset="1" stop-color="#141414"/></radialGradient><clipPath id="zkPc"><rect x="0" y="34" width="168" height="40" transform="rotate(-11 84 34)"/></clipPath></defs><ellipse cx="84" cy="34" rx="58" ry="13" fill="none" stroke="#cfcfcf" stroke-width="1.4" transform="rotate(-11 84 34)"/><circle cx="84" cy="31" r="27" fill="url(#zkPg)"/><ellipse cx="84" cy="34" rx="58" ry="13" fill="none" stroke="#cfcfcf" stroke-width="1.4" transform="rotate(-11 84 34)" clip-path="url(#zkPc)"/><circle cx="139.5" cy="24" r="5.6" fill="#9b9b9b"/></svg>',
+  sign:'<svg viewBox="0 0 64 22" width="64" height="22" fill="none" stroke="#a5a5a5" stroke-width="1.1" stroke-linecap="round"><path d="M2 13c3-6 5-7 6-4s-1 7 1 6 4-8 6-7 0 6 2 6 3-3 5-2"/><path d="M26 10h34"/><path d="M2 19h40"/></svg>'
+};
+def('zpr1',{n:'圆角照片 1',c:'pho',sz:'q2',sh:'round',fx:'flat',img:[['ph','照片']],dimg:{ph:'pr1'},
+ r:(T,P,S)=>P('ph','left:6px;top:3px;width:156px;height:144px',zsh(S))});
+def('zpr2',{n:'圆角照片 2',c:'pho',sz:'q2',sh:'round',fx:'flat',img:[['ph','照片']],dimg:{ph:'pr5'},
+ r:(T,P,S)=>P('ph','left:6px;top:3px;width:156px;height:144px',zsh(S))});
+def('zpr3',{n:'圆角照片 3',c:'pho',sz:'q2',sh:'round',fx:'flat',img:[['ph','照片']],dimg:{ph:'pr6'},
+ r:(T,P,S)=>P('ph','left:6px;top:3px;width:156px;height:144px',zsh(S))});
+def('zpc1',{n:'圆形照片 1',c:'pho',sz:'q2',sh:'circle',fx:'flat',img:[['ph','照片']],dimg:{ph:'pc1'},
+ r:(T,P,S)=>P('ph','left:10px;top:1px;width:148px;height:148px',zsh(S))});
+def('zpc2',{n:'圆形照片 2',c:'pho',sz:'q2',sh:'circle',fx:'flat',img:[['ph','照片']],dimg:{ph:'pc6'},
+ r:(T,P,S)=>P('ph','left:10px;top:1px;width:148px;height:148px',zsh(S))});
+def('zcap',{n:'四格胶囊照片',c:'pho',sz:'h2',sh:'pill',fx:'flat',img:[['p1','第 1 张'],['p2','第 2 张'],['p3','第 3 张'],['p4','第 4 张']],dimg:{p1:'cp1',p2:'cp2',p3:'cp3',p4:'cp4'},
+ r:(T,P,S)=>[0,1,2,3].map(i=>P('p'+(i+1),'left:'+(15+i*79)+'px;top:12px;width:64px;height:126px',zsh(S))).join('')});
+def('zpol',{n:'两张拍立得',c:'pho',sz:'q2',sh:'def',fx:'flat',img:[['a','左边'],['b','右边']],dimg:{a:'po1',b:'po2'},
+ r:(T,P)=>'<div class="zk-pol" style="left:8px;top:8px;width:80px;height:110px;transform:rotate(-4deg)">'+P('a','left:6px;top:7px;right:6px;height:80px','')+'</div>'+
+  '<div class="zk-pol" style="left:70px;top:30px;width:88px;height:112px;transform:rotate(3.5deg)">'+P('b','left:6px;top:7px;right:6px;height:82px','')+'</div>'});
+def('zhrt',{n:'爱心照片 · 文字环',c:'pho',sz:'q2',sh:'def',fx:'flat',f:[['t1','环绕文字','fly for her journey, you love that trip is so far · the story knows to your heart · ']],img:[['ph','照片']],dimg:{ph:'hrt'},
+ r:(T,P,S,V)=>{const u='zkr'+(++zkU);const tx=String(V.t1||'');let rep=tx;while(rep.length<150&&tx)rep+=tx;
+  return P('ph','left:24px;top:22px;width:120px;height:110px','zk-heart')+
+  '<svg viewBox="0 0 168 150" width="168" height="150" style="position:absolute;left:0;top:0;pointer-events:none"><defs><path id="'+u+'" d="M84 78 m-76 0 a76 70 0 1 1 152 0 a76 70 0 1 1 -152 0"/></defs><text font-size="7.2" fill="#8c8c8c" font-family="Georgia,\'Times New Roman\',serif" font-style="italic" font-weight="400" letter-spacing=".25"><textPath href="#'+u+'">'+E(rep)+'</textPath></text></svg>';}});
+def('zbub',{n:'头像对话',c:'bub',sz:'q2',sh:'def',fx:'flat',f:[['t1','上面一句','乱七八糟的库存'],['t2','下面一句','浪漫留在告白里']],img:[['a1','左边头像'],['a2','右边头像']],dimg:{a1:'av1',a2:'av2'},
+ r:(T,P)=>P('a1','left:2px;top:20px;width:38px;height:38px','av')+'<div class="zk-bb" style="left:46px;top:23px">'+T('t1')+'</div>'+
+  '<div class="zk-bb" style="right:46px;top:94px">'+T('t2')+'</div>'+P('a2','right:2px;top:91px;width:38px;height:38px','av')});
+def('zvin',{n:'唱臂黑胶',c:'mus',sz:'q2',sh:'def',fx:'flat',img:[['cv','唱片中间的图']],dimg:{cv:'vin'},
+ r:(T,P)=>'<div class="zk-disc" data-wk-open="音乐" style="left:6px;top:10px;width:130px;height:130px">'+P('cv','left:22px;top:22px;width:86px;height:86px;border-radius:50%','')+'</div>'+ZKSV.arm});
+def('zsng',{n:'歌曲条',c:'mus',sz:'h1',sh:'def',fx:'flat',f:[['t1','歌名','我的回忆不是我的'],['t2','歌手','泳儿 / 海鸣威']],img:[['cv','封面']],dimg:{cv:'sg'},
+ r:(T,P)=>'<div data-wk-open="音乐" style="position:absolute;left:0;top:0;width:220px;height:64px">'+P('cv','left:8px;top:7px;width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4.5px #2a2a2a','')+
+  '<span class="zk-st">'+T('t1')+'</span><span class="zk-sa">'+T('t2')+'</span></div>'+
+  '<div class="zk-ctl"><i>'+ZKSV.prev+'</i><i data-zk-play>'+ZKSV.play+'</i><i>'+ZKSV.next+'</i><i data-wk-like style="position:relative">'+ZKSV.heart+'</i></div>'});
+def('zpil',{n:'名字胶囊 · 中间头像',c:'pro',sz:'h1',sh:'def',fx:'flat',f:[['p1','左 1','Keep'],['p2','左 2','blooms'],['p3','右 1','Twilight'],['p4','右 2','bling']],img:[['av','中间头像']],dimg:{av:'pl0'},
+ r:(T,P)=>'<div class="zk-row"><span class="zk-pill">'+T('p1')+'</span><span class="zk-pill">'+T('p2')+'</span><span class="zk-cav">'+P('av','left:0;top:0;width:58px;height:58px','av')+'</span><span class="zk-pill">'+T('p3')+'</span><span class="zk-pill">'+T('p4')+'</span></div>'});
+def('zbdg',{n:'工牌',c:'pro',sz:'q2',sh:'def',fx:'flat',img:[['ph','照片']],dimg:{ph:'bdg'},
+ r:(T,P)=>'<div class="zk-card" style="left:41px;top:22px;width:86px;height:124px"></div><i class="zk-clipb" style="left:67px;top:19px;width:34px;height:6px"></i><div class="zk-clip" style="left:74px;top:3px"></div>'+
+  P('ph','left:56px;top:40px;width:56px;height:62px;border-radius:7px','')+'<div style="position:absolute;left:52px;top:110px">'+ZKSV.sign+'</div>'});
+def('zduo',{n:'两个头像 · 天数',c:'day',sz:'q2',sh:'def',fx:'flat',f:[['d','从哪天算','2026-07-02']],img:[['a1','左边头像'],['a2','右边头像']],dimg:{a1:'du1',a2:'du2'},
+ r:(T,P,S,V)=>P('a1','left:23px;top:16px;width:62px;height:62px','av')+P('a2','left:82px;top:16px;width:62px;height:62px;box-shadow:0 0 0 2px #fff','av')+
+  '<span class="zk-pill zk-ab" style="left:50%;top:94px;transform:translateX(-50%)"><span data-zdk-days="'+E(V.d)+'">'+zdays(V.d)+'</span><span style="margin-left:4px">天</span></span>'});
+def('zpln',{n:'星球纪念日',c:'day',sz:'q2',sh:'def',fx:'flat',f:[['t1','标题','如果没分开'],['d','从哪天算','2026-05-18']],
+ r:(T,P,S,V)=>ZKSV.planet+'<div class="zk-pt">'+T('t1')+'</div><div class="zk-pn"><b data-zdk-days="'+E(V.d)+'">'+zdays(V.d)+'</b><small>DAYS</small></div><div class="zk-pd">'+E(zdot(V.d))+'</div>'});
+def('zcal',{n:'星期 · 月历',c:'time',sz:'h1t',sh:'def',fx:'flat',f:[['t1','小字','反季节的雪']],
+ r:(T)=>'<div class="zk-wd" data-zdk="wd">'+ZWD[new Date().getDay()]+'</div><div class="zk-ws">'+T('t1')+'</div><div class="zk-cl" data-zdk="cal">'+zcal()+'</div>'});
+def('zclk',{n:'时钟 · 小猫',c:'time',sz:'h1',sh:'def',fx:'flat',f:[['t1','一句话','轻松是一种态度']],
+ r:(T)=>{const n=new Date();return '<div class="zk-hm" data-zdk="hm">'+zp2(n.getHours())+':'+zp2(n.getMinutes())+'</div><div class="zk-q">'+T('t1')+'</div><div class="zk-ymd" data-zdk="ymd">'+n.getFullYear()+'.'+zp2(n.getMonth()+1)+'.'+zp2(n.getDate())+'</div><div class="zk-cat">'+ZKSV.cat+'</div>';}});
+
 const ORDER=Object.keys(K);
 const isKit=id=>typeof id==='string'&&id.indexOf('w_k')===0&&!!K[id.slice(3)];
 const tplOf=id=>K[id.slice(3)];
@@ -53362,7 +53431,7 @@ function html(id,forPick){
   const t=tplOf(id),d=forPick?{}:data(id);
   const V={};(t.f||[]).forEach(([k,,dv])=>{V[k]=d[k]!=null&&d[k]!==''?d[k]:dv;});
   const T=k=>E(V[k]);
-  const P=function(k,st,cls){const u=IMG[id+':'+k];return '<div class="wk-ph '+(cls||'')+(u?'':' empty')+'" data-wk-img="'+k+'" style="'+st+(u?';background-image:url(\''+u+'\')':'')+'"></div>';};
+  const P=function(k,st,cls){const u=IMG[id+':'+k]||DIMG(t,k);return '<div class="wk-ph '+(cls||'')+(u?'':' empty')+'" data-wk-img="'+k+'" style="'+st+(u?';background-image:url(\''+u+'\')':'')+'"></div>';};
   P.has=k=>!!IMG[id+':'+k];
   const sh=(d.shape&&d.shape!=='def')?d.shape:t.sh;
   const fx=d.fx||t.fx||'ins';
@@ -53538,34 +53607,45 @@ function hookEdit(){
 
 /* ---------- 选组件：加分类 ---------- */
 let kitCat=null;
+/* 12-19 组件库按类型分：老组件和新组件放在一起 */
+const ZTYPES=[['time','时间日期'],['pho','照片相框'],['mus','音乐播放'],['bub','对话气泡'],['ntf','通知消息'],['pro','资料卡'],['day','纪念日'],['stk','贴纸徽章'],['act','互动计数'],['wx','天气'],['isc','玻璃风'],['tool','实用']];
+const ZBASE={w_music:'mus',w_weather:'wx',w_ticket:'time',w_clock:'time',w_win:'tool',w2:'pho',w3:'pro',w_vinyl:'mus',w_photo:'pho',w1:'act',w_gwx:'wx',w_gmu:'mus',w_gbw:'wx',w_gpl:'pho',w_gcal:'time',w_gms:'mus',w_gps:'pho',w_gfd:'tool',w_quote:'stk'};
+const zbt=id=>ZBASE[id]||'tool';
 function hookPicker(){
   if(typeof renderWidgetPicker!=='function'||renderWidgetPicker._wk)return;
   const _r=renderWidgetPicker;
   const w=function(){
     const tabs=document.getElementById('wgPkTabs'),sc=document.getElementById('wgPkScroll');
-    if(!kitCat){_r.apply(this,arguments);}
+    try{wgPkCat='all';}catch(e){}
+    _r.apply(this,arguments);
     if(!tabs||!sc)return;
-    const all=[['__base','基础',null]].concat(CATS.map(([k,l])=>[k,l,ORDER.filter(x=>K[x].c===k).length]));
-    tabs.innerHTML=all.map(([k,l,c])=>'<button type="button" class="wg-pk-tab'+((kitCat||'__base')===k?' on':'')+'" data-wk-cat="'+k+'">'+l+(c!=null?'<span>'+c+'</span>':'')+'</button>').join('');
+    const base=[...sc.querySelectorAll('.wg-pk-card')].filter(c=>c.querySelector('[data-pk-toggle]'));
+    const bid=c=>c.querySelector('[data-pk-toggle]').dataset.pkToggle;
+    const cnt=k=>base.filter(c=>zbt(bid(c))===k).length+ORDER.filter(x=>K[x].c===k).length;
+    const list=ZTYPES.filter(([k])=>cnt(k)>0);
+    if(!kitCat||!list.some(x=>x[0]===kitCat))kitCat=list.length?list[0][0]:'time';
+    tabs.innerHTML=list.map(([k,l])=>'<button type="button" class="wg-pk-tab'+(kitCat===k?' on':'')+'" data-wk-cat="'+k+'">'+l+'<span>'+cnt(k)+'</span></button>').join('');
     tabs.style.overflowX='auto';tabs.style.flexWrap='nowrap';
-    tabs.querySelectorAll('[data-wk-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.wkCat;kitCat=k==='__base'?null:k;try{if(!kitCat)wgPkCat='all';}catch(e){}w();sc.scrollTop=0;});
-    if(!kitCat)return;
+    tabs.querySelectorAll('[data-wk-cat]').forEach(b=>b.onclick=()=>{kitCat=b.dataset.wkCat;try{renderWidgetPicker();}catch(e){w();}sc.scrollTop=0;});
+    const mine=base.filter(c=>zbt(bid(c))===kitCat);
+    const hold=document.createDocumentFragment();mine.forEach(c=>hold.appendChild(c));
     const items=ORDER.filter(x=>K[x].c===kitCat);
-    const lab={sm:'2×1',md:'4×1',sq:'2×2',lg:'4×2'};
-    sc.innerHTML='<div class="wg-pk-sec">'+E(CATS.find(c=>c[0]===kitCat)[1])+' · 点 + 加到桌面 · 长按组件改照片文案效果 · 双指捏合放大缩小</div><div class="wg-pk-grid">'+items.map(k=>{
+    sc.innerHTML='<div class="wg-pk-grid zk-pkg"></div>';
+    const g=sc.firstChild;g.appendChild(hold);
+    g.insertAdjacentHTML('beforeend',items.map(k=>{
       const id='w_k'+k,added=!!(wState.show&&wState.show[id]);
-      return '<div class="wg-pk-card"><div class="wg-pk-prev wk-pk-prev" data-wk-prev="'+id+'"></div><div class="wg-pk-ft"><div><b>'+E(K[k].n)+'</b><small>'+E(CATS.find(c=>c[0]===K[k].c)[1])+'</small></div><button type="button" class="wg-pk-add'+(added?' added':'')+'" data-wk-add="'+id+'">'+(added?'✓':'+')+'</button></div></div>';}).join('')+'</div>';
-    sc.querySelectorAll('[data-wk-prev]').forEach(p=>{const id=p.dataset.wkPrev;const n=SZN[tplOf(id).sz];
+      return '<div class="wg-pk-card"><div class="wg-pk-prev wk-pk-prev" data-wk-prev="'+id+'"></div><div class="wg-pk-ft"><div><b>'+E(K[k].n)+'</b></div><button type="button" class="wg-pk-add'+(added?' added':'')+'" data-wk-add="'+id+'">'+(added?'✓':'+')+'</button></div></div>';}).join(''));
+    g.querySelectorAll('[data-wk-prev]').forEach(p=>{const id=p.dataset.wkPrev;const n=SZN[tplOf(id).sz];
       p.innerHTML='<div class="wk-fit">'+html(id,true)+'</div>';p.dataset.nat=tplOf(id).sz;
       requestAnimationFrame(()=>{const f=p.querySelector('.wk-fit');const s=Math.min((p.clientWidth-14)/n[0],(p.clientHeight-14)/n[1]);f.style.width=n[0]+'px';f.style.height=n[1]+'px';f.style.transform='translate(-50%,-50%) scale('+s+')';});});
-    sc.querySelectorAll('[data-wk-add]').forEach(b=>b.onclick=()=>{
+    g.querySelectorAll('[data-wk-add]').forEach(b=>b.onclick=()=>{
       const id=b.dataset.wkAdd;const next=!wState.show[id];
       wState.show[id]=next;wState.size=wState.size||{};if(!wState.size[id])wState.size[id]=tplOf(id).sz;
       const exists=state.pages.some(pg=>pg.includes(id));
       if(next&&!exists){const dest=findOrCreatePageFor(id);state.pages[dest.pageIdx][dest.slotIdx]=id;try{currentPage=dest.pageIdx;}catch(e){}}
       else if(!next){state.pages.forEach(pg=>{for(let i=0;i<pg.length;i++){if(pg[i]===id)pg[i]=null;}});}
       try{saveWidgets();saveLayout();renderAll();}catch(e){}
-      w();
+      try{renderWidgetPicker();}catch(e){w();}
       try{toast(next?'已加到桌面':'已从桌面移除');}catch(e){}
     });
   };
@@ -53578,7 +53658,7 @@ function fixSizes(){const W=ws();if(!W)return;W.size=W.size||{};(state.pages||[]
 
 function install(){hookMake();hookEdit();hookPicker();hookCost();hookCtx();fixSizes();}
 install();
-window.WK={K,build,refresh,install};
+window.WK={K,build,refresh,install,IMG,data};
 let n=0;(function tick(){try{install();}catch(e){}if(++n<30)setTimeout(tick,400);})();
 (function w(){if(document.documentElement.classList.contains('zx-ready')||n>20){install();loadImgs();try{renderAll();}catch(e){}return;}setTimeout(w,400);})();
 })();
@@ -60706,8 +60786,8 @@ function defaults(){
       {title:'工资 / 零花钱入账',amt:'+12000.00',cat:'入账',time:'3天前'}
     ],
     totalInterest:186.42,
-    theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'哩哩 BLACK CARD',cardTail:'6618',cardImg:''},
-    cards:[{id:'card_main',name:'哩哩 BLACK CARD',type:'储蓄卡',tail:'6618',balance:52800,img:''}],
+    theme:{bgPreset:'lightFrost',bgImg:'',blur:24,alpha:0.72,cardName:'Liloo BLACK CARD',cardTail:'6618',cardImg:''},
+    cards:[{id:'card_main',name:'Liloo BLACK CARD',type:'储蓄卡',tail:'6618',balance:52800,img:''}],
     activeCardId:'card_main'
   };
 }
@@ -60721,7 +60801,7 @@ function parseOldTime(t,i){
 }
 function cardOf(s,id){return (s.cards||[]).find(c=>c.id===id);}
 function activeCard(s){
-  if(!Array.isArray(s.cards)||!s.cards.length)s.cards=[{id:'card_main',name:(s.theme&&s.theme.cardName)||'哩哩 BLACK CARD',type:'储蓄卡',tail:(s.theme&&s.theme.cardTail)||'6618',balance:Number(s.balance)||0,img:(s.theme&&s.theme.cardImg)||''}];
+  if(!Array.isArray(s.cards)||!s.cards.length)s.cards=[{id:'card_main',name:(s.theme&&s.theme.cardName)||'Liloo BLACK CARD',type:'储蓄卡',tail:(s.theme&&s.theme.cardTail)||'6618',balance:Number(s.balance)||0,img:(s.theme&&s.theme.cardImg)||''}];
   let c=cardOf(s,s.activeCardId)||s.cards[0];s.activeCardId=c.id;
   if(typeof c.balance!=='number')c.balance=Number(s.balance)||0;
   return c;
@@ -61116,7 +61196,7 @@ window.renderBankApp=function(){
       [['交易流水号',e.sn||e.id],['交易时间',fmtFull(e.ts)],[out?'付款人':'收款人',me],[out?'付款账号':'收款账号','6214 **** **** '+(e.card||activeCard(s).tail)],[out?'收款人':'付款人',e.cp||e.title],ex.card?[out?'收款账号':'付款账号',(ex.bank||'')+' '+maskCard(ex.card)]:null,['金额（小写）','¥'+fmt(Math.abs(e.amount))],['金额（大写）',rmbUpper(e.amount)],['摘要',e.note||e.title]].filter(Boolean).map(r=>'<div class="bk-kv"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')+
       '<div class="bk-stamp">'+esc(s.x.bankName)+'<br>电子回单<br>专用章</div></div><button type="button" class="bk-btn" style="margin:14px 0 0;width:100%" data-x id="bkRcSave">保存到相册</button>').querySelector('#bkRcSave').addEventListener('click',()=>toast('回单已保存到相册'));
   }
-  function myName(s){if(s.x.profile.name)return s.x.profile.name;try{if(typeof getMyChatInfo==='function'){const m=getMyChatInfo();if(m&&m.name&&m.name!=='我')return m.name;}}catch(e){}return '哩哩用户';}
+  function myName(s){if(s.x.profile.name)return s.x.profile.name;try{if(typeof getMyChatInfo==='function'){const m=getMyChatInfo();if(m&&m.name&&m.name!=='我')return m.name;}}catch(e){}return 'Liloo 用户';}
   function pLife(s){
     const c=s.credit,avail=Math.max(0,c.limit-c.used),due=ccDue(s),img=s.x.ccImg;
     const minPay=r2(c.used*0.1);
@@ -73601,16 +73681,16 @@ function deskPage(){
   page('桌面装修',()=>{const s=shp();let wp='',pre='';try{wp=setState.wallpaper||'';pre=setState.wpPreset||'';}catch(e){}
     const fold=(()=>{try{const w=JSON.parse(localStorage.getItem('zl_wbg')||'{}');return w.folder&&w.folder.mode==='img'&&w.folder.img;}catch(e){return false;}})();
     const shapes=(L,cur,k)=>'<div class="zs2-shapes">'+L.map(x=>'<button type="button" class="zs2-shape'+((cur||'round')===x[0]?' on':'')+'" data-'+k+'="'+x[0]+'"><i style="border-radius:'+x[2](k==='ic'?s.icR:s.fdR)+'"></i>'+x[1]+'</button>').join('')+'</div>';
-    return '<div class="zs2-card pad"><button type="button" class="zs2-btn pri" data-sort style="width:100%;height:42px">一键整理桌面</button>'+(localStorage.getItem('zl_layout_bak')?'<div style="text-align:center;margin-top:8px"><button type="button" class="zs2-lbl" data-unsort style="border:0;background:none;margin:0;display:inline">撤销整理</button></div>':'')+
+    return '<div class="zs2-card pad"><button type="button" class="zs2-btn pri" data-sort style="width:100%;height:42px">一键整理桌面</button><button type="button" class="zs2-btn" data-zdkreset style="width:100%;height:42px;margin-top:8px">恢复默认桌面</button>'+(localStorage.getItem('zl_layout_bak')?'<div style="text-align:center;margin-top:8px"><button type="button" class="zs2-lbl" data-unsort style="border:0;background:none;margin:0;display:inline">撤销整理</button></div>':'')+
       '<div class="zs2-rg"><b>桌面格子</b></div><div class="zs2-seg" style="margin-top:8px">'+GRIDS.map(g=>'<button type="button" data-grid="'+g[0]+'x'+g[1]+'" class="'+(cols()===g[0]&&rows()===g[1]?'on':'')+'">'+g[0]+' × '+g[1]+'</button>').join('')+'</div></div>'+
       '<div class="zs2-lbl">壁纸</div><div class="zs2-card pad"><div class="zs2-wps">'+(wp?'<button type="button" class="zs2-wp on" data-wpcur style="background-image:url(\''+String(wp).replace(/'/g,'%27')+'\')"></button>':'')+WPS.slice(0,wp?2:3).map(w=>'<button type="button" class="zs2-wp'+(!wp&&pre===w[0]?' on':'')+'" data-wp="'+w[0]+'" style="background:'+w[1]+'"></button>').join('')+'<button type="button" class="zs2-wp add" data-wpup>+</button></div>'+
         '<div class="zs2-rg"><b>壁纸模糊度</b><span data-wbv>'+(()=>{try{return setState.wpBlur||0;}catch(e){return 0;}})()+'</span></div><input type="range" class="zs2-range" min="0" max="20" step="1" value="'+(()=>{try{return setState.wpBlur||0;}catch(e){return 0;}})()+'" data-wblur></div>'+
-      '<div class="zs2-lbl">图标</div><div class="zs2-card">'+row('换图标','批量换 · 一个个换 · 捏图标',null,'data-icons')+row('文件夹图片',fold?'已设置 · 点一下换或恢复':'给文件夹换底图',null,'data-fold')+row('显示图标名称','',sw((()=>{try{return setState.showLabels!==false;}catch(e){return true;}})(),'labels'))+'</div>'+
+      '<div class="zs2-lbl">图标</div><div class="zs2-card">'+row('换图标','批量换 · 一个个换 · 捏图标',null,'data-icons')+row('文件夹图片',fold?'已设置 · 点一下换或恢复':'给文件夹换底图',null,'data-fold')+row('显示图标名称','',sw((()=>{try{return setState.showLabels!==false;}catch(e){return true;}})(),'labels'))+row('简洁图标','',sw((()=>{try{return localStorage.getItem('zdk_theme')==='1';}catch(e){return false;}})(),'zdkth'))+'</div>'+
       '<div class="zs2-lbl">图标形状</div><div class="zs2-card pad">'+shapes(SH_IC,s.ic,'ic')+'<div class="zs2-rg"><b>自定义圆角</b><span data-icrv>'+s.icR+'</span></div><input type="range" class="zs2-range" min="0" max="29" value="'+s.icR+'" data-icr></div>'+
       '<div class="zs2-lbl">文件夹形状</div><div class="zs2-card pad">'+shapes(SH_FD,s.fd,'fd')+'<div class="zs2-rg"><b>自定义圆角</b><span data-fdrv>'+s.fdR+'</span></div><input type="range" class="zs2-range" min="0" max="29" value="'+s.fdR+'" data-fdr></div>';},
   (el,draw)=>{
     const q=s=>el.querySelector(s);
-    q('[data-sort]').onclick=()=>{if(!confirm('把桌面上的 App 按类别收进文件夹？\n不满意可以点「撤销整理」'))return;try{zlSortDesk();toast('桌面整理好了');}catch(e){toast('整理失败：'+e.message);}draw();};
+    q('[data-zdkreset]').onclick=()=>{if(!confirm('恢复成默认桌面？\n现在的摆放、组件、壁纸和图标都会换成默认的'))return;try{window.zDeskDefault.apply();}catch(e){toast('恢复失败：'+e.message);}};{const zt=q('[data-sw="zdkth"]');if(zt)zt.onclick=e=>{const on=!(window.zDeskDefault&&zDeskDefault.themeOn());try{zDeskDefault.setTheme(on);}catch(_){}e.currentTarget.classList.toggle('on',on);};}q('[data-sort]').onclick=()=>{if(!confirm('把桌面上的 App 按类别收进文件夹？\n不满意可以点「撤销整理」'))return;try{zlSortDesk();toast('桌面整理好了');}catch(e){toast('整理失败：'+e.message);}draw();};
     const us=q('[data-unsort]');if(us)us.onclick=()=>{try{const b=localStorage.getItem('zl_layout_bak');if(!b)return;state=JSON.parse(b);localStorage.removeItem('zl_layout_bak');renderAll();saveLayout();toast('已恢复成整理前的样子');}catch(e){toast('恢复失败');}draw();};
     el.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{const [c,r]=b.dataset.grid.split('x').map(Number);if(window.__zlSetGrid)__zlSetGrid(c,r);toast('桌面格子 '+c+' × '+r);draw();});
     el.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{try{setState.wallpaper='';setState.wpPreset=b.dataset.wp;saveSet();applyGlobalAppearance();}catch(e){}draw();});
@@ -92139,6 +92219,164 @@ function addX(){XB.forEach(function(x){var el=D.querySelector(x[0]);if(!el||el.p
  [].forEach.call(D.querySelectorAll('button'),function(b){if(txt(b)!=='导出'||!b.parentNode||root&&root.contains(b))return;var sib=[].some.call(b.parentNode.children,function(c){return txt(c)==='存为预设';});if(sib)cloneAfter(b,BK);});}
 var xT=0;try{new MutationObserver(function(){if(xT)return;xT=setTimeout(function(){xT=0;try{addX();}catch(e){}},250);}).observe(D.body||D.documentElement,{childList:true,subtree:true});}catch(e){}
 W.zRepo={open:open,close:close,exportKind:exportKind,_R:function(){return R;}};
+})();
+</script>
+
+<style id="zDesk1219Css">
+/* 12-19 新默认桌面：组件样式 */
+.wk.fx-flat{filter:none;font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif;font-weight:500;color:#222}
+.wk.fx-flat .wk-ph.empty{background-color:#ececec}
+.wk.fx-flat .wk-ph.empty::after{color:rgba(0,0,0,.28)}
+.wk-ph.zs-def,.wk-ph.zs-round{border-radius:20px}.wk-ph.zs-soft{border-radius:10px}.wk-ph.zs-sq{border-radius:3px}
+.wk-ph.zs-pill{border-radius:999px}.wk-ph.zs-circle{border-radius:50%}.wk-ph.zs-bubL,.wk-ph.zs-bubR{border-radius:24px}
+.wk-ph.zs-wavy{-webkit-mask:var(--wk-wavy) center/100% 100% no-repeat;mask:var(--wk-wavy) center/100% 100% no-repeat}
+.wk-ph.zs-flower{-webkit-mask:var(--wk-flower) center/100% 100% no-repeat;mask:var(--wk-flower) center/100% 100% no-repeat}
+.wk-ph.zk-heart{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92' preserveAspectRatio='none'%3E%3Cpath d='M50 91C22 70 1 53 1 28 1 12 13 1 27 1c10 0 18 6 23 14C55 7 63 1 73 1c14 0 26 11 26 27 0 25-21 42-49 63z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92' preserveAspectRatio='none'%3E%3Cpath d='M50 91C22 70 1 53 1 28 1 12 13 1 27 1c10 0 18 6 23 14C55 7 63 1 73 1c14 0 26 11 26 27 0 25-21 42-49 63z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.zk-pol{position:absolute;background:#fbfbfb;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)}
+.zk-bb{position:absolute;height:32px;line-height:32px;padding:0 13px;border-radius:12px;background:#f1f1f1;font-size:12.5px;color:#2b2b2b;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.zk-disc{position:absolute;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0 1.6px,rgba(0,0,0,.045) 1.6px 2.3px),conic-gradient(from 20deg,#f7f7f7,#bdbdbd 18%,#f1f1f1 32%,#b2b2b2 52%,#f4f4f4 68%,#c4c4c4 84%,#f7f7f7);box-shadow:0 2px 7px rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.07);cursor:pointer}
+.zk-disc .wk-ph{box-shadow:0 0 0 2px rgba(0,0,0,.22)}
+.zk-st{position:absolute;left:72px;top:13px;font-size:15px;font-weight:700;white-space:nowrap;max-width:148px;overflow:hidden;text-overflow:ellipsis}
+.zk-sa{position:absolute;left:72px;top:36px;font-size:11.5px;color:#8a8a8a;font-weight:400;white-space:nowrap;max-width:148px;overflow:hidden;text-overflow:ellipsis}
+.zk-ctl{position:absolute;right:4px;top:0;height:64px;display:flex;align-items:center;gap:12px;color:#1e1e1e}
+.zk-ctl i{display:flex;line-height:0;cursor:pointer;font-style:normal}
+.zk-ctl .pa{display:none}.zk-ctl [data-zk-play].on .pl{display:none}.zk-ctl [data-zk-play].on .pa{display:block}
+.zk-hrt{fill:none;stroke:#1e1e1e;stroke-width:1.9}
+[data-wk-like].on .zk-hrt{fill:#1e1e1e}
+.zk-row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px}
+.zk-pill{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;background:#f0f0f0;font-size:13px;color:#222;font-weight:500;white-space:nowrap}
+.zk-ab{position:absolute}
+.zk-cav{position:relative;width:58px;height:58px;flex:none;margin:0 3px}
+.zk-card{position:absolute;border:1.3px solid #d2d2d2;border-radius:9px;background:#fff}
+.zk-clip{position:absolute;width:20px;height:18px;border-radius:4px;background:#f3f3f3;border:1.2px solid #c4c4c4}
+.zk-clip::after{content:"";position:absolute;left:50%;top:3px;width:6px;height:6px;margin-left:-4px;border-radius:50%;border:1.2px solid #c4c4c4;background:#fff}
+.zk-clipb{position:absolute;border-radius:3px;background:#fff;border:1.2px solid #c9c9c9}
+.zk-pt{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:13.5px;color:#2a2a2a}
+.zk-pn{position:absolute;left:0;right:0;top:88px;text-align:center;line-height:1}
+.zk-pn b{font-size:25px;font-weight:800;letter-spacing:-.5px}.zk-pn small{font-size:10px;font-weight:600;margin-left:3px}
+.zk-pd{position:absolute;left:0;right:0;top:118px;text-align:center;font-size:10.5px;color:#9a9a9a;font-weight:400}
+.zk-wd{position:absolute;left:16px;top:12px;font-size:29px;font-weight:700;color:#b9b9b9;letter-spacing:-.3px;line-height:34px}
+.zk-ws{position:absolute;left:17px;top:47px;font-size:12.5px;color:#333}
+.zk-cl{position:absolute;right:4px;top:0;width:134px}
+.zk-cl-t{display:block;font-size:9.5px;font-weight:700;margin:0 0 1px 2px;line-height:11px}
+.zk-cl-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.zk-cl-g i{font-style:normal;font-size:7.3px;line-height:9.2px;height:9.2px;text-align:center;color:#222;font-weight:500;position:relative;z-index:0}
+.zk-cl-g i.h{color:#888;font-size:6.6px}
+.zk-cl-g i.we{color:#9a9a9a}
+.zk-cl-g i.on{color:#fff}.zk-cl-g i.on::before{content:"";position:absolute;left:50%;top:50%;width:10.5px;height:10.5px;margin:-5.25px 0 0 -5.25px;border-radius:50%;background:#111;z-index:-1}
+.zk-hm{position:absolute;left:12px;top:9px;font-size:39px;font-weight:300;letter-spacing:-.5px;line-height:46px;color:#1c1c1c}
+.zk-q{position:absolute;left:152px;top:14px;font-size:13.5px;color:#6e6e6e;font-weight:400;white-space:nowrap}
+.zk-ymd{position:absolute;left:152px;top:37px;font-size:10px;color:#aaa;font-weight:400}
+.zk-cat{position:absolute;right:4px;top:7px;line-height:0}
+
+/* 12-19 新默认桌面：简洁图标（无底色、黑色实心） */
+html.zdk-on{--lv-rh:var(--zdk-rh,72px)!important}
+html.zdk-on body{background-color:#fff!important}
+html.zdk-on .home .grid .app .ic,html.zdk-on.zt-mono .grid .app .ic,html.zdk-on #dock .app .ic,html.zdk-on.zt-mono #dock .app .ic,html.zdk-on.zt-mono .dock .app .ic{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.zdk-on .home .grid .app .ic,html.zdk-on.zt-mono .grid .app .ic{width:46px!important;height:46px!important;font-size:31px!important;font-weight:800!important;color:#1a1a1a!important}
+html.zdk-on .home .grid .app .ic svg,html.zdk-on.zt-mono .grid .app .ic svg{width:28px!important;height:28px!important;color:#1a1a1a!important}
+html.zdk-on .home .grid .app .ic>img{border-radius:12px}
+html.zdk-on .home .grid .app .lb{font-size:12px!important;font-weight:400!important;color:#2b2b2b!important;text-shadow:none!important}
+html.zdk-on .dock,html.zdk-on #dock{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.zdk-on #dock .app .ic svg,html.zdk-on.zt-mono #dock .app .ic svg{width:31px!important;height:31px!important;color:#1a1a1a!important}
+html.zdk-on #dock .app .lb{display:none!important}
+html.zdk-on .page-dot{width:6px!important;height:6px!important;min-width:0!important;border-radius:50%!important;background:#cfcfcf!important;opacity:1!important}
+html.zdk-on .page-dot.on{background:#2a2a2a!important;width:6px!important}
+</style>
+<script id="zDesk1219">
+/* 12-19 新默认桌面：设置 → 桌面装修 →「恢复默认桌面」就是这一套；新装的手机第一次开机也是这一套 */
+(function(){
+'use strict';
+if(window.__zdk)return;window.__zdk=1;
+window.ZDK_IMG={};
+var ICN={"微信": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4l0 0 0 0 0 0 0 0 .3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z\"/></g></svg>", "信息": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4l0 0 0 0 0 0 0 0 .3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z\"/></g></svg>", "名册": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 3.200) scale(0.03438)\"><path fill=\"currentColor\" d=\"M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM609.3 512H471.4c5.4-9.4 8.6-20.3 8.6-32v-8c0-60.7-27.1-115.2-69.8-151.8c2.4-.1 4.7-.2 7.1-.2h61.4C567.8 320 640 392.2 640 481.3c0 17-13.8 30.7-30.7 30.7zM432 256c-31 0-59-12.6-79.3-32.9C372.4 196.5 384 163.6 384 128c0-26.8-6.6-52.1-18.3-74.3C384.3 40.1 407.2 32 432 32c61.9 0 112 50.1 112 112s-50.1 112-112 112z\"/></g></svg>", "剧场": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(5.125 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M32.1 29.3C33.5 12.8 47.4 0 64 0H256c16.6 0 30.5 12.8 31.9 29.3l14 168.4c6 72-42.5 135.2-109.9 150.6V448h48c17.7 0 32 14.3 32 32s-14.3 32-32 32H160 80c-17.7 0-32-14.3-32-32s14.3-32 32-32h48V348.4C60.6 333 12.1 269.8 18.1 197.8l14-168.4zm56 98.7H231.9l-5.3-64H93.4l-5.3 64z\"/></g></svg>", "小红书": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(2.375 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M0 96C0 43 43 0 96 0h96V190.7c0 13.4 15.5 20.9 26 12.5L272 160l54 43.2c10.5 8.4 26 .9 26-12.5V0h32 32c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32v64c17.7 0 32 14.3 32 32s-14.3 32-32 32H384 96c-53 0-96-43-96-96V96zM64 416c0 17.7 14.3 32 32 32H352V384H96c-17.7 0-32 14.3-32 32z\"/></g></svg>", "同人文": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M512 256c0 .9 0 1.8 0 2.7c-.4 36.5-33.6 61.3-70.1 61.3H344c-26.5 0-48 21.5-48 48c0 3.4 .4 6.7 1 9.9c2.1 10.2 6.5 20 10.8 29.9c6.1 13.8 12.1 27.5 12.1 42c0 31.8-21.6 60.7-53.4 62c-3.5 .1-7 .2-10.6 .2C114.6 512 0 397.4 0 256S114.6 0 256 0S512 114.6 512 256zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm0-96a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM288 96a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm96 96a32 32 0 1 0 0-64 32 32 0 1 0 0 64z\"/></g></svg>", "哩哩": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(2.375 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zm64 80v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm128 0v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H208c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H336zM64 400v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H208zm112 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H336c-8.8 0-16 7.2-16 16z\"/></g></svg>", "相册": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zM323.8 202.5c-4.5-6.6-11.9-10.5-19.8-10.5s-15.4 3.9-19.8 10.5l-87 127.6L170.7 297c-4.6-5.7-11.5-9-18.7-9s-14.2 3.3-18.7 9l-64 80c-5.8 7.2-6.9 17.1-2.9 25.4s12.4 13.6 21.6 13.6h96 32H424c8.9 0 17.1-4.9 21.2-12.8s3.6-17.4-1.4-24.7l-120-176zM112 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z\"/></g></svg>", "世界书": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(3.750 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M0 48V487.7C0 501.1 10.9 512 24.3 512c5 0 9.9-1.5 14-4.4L192 400 345.7 507.6c4.1 2.9 9 4.4 14 4.4c13.4 0 24.3-10.9 24.3-24.3V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48z\"/></g></svg>", "屏幕使用": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120V256c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2V120c0-13.3-10.7-24-24-24s-24 10.7-24 24z\"/></g></svg>", "地图": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"rotate(-90 12 12)\"><g transform=\"translate(1.000 3.200) scale(0.03438)\"><path d=\"M416 0C352.3 0 256 32 256 32V160c48 0 76 16 104 32s56 32 104 32c56.4 0 176-16 176-96S512 0 416 0zM128 96c0 35.3 28.7 64 64 64h32V32H192c-35.3 0-64 28.7-64 64zM288 512c96 0 224-48 224-128s-119.6-96-176-96c-48 0-76 16-104 32s-56 32-104 32V480s96.3 32 160 32zM0 416c0 35.3 28.7 64 64 64H96V352H64c-35.3 0-64 28.7-64 64z\"/></g></g></svg>", "查手机": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(3.750 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M16 64C16 28.7 44.7 0 80 0H304c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H80c-35.3 0-64-28.7-64-64V64zM224 448a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM304 64H80V384H304V64z\"/></g></svg>", "推特": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z\"/></g></svg>", "Ins": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(2.375 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z\"/></g></svg>", "共读": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 2.222) scale(0.03819)\"><path fill=\"currentColor\" d=\"M249.6 471.5c10.8 3.8 22.4-4.1 22.4-15.5V78.6c0-4.2-1.6-8.4-5-11C247.4 52 202.4 32 144 32C93.5 32 46.3 45.3 18.1 56.1C6.8 60.5 0 71.7 0 83.8V454.1c0 11.9 12.8 20.2 24.1 16.5C55.6 460.1 105.5 448 144 448c33.9 0 79 14 105.6 23.5zm76.8 0C353 462 398.1 448 432 448c38.5 0 88.4 12.1 119.9 22.6c11.3 3.8 24.1-4.6 24.1-16.5V83.8c0-12.1-6.8-23.3-18.1-27.6C529.7 45.3 482.5 32 432 32c-58.4 0-103.4 20-123 35.6c-3.3 2.6-5 6.8-5 11V456c0 11.4 11.7 19.3 22.4 15.5z\"/></g></svg>", "美化": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 2.222) scale(0.03819)\"><path fill=\"currentColor\" d=\"M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z\"/></g></svg>", "音乐": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(0.000 0.000) scale(1.00000)\"><path fill=\"currentColor\" d=\"M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z\"/></g></svg>", "外卖": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(2.375 1.000) scale(0.04297)\"><path d=\"M96 0C43 0 0 43 0 96V416c0 53 43 96 96 96H384h32c17.7 0 32-14.3 32-32s-14.3-32-32-32V384c17.7 0 32-14.3 32-32V32c0-17.7-14.3-32-32-32H384 96zm0 384H352v64H96c-17.7 0-32-14.3-32-32s14.3-32 32-32zm32-240c0-8.8 7.2-16 16-16H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16zm16 48H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16z\"/></g><g transform=\"translate(7.950 4.200) scale(0.02031)\"><path fill=\"#fff\" d=\"M416 0C400 0 288 32 288 176V288c0 35.3 28.7 64 64 64h32V480c0 17.7 14.3 32 32 32s32-14.3 32-32V352 240 32c0-17.7-14.3-32-32-32zM64 16C64 7.8 57.9 1 49.7 .1S34.2 4.6 32.4 12.5L2.1 148.8C.7 155.1 0 161.5 0 167.9c0 45.9 35.1 83.6 80 87.7V480c0 17.7 14.3 32 32 32s32-14.3 32-32V255.6c44.9-4.1 80-41.8 80-87.7c0-6.4-.7-12.8-2.1-19.1L191.6 12.5c-1.8-8-9.3-13.3-17.4-12.4S160 7.8 160 16V150.2c0 5.4-4.4 9.8-9.8 9.8c-5.1 0-9.3-3.9-9.8-9L127.9 14.6C127.2 6.3 120.3 0 112 0s-15.2 6.3-15.9 14.6L83.7 151c-.5 5.1-4.7 9-9.8 9c-5.4 0-9.8-4.4-9.8-9.8V16zm48.3 152l-.3 0-.3 0 .3-.7 .3 .7z\"/></g></svg>", "小说": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(0.500 4.167) scale(0.03646)\"><path fill=\"currentColor\" d=\"M249.6 471.5c10.8 3.8 22.4-4.1 22.4-15.5V78.6c0-4.2-1.6-8.4-5-11C247.4 52 202.4 32 144 32C93.5 32 46.3 45.3 18.1 56.1C6.8 60.5 0 71.7 0 83.8V454.1c0 11.9 12.8 20.2 24.1 16.5C55.6 460.1 105.5 448 144 448c33.9 0 79 14 105.6 23.5zm76.8 0C353 462 398.1 448 432 448c38.5 0 88.4 12.1 119.9 22.6c11.3 3.8 24.1-4.6 24.1-16.5V83.8c0-12.1-6.8-23.3-18.1-27.6C529.7 45.3 482.5 32 432 32c-58.4 0-103.4 20-123 35.6c-3.3 2.6-5 6.8-5 11V456c0 11.4 11.7 19.3 22.4 15.5z\"/></g><g transform=\"translate(15.500 0.944) scale(0.01389)\"><path fill=\"currentColor\" d=\"M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z\"/></g></svg>", "提问箱": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path fill=\"currentColor\" d=\"M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4l0 0 0 0 0 0 0 0 .3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z\"/></g><g transform=\"translate(8.600 5.260) scale(0.02125)\"><path fill=\"#fff\" d=\"M80 160c0-35.3 28.7-64 64-64h32c35.3 0 64 28.7 64 64v3.6c0 21.8-11.1 42.1-29.4 53.8l-42.2 27.1c-25.2 16.2-40.4 44.1-40.4 74V320c0 17.7 14.3 32 32 32s32-14.3 32-32v-1.4c0-8.2 4.2-15.8 11-20.2l42.2-27.1c36.6-23.6 58.8-64.1 58.8-107.7V160c0-70.7-57.3-128-128-128H144C73.3 32 16 89.3 16 160c0 17.7 14.3 32 32 32s32-14.3 32-32zm80 320a40 40 0 1 0 0-80 40 40 0 1 0 0 80z\"/></g></svg>", "备忘录": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2.2\"/><rect x=\"3\" y=\"5.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"9.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"13.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"17.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><g transform=\"rotate(45 15.5 10.5)\"><rect x=\"13.6\" y=\"1.5\" width=\"3.8\" height=\"14\" rx=\"1\" fill=\"currentColor\" stroke=\"#fff\" stroke-width=\"1.4\"/><path d=\"M13.6 15.5h3.8l-1.9 3.4z\" fill=\"currentColor\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></g></svg>", "日记": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"5\" y=\"2\" width=\"15\" height=\"20\" rx=\"2.2\"/><rect x=\"3\" y=\"5.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"9.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"13.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><rect x=\"3\" y=\"17.5\" width=\"4\" height=\"1.8\" rx=\".9\"/><path d=\"M13 2h4v7l-2-1.6L13 9z\" fill=\"#fff\"/><path d=\"M8.6 2.6v18.8\" stroke=\"#fff\" stroke-width=\"1\"/></svg>", "记忆": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"2.5\" width=\"15\" height=\"15\" rx=\"3\" transform=\"rotate(8 13.5 10)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"2.5\" y=\"6\" width=\"15.5\" height=\"15.5\" rx=\"3.2\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M10.25 18l-.9-.8c-2.2-2-3.6-3.2-3.6-4.8 0-1.3 1-2.3 2.3-2.3.7 0 1.5.4 2.2 1 .7-.6 1.5-1 2.2-1 1.3 0 2.3 1 2.3 2.3 0 1.6-1.4 2.8-3.6 4.8z\" fill=\"#fff\"/></svg>", "小卡": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"8.5\" y=\"2\" width=\"12\" height=\"17\" rx=\"2.2\" transform=\"rotate(14 14.5 10.5)\"/><rect x=\"3\" y=\"4.5\" width=\"12.5\" height=\"17.5\" rx=\"2.2\" transform=\"rotate(-8 9.25 13.25)\" stroke=\"#fff\" stroke-width=\"1.6\"/><path d=\"M9.2 8.6c-1.4 1.9-3.4 2.9-3.4 4.6a1.7 1.7 0 0 0 2.9 1.2v1.3H8v.9h2.5v-.9h-.7v-1.3a1.7 1.7 0 0 0 2.9-1.2c0-1.7-2-2.7-3.5-4.6z\" fill=\"#fff\" transform=\"rotate(-8 9.25 13.25)\"/></svg>", "转盘": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"7\" y=\"2.5\" width=\"2.4\" height=\"10\" rx=\"1.2\" transform=\"rotate(-10 8.2 7.5)\"/><rect x=\"10.8\" y=\"1.5\" width=\"2.4\" height=\"10\" rx=\"1.2\"/><rect x=\"14.6\" y=\"2.5\" width=\"2.4\" height=\"10\" rx=\"1.2\" transform=\"rotate(10 15.8 7.5)\"/><path d=\"M4.2 10.2h15.6l-.7 2.4H4.9z\" stroke=\"#fff\" stroke-width=\"1.2\"/><path d=\"M5.4 13.2h13.2l-1.5 7.4c-.2 1-1 1.6-2 1.6H8.9c-1 0-1.8-.6-2-1.6z\"/></svg>", "日签": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(2.375 1.000) scale(0.04297)\"><path d=\"M0 216C0 149.7 53.7 96 120 96h8c17.7 0 32 14.3 32 32s-14.3 32-32 32h-8c-30.9 0-56 25.1-56 56v8h64c35.3 0 64 28.7 64 64v64c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V320 288 216zm256 0c0-66.3 53.7-120 120-120h8c17.7 0 32 14.3 32 32s-14.3 32-32 32h-8c-30.9 0-56 25.1-56 56v8h64c35.3 0 64 28.7 64 64v64c0 35.3-28.7 64-64 64H320c-35.3 0-64-28.7-64-64V320 288 216z\"/></g></svg>", "让一让": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 3.200) scale(0.03438)\"><path d=\"M64 64a64 64 0 1 1 128 0A64 64 0 1 1 64 64zM25.9 233.4C29.3 191.9 64 160 105.6 160h44.8c27 0 51 13.4 65.5 34.1c-2.7 1.9-5.2 4-7.5 6.3l-64 64c-21.9 21.9-21.9 57.3 0 79.2L192 391.2V464c0 26.5-21.5 48-48 48H112c-26.5 0-48-21.5-48-48V348.3c-26.5-9.5-44.7-35.8-42.2-65.6l4.1-49.3zM448 64a64 64 0 1 1 128 0A64 64 0 1 1 448 64zM431.6 200.4c-2.3-2.3-4.9-4.4-7.5-6.3c14.5-20.7 38.6-34.1 65.5-34.1h44.8c41.6 0 76.3 31.9 79.7 73.4l4.1 49.3c2.5 29.8-15.7 56.1-42.2 65.6V464c0 26.5-21.5 48-48 48H496c-26.5 0-48-21.5-48-48V391.2l47.6-47.6c21.9-21.9 21.9-57.3 0-79.2l-64-64zM272 240v32h96V240c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2l64 64c9.4 9.4 9.4 24.6 0 33.9l-64 64c-6.9 6.9-17.2 8.9-26.2 5.2s-14.8-12.5-14.8-22.2V336H272v32c0 9.7-5.8 18.5-14.8 22.2s-19.3 1.7-26.2-5.2l-64-64c-9.4-9.4-9.4-24.6 0-33.9l64-64c6.9-6.9 17.2-8.9 26.2-5.2s14.8 12.5 14.8 22.2z\"/></g></svg>", "捏图标": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 2.222) scale(0.03819)\"><path d=\"M234.7 42.7L197 56.8c-3 1.1-5 4-5 7.2s2 6.1 5 7.2l37.7 14.1L248.8 123c1.1 3 4 5 7.2 5s6.1-2 7.2-5l14.1-37.7L315 71.2c3-1.1 5-4 5-7.2s-2-6.1-5-7.2L277.3 42.7 263.2 5c-1.1-3-4-5-7.2-5s-6.1 2-7.2 5L234.7 42.7zM46.1 395.4c-18.7 18.7-18.7 49.1 0 67.9l34.6 34.6c18.7 18.7 49.1 18.7 67.9 0L529.9 116.5c18.7-18.7 18.7-49.1 0-67.9L495.3 14.1c-18.7-18.7-49.1-18.7-67.9 0L46.1 395.4zM484.6 82.6l-105 105-23.3-23.3 105-105 23.3 23.3zM7.5 117.2C3 118.9 0 123.2 0 128s3 9.1 7.5 10.8L64 160l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L128 160l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L128 96 106.8 39.5C105.1 35 100.8 32 96 32s-9.1 3-10.8 7.5L64 96 7.5 117.2zm352 256c-4.5 1.7-7.5 6-7.5 10.8s3 9.1 7.5 10.8L416 416l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L480 416l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L480 352l-21.2-56.5c-1.7-4.5-6-7.5-10.8-7.5s-9.1 3-10.8 7.5L416 352l-56.5 21.2z\"/></g></svg>", "看视频": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path d=\"M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zM188.3 147.1c-7.6 4.2-12.3 12.3-12.3 20.9V344c0 8.7 4.7 16.7 12.3 20.9s16.8 4.1 24.3-.5l144-88c7.1-4.4 11.5-12.1 11.5-20.5s-4.4-16.1-11.5-20.5l-144-88c-7.4-4.5-16.7-4.7-24.3-.5z\"/></g></svg>", "应用商店": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path d=\"M315.4 15.5C309.7 5.9 299.2 0 288 0s-21.7 5.9-27.4 15.5l-96 160c-5.9 9.9-6.1 22.2-.4 32.2s16.3 16.2 27.8 16.2H384c11.5 0 22.2-6.2 27.8-16.2s5.5-22.3-.4-32.2l-96-160zM288 312V456c0 22.1 17.9 40 40 40H472c22.1 0 40-17.9 40-40V312c0-22.1-17.9-40-40-40H328c-22.1 0-40 17.9-40 40zM128 512a128 128 0 1 0 0-256 128 128 0 1 0 0 256z\"/></g></svg>", "来信": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path d=\"M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z\"/></g></svg>", "TA 的一天": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path d=\"M361.5 1.2c5 2.1 8.6 6.6 9.6 11.9L391 121l107.9 19.8c5.3 1 9.8 4.6 11.9 9.6s1.5 10.7-1.6 15.2L446.9 256l62.3 90.3c3.1 4.5 3.7 10.2 1.6 15.2s-6.6 8.6-11.9 9.6L391 391 371.1 498.9c-1 5.3-4.6 9.8-9.6 11.9s-10.7 1.5-15.2-1.6L256 446.9l-90.3 62.3c-4.5 3.1-10.2 3.7-15.2 1.6s-8.6-6.6-9.6-11.9L121 391 13.1 371.1c-5.3-1-9.8-4.6-11.9-9.6s-1.5-10.7 1.6-15.2L65.1 256 2.8 165.7c-3.1-4.5-3.7-10.2-1.6-15.2s6.6-8.6 11.9-9.6L121 121 140.9 13.1c1-5.3 4.6-9.8 9.6-11.9s10.7-1.5 15.2 1.6L256 65.1 346.3 2.8c4.5-3.1 10.2-3.7 15.2-1.6zM160 256a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zm224 0a128 128 0 1 0 -256 0 128 128 0 1 0 256 0z\"/></g></svg>", "留言墙": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(3.750 1.000) scale(0.04297)\"><path d=\"M32 32C32 14.3 46.3 0 64 0H320c17.7 0 32 14.3 32 32s-14.3 32-32 32H290.5l11.4 148.2c36.7 19.9 65.7 53.2 79.5 94.7l1 3c3.3 9.8 1.6 20.5-4.4 28.8s-15.7 13.3-26 13.3H32c-10.3 0-19.9-4.9-26-13.3s-7.7-19.1-4.4-28.8l1-3c13.8-41.5 42.8-74.8 79.5-94.7L93.5 64H64C46.3 64 32 49.7 32 32zM160 384h64v96c0 17.7-14.3 32-32 32s-32-14.3-32-32V384z\"/></g></svg>", "仓库": "<svg class=\"zdk-i\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><g transform=\"translate(1.000 1.000) scale(0.04297)\"><path d=\"M32 32H480c17.7 0 32 14.3 32 32V96c0 17.7-14.3 32-32 32H32C14.3 128 0 113.7 0 96V64C0 46.3 14.3 32 32 32zm0 128H480V416c0 35.3-28.7 64-64 64H96c-35.3 0-64-28.7-64-64V160zm128 80c0 8.8 7.2 16 16 16H336c8.8 0 16-7.2 16-16s-7.2-16-16-16H176c-8.8 0-16 7.2-16 16z\"/></g></svg>"};
+var D=document,R=D.documentElement;
+function LS(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function LSS(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function p2(n){return String(n).padStart(2,'0');}
+
+/* ---------- 简洁图标 ---------- */
+function themeOn(){return LS('zdk_theme')==='1';}
+function setRh(){try{var g=D.querySelector('#pagesTrack .grid')||D.querySelector('.home .grid');var w=(g&&g.clientWidth)||Math.min(460,innerWidth-56);
+  var cp=(w+10)/(window.ZL_COLS||4),v=Math.round(cp*0.95-12);R.style.setProperty('--zdk-rh',Math.max(58,Math.min(100,v))+'px');}catch(e){}}
+function applyTheme(){R.classList.toggle('zdk-on',themeOn());setRh();paint();}
+function custom(id){try{var c=setState.customIcons&&setState.customIcons[id];return !!(c&&(c.img||c.text));}catch(e){return false;}}
+function paint(){if(!themeOn())return;
+  D.querySelectorAll('#pagesTrack .app[data-kind="app"],#dock .app[data-kind="app"],#folderCard .app[data-kind="app"]').forEach(function(b){
+    var id=b.dataset.id,v=ICN[id];if(!v||custom(id))return;var ic=b.querySelector('.ic');if(ic&&!ic.querySelector('svg.zdk-i'))ic.innerHTML=v;});}
+var pq=0;function sched(){if(pq)return;pq=1;requestAnimationFrame(function(){pq=0;paint();});}
+function watch(){['pagesTrack','dock','folderCard'].forEach(function(id){var el=D.getElementById(id);if(el&&!el._zdk){el._zdk=1;new MutationObserver(sched).observe(el,{childList:true,subtree:true});}});}
+window.addEventListener('resize',function(){setRh();});
+
+/* ---------- 组件里会走的时间、日期、天数 ---------- */
+function live(){var L=window.__zkLive;if(!L)return;var n=new Date();
+  D.querySelectorAll('[data-zdk="hm"]').forEach(function(e){var t=p2(n.getHours())+':'+p2(n.getMinutes());if(e.textContent!==t)e.textContent=t;});
+  D.querySelectorAll('[data-zdk="ymd"]').forEach(function(e){var t=n.getFullYear()+'.'+p2(n.getMonth()+1)+'.'+p2(n.getDate());if(e.textContent!==t)e.textContent=t;});
+  D.querySelectorAll('[data-zdk="wd"]').forEach(function(e){var t=L.wd();if(e.textContent!==t)e.textContent=t;});
+  D.querySelectorAll('[data-zdk="cal"]').forEach(function(e){var k=n.toDateString();if(e.dataset.day!==k){e.innerHTML=L.cal();e.dataset.day=k;}});
+  D.querySelectorAll('[data-zdk-days]').forEach(function(e){var t=String(L.days(e.dataset.zdkDays));if(e.textContent!==t)e.textContent=t;});}
+setInterval(live,15000);D.addEventListener('visibilitychange',function(){if(!D.hidden)live();});
+D.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-zk-play]');if(!b||D.body.classList.contains('w-editing'))return;e.stopPropagation();b.classList.toggle('on');},true);
+
+/* ---------- 默认摆放（4 × 6） ---------- */
+var PG=[
+ ['w_kzpr1','电话','名册','音乐','外卖','备忘录','信息','w_kzbub','情侣空间','哩哩'],
+ ['w_kzcap','w_kzpc1','推特','小红书','Ins','抖音','相册','日记','w_kzvin','记忆','同人文'],
+ ['w_kzpil','w_kzduo','美化','提问箱','小卡','转盘','地图','小说','w_kzbdg','监控','控制台'],
+ ['w_kzsng','w_kzpol','屏幕使用','联机','查手机','线下','剧场','关系网','w_kzhrt','游戏','共读'],
+ ['w_kzcal','w_kzpr2','日签','让一让','捏图标','看视频','应用商店','天气','w_kzpln','日历','经期'],
+ ['w_kzclk','w_kzpc2','银行','商店','闲鱼','来信','留言墙','TA 的一天','w_kzpr3','仓库']
+];
+var POS={w_kzpr1:[0,0],w_kzbub:[2,2],w_kzcap:[0,0],w_kzpc1:[2,0],w_kzvin:[4,2],w_kzpil:[0,0],w_kzduo:[1,0],w_kzbdg:[3,2],w_kzsng:[0,0],w_kzpol:[1,0],w_kzhrt:[3,2],w_kzcal:[0,0],w_kzpr2:[1,0],w_kzpln:[3,2],w_kzclk:[0,0],w_kzpc2:[1,0],w_kzpr3:[3,2]};
+var DOCK=['微信','世界书','设置'];
+function layout(){
+  var apps=[];try{apps=Object.keys(APP_MAP);}catch(e){}
+  var has=function(x){return apps.indexOf(x)>=0;},used={},N=24;
+  var pages=PG.map(function(p){var a=p.filter(function(x){return /^w_k/.test(x)||has(x);});a.forEach(function(x){used[x]=1;});while(a.length<N)a.push(null);return a;});
+  var dock=DOCK.filter(has);dock.forEach(function(x){used[x]=1;});
+  var rest=apps.filter(function(x){return !used[x];});
+  while(rest.length){var pg=rest.splice(0,N);while(pg.length<N)pg.push(null);pages.push(pg);}
+  return {pages:pages,dock:dock,folders:{},nextFid:1};
+}
+function wids(){var o=[];PG.forEach(function(p){p.forEach(function(x){if(/^w_k/.test(x))o.push(x);});});return o;}
+function apply(opt){
+  opt=opt||{};
+  var L=layout();
+  LSS('zl_cols','4');LSS('zl_rows','6');
+  LSS('zhili_layout_v4',JSON.stringify(L));
+  LSS('zx_layout_lock_v1',JSON.stringify({pages:L.pages,dock:L.dock,folders:L.folders}));
+  LSS('zhili_no_default_widgets_v1','1');
+  var pos={};try{pos=JSON.parse(LS('lv_wpos_v1')||'{}')||{};}catch(e){}
+  Object.keys(POS).forEach(function(id){pos[id]={r:POS[id][0],c:POS[id][1]};});LSS('lv_wpos_v1',JSON.stringify(pos));
+  try{
+    wState.show=wState.show||{};wState.size=wState.size||{};wState.kit=wState.kit||{};
+    Object.keys(wState.show).forEach(function(k){wState.show[k]=false;});
+    wids().forEach(function(id){var t=window.WK&&WK.K[id.slice(3)];wState.show[id]=true;if(t)wState.size[id]=t.sz;
+      var old=wState.kit[id]||{};Object.keys(old).forEach(function(k){if(/^i_/.test(k)&&old[k]){try{ZX.idb.del('wk_img_'+id+'_'+k.slice(2));}catch(e){}}});
+      wState.kit[id]={};try{if(WK.IMG)Object.keys(WK.IMG).forEach(function(k){if(k.indexOf(id+':')===0)delete WK.IMG[k];});}catch(e){}});
+    saveWidgets();
+  }catch(e){console.warn('zdk widgets',e);}
+  try{setState.wallpaper='';setState.wpPreset='none';setState.wpBlur=0;setState.showLabels=true;setState.customIcons={};saveSet();}catch(e){console.warn('zdk set',e);}
+  try{localStorage.removeItem('zs2_shape');}catch(e){}
+  LSS('zdk_theme','1');LSS('zdk_v1','1');
+  if(opt.reload===false){try{state=L;PAGE_SLOTS=24;window.ZL_COLS=4;currentPage=0;applyGlobalAppearance();}catch(e){}applyTheme();try{renderAll();}catch(e){}return;}
+  window.__zPresetApplying=Date.now();
+  try{var sh=D.getElementById('sheet');if(sh)sh.classList.remove('on');D.body.classList.remove('w-editing');localStorage.removeItem('zresume_v1');}catch(e){}
+  try{toast('已恢复默认桌面');}catch(e){}
+  var go=function(){location.reload();};
+  try{var Z=window.__zidb,p=Z&&Z.flush?Z.flush():null;if(p&&p.then){var done=false;p.then(function(){done=true;setTimeout(go,150);},function(){done=true;setTimeout(go,150);});setTimeout(function(){if(!done)go();},4000);}else setTimeout(go,700);}catch(e){setTimeout(go,700);}
+}
+window.zDeskDefault={apply:apply,layout:layout,theme:applyTheme,themeOn:themeOn,setTheme:function(on){LSS('zdk_theme',on?'1':'0');applyTheme();try{renderAll();}catch(e){}}};
+
+/* ---------- 新装的手机：第一次开机就用这一套 ---------- */
+var FRESH=false;try{FRESH=!LS('zdk_v1')&&!LS('zx_layout_lock_v1')&&localStorage.length<30;}catch(e){}
+function boot(){
+  if(!R.classList.contains('zx-ready')||typeof state==='undefined'||!window.WK){setTimeout(boot,300);return;}
+  if(!LS('zdk_v1')){if(FRESH){apply();return;}LSS('zdk_v1','old');}
+  watch();applyTheme();live();
+}
+applyTheme();boot();
+var k=0;(function tk(){try{watch();setRh();paint();}catch(e){}if(++k<30)setTimeout(tk,500);})();
 })();
 </script>
 
