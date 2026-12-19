@@ -92391,6 +92391,55 @@ var done=false;function go(e){if(done)return;if(e&&e.target&&e.target.closest&&e
 function off(){document.removeEventListener('click',go,true);document.removeEventListener('touchend',go,true)}
 document.addEventListener('click',go,true);document.addEventListener('touchend',go,true);
 }catch(e){}})();</script>
+<script id="zEnt1219">
+(function(){
+'use strict';
+if(window.__zEnt1219)return;window.__zEnt1219=1;
+var btnT=0,askT=0;
+function inp(){return document.querySelector('#wxRoom #wxMsgInput');}
+function onBtn(t){return t&&t.closest&&t.closest('#wxRoom #wxActBtn');}
+function act(){try{return wxActiveChatId;}catch(e){return null;}}
+function chatOf(id){try{return wxData.chats.find(function(c){return c.id===id;});}catch(e){return null;}}
+/* 真手指按发送键：有字 = 发+回；没字 = 让 TA 回 */
+['pointerdown','touchstart','mousedown'].forEach(function(k){window.addEventListener(k,function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(onBtn(t)){var i=inp();if(i&&i.value.trim())btnT=Date.now();else askT=Date.now();return;}
+  if(t.closest('#wxRoom .zm-reply,#wxRoom [data-zl-ask],#wxRoom [data-fn="reply"]'))askT=Date.now();
+},{capture:true,passive:true});});
+/* 每次提交：记下这次是不是真点的发送键 */
+var pend=null;
+window.addEventListener('submit',function(e){
+  var f=e.target;if(!f||f.id!=='wxSendForm')return;
+  var c=chatOf(act());if(!c||!Array.isArray(c.msgs))return;
+  pend={id:c.id,n:c.msgs.length,tap:Date.now()-btnT<1500,t:Date.now()};
+},true);
+window.addEventListener('submit',function(e){
+  var f=e.target;if(!f||f.id!=='wxSendForm'||!pend)return;
+  var p=pend;pend=null;var c=chatOf(p.id);if(!c||!Array.isArray(c.msgs))return;
+  for(var i=p.n;i<c.msgs.length;i++){var m=c.msgs[i];if(m&&!m.in&&!m.sys){if(p.tap){delete m._zEnt;}else{m._zEnt=p.t;}}}
+},false);
+function blocked(chat,pro){
+  if(!chat||pro||chat.isGroup||!Array.isArray(chat.msgs))return false;
+  var ms=chat.msgs,i=ms.length-1;while(i>=0&&ms[i]&&ms[i].sys)i--;
+  var m=ms[i];if(!m||m.in||!m._zEnt)return false;
+  return !(askT>m._zEnt);
+}
+function hook(){
+  var f=window.triggerCharacterReply;if(typeof f!=='function'||f._zEnt)return;
+  var g=function(chat,txt,pro){
+    if(blocked(chat,pro)){
+      try{chat._zt41Grace=0;if(chat._isTyping){chat._isTyping=false;var x=document.getElementById('wxLiveTypingRow');if(x)x.remove();}if(window.__zt41sync)window.__zt41sync();}catch(_){}
+      return Promise.resolve();
+    }
+    return f.apply(this,arguments);
+  };
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._zEnt=1;
+  window.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}
+}
+hook();setInterval(hook,1500);
+window.__zEntDbg=function(){return {btnT:btnT,askT:askT};};
+})();
+</script>
 </body>
 </html>
 <!-- r1218b -->
