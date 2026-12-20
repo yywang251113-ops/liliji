@@ -12870,7 +12870,7 @@ function renderWxRoom(chatId){
   if(sForm)sForm.onsubmit=e=>{
     e.preventDefault();
     if(!inp)return;
-    sendText(inp.value.trim(),true);
+    sendText(inp.value.trim(),(function(){try{return window.__zSendTap?window.__zSendTap():true;}catch(_){return true;}})());
   };
 
   if(wxMultiMode){
@@ -92595,6 +92595,60 @@ hook();setInterval(hook,1500);
 W.__zStopDbg=function(){var c=chatOf(act());return {hard:c&&c._zHard,lastTouch:lastTouch,lastAsk:lastAsk};};
 })();
 </script>
+<script id="zEnt1220o">
+/* 12-20 回车只发：最外层再兜一次，标记直接写在消息上（_zEnt/_zTap），不靠对象身份、不靠时间窗；
+   回复函数、fetch、XHR 三层都拦。手点发送键（有字）= 回；空着点发送键 / 让 TA 回 = 回；自动回复开着 = 回。 */
+(function(){var W=window,D=document;if(W.__zEnt1220o)return;W.__zEnt1220o=1;
+var tapT=0,entT=0,ask=0,MAP=W.__zEntMap=W.__zEntMap||{};
+function norm(t){return String(t||'').replace(/\s+/g,' ').trim();}
+function act(){try{return W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);}catch(e){return null;}}
+function chats(){try{return wxData.chats||[];}catch(e){return [];}}
+function cur(){var id=act();return chats().find(function(c){return c&&c.id===id;})||null;}
+function inp(){return D.querySelector('#wxRoom #wxMsgInput');}
+function txt(){var i=inp();return i?String(i.value||'').trim():'';}
+function lastMe(c){var a=(c&&c.msgs)||[];for(var i=a.length-1;i>=0;i--){var m=a[i];if(!m||m.sys)continue;return m.in?null:m;}return null;}
+function autoOn(){try{return !!JSON.parse(localStorage.getItem('zl_fix_v1')||'{}').autoReply;}catch(e){return false;}}
+['pointerdown','touchstart','mousedown'].forEach(function(k){W.addEventListener(k,function(e){if(!e.isTrusted)return;var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#wxRoom #wxActBtn,#wxRoom .wx-send-btn')){if(t.closest('.zt40-stop'))return;if(txt())tapT=Date.now();else ask=Date.now();return;}
+  if(t.closest('#wxRoom .zm-reply,#wxRoom [data-zl-ask],#wxRoom [data-fn="reply"]'))ask=Date.now();},{capture:true,passive:true});});
+/* 程序里「让 TA 回」用的隐藏按钮点击 */
+W.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-zl-ask]'))ask=Date.now();},true);
+function markNew(){var c=cur();if(!c||!Array.isArray(c.msgs))return;var n=c.msgs.length;
+  for(var i=Math.max(0,n-4);i<n;i++){var m=c.msgs[i];if(!m||m.in||m.sys||m._zEnt||m._zTap)continue;if(typeof m.text!=='string'||!m.text.trim())continue;if(m.type&&m.type!=='text')continue;
+    if(Date.now()-tapT<1500)m._zTap=Date.now();else if(Date.now()-entT<4000)m._zEnt=Date.now();}}
+function soon(){[0,30,80,160,320,700,1500].forEach(function(t){setTimeout(markNew,t);});}
+D.addEventListener('keydown',function(e){var t=e.target;if(!t||t.id!=='wxMsgInput')return;if((e.key==='Enter'||e.keyCode===13||e.which===13)&&!e.shiftKey&&txt()){entT=Date.now();soon();}},true);
+D.addEventListener('beforeinput',function(e){var t=e.target;if(!t||t.id!=='wxMsgInput')return;if((e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')&&txt()){entT=Date.now();soon();}},true);
+W.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='wxSendForm')return;var v=norm(txt());if(!v)return;var id=act();
+  if(Date.now()-tapT>=1500){entT=Date.now();if(id)MAP[id]={t:entT,text:v};}else if(id&&MAP[id])delete MAP[id];soon();},true);
+function blocked(c){if(!c||c.isGroup)return false;if(autoOn())return false;var m=lastMe(c);if(!m)return false;
+  if(!m._zEnt&&!m._zTap){if(typeof m.text==='string'&&m.text.trim()&&Date.now()-entT<4000&&Date.now()-tapT>=1500)m._zEnt=Date.now();}
+  /* 按聊天 id + 文字记的回车（消息对象被换掉、属性丢了也认得） */
+  var e=MAP[c.id];if(e&&!m._zTap&&typeof m.text==='string'){var mt=norm(m.text);if((mt===e.text||mt.slice(-e.text.length)===e.text)&&!(ask>e.t-50)&&!(tapT>e.t)&&Date.now()-e.t<120000)return true;}
+  if(m._zTap||!m._zEnt)return false;if(ask>m._zEnt-50)return false;if(Date.now()-m._zEnt>120000)return false;return true;}
+function quiet(c){try{c._isTyping=false;c._zt41Grace=0;['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
+function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._z1220o)return;
+  var g=function(chat){if(blocked(chat)){quiet(chat);return Promise.resolve();}return f.apply(this,arguments);};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._z1220o=1;W.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}}
+hook();setInterval(hook,1200);
+function chatForBody(b){if(typeof b!=='string')return null;var mm=b.match(/扮演微信联系人「([^」]+)」/);
+  if(mm){var c=cur();if(c&&c.name===mm[1])return c;return chats().find(function(x){return x&&!x.isGroup&&x.name===mm[1];})||null;}
+  if(/你现在扮演|【发消息格式】/.test(b))return cur();return null;}
+function isChatUrl(u){return /chat\/completions|\/v1\/messages|generateContent/.test(String(u&&u.url||u||''));}
+(function(){var F=W.fetch;if(!F||F._z1220o)return;var g=function(u,o){try{if(o&&isChatUrl(u)){var c=chatForBody(o.body);if(c&&blocked(c)){quiet(c);return Promise.resolve(new Response(JSON.stringify({choices:[{message:{content:''}}]}),{status:200,headers:{'Content-Type':'application/json'}}));}}}catch(e){}return F.apply(this,arguments);};
+  Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._z1220o=1;W.fetch=g;})();
+(function(){var X=W.XMLHttpRequest;if(!X||!X.prototype||X.prototype._z1220o)return;var op=X.prototype.open,sd=X.prototype.send;
+  X.prototype.open=function(m,u){this.__zu=u;return op.apply(this,arguments);};
+  X.prototype.send=function(b){try{if(isChatUrl(this.__zu)){var c=chatForBody(b);if(c&&blocked(c)){quiet(c);var self=this;
+      Object.defineProperty(self,'readyState',{value:4,configurable:true});Object.defineProperty(self,'status',{value:200,configurable:true});Object.defineProperty(self,'responseText',{value:JSON.stringify({choices:[{message:{content:''}}]}),configurable:true});Object.defineProperty(self,'response',{value:self.responseText,configurable:true});
+      setTimeout(function(){try{self.onreadystatechange&&self.onreadystatechange();}catch(e){}try{self.onload&&self.onload();}catch(e){}try{self.dispatchEvent(new Event('load'));self.dispatchEvent(new Event('loadend'));}catch(e){}},10);return;}}}catch(e){}return sd.apply(this,arguments);};
+  X.prototype._z1220o=1;})();
+/* 源头：原程序的发送表单直接问这里要不要让 TA 回。只有手指真按了发送键（2 秒内）才回；自动回复开着、群聊照旧 */
+W.__zSendTap=function(){try{var c=cur();if(c&&c.isGroup)return true;if(autoOn())return true;return Date.now()-tapT<2000;}catch(e){return true;}};
+W.__zEnt1220oDbg=function(){var c=cur(),m=lastMe(c);return {tapT:tapT,entT:entT,ask:ask,ent:m&&m._zEnt,tap:m&&m._zTap,blocked:blocked(c)};};
+})();
+</script>
+
 </body>
 </html>
 <!-- r1218b -->
