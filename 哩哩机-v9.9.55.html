@@ -33785,7 +33785,7 @@ function buildHistory(chat,userText){
     if(out.length&&out[out.length-1].role===role)out[out.length-1].content+='\n'+c;
     else out.push({role:role,content:c});
   });
-  var total=0;for(var i=out.length-1;i>=0;i--){total+=out[i].content.length;if(total>4200){out=out.slice(i+1);break;}}
+  /* 12-21 不再按总字数截：带多少条以聊天设置里的条数为准 */
   if(userText){
     var last=out[out.length-1];
     if(!last||last.role!=='user')out.push({role:'user',content:userText});
@@ -34891,6 +34891,10 @@ html.zxg-locked body{overflow:hidden}
 .zx-seg{display:flex;flex-wrap:wrap;gap:6px}
 .zx-seg button{border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:#333;transition:all .25s}
 .zx-seg button.on{background:#111;color:#fff;border-color:#111}
+.zx-segc .zx-seg-in{flex:0 0 auto;width:76px;border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:#333;outline:none;box-sizing:border-box;font-family:inherit;text-align:center;transition:width .25s,background .25s}
+.zx-segc .zx-seg-in:focus{width:120px;border-color:#111;text-align:left}
+.zx-segc .zx-seg-in.on{background:#111;color:#fff;border-color:#111}
+.zx-segc .zx-seg-in::placeholder{color:#333}
 .zx-cs-ta{width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px;margin:10px 0;font-size:13px;resize:vertical;background:#fafafa}
 .zx-cs-acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
 .zx-msg-time{display:block;font-size:10px;color:#aaa;margin-top:3px}
@@ -37936,17 +37940,19 @@ function page(chatId){
   const c=cfg(chatId);
   const sw=(k,l,d)=>'<div class="zx-cs-row"><div><b>'+l+'</b>'+(d?'<span>'+d+'</span>':'')+'</div><button type="button" class="zx-switch'+(c[k]?' on':'')+'" data-csw="'+k+'"><i></i></button></div>';
   const seg=(k,l,opts)=>'<div class="zx-cs-row col"><b>'+l+'</b><div class="zx-seg">'+opts.map(([v,t])=>'<button type="button" class="'+(String(c[k])===String(v)?'on':'')+'" data-cseg="'+k+'" data-v="'+E(v)+'">'+t+'</button>').join('')+'</div></div>';
+  const CUSTOM={len:'如 20 字',bubbles:'如 4~6',tone:'如 傲娇',temp:'如 1.3',ctx:'如 500'};
+  const segc=(k,l,opts)=>{const ph=CUSTOM[k];const isP=opts.some(([v])=>String(c[k])===String(v));const cv=(!isP&&c[k]!=null&&c[k]!=='')?String(c[k]):'';return '<div class="zx-cs-row col"><b>'+l+'</b><div class="zx-seg zx-segc">'+opts.map(([v,t])=>'<button type="button" class="'+(String(c[k])===String(v)?'on':'')+'" data-cseg="'+k+'" data-v="'+E(v)+'">'+t+'</button>').join('')+'<input class="zx-seg-in'+(cv?' on':'')+'" data-csin="'+k+'" '+((k==='ctx'||k==='temp')?'inputmode="decimal" ':'')+'placeholder="自定义" data-ph="'+ph+'" value="'+E(cv)+'" enterkeyhint="done"></div></div>';};
   box.innerHTML='<div class="wx-top"><div class="wx-top-l"><button type="button" class="wx-circle-btn" id="zxCsBack" aria-label="返回">←</button><div class="wx-title">进阶聊天设置</div></div></div>'+
   '<div class="set-scroll zx-cs">'+
     '<div class="zx-cs-lbl">回复风格</div><div class="zx-cs-card">'+
-      seg('len','回复长度',[['auto','跟随人设'],['short','简短'],['mid','适中'],['long','话多']])+
-      seg('bubbles','一次发几条',[['auto','自然'],['1','1 条'],['2-3','2~3 条'],['3-5','3~5 条']])+
-      seg('tone','语气倾向',[['','不改'],['温柔','温柔'],['黏人','黏人'],['冷淡','冷淡'],['毒舌','毒舌'],['撒娇','撒娇'],['成熟','成熟']])+
-      seg('temp','发散程度',[['','默认'],['0.6','稳定'],['0.9','自然'],['1.15','放飞']])+
+      segc('len','回复长度',[['auto','跟随人设'],['short','简短'],['mid','适中'],['long','话多']])+
+      segc('bubbles','一次发几条',[['auto','自然'],['1','1 条'],['2-3','2~3 条'],['3-5','3~5 条']])+
+      segc('tone','语气倾向',[['','不改'],['温柔','温柔'],['黏人','黏人'],['冷淡','冷淡'],['毒舌','毒舌'],['撒娇','撒娇'],['成熟','成熟']])+
+      segc('temp','发散程度',[['','默认'],['0.6','稳定'],['0.9','自然'],['1.15','放飞']])+
       sw('timeAware','感知现在的时间','让 TA 知道现在几点、星期几')+
     '</div>'+
     '<div class="zx-cs-lbl">记忆</div><div class="zx-cs-card">'+
-      seg('ctx','记住最近几条消息（原文）',[['16','16'],['40','40'],['80','80'],['150','150'],['300','300']])+
+      segc('ctx','记住最近几条消息（原文）',[['16','16'],['40','40'],['80','80'],['150','150'],['300','300']])+
       sw('autoSum','自动前情提要','更早的聊天自动总结成提要带给 TA，聊多久都不失忆')+
     '<div class="zx-cs-row col"><b>前情提要</b><span style="font-size:11px;color:#999">TA 会一直记得，可以自己改</span></div><textarea class="zx-cs-ta" data-cst="sum" rows="6" placeholder="还没有提要。聊天超过上面的条数后，更早的内容会自动总结到这里">'+E(c.sum||'')+'</textarea><div class="zx-cs-acts" style="display:flex;gap:8px;padding:8px 0 2px"><button type="button" class="zx-pill ghost" data-zlsum="now">立即总结全部旧聊天</button><button type="button" class="zx-pill ghost" data-zlsum="clr">清空提要</button></div></div>'+
     '<div class="zx-cs-lbl">TA 能发什么</div><div class="zx-cs-card">'+sw('allowImg','照片（需开生图）','')+sw('allowVoice','语音','')+sw('allowSticker','表情包','')+'</div>'+
@@ -37964,6 +37970,13 @@ function page(chatId){
   box.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{const k=b.dataset.csw;setc(chatId,k,!cfg(chatId)[k]);b.classList.toggle('on');if(k==='pin')pinChat(chatId);});
   box.querySelectorAll('[data-cseg]').forEach(b=>b.onclick=()=>{setc(chatId,b.dataset.cseg,b.dataset.v);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-cst]').forEach(t=>t.onchange=()=>setc(chatId,t.dataset.cst,t.value.trim()));
+  const CDEF={len:'auto',bubbles:'auto',tone:'',temp:'',ctx:40};
+  const cval=(k,v)=>{v=String(v||'').trim();if(!v)return null;if(k==='ctx'){const n=Math.floor(+v);return n>0?String(n):null;}if(k==='temp'){const n=+v;return (n>=0&&n<=2)?String(n):null;}if(k==='bubbles')return v.replace(/\s+/g,'').replace(/[～到]/g,'~').slice(0,12);return v.slice(0,40);};
+  box.querySelectorAll('[data-csin]').forEach(t=>{const k=t.dataset.csin;const seg=t.parentNode;
+    const f=fin=>{const v=cval(k,t.value);if(v!=null){setc(chatId,k,v);t.classList.add('on');seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(seg.querySelector('button.on')){t.value='';t.classList.remove('on');}}
+      else if(fin){t.value='';t.classList.remove('on');if(!seg.querySelector('button.on')){setc(chatId,k,CDEF[k]);seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(CDEF[k])));}}};
+    t.onfocus=()=>{t.placeholder=t.dataset.ph||'';};t.addEventListener('blur',()=>{t.placeholder='自定义';});t.oninput=()=>f(false);t.onchange=()=>f(true);t.onblur=()=>f(true);t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur();}};
+    seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{t.value='';t.classList.remove('on');}));});
   box.querySelectorAll('[data-csr]').forEach(r=>r.oninput=()=>{setc(chatId,r.dataset.csr,+r.value||0);r.previousElementSibling.querySelector('span').textContent=+r.value?r.value+'px':'跟随美化';});
   box.querySelectorAll('[data-csa]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.csa;
@@ -38024,8 +38037,8 @@ ZX.zlSummarize=zlSummarize;
 function inject(b,chat){
   const c=cfg(chat.id);
   const rules=[];
-  const L={short:'每条消息控制在 15 字以内，简短口语',mid:'每条消息 15~40 字',long:'可以多说一些，每条消息 30~80 字，愿意展开聊'}[c.len];if(L)rules.push(L);
-  const B={'1':'这次只发 1 条消息','2-3':'这次分 2~3 条消息发送（每条单独一行）','3-5':'这次分 3~5 条消息发送（每条单独一行），像真人连发'}[c.bubbles];if(B)rules.push(B);
+  const L={short:'每条消息控制在 15 字以内，简短口语',mid:'每条消息 15~40 字',long:'可以多说一些，每条消息 30~80 字，愿意展开聊'}[c.len];if(L)rules.push(L);else if(c.len&&c.len!=='auto'){const v=String(c.len).trim();rules.push(/^\d+$/.test(v)?'每条消息大约 '+v+' 字':'回复长度：'+v);}
+  const B={'1':'这次只发 1 条消息','2-3':'这次分 2~3 条消息发送（每条单独一行）','3-5':'这次分 3~5 条消息发送（每条单独一行），像真人连发'}[c.bubbles];if(B)rules.push(B);else if(c.bubbles&&c.bubbles!=='auto'){const v=String(c.bubbles).trim();let m=v.match(/^(\d+)\s*[-~～到]\s*(\d+)$/);rules.push(m?'这次分 '+m[1]+'~'+m[2]+' 条消息发送（每条单独一行）':/^\d+$/.test(v)?'这次发 '+v+' 条消息（每条单独一行）':'一次发几条：'+v);}
   if(c.tone)rules.push('语气更'+c.tone+'一些（不要违背人设）');
   if(c.timeAware){const d=new Date();rules.push('现在是'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+'日一二三四五六'[d.getDay()]+' '+ZX.now()+'，回复要符合这个时间');}
   if(!c.allowVoice)rules.push('不要发语音');
@@ -41703,7 +41716,7 @@ async function tick(){
       await Promise.race([triggerCharacterReply(ch,'',true),new Promise(r=>setTimeout(r,150000))]);
     }catch(e){console.warn('pro fire',e);}
     finally{ZX._proFiring=false;busy=false;}
-    try{const bgd=document.hidden||(window.LLJ&&LLJ.isBg&&LLJ.isBg());if(bgd&&window.LLJ&&LLJ.notify){const nw=(ch.msgs||[]).slice(_n0).filter(m=>m&&m.in&&!m.sys);if(nw.length){const tx=nw.map(m=>m.text||('['+(m.type==='sticker'?'表情':m.type||'消息')+']')).join('\n').slice(0,300);LLJ.notify(ch.remark||ch.name||'新消息',tx,String(ch.id));}}}catch(e){}
+    try{const bgd=document.hidden||(window.LLJ&&LLJ.isBg&&LLJ.isBg());if(false&&bgd&&window.LLJ&&LLJ.notify){const nw=(ch.msgs||[]).slice(_n0).filter(m=>m&&m.in&&!m.sys);if(nw.length){const tx=nw.map(m=>m.text||('['+(m.type==='sticker'?'表情':m.type||'消息')+']')).join('\n').slice(0,300);LLJ.notify(ch.remark||ch.name||'新消息',tx,String(ch.id));}}}catch(e){}
     await schedule(ch);
     break; /* 一次只发一个，避免同时刷屏 */
   }
@@ -92694,6 +92707,51 @@ W.__zEnt1220rDbg=function(){return {kbT:kbT,pdT:pdT,btnT:btnT,block:blockNow()};
 </script>
 
 
+<script>/* 12-21 锁屏通知：App 在后台时，TA 的每条新消息（普通回复、主动消息、群聊）都弹系统通知 */
+(function(){
+  var W=window;if(W.__zNtf1221)return;W.__zNtf1221=1;
+  var seen={};
+  function list(){try{return (wxData&&wxData.chats)||[];}catch(e){return [];}}
+  function N(){return (W.LLJN&&LLJN.notify)?LLJN:((W.LLJ&&LLJ.notify)?LLJ:null);}
+  function bg(){try{if(document.hidden)return true;var n=W.LLJN||W.LLJ;return !!(n&&n.isBg&&n.isBg());}catch(e){return document.hidden;}}
+  function txt(m){if(m.text)return String(m.text);if(m.type==='theater')return '['+((m.theater&&m.theater.title)||'小剧场')+']';var t={sticker:'表情',image:'图片',img:'图片',voice:'语音',transfer:'转账',redpacket:'红包',location:'位置',call:'通话'}[m.type];return '['+(t||'消息')+']';}
+  function muted(c){try{return !!(W.ZX&&ZX.chatcfg&&ZX.chatcfg(c.id).mute);}catch(e){return false;}}
+  var done=new WeakSet();
+  function ph(m){var t=String(m.text||'');return /\u2063/.test(t)||m._zPh||m.pending||m.loading;}
+  function mark(){list().forEach(function(c){(c.msgs||[]).forEach(function(m){if(m&&typeof m==='object')done.add(m);});});}
+  function scan(){
+    var nn=N(),on=bg()&&!!nn;
+    list().forEach(function(c){
+      var ms=c.msgs||[],nw=[];
+      for(var i=Math.max(0,ms.length-30);i<ms.length;i++){var m=ms[i];if(!m||typeof m!=='object'||done.has(m))continue;
+        if(!on){done.add(m);continue;}
+        if(!m.in||m.sys){done.add(m);continue;}
+        if(ph(m))continue;
+        done.add(m);nw.push(m);}
+      if(!nw.length||muted(c))return;
+      var name=c.remark||c.name||'新消息';
+      var body=nw.map(function(m){var who=(c.isGroup&&m.from)?(m.fromName||m.from)+'：':'';return who+txt(m);}).join('\n').slice(0,300);
+      try{nn.notify(name,body,String(c.id));console.log('[锁屏通知]',name,nw.length);}catch(e){}
+    });
+  }
+  function hook(){
+    var f=W.saveWx;if(typeof f!=='function'||f._zNtf)return;
+    var g=function(){var r=f.apply(this,arguments);try{scan();}catch(e){}return r;};g._zNtf=1;
+    for(var k in f)try{g[k]=f[k];}catch(e){}
+    W.saveWx=g;
+  }
+  mark();hook();
+  setTimeout(function(){mark();hook();},3000);
+  setInterval(function(){if(bg())scan();},2000);
+  setInterval(hook,5000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)scan();});
+  function take(){try{if(W.LLJN&&LLJN.takeCid){var c=LLJN.takeCid();if(c&&W.ZX&&ZX.openChatFromNotif)ZX.openChatFromNotif(c);}}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){take();setTimeout(take,600);}});
+  W.addEventListener('focus',take);setTimeout(take,1500);setTimeout(take,4000);
+  setTimeout(function(){try{if(W.LLJN&&LLJN.canNotify&&!LLJN.canNotify()&&!localStorage.getItem('__zNtfAsk')){localStorage.setItem('__zNtfAsk','1');LLJN.askPerm();}}catch(e){}},6000);
+  W.__zNtfScan=scan;
+})();
+</script>
 </body>
 </html>
 <!-- r1218b -->
