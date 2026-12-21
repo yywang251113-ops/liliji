@@ -46761,7 +46761,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 function hookReply(){
   const _t=window.triggerCharacterReply;if(!_t||_t._zlFix)return;
   const w=function(chat,txt,isProactive){
-    if(!O.autoReply&&!(window.__zTapOk&&window.__zTapOk())&&chat&&!isProactive&&lastUserPush.id===chat.id&&Date.now()-lastUserPush.t<1600&&Date.now()-lastAsk>1600){return Promise.resolve();}
+    if(false&&!O.autoReply&&!(window.__zTapOk&&window.__zTapOk())&&chat&&!isProactive&&lastUserPush.id===chat.id&&Date.now()-lastUserPush.t<1600&&Date.now()-lastAsk>1600){return Promise.resolve();}
     return _t.apply(this,arguments);
   };
   Object.keys(_t).forEach(k=>{try{w[k]=_t[k];}catch(e){}});w._zlFix=1;
@@ -92645,9 +92645,54 @@ function isChatUrl(u){return /chat\/completions|\/v1\/messages|generateContent/.
   X.prototype._z1220o=1;})();
 /* 源头：原程序的发送表单直接问这里要不要让 TA 回。只有手指真按了发送键（2 秒内）才回；自动回复开着、群聊照旧 */
 W.__zSendTap=function(){try{var c=cur();if(c&&c.isGroup)return true;if(autoOn())return true;return Date.now()-tapT<2000;}catch(e){return true;}};
+/* 键盘弹起时把「+」/表情面板收起来（输入框已经有焦点时 onfocus 不触发，面板和键盘会同时开着把聊天挤没） */
+function closePanels(){try{if(typeof wxRoomPanel==='undefined'||!wxRoomPanel)return;wxRoomPanel='';}catch(e){return;}
+  ['#wxRoom #wxEmojiPanel','#wxRoom #wxMorePanel','#wxRoom #wxEmojiBtn','#wxRoom #wxMoreBtn','#wxRoom #wxPlusBtn'].forEach(function(q){var x=D.querySelector(q);if(x)x.classList.remove('on');});}
+['pointerdown','touchstart'].forEach(function(k){W.addEventListener(k,function(e){var t=e.target;if(t&&t.id==='wxMsgInput')closePanels();},{capture:true,passive:true});});
+D.addEventListener('input',function(e){if(e.target&&e.target.id==='wxMsgInput')closePanels();},true);
+D.addEventListener('compositionstart',function(e){if(e.target&&e.target.id==='wxMsgInput')closePanels();},true);
+(function(){var vv=W.visualViewport;if(!vv)return;var h0=vv.height;vv.addEventListener('resize',function(){var a=D.activeElement;if(vv.height<h0-120&&a&&a.id==='wxMsgInput')closePanels();h0=Math.max(h0,vv.height);});})();
 W.__zEnt1220oDbg=function(){var c=cur(),m=lastMe(c);return {tapT:tapT,entT:entT,ask:ask,ent:m&&m._zEnt,tap:m&&m._zTap,blocked:blocked(c)};};
 })();
 </script>
+<script id="zEnt1220r">
+/* 12-21 回车只发（总闸）：不认消息、不认文字，只认「最后一个动作」。
+   最后一个动作是键盘发出去的（回车/输入法的发送键/开始键），TA 就不回，直到手指再点了别的地方。
+   手点发送键、让 TA 回、+ 面板里的东西 = 照旧回。群聊、自动回复开着照旧。 */
+(function(){var W=window,D=document;if(W.__zEnt1220r)return;W.__zEnt1220r=1;
+var kbT=0,pdT=0,btnT=0;
+function inRoom(t){return t&&t.closest&&t.closest('#wxRoom');}
+function isBtn(t){return t&&t.closest&&t.closest('#wxRoom #wxActBtn,#wxRoom .wx-send-btn');}
+function act(){try{return W.wxActiveChatId||(typeof wxActiveChatId!=='undefined'?wxActiveChatId:null);}catch(e){return null;}}
+function autoOn(){try{return !!JSON.parse(localStorage.getItem('zl_fix_v1')||'{}').autoReply;}catch(e){return false;}}
+function kb(why){kbT=Date.now();try{console.log('[回车只发] 键盘发送 '+why);}catch(e){}}
+['pointerdown','touchstart','mousedown'].forEach(function(k){W.addEventListener(k,function(e){if(!e.isTrusted)return;var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#wxMsgInput,#wxRoomMsgs'))return;pdT=Date.now();if(isBtn(t))btnT=Date.now();},{capture:true,passive:true});});
+/* 键盘回车：能认出来的直接记 */
+function onKey(e){var t=e.target;if(!t||t.id!=='wxMsgInput')return;if((e.key==='Enter'||e.keyCode===13||e.which===13)&&!e.shiftKey)kb('keydown');}
+W.addEventListener('keydown',onKey,true);D.addEventListener('keydown',onKey,true);try{D.documentElement.addEventListener('keydown',onKey,true);}catch(e){}
+D.addEventListener('beforeinput',function(e){var t=e.target;if(t&&t.id==='wxMsgInput'&&/insertLineBreak|insertParagraph/.test(e.inputType||''))kb('beforeinput');},true);
+/* 表单提交、发送键被「点」了，但手指没碰发送键 = 键盘 */
+W.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='wxSendForm'&&Date.now()-btnT>1500)kb('submit');},true);
+W.addEventListener('click',function(e){if(!isBtn(e.target))return;if(Date.now()-btnT>1500)kb('click');},true);
+function blockNow(c){try{if(!c)c=(wxData.chats||[]).find(function(x){return x&&x.id===act();});}catch(e){}
+  if(c&&c.isGroup)return false;if(autoOn())return false;if(!kbT)return false;if(pdT>kbT)return false;return Date.now()-kbT<180000;}
+W.__zKbBlock=blockNow;
+function quiet(c){try{if(!c)return;c._zRun=0;c._isTyping=false;c._zt41Grace=0;var R=W.__zRC;if(R){if(R.typing===c.id)R.typing=null;if(R.pending&&R.pending.chat&&R.pending.chat.id===c.id)R.pending=null;if(R.suppress===c.id)R.suppress=null;}
+  ['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
+function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._z1220r)return;
+  var g=function(chat){if(blockNow(chat)){quiet(chat);[300,1000,2500].forEach(function(t){setTimeout(function(){quiet(chat);},t);});try{console.log('[回车只发] 总闸拦下');}catch(e){}return Promise.resolve();}return f.apply(this,arguments);};
+  Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._z1220r=1;W.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}}
+hook();setInterval(hook,800);
+/* 请求层：当前聊天的回复请求也拦（走别的路的） */
+(function(){var F=W.fetch;if(!F||F._z1220r)return;var g=function(u,o){try{if(o&&typeof o.body==='string'&&/chat\/completions|\/v1\/messages|generateContent/.test(String(u&&u.url||u||''))&&/扮演微信联系人|你现在扮演|【发消息格式】/.test(o.body)&&W.wxActiveChatId!=null&&D.querySelector('#wxRoom #wxMsgInput')){
+    var c=null;try{c=(wxData.chats||[]).find(function(x){return x&&x.id===act();});}catch(e){}var m=o.body.match(/扮演微信联系人「([^」]+)」/);
+    if(c&&(!m||m[1]===c.name)&&blockNow(c)){quiet(c);try{console.warn('[回车只发] 总闸请求层拦下',new Error().stack);}catch(e){}return Promise.reject(new DOMException('The user aborted a request.','AbortError'));}}}catch(e){}return F.apply(this,arguments);};
+  Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._z1220r=1;W.fetch=g;})();
+W.__zEnt1220rDbg=function(){return {kbT:kbT,pdT:pdT,btnT:btnT,block:blockNow()};};
+})();
+</script>
+
 
 </body>
 </html>
