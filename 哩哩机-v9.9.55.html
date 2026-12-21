@@ -92731,7 +92731,7 @@ W.__zEnt1220rDbg=function(){return {kbT:kbT,pdT:pdT,btnT:btnT,block:blockNow()};
       if(!nw.length||muted(c))return;
       var name=c.remark||c.name||'新消息';
       var body=nw.map(function(m){var who=(c.isGroup&&m.from)?(m.fromName||m.from)+'：':'';return who+txt(m);}).join('\n').slice(0,300);
-      try{nn.notify(name,body,String(c.id));console.log('[锁屏通知]',name,nw.length);}catch(e){}
+      try{var _cid=String(c.id),_av=c.avatar||c.img||'';if(nn.notify4){if(c.isGroup&&nn.markGroup)nn.markGroup(_cid);W.__zNtfAv(_av,function(d){try{nn.notify4(name,body,_cid,d||'');}catch(e){try{nn.notify(name,body,_cid);}catch(e2){}}});}else nn.notify(name,body,_cid);console.log('[锁屏通知]',name,nw.length);}catch(e){}
     });
   }
   function hook(){
@@ -92752,6 +92752,8 @@ W.__zEnt1220rDbg=function(){return {kbT:kbT,pdT:pdT,btnT:btnT,block:blockNow()};
   W.__zNtfScan=scan;
 })();
 </script>
-</body>
+<script>/*1221d 通知头像*/(function(){var W=window,C={};
+W.__zNtfAv=function(src,cb){if(!src){cb('');return;}if(C[src]){cb(C[src]);return;}var done=0,to=setTimeout(function(){if(!done){done=1;cb('');}},2500);
+try{var im=new Image();if(!/^data:|^blob:/.test(src))im.crossOrigin='anonymous';im.onload=function(){if(done)return;try{var s=192,cv=document.createElement('canvas');cv.width=cv.height=s;var x=cv.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,s,s);var d=cv.toDataURL('image/jpeg',.88);C[src]=d;done=1;clearTimeout(to);cb(d);}catch(e){done=1;clearTimeout(to);cb('');}};im.onerror=function(){if(!done){done=1;clearTimeout(to);cb('');}};im.src=src;}catch(e){if(!done){done=1;clearTimeout(to);cb('');}}};})();</script></body>
 </html>
 <!-- r1218b -->
