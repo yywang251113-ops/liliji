@@ -92521,7 +92521,7 @@ window.__zEntBlk=function(chat){return blocked(chat,false);};
   var g=function(u,o){try{if(o&&typeof o.body==='string'&&/chat\/completions/.test(String(u&&u.url||u))&&o.body.indexOf('你现在扮演微信联系人')>=0&&o.body.indexOf('现在请你主动给用户发一条消息')<0){
       var mm=o.body.match(/扮演微信联系人「([^」]+)」/);var nm=mm&&mm[1];var c=chatOf(act());
       if(!c||c.isGroup||(nm&&c.name!==nm)){try{c=(wxData.chats||[]).find(function(x){return x&&!x.isGroup&&x.name===nm;})||null;}catch(e){c=null;}}
-      if(c&&blocked(c,false)){try{c._isTyping=false;c._zt41Grace=0;var x=document.getElementById('wxLiveTypingRow');if(x)x.remove();if(window.__zt41sync)window.__zt41sync();}catch(_){}
+      if(false&&c&&blocked(c,false)){try{c._isTyping=false;c._zt41Grace=0;var x=document.getElementById('wxLiveTypingRow');if(x)x.remove();if(window.__zt41sync)window.__zt41sync();}catch(_){}
         return Promise.resolve(new Response(JSON.stringify({choices:[{message:{content:''}}]}),{status:200,headers:{'Content-Type':'application/json'}}));}}}catch(e){}
     return F.apply(this,arguments);};
   Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._zEnt=1;window.fetch=g;})();
@@ -92626,20 +92626,20 @@ function blocked(c){if(!c||c.isGroup)return false;if(autoOn())return false;var m
   /* 按聊天 id + 文字记的回车（消息对象被换掉、属性丢了也认得） */
   var e=MAP[c.id];if(e&&!m._zTap&&typeof m.text==='string'){var mt=norm(m.text);if((mt===e.text||mt.slice(-e.text.length)===e.text)&&!(ask>e.t-50)&&!(tapT>e.t)&&Date.now()-e.t<120000)return true;}
   if(m._zTap||!m._zEnt)return false;if(ask>m._zEnt-50)return false;if(Date.now()-m._zEnt>120000)return false;return true;}
-function quiet(c){try{c._isTyping=false;c._zt41Grace=0;['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
+function quiet(c,again){if(!again)[200,800,2000,4000].forEach(function(t){setTimeout(function(){quiet(c,1);},t);});try{c._zRun=0;var R=W.__zRC;if(R){if(R.typing===c.id)R.typing=null;if(R.pending&&R.pending.chat&&R.pending.chat.id===c.id)R.pending=null;if(R.suppress===c.id)R.suppress=null;}}catch(e){}try{c._isTyping=false;c._zt41Grace=0;['wxLiveTypingRow','rcTypingRow'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove();});if(typeof refreshWxRoomStatusDOM==='function')refreshWxRoomStatusDOM(c);if(W.__zt41sync)W.__zt41sync();}catch(e){}}
 function hook(){var f=W.triggerCharacterReply;if(typeof f!=='function'||f._z1220o)return;
-  var g=function(chat){if(blocked(chat)){quiet(chat);return Promise.resolve();}return f.apply(this,arguments);};
+  var g=function(chat){if(blocked(chat)){quiet(chat);try{console.log('[回车只发] 已拦下这次回复');}catch(e){}return Promise.resolve();}return f.apply(this,arguments);};
   Object.keys(f).forEach(function(k){try{g[k]=f[k];}catch(e){}});g._z1220o=1;W.triggerCharacterReply=g;try{triggerCharacterReply=g;}catch(e){}}
 hook();setInterval(hook,1200);
 function chatForBody(b){if(typeof b!=='string')return null;var mm=b.match(/扮演微信联系人「([^」]+)」/);
   if(mm){var c=cur();if(c&&c.name===mm[1])return c;return chats().find(function(x){return x&&!x.isGroup&&x.name===mm[1];})||null;}
   if(/你现在扮演|【发消息格式】/.test(b))return cur();return null;}
 function isChatUrl(u){return /chat\/completions|\/v1\/messages|generateContent/.test(String(u&&u.url||u||''));}
-(function(){var F=W.fetch;if(!F||F._z1220o)return;var g=function(u,o){try{if(o&&isChatUrl(u)){var c=chatForBody(o.body);if(c&&blocked(c)){quiet(c);return Promise.resolve(new Response(JSON.stringify({choices:[{message:{content:''}}]}),{status:200,headers:{'Content-Type':'application/json'}}));}}}catch(e){}return F.apply(this,arguments);};
+(function(){var F=W.fetch;if(!F||F._z1220o)return;var g=function(u,o){try{if(o&&isChatUrl(u)){var c=chatForBody(o.body);if(c&&blocked(c)){quiet(c);try{console.warn('[回车只发] 请求层拦下（走了别的路）',new Error().stack);}catch(e){}return Promise.reject(new DOMException('The user aborted a request.','AbortError'));}}}catch(e){}return F.apply(this,arguments);};
   Object.keys(F).forEach(function(k){try{g[k]=F[k];}catch(e){}});g._z1220o=1;W.fetch=g;})();
 (function(){var X=W.XMLHttpRequest;if(!X||!X.prototype||X.prototype._z1220o)return;var op=X.prototype.open,sd=X.prototype.send;
   X.prototype.open=function(m,u){this.__zu=u;return op.apply(this,arguments);};
-  X.prototype.send=function(b){try{if(isChatUrl(this.__zu)){var c=chatForBody(b);if(c&&blocked(c)){quiet(c);var self=this;
+  X.prototype.send=function(b){try{if(isChatUrl(this.__zu)){var c=chatForBody(b);if(c&&blocked(c)){quiet(c);try{console.warn('[回车只发] XHR 层拦下',new Error().stack);}catch(e){}var self=this;
       Object.defineProperty(self,'readyState',{value:4,configurable:true});Object.defineProperty(self,'status',{value:200,configurable:true});Object.defineProperty(self,'responseText',{value:JSON.stringify({choices:[{message:{content:''}}]}),configurable:true});Object.defineProperty(self,'response',{value:self.responseText,configurable:true});
       setTimeout(function(){try{self.onreadystatechange&&self.onreadystatechange();}catch(e){}try{self.onload&&self.onload();}catch(e){}try{self.dispatchEvent(new Event('load'));self.dispatchEvent(new Event('loadend'));}catch(e){}},10);return;}}}catch(e){}return sd.apply(this,arguments);};
   X.prototype._z1220o=1;})();
