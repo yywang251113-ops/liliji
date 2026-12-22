@@ -232,7 +232,7 @@ try{
   var lenD=Object.getOwnPropertyDescriptor(P,'length');
   var MIG='__llj_mig_v1';
   /* 原生小格子：切后台标记写这里，同步落盘，手机杀掉网页也不会丢 */
-  W.__zRawGet=function(k){try{return _g.call(LS,k);}catch(e){return null;}};W.__zRawSet=function(k,v){try{_s.call(LS,k,v);}catch(e){}};
+  W.__zRawGet=function(k){try{return _g.call(LS,k);}catch(e){return null;}};W.__zRawDel=function(){try{_r.call(LS,'__zraw_empty');}catch(e){}};W.__zRawDelK=function(k){try{if(String(k).indexOf('__zraw')===0)_r.call(LS,k);}catch(e){}};W.__zRawSet=function(k,v){try{_s.call(LS,k,v);}catch(e){}};
   var M=new Map(),dirty=new Map(),tm=0,db=null;
   function openDB(){return new Promise(function(r,j){var q=indexedDB.open('llj_kv',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv');};q.onsuccess=function(){r(q.result);};q.onerror=function(){j(q.error);};q.onblocked=function(){j(new Error('blocked'));};});}
   function readAll(d){return new Promise(function(r,j){var t=d.transaction('kv'),st=t.objectStore('kv'),c=st.openCursor(),o=new Map();c.onsuccess=function(){var x=c.result;if(!x)return r(o);o.set(String(x.key),x.value);x.continue();};c.onerror=function(){j(c.error);};});}
@@ -241,10 +241,20 @@ try{
   function flush(){
     clearTimeout(tm);tm=0;if(!dirty.size||!db)return Promise.resolve();
     var list=[];dirty.forEach(function(v,k){list.push([k,v]);});dirty.clear();
-    return writeMany(db,list).catch(function(e){list.forEach(function(x){if(!dirty.has(x[0]))dirty.set(x[0],x[1]);});if(!tm)tm=setTimeout(flush,3000);console.warn('zidb flush',e);});
+    return writeMany(db,list).then(function(){try{list.forEach(function(x){kq(x[0],x[1]);});}catch(e){}},function(e){list.forEach(function(x){if(!dirty.has(x[0]))dirty.set(x[0],x[1]);});if(!tm)tm=setTimeout(flush,3000);console.warn('zidb flush',e);});
   }
   function sched(ms){if(!tm)tm=setTimeout(flush,ms);}
   Z.flush=flush;
+  /* __zKv1222d 每次写库后同时写一份到 App 自己的文件（LLJ.kv），分批慢慢写 */
+  var KQ=new Map(),kqT=0,kqCb=[];
+  function kqRun(){kqT=0;if(!APK||!N||!N.kvSet){KQ.clear();return;}var t0=Date.now(),sz=0;
+    var it=KQ.entries(),x;
+    while(!(x=it.next()).done){var k=x.value[0],v=x.value[1];KQ.delete(k);
+      try{if(v===null)N.kvDel(k);else if(!N.kvSet(k,v)){}}catch(e){}
+      sz+=(v?v.length:0);if(Date.now()-t0>30||sz>3e6)break;}
+    if(KQ.size)kqT=setTimeout(kqRun,120);else{var c=kqCb;kqCb=[];c.forEach(function(f){try{f();}catch(e){}});}}
+  function kq(k,v,ms){if(!APK)return;if(k===MIG||k===APKMIG||k==='__kv_mig')return;KQ.set(k,v);if(!kqT)kqT=setTimeout(kqRun,ms==null?600:ms);}
+  W.__zKvQ=function(k,v){kq(k,v);};
   function zOn(){try{return _g.call(LS,'__zidb_on')==='1';}catch(e){return false;}}
   var zSt=null;
   function zStuck(){try{if(zSt)return;zSt=D.createElement('div');zSt.id='zIdbWait';zSt.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#f2f2f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:15px/1.5 -apple-system,sans-serif;color:#333');
@@ -260,13 +270,14 @@ try{
       if(done)return;if(zOn()){if(tries++<3)setTimeout(go,800);else zStuck();}else{done=true;rej(e);}});};
     go();setTimeout(function(){if(!done&&zOn())zStuck();},12000);});}
   loadAll().then(function(all){
+    try{if(zOn()&&!all.has(MIG))_s.call(LS,'__zraw_empty',String(Date.now()));}catch(e){}
     all.forEach(function(v,k){if(typeof v==='string')M.set(k,v);});
     /* localStorage 里还有的（第一次运行，或旧版本刚写的）→ 搬过来 */
     var n=lenD.get.call(LS),take=[],fromN=null;
     /* APK：第一次把手机文件存储（LLJ.kv）里的全部数据【复制】进 IndexedDB；任何一项读不出来就整体放弃，退回旧的文件存储方式，不会丢数据。旧文件不删。 */
     if(APK&&!M.has(APKMIG)){
-      var ks=JSON.parse(N.kvKeys()||'[]')||[];fromN={};
-      ks.forEach(function(k){if(k==='__kv_mig')return;var v=N.kvGet(k);if(typeof v!=='string')throw new Error('kvGet '+k);fromN[k]=1;take.push([k,v]);});
+      var ks=JSON.parse(N.kvKeys()||'[]')||[];fromN={};W.__zKvZxs=[];
+      var zxs=W.__zKvZxs;ks.forEach(function(k){if(k==='__kv_mig')return;if(k.indexOf('zxs:')===0){zxs.push(k);return;}var v=N.kvGet(k);if(typeof v!=='string')throw new Error('kvGet '+k);fromN[k]=1;take.push([k,v]);});
     }
     for(var i=0;i<n;i++){var k=_k.call(LS,i);if(k==null)continue;if(k.indexOf('__zraw')===0||k==='__zidb_on')continue;var v=_g.call(LS,k);if(v==null)continue;if(fromN&&fromN[k])continue;
       take.push([k,v]);}
@@ -277,7 +288,7 @@ try{
     return pImg.then(function(R){
       if(R&&R.size){M.forEach(function(v,k){if(v.indexOf('zimg:')<0)return;var nv=v.replace(/zimg:[0-9a-z]+_[0-9a-z]+/g,function(id){return R.has(id)?R.get(id):id;});if(nv!==v){M.set(k,nv);take.push([k,nv]);}});}
       if(!take.length&&M.has(MIG))return;
-      var list=take.slice();list.push([MIG,String(Date.now())]);M.set(MIG,list[list.length-1][1]);if(fromN){list.push([APKMIG,String(Date.now())]);M.set(APKMIG,list[list.length-1][1]);Z.migrated=Object.keys(fromN).length;}
+      var list=take.slice();list.push([MIG,String(Date.now())]);M.set(MIG,list[list.length-1][1]);if(fromN){list.push([APKMIG,String(Date.now())]);M.set(APKMIG,list[list.length-1][1]);Z.migrated=Object.keys(fromN).length;try{if(_g.call(LS,'__zraw_empty')&&Z.migrated>0){_r.call(LS,'__zraw_empty');_s.call(LS,'__zraw_kvrest',String(Z.migrated));}}catch(e){}}
       return writeMany(db,list).then(function(){
         /* 确认写进去了才清 localStorage */
         try{for(var i=lenD.get.call(LS)-1;i>=0;i--){var k=_k.call(LS,i);if(k&&M.has(k))_r.call(LS,k);}}catch(e){}
@@ -295,6 +306,8 @@ try{
     ael0.call(W,'pagehide',function(){flush();});
     ael0.call(D,'visibilitychange',function(){if(D.hidden)flush();});
     try{_s.call(LS,'__zidb_on','1');}catch(e){}
+    try{if(APK&&_g.call(LS,'__zraw_kvfull')!=='1'){setTimeout(function(){M.forEach(function(v,k){kq(k,v,2000);});kqCb.push(function(){try{_s.call(LS,'__zraw_kvfull','1');}catch(e){}});},20000);}}catch(e){}
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
     Z.ready=true;Z.bytes=function(){var n=0;M.forEach(function(v,k){n+=(k.length+v.length)*2;});return n;};
     try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(p){Z.persisted=true;return;}return navigator.storage.persist().then(function(x){Z.persisted=!!x;});}).catch(function(){});}}catch(e){}
     try{var upd=function(){navigator.storage.estimate().then(function(e){Z.est=e;}).catch(function(){});};upd();setInterval(upd,30000);}catch(e){}
@@ -94191,6 +94204,48 @@ if(D.documentElement.classList.contains('zx-ready')){try{if(ZX.installApps)ZX.in
 })();
 
 </script>
+<script id="zEmpty1222c">/* __zEmpty1222c 数据库被系统清空时提示导入备份 */
+(function(){var W=window,D=document;
+function imp(){var i=D.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){var fr=new FileReader();fr.onload=async function(){try{var j=JSON.parse(fr.result);if(!j.ls)throw 0;Object.keys(j.ls).forEach(function(k){try{localStorage.setItem(k,j.ls[k]);}catch(e){}});var I=j.idb||{};for(var k in I)if(I[k]&&W.ZX&&ZX.idb)await ZX.idb.set(k,I[k]);try{W.__zRawDel&&W.__zRawDel();}catch(e){}try{W.ZX&&ZX.toast('已导入，正在重启');}catch(e){}setTimeout(function(){location.reload();},800);}catch(e){try{ZX.toast('不是有效的备份文件');}catch(_){}}};fr.readAsText(i.files[0]);};i.click();}
+function raw(){try{return W.__zRawGet&&W.__zRawGet('__zraw_empty');}catch(e){return null;}}
+function show(){if(!raw()||D.getElementById('zEmptyDlg'))return;var d=D.createElement('div');d.id='zEmptyDlg';
+d.setAttribute('style','position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:15px/1.6 -apple-system,sans-serif');
+d.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px 20px 16px;width:78%;max-width:320px;color:#222"><div style="font-weight:600;margin-bottom:8px">数据被手机清掉了</div><div style="margin-bottom:16px">有备份文件可以现在导入。</div><div style="display:flex;gap:10px;justify-content:flex-end"><button data-x style="border:0;background:#eee;color:#333;border-radius:16px;padding:8px 18px;font-size:14px">知道了</button><button data-i style="border:0;background:#222;color:#fff;border-radius:16px;padding:8px 18px;font-size:14px">导入备份</button></div></div>';
+d.querySelector('[data-x]').onclick=function(){W.__zRawDel();d.remove();};d.querySelector('[data-i]').onclick=function(){d.remove();imp();};(D.body||D.documentElement).appendChild(d);}
+var n=0,t=setInterval(function(){n++;if(D.body&&W.ZX){clearInterval(t);setTimeout(show,1500);}else if(n>60)clearInterval(t);},500);
+})();</script>
+<script id="zKv1222d">/* __zKv1222d zx_store 副本 + 找回 + 每天一次文字备份 */
+(function(){var W=window;
+function raw(k){try{return W.__zRawGet?W.__zRawGet(k):null;}catch(e){return null;}}
+function rset(k,v){try{W.__zRawSet&&W.__zRawSet(k,v);}catch(e){}}
+function ok(v){return typeof v==='string'||(v&&typeof v==='object'&&!(v instanceof Blob)&&!(v instanceof ArrayBuffer)&&!ArrayBuffer.isView(v));}
+function put(k,v){if(!W.__zKvQ)return;try{if(v===undefined||v===null){W.__zKvQ('zxs:'+k,null);return;}if(!ok(v))return;W.__zKvQ('zxs:'+k,JSON.stringify(v));}catch(e){}}
+function all(){return new Promise(function(r){try{var q=indexedDB.open('zx_store',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv');};q.onsuccess=function(){var d=q.result,o=[];try{var c=d.transaction('kv').objectStore('kv').openCursor();c.onsuccess=function(){var x=c.result;if(!x){d.close();return r(o);}o.push([String(x.key),x.value]);x.continue();};c.onerror=function(){d.close();r(o);};}catch(e){d.close();r(o);}};q.onerror=function(){r([]);};}catch(e){r([]);}});}
+var tries=0;
+function init(){var ZX=W.ZX;if(!ZX||!ZX.idb){if(tries++<60)setTimeout(init,500);return;}
+  var apk=!!(W.__zidb&&W.__zidb.apk);if(!apk)return;
+  if(!ZX.idb.set._zkv){var s0=ZX.idb.set,d0=ZX.idb.del;
+    ZX.idb.set=async function(k,v){var r=await s0.call(this,k,v);if(r)put(k,v);return r;};ZX.idb.set._zkv=1;
+    if(d0)ZX.idb.del=async function(k){var r=await d0.call(this,k);put(k,null);return r;};}
+  var ks=W.__zKvZxs;
+  if(ks&&ks.length&&W.LLJ){(async function(){var n=0;for(var i=0;i<ks.length;i++){try{var k=ks[i].slice(4),cur=await ZX.idb.get(k);if(cur!==undefined)continue;var v=W.LLJ.kvGet(ks[i]);if(v==null)continue;if(await ZX.idb.set(k,JSON.parse(v)))n++;}catch(e){}}})();}
+  if(raw('__zraw_kvfull2')!=='1')setTimeout(function(){all().then(function(list){list.forEach(function(x){put(x[0],x[1]);});rset('__zraw_kvfull2','1');});},25000);
+  var rest=raw('__zraw_kvrest');if(rest){try{W.__zRawSet&&localStorage;}catch(e){}setTimeout(function(){try{ZX.toast('数据被手机清过，已自动找回');}catch(e){}},2500);try{W.__zRawDelK&&W.__zRawDelK('__zraw_kvrest');}catch(e){}}
+  setTimeout(daily,90000);
+}
+function daily(){try{
+  var L=W.LLJ;if(!L||!L.autoBackup||!W.ZL_BACKUP||!ZL_BACKUP.build)return;
+  if(raw('__zraw_empty'))return;
+  var day=new Date();day=day.getFullYear()+'-'+(day.getMonth()+1)+'-'+day.getDate();if(raw('__zraw_bakday')===day)return;
+  var ls={},n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('zxbig:')===0||k==='zl_diag_v1')continue;var v=localStorage.getItem(k);if(v==null||v.length>300000)continue;ls[k]=v;n++;}
+  if(n<15)return;
+  all().then(function(list){var st={};list.forEach(function(x){if(/^zx_img_cache/.test(x[0]))return;var v=x[1];if(!ok(v))return;try{var j=typeof v==='string'?v:JSON.stringify(v);if(j.length<=300000)st[x[0]]=v;}catch(e){}});
+    var parts=ZL_BACKUP.build({ls:ls,big:{},store:st},24e6);
+    if(parts.length===1&&parts[0].text.length>50){try{L.autoBackup(parts[0].text,false);rset('__zraw_bakday',day);}catch(e){}}
+  });
+}catch(e){}}
+init();
+})();</script>
 </body>
 </html>
 <!-- r1218b -->
