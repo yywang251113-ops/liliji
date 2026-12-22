@@ -95363,7 +95363,7 @@ function salt(){return Math.random().toString(36).slice(2,10);}
 function devUid(){try{return localStorage.getItem('zrepo_uid')||'';}catch(e){return '';}}
 function qav(q){return 'https://q1.qlogo.cn/g?b=qq&nk='+q+'&s=640';}
 function okQQ(q){return /^[1-9][0-9]{4,11}$/.test(q);}
-function lastA(){var g=G();return g.accounts.find(function(a){return a.id===g.last;})||g.accounts[0]||null;}
+function lastA(){var g=G(),q=g.accounts.filter(function(a){return a.type==='qq';});return q.find(function(a){return a.id===g.last;})||q[0]||null;}
 function buzz(p){try{ZX.buzz&&ZX.buzz(p);}catch(e){}}
 var IC={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  arr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
@@ -95517,7 +95517,7 @@ function unlock(){
 
 /* 登录 / 注册 */
 function form(){
-  var r=root(),g=G(),reg=V.mode==='reg',first=!g.accounts.length;
+  var r=root(),g=G(),reg=V.mode==='reg',first=!lastA();
   r.innerHTML='<div class="wrap"><div class="card">'+avHtml(V.av)+
     '<div class="seg'+(reg?' r':'')+'"><div class="k"></div><button type="button" class="'+(reg?'':'on')+'" data-m="login">登录</button><button type="button" class="'+(reg?'on':'')+'" data-m="reg" data-a="new">注册</button></div>'+
     (reg?'<label class="f"><span class="l">昵称</span><input id="zgN" maxlength="20" value="'+E(V.nick)+'"></label>':'')+
@@ -95525,11 +95525,11 @@ function form(){
     (reg?'<label class="f"><span class="l">验证码</span><input id="zgC" inputmode="numeric" maxlength="6"><button type="button" class="pb" data-code>获取</button></label>':'')+
     '<label class="f"><span class="l">密码</span><input id="zgP" type="password" autocomplete="'+(reg?'new':'current')+'-password"><button type="button" class="pb" data-eye>'+IC.eye+'</button></label>'+
     slider(reg?'右滑注册':'右滑登录')+
-    '<div class="lk">'+(reg?'':'<button type="button" data-a="forgot">忘记密码</button>')+(first?'<button type="button" data-a="skip">暂不设置，直接进入</button>':'<button type="button" data-a="back">返回</button>')+'</div></div></div>'+tipHtml();
+    '<div class="lk">'+(reg?'':'<button type="button" data-a="forgot">忘记密码</button>')+(first?'':'<button type="button" data-a="back">返回</button>')+'</div></div></div>'+tipHtml();
   var q=r.querySelector('#zgQ');bindAv(r,q);eyes(r);codeBtn(r,'reg');
   if(V.av)r.querySelector('#zgAv').classList.add('on');
   function keep(){V.qq=q.value.trim();var n=r.querySelector('#zgN');if(n)V.nick=n.value;}
-  r.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){if(V.mode===b.dataset.m)return;keep();V.mode=b.dataset.m;form();};});
+  r.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){if(V.mode===b.dataset.m)return;keep();V.mode=b.dataset.m;V.touched=1;form();};});
   bindSlide(r,async function(){keep();var p=r.querySelector('#zgP').value,qq=V.qq;
     if(!okQQ(qq)){shake(r,'QQ 号不对');return false;}
     if(reg){var c=(r.querySelector('#zgC').value||'').trim();if(!c){shake(r,'先写验证码');return false;}if(p.length<6){shake(r,'密码至少 6 位');return false;}
@@ -95540,7 +95540,6 @@ function form(){
       if(er.net&&loc&&loc.hash&&await hash(p,loc.salt)===loc.hash){var g3=G();g3.last=loc.id;g3.fails=0;save();enter(r,loc,false);return;}
       shake(r,er.message);return false;}});
   var fg=r.querySelector('[data-a=forgot]');if(fg)fg.onclick=function(){keep();reset();};
-  var sk=r.querySelector('[data-a=skip]');if(sk)sk.onclick=function(){var g4=G();g4.require=false;save();H().close();};
   var bk=r.querySelector('[data-a=back]');if(bk)bk.onclick=function(){V.sw=false;V.av='';V.custom=0;unlock();};
 }
 
@@ -95562,8 +95561,135 @@ function reset(){
 
 W.zGate2={show:function(k){
   try{if(k==='reset'){reset();return;}if(k==='switch'){V.sw=true;form();return;}if(k==='reg'){V.mode='reg';V.sw=true;form();return;}
-    if(lastA()&&!V.sw)unlock();else form();}catch(e){console.warn('[zGate2]',e);}
+    if(lastA()&&!V.sw)unlock();else{if(!lastA()&&!V.touched)V.mode='reg';form();}}catch(e){console.warn('[zGate2]',e);}
 }};
+/* 第一次进必须注册：本机没有 QQ 账号就一直挡着，不管之前点没点过「暂不设置」 */
+function must(){try{if(lastA())return;if(D.querySelector('#zxGate.zg2'))return;if(!D.documentElement.classList.contains('zx-ready'))return;var g=G();g.require=true;save();D.documentElement.classList.add('zxg-locked');W.zGate2.show('login');}catch(e){}}
+setTimeout(function(){must();setInterval(must,2000);},1200);
+})();
+
+</script>
+<script id="zMail1223b">
+/* __zMail1223b 12-23 角色给你写真的邮件：聊天「+」里的「写信」，TA 也会自己挑时候写（很久没聊 / 偶尔想起你）。只寄到登录的 QQ 邮箱 */
+(function(){'use strict';var W=window,D=document;if(W.zMail)return;
+var API='http://43.143.9.194:8090',CK='zx_mail_cfg_v1',LK='zx_mail_v1',AK='zx_mail_act_v1';
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function T(m){try{ZX.toast(m);}catch(e){try{showWxToast(m);}catch(_){}}}
+function rj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function wj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function cfg(){var c=rj(CK,{});if(c.auto==null)c.auto=true;return c;}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function tok(){try{return W.zQQ&&W.zQQ.tok()||'';}catch(e){return '';}}
+function chats(){try{return wxData.chats||[];}catch(e){return [];}}
+function chatById(id){return chats().find(function(c){return c.id===id;})||null;}
+function curChat(){try{return chatById(wxActiveChatId);}catch(e){return null;}}
+function myName(){try{return ZX.myName()||'我';}catch(e){return '我';}}
+function persona(c){try{var r=(rosterList||[]).find(function(x){return x&&(x.id===c.cid||x.name===c.name);});if(!r)return '';return [r.persona,r.desc,r.bio,r.setting].filter(Boolean).join('\n').slice(0,1500);}catch(e){return '';}}
+function recent(c){var me=myName();return (c.msgs||[]).filter(function(m){return !m.sys&&m.text;}).slice(-24).map(function(m){return (m.in?c.name:me)+'：'+String(m.text).slice(0,160);}).join('\n');}
+function call(p,b){return fetch((W.__zGateApi||API)+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{ok:false,err:'服务器还没更新'};});},function(){return{ok:false,err:'连不上服务器'};}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.err)||'服务器还没更新');return j;});}
+
+async function write(c,why,hint){
+  if(!ZX.hasAI())throw new Error('先在设置里配好聊天 API');
+  var sys='你是「'+c.name+'」。'+(persona(c)?'你的人设：\n'+persona(c)+'\n':'')+
+    '现在你要给「'+myName()+'」写一封真的电子邮件，它会寄进对方的邮箱。'+why+(hint?'\n对方想让你写的：'+hint:'')+
+    '\n用你自己的说话方式写，像真的写信：开头有称呼，分 3~5 段，一共 200~450 字；可以提到你们最近聊过的事；不要写落款署名，不要用 markdown，不要出现 AI、模型之类的词。'+
+    '\n只输出 JSON：{"subject":"邮件标题，12 字以内","body":"正文，段落之间用 \\n 分隔"}';
+  var ctx=recent(c);
+  var t=await ZX.ai(sys,ctx?'最近的聊天：\n'+ctx:'（你们还没怎么聊过）',1200,0.9);
+  var j=ZX.parseJSON(t)||{};
+  var body=String(j.body||t||'').replace(/```[a-z]*/g,'').trim(),subject=String(j.subject||'').trim()||(c.name+'给你写了一封信');
+  if(!body)throw new Error('信没写出来，再试一次');
+  return {subject:subject.slice(0,40),body:body.slice(0,5000)};
+}
+async function send(c,why,hint,auto){
+  var tk=tok();if(!tk)throw new Error('先登录 QQ 号，信才寄得到');
+  var L=await write(c,why,hint);
+  await call('/acct/mail',{tok:tk,name:c.name,subject:L.subject,body:L.body});
+  var log=rj(LK,[]);log.unshift({chat:c.id,name:c.name,subject:L.subject,body:L.body,ts:Date.now(),auto:!!auto});wj(LK,log.slice(0,100));
+  try{c.msgs.push({sys:true,text:c.name+' 给你寄了一封信「'+L.subject+'」，去 QQ 邮箱看看',ts:Date.now()});saveWx();if(wxActiveChatId===c.id&&D.querySelector('.wx-room'))renderWxRoom(c.id);}catch(e){}
+  return L;
+}
+
+/* ---------- 「写信」卡片 ---------- */
+var css=D.createElement('style');css.id='zMail1223bCss';css.textContent=[
+'#zmlBg{position:fixed;inset:0;z-index:2147482000;background:rgba(120,120,120,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}',
+'#zmlBg.on{opacity:1}',
+'#zmlBg .c{position:relative;width:100%;max-width:340px;background:#f7f7f7;border-radius:28px;padding:34px 20px 20px;color:#1c1c1e;box-shadow:0 16px 40px rgba(0,0,0,.18);transform:scale(.88);transition:transform .4s cubic-bezier(.2,1.4,.4,1);font-family:inherit}',
+'#zmlBg.on .c{transform:none}',
+'#zmlBg .chip{position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 22px;font-size:15px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.12);white-space:nowrap}',
+'#zmlBg .env{width:86px;height:62px;margin:4px auto 16px;position:relative}',
+'#zmlBg .env svg{width:100%;height:100%}',
+'#zmlBg.busy .env{animation:zmlFly 1.2s ease-in-out infinite}@keyframes zmlFly{50%{transform:translateY(-8px) rotate(-4deg)}}',
+'#zmlBg .t{text-align:center;font-size:18px;font-weight:800;margin-bottom:14px}',
+'#zmlBg .lb{font-size:14px;font-weight:600;margin:0 4px 8px}',
+'#zmlBg textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid #f0f0f0;background:#fff;border-radius:18px;padding:12px 14px;font-size:15px;color:#1c1c1e;font-family:inherit;outline:none;resize:none}',
+'#zmlBg textarea:focus{border-color:#1c1c1e}',
+'#zmlBg .row{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:13px 14px;margin-top:10px;font-size:14px}',
+'#zmlBg .sw{width:46px;height:28px;border-radius:14px;background:#d9d9d9;position:relative;transition:background .2s;flex:none;border:0}',
+'#zmlBg .sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}',
+'#zmlBg .sw.on{background:#1c1c1e}#zmlBg .sw.on:after{transform:translateX(18px)}',
+'#zmlBg .bt{display:flex;gap:10px;margin-top:16px}',
+'#zmlBg .bt button{flex:1;height:50px;border-radius:25px;border:0;font-size:16px;font-weight:700;font-family:inherit;background:#e9e9e9;color:#1c1c1e}',
+'#zmlBg .bt button.k{background:#1c1c1e;color:#fff}#zmlBg .bt button:disabled{opacity:.5}',
+'#zmlBg .ok .t{margin-top:6px}#zmlBg .sub{text-align:center;font-size:14px;line-height:1.7}'
+].join('\n');(D.head||D.documentElement).appendChild(css);
+var ENV='<svg viewBox="0 0 86 62"><rect x="2" y="2" width="82" height="58" rx="10" fill="#fff" stroke="#1c1c1e" stroke-width="2.4"/><path d="M6 8l37 27L80 8" fill="none" stroke="#1c1c1e" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+function close(bg){bg.classList.remove('on');setTimeout(function(){bg.remove();},250);}
+function open(c){
+  c=c||curChat();if(!c){T('先打开一个聊天');return;}
+  var old=D.getElementById('zmlBg');if(old)old.remove();
+  var bg=D.createElement('div');bg.id='zmlBg';
+  if(!tok()){
+    bg.innerHTML='<div class="c"><div class="chip">写信</div><div class="env">'+ENV+'</div><div class="t">先登录 QQ 号</div><div class="sub">信会寄到你的 QQ 邮箱</div><div class="bt"><button type="button" data-x>算了</button><button type="button" class="k" data-login>去登录</button></div></div>';
+    D.body.appendChild(bg);requestAnimationFrame(function(){bg.classList.add('on');});
+    bg.onclick=function(e){if(e.target===bg||e.target.closest('[data-x]'))close(bg);if(e.target.closest('[data-login]')){close(bg);try{W.zQQ.open('login');}catch(_){}}};return;
+  }
+  var cf=cfg();
+  bg.innerHTML='<div class="c"><div class="chip">写信</div><div class="env">'+ENV+'</div><div class="t">让 '+E(c.name)+' 给你写封信</div>'+
+    '<div class="lb">想让 TA 写什么</div><textarea id="zmlHint" maxlength="200"></textarea>'+
+    '<div class="row"><span>TA 会自己挑时候给你写信</span><button type="button" class="sw'+(cf.auto?' on':'')+'" id="zmlAuto"></button></div>'+
+    '<div class="bt"><button type="button" data-x>取消</button><button type="button" class="k" id="zmlGo">寄出</button></div></div>';
+  D.body.appendChild(bg);requestAnimationFrame(function(){bg.classList.add('on');});
+  bg.querySelector('#zmlAuto').onclick=function(){var x=cfg();x.auto=!x.auto;wj(CK,x);this.classList.toggle('on',x.auto);};
+  bg.onclick=function(e){if(bg.classList.contains('busy'))return;if(e.target===bg||e.target.closest('[data-x]'))close(bg);};
+  bg.querySelector('#zmlGo').onclick=async function(){
+    var b=this,hint=bg.querySelector('#zmlHint').value.trim();b.disabled=true;b.textContent='TA 在写…';bg.classList.add('busy');
+    try{var L=await send(c,'你想给对方写封信。',hint,false);
+      bg.classList.remove('busy');bg.querySelector('.c').innerHTML='<div class="chip">写信</div><div class="env">'+ENV+'</div><div class="t">寄出去了</div><div class="sub">「'+E(L.subject)+'」<br>去 QQ 邮箱看看</div><div class="bt"><button type="button" class="k" data-x>好</button></div>';
+    }catch(er){bg.classList.remove('busy');b.disabled=false;b.textContent='寄出';T(er.message);}
+  };
+}
+
+/* ---------- 聊天「+」面板里加「写信」 ---------- */
+var ICO='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M2.4 20.6 22 12 2.4 3.4 2.4 10.1 15.6 12 2.4 13.9z"/></svg>';
+function inject(){var g=D.querySelector('#wxMorePanel .wx-fn-grid');if(!g||g.querySelector('[data-fn="zmail"]'))return;var c=curChat();if(!c||c.isGroup)return;
+  var b=D.createElement('button');b.type='button';b.className='wx-fn-item';b.dataset.fn='zmail';b.innerHTML='<div class="wx-fn-box">'+ICO+'</div><span>写信</span>';
+  b.onclick=function(e){e.stopPropagation();open(curChat());};
+  var st=g.querySelector('[data-fn="settings"]');g.insertBefore(b,st||null);}
+var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;inject();});}).observe(D.documentElement,{childList:true,subtree:true});
+
+/* ---------- TA 自己写：很久没聊 / 偶尔想起你；每天最多一封 ---------- */
+function track(){var A=rj(AK,{}),now=Date.now(),ch=false;chats().forEach(function(c){if(c.isGroup)return;var n=(c.msgs||[]).length,a=A[c.id];if(!a||a.n!==n){A[c.id]={n:n,ts:a?now:now};ch=true;}});if(ch)wj(AK,A);return A;}
+var busy=false;
+async function tick(){
+  var A=track();if(busy)return;var cf=cfg();if(!cf.auto||!tok()||!ZX.hasAI())return;
+  if(cf.last===today())return;var h=new Date().getHours();if(h<9||h>=23)return;
+  var now=Date.now(),list=chats().filter(function(c){return !c.isGroup&&c.cid&&(c.msgs||[]).filter(function(m){return !m.sys;}).length>=6;});if(!list.length)return;
+  var pick=null,why='';
+  var miss=list.filter(function(c){var a=A[c.id];return a&&now-a.ts>3*86400000;});
+  if(miss.length){pick=miss[Math.floor(Math.random()*miss.length)];var d=Math.floor((now-A[pick.id].ts)/86400000);why='你们已经 '+d+' 天没聊天了，你有点想对方，又不想显得太黏人。';}
+  else if((!cf.lastAny||now-cf.lastAny>3*86400000)&&Math.random()<0.06){pick=list[Math.floor(Math.random()*list.length)];why='今天你遇到了一件小事，突然想起对方，就想写封信告诉对方。';}
+  if(!pick)return;
+  busy=true;cf.last=today();wj(CK,cf);
+  try{var L=await send(pick,why,'',true);var x=cfg();x.lastAny=Date.now();wj(CK,x);
+    try{ZX.notify({title:pick.name,sub:'邮件 · 现在',body:'给你寄了一封信「'+L.subject+'」',onTap:function(){}});}catch(e){}
+  }catch(e){console.warn('[zMail]',e&&e.message);}
+  busy=false;
+}
+setTimeout(function(){tick();setInterval(tick,20*60000);},45000);
+D.addEventListener('visibilitychange',function(){if(!D.hidden)setTimeout(tick,8000);});
+
+W.zMail={open:open,send:send,tick:tick,log:function(){return rj(LK,[]);}};
 })();
 
 </script>
