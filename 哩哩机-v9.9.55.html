@@ -39313,7 +39313,7 @@ function close(){
   setTimeout(()=>el.remove(),620);
   gate.unlockedAt=Date.now();
 }
-gate.close=close;
+gate.close=close;gate._h={mount:mount,close:close,welcome:welcome,photos:photos};
 
 /* ================= 开屏：可以拖、甩、点的照片堆 ================= */
 function splash(){
@@ -39379,7 +39379,7 @@ function next(){
 
 /* ================= 登录 / 注册 ================= */
 function card(inner){return '<div class="zxg-panel">'+inner+'</div>';}
-function login(){
+function login(){if(window.zGate2)return window.zGate2.show('login');
   const r=mount();V.view='login';
   const a=lastAcct();
   if(!a){register();return;}
@@ -39418,7 +39418,7 @@ function login(){
   r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==='switch')picker();if(k==='forgot')forgot();if(k==='new')register();});
   setTimeout(()=>{const p=r.querySelector('#zxgLogin');const pw=r.querySelector('#zxgPw');(p&&!p.value?p:pw)&&(p&&!p.value?p:pw).focus();},380);
 }
-function picker(){
+function picker(){if(window.zGate2)return window.zGate2.show('switch');
   const r=mount();r.className='zxg zxg-v-pick';
   r.innerHTML='<div class="zxg-bg" style="background-image:url('+(photos()[1]||photos()[0]||'')+')"></div><div class="zxg-veil"></div>'+card(
     '<div class="zxg-ph-t">选择账号</div><div class="zxg-accts">'+G.accounts.map(a=>'<button type="button" class="zxg-acct'+(a.id===G.last?' on':'')+'" data-id="'+a.id+'"><div class="zxg-av sm">'+(a.av?'<img src="'+a.av+'">':'<span>'+E((a.nick||a.login).slice(0,1))+'</span>')+'</div><div><b>'+E(a.nick||a.login)+'</b><span>'+(a.type==='qq'?'QQ ':'账号 ')+E(a.login)+'</span></div><i>›</i></button>').join('')+
@@ -39428,7 +39428,7 @@ function picker(){
   r.querySelector('[data-new]').onclick=()=>register();
   r.querySelector('[data-back]').onclick=()=>login();
 }
-function register(){
+function register(){if(window.zGate2)return window.zGate2.show('reg');
   const r=mount();V.view='register';
   const first=!G.accounts.length;
   const isQQ=V.tab==='qq';
@@ -39474,7 +39474,7 @@ function register(){
   const bk=r.querySelector('[data-back]');if(bk)bk.onclick=()=>login();
 }
 /* 忘记密码：验证码发到本机 SIM（锁屏上以横幅显示） */
-function forgot(){
+function forgot(){if(window.zGate2)return window.zGate2.show('reset');
   const r=mount();const a=lastAcct();if(!a){register();return;}
   r.className='zxg zxg-v-forgot';
   const sim=(ZX.tel&&ZX.tel.primary&&ZX.tel.primary())||{num:''};
@@ -95348,6 +95348,225 @@ function daily(){try{
 }catch(e){}}
 init();
 })();</script>
+<script id="zGate1223a">
+/* __zGate1223a 12-23 开机账号页：只留真 QQ 登录（灰白卡片 + 右滑 + QQ 头像），登录后「🍥的话」卡片 */
+(function(){'use strict';var W=window,D=document;if(W.zGate2)return;
+var API=W.__zGateApi||'http://43.143.9.194:8090',QKEY='zx_qq_acct_v1',NOTE_V=1;
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function T(m){try{ZX.toast(m);}catch(e){}}
+function G(){return ZX.gate.data;}function save(){ZX.gate.save();}
+function H(){return ZX.gate._h;}
+function call(p,b){var c=W.AbortController?new AbortController():null;var t=setTimeout(function(){try{c&&c.abort();}catch(e){}},15000);
+  return fetch((W.__zGateApi||API)+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c?c.signal:undefined}).then(function(r){return r.json().catch(function(){return{ok:false,err:'服务器回的不对'};});}).then(function(j){clearTimeout(t);if(!j||!j.ok){var e=new Error((j&&j.err)||'服务器还没更新');e.j=j;throw e;}return j;},function(e){clearTimeout(t);if(e&&e.j)throw e;var x=new Error(e&&e.name==='AbortError'?'连接超时':'连不上服务器');x.net=1;throw x;});}
+async function hash(pw,salt){var s=salt+'|'+pw;try{if(crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}return 'h'+ZX.hash(s)+ZX.hash(s+'#');}
+function salt(){return Math.random().toString(36).slice(2,10);}
+function devUid(){try{return localStorage.getItem('zrepo_uid')||'';}catch(e){return '';}}
+function qav(q){return 'https://q1.qlogo.cn/g?b=qq&nk='+q+'&s=640';}
+function okQQ(q){return /^[1-9][0-9]{4,11}$/.test(q);}
+function lastA(){var g=G();return g.accounts.find(function(a){return a.id===g.last;})||g.accounts[0]||null;}
+function buzz(p){try{ZX.buzz&&ZX.buzz(p);}catch(e){}}
+var IC={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ arr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4l-1.5 2H4v13h16V6h-3.5L15 4zM12 9a4 4 0 110 8 4 4 0 010-8z"/></svg>'};
+var css=D.createElement('style');css.id='zGate1223aCss';css.textContent=[
+'#zxGate.zg2{background:#ececec;color:#1c1c1e;touch-action:auto;user-select:none;-webkit-user-select:none;font-family:var(--zx-font,-apple-system,"PingFang SC",sans-serif)}',
+'#zxGate.zg2 input{user-select:text;-webkit-user-select:text}',
+'.zg2 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 18px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}',
+'.zg2 .card{flex:1;min-height:0;background:#fff;border-radius:34px;box-shadow:0 10px 30px rgba(0,0,0,.06);padding:26px 20px 16px;display:flex;flex-direction:column;overflow-y:auto;transition:transform .2s}',
+'.zg2 .card.shake{animation:zg2sk .4s}@keyframes zg2sk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}',
+'.zg2 .card>*{flex-shrink:0}',
+'.zg2 .avw{position:relative;width:126px;height:126px;margin:10px auto 18px;perspective:600px;cursor:pointer}',
+'.zg2 .flip{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}.zg2 .avw.back .flip{transform:rotateY(180deg)}',
+'.zg2 .face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 4px #e6e6e6;background:#ededed}',
+'.zg2 .face.b{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;background:#f2f2f2}.zg2 .face.b svg{width:28px;height:28px}',
+'.zg2 .ph:before,.zg2 .ph:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:#cfcfcf}.zg2 .ph:before{top:24%;width:34%;height:34%}.zg2 .ph:after{top:64%;width:64%;height:60%}',
+'.zg2 .img{position:absolute;inset:0;background:center/cover;filter:grayscale(1) contrast(1.05) blur(14px);opacity:0;transform:scale(1.25);transition:all .9s ease}',
+'.zg2 .avw.on .img{opacity:1;filter:grayscale(1) contrast(1.05) blur(0);transform:scale(1)}',
+'.zg2 .ring{position:absolute;inset:-10px;border-radius:50%;border:2px solid transparent;border-top-color:#1c1c1e;border-right-color:rgba(0,0,0,.15);opacity:0;transition:opacity .2s}',
+'.zg2 .avw.load .ring{opacity:1;animation:zg2sp .8s linear infinite}@keyframes zg2sp{to{transform:rotate(360deg)}}',
+'.zg2 .avw.on .face:first-child{animation:zg2pl 1s ease-out 1}@keyframes zg2pl{from{box-shadow:0 0 0 4px #e6e6e6,0 0 0 0 rgba(0,0,0,.25)}to{box-shadow:0 0 0 4px #e6e6e6,0 0 0 22px rgba(0,0,0,0)}}',
+'.zg2 .nm{text-align:center;font-size:24px;font-weight:800;margin:-4px 0 2px}.zg2 .qq{text-align:center;font-size:14px;margin-bottom:10px}',
+'.zg2 .seg{position:relative;display:flex;background:#f0f0f0;border-radius:24px;padding:4px;margin:0 0 4px}',
+'.zg2 .seg .k{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#1c1c1e;border-radius:20px;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}.zg2 .seg.r .k{transform:translateX(100%)}',
+'.zg2 .seg button{position:relative;flex:1;border:0;background:none;padding:10px 0;font-size:16px;color:#1c1c1e;transition:color .3s;font-family:inherit}.zg2 .seg button.on{color:#fff}',
+'.zg2 .f{display:flex;align-items:center;height:56px;border-radius:24px;background:#f4f4f4;border:1px solid #f4f4f4;padding:0 8px 0 18px;margin-top:12px;transition:border-color .25s,background .25s}',
+'.zg2 .f:focus-within{border-color:#1c1c1e;background:#fff}',
+'.zg2 .f .l{width:72px;font-weight:600;font-size:15px;flex:none}',
+'.zg2 .f input{flex:1;min-width:0;background:none;border:0;outline:0;color:#1c1c1e;font-size:17px;font-family:inherit;padding:0}',
+'.zg2 .pb{border:0;background:#1c1c1e;color:#fff;border-radius:20px;padding:9px 16px;font-size:15px;white-space:nowrap;flex:none;font-family:inherit;display:flex;align-items:center}.zg2 .pb svg{width:18px;height:18px}.zg2 .pb:disabled{opacity:.45}',
+'.zg2 .grow{flex:1 1 auto!important;min-height:18px}',
+'.zg2 .sl{position:relative;height:60px;border-radius:30px;background:#1c1c1e;overflow:hidden;touch-action:none}',
+'.zg2 .sl .tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,#fff 0,#fff 40%,#777 50%,#fff 60%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zg2sh 2s linear infinite}',
+'@keyframes zg2sh{from{background-position:100% 0}to{background-position:-100% 0}}',
+'.zg2 .sl .kb{position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:50%;background:#fff;color:#1c1c1e;display:flex;align-items:center;justify-content:center}.zg2 .sl .kb svg{width:22px;height:22px}',
+'.zg2 .sl.busy .kb svg{display:none}.zg2 .sl.busy .kb:after{content:"";width:22px;height:22px;border-radius:50%;border:2.5px solid #ddd;border-top-color:#1c1c1e;animation:zg2sp .8s linear infinite}',
+'.zg2 .quick{margin-top:12px;height:52px;border-radius:26px;border:1px solid #d6d6d6;background:#fff;font-size:16px;font-weight:600;color:#1c1c1e;font-family:inherit;width:100%}',
+'.zg2 .lk{display:flex;justify-content:center;gap:28px;margin-top:14px}.zg2 .lk button{border:0;background:none;font-size:14px;color:#1c1c1e;font-family:inherit;padding:4px}',
+/* 🍥的话 */
+'.zg2 .tip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(120,120,120,0);pointer-events:none;transition:background .35s}',
+'.zg2 .tip.on{background:rgba(120,120,120,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto}',
+'.zg2 .nc{position:relative;width:100%;max-width:340px;height:min(560px,74vh);background:#f7f7f7;border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;padding:34px 0 0;transform:scale(.85) translateY(30px);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}',
+'.zg2 .tip.on .nc{transform:none;opacity:1}',
+'.zg2 .ear{position:absolute;top:-44px;width:64px;height:54px;transform-origin:50% 100%}.zg2 .ear.l{left:30px;transform:rotate(-8deg)}.zg2 .ear.r{right:30px;transform:scaleX(-1) rotate(-8deg)}',
+'.zg2 .ear svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 -3px 4px rgba(0,0,0,.06))}',
+'.zg2 .tip.on .ear.l{animation:zg2el 2.4s ease-in-out .6s infinite}@keyframes zg2el{0%,86%,100%{transform:rotate(-8deg)}90%{transform:rotate(-20deg)}94%{transform:rotate(-4deg)}}',
+'.zg2 .chip2{position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 22px;font-size:15px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.12);white-space:nowrap}',
+'.zg2 .nb{flex:1;overflow-y:auto;padding:0 24px 12px;-webkit-overflow-scrolling:touch}',
+'.zg2 .nb p{font-size:15px;line-height:1.8;margin-top:8px}.zg2 .nb p.hi{font-size:19px;font-weight:800;margin-top:0}',
+'.zg2 .nb ul{list-style:none;margin:10px 0;padding:0}.zg2 .nb li{background:#fff;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.65;margin-top:8px}',
+'.zg2 .nb p.sign{text-align:right;font-weight:700;margin:14px 0 6px}',
+'.zg2 .pg{height:3px;margin:0 24px;border-radius:2px;background:#e4e4e4;overflow:hidden}.zg2 .pg i{display:block;height:100%;width:0;background:#1c1c1e;transition:width .1s}',
+'.zg2 .nf{padding:14px 20px 20px}',
+'.zg2 .agree{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;opacity:.3;transition:opacity .3s}.zg2 .agree.can{opacity:1}',
+'.zg2 .cb{width:22px;height:22px;border-radius:50%;border:1.5px solid #1c1c1e;position:relative;flex:none;transition:all .2s}',
+'.zg2 .agree.ok .cb{background:#1c1c1e;transform:scale(1.1)}.zg2 .agree.ok .cb:after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
+'.zg2 .agree.shake{animation:zg2sk .4s}',
+'.zg2 .go{margin-top:14px;width:100%;height:52px;border-radius:26px;border:0;background:#1c1c1e;color:#fff;font-size:16px;font-weight:700;font-family:inherit;transition:opacity .25s}.zg2 .go.dis{opacity:.2}',
+'.zg2 .done{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;clip-path:circle(0 at 50% 90%);transition:clip-path .7s ease;font-size:18px;font-weight:700}',
+'.zg2 .done.on{clip-path:circle(150% at 50% 90%)}.zg2 .done .a{width:96px;height:96px;border-radius:50%;background:#e6e6e6 center/cover;filter:grayscale(1)}'
+].join('\n');(D.head||D.documentElement).appendChild(css);
+
+var V={mode:'login',av:'',avQQ:'',nick:'',qq:'',sw:false};
+var NOTE='<p class="hi">嗨，欢迎来到 Liloo～</p><p>这是我一点一点拼起来的小手机，里面住着你的 TA 们。进去之前，听我念叨几句：</p><ul>'+
+['TA 们是 AI 写出来的，偶尔会犯傻、记错事。别生气，改改人设就好。','存档都在你自己手机里，我看不到，也帮你找不回来，所以记得常备份呀。','登录密码是 Liloo 自己的，千万别填你的 QQ 密码。','里面的钱都是假的，彩票随便刮，股票随便亏。','想往仓库里分享，就传你自己做的东西，别人带水印的咱不搬。','遇到 bug 或者想要什么功能，尽管来找我。','夜深了就早点睡，TA 会等你的。'].map(function(t){return '<li>'+t+'</li>';}).join('')+
+'</ul><p>最后，谢谢你愿意来玩。</p><p class="sign">—— 🍥</p>';
+var EAR='<svg viewBox="0 0 64 54"><path d="M3 54 C6 32 12 12 20 5 C25 1 30 3 36 10 C46 22 55 38 62 54 Z" fill="#f7f7f7"/><path d="M15 50 C17 36 20 24 24 18 C27 15 30 17 33 21 C39 29 44 39 49 50 Z" fill="#e3e3e3"/></svg>';
+
+function avHtml(src){return '<div class="avw'+(src?' on':'')+'" id="zgAv"><div class="flip"><div class="face"><div class="ph"></div><div class="img" id="zgImg"'+(src?' style="background-image:url('+E(src)+')"':'')+'></div></div><div class="face b">'+IC.cam+'<span>用相册换</span></div></div><div class="ring"></div></div>';}
+function slider(txt){return '<div class="grow"></div><div class="sl" id="zgSl"><div class="tx">'+txt+'</div><div class="kb" id="zgKb">'+IC.arr+'</div></div>';}
+function tipHtml(){return '<div class="tip" id="zgTip"><div class="nc"><div class="ear l">'+EAR+'</div><div class="ear r">'+EAR+'</div><div class="chip2">🍥的话</div><div class="nb" id="zgNb">'+NOTE+'</div><div class="pg"><i id="zgPg"></i></div><div class="nf"><div class="agree" id="zgAg"><span class="cb"></span>我看完啦</div><button type="button" class="go dis" id="zgGo">进入 Liloo</button></div></div></div><div class="done" id="zgDone"><div class="a" id="zgDa"></div><div id="zgHi"></div></div>';}
+function root(){var r=H().mount();r.className='zxg zg2';return r;}
+function shake(r,msg){var c=r.querySelector('.card');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}if(msg)T(msg);buzz([20,40,20]);}
+
+/* 头像：输入 QQ 号后自动拉；相册可覆盖 */
+function bindAv(r,qqInp){
+  var av=r.querySelector('#zgAv'),img=r.querySelector('#zgImg'),tm;
+  av.onclick=function(){if(av.classList.contains('back')){pick();return;}av.classList.add('back');setTimeout(function(){av.classList.remove('back');},2600);};
+  function pick(){var i=D.createElement('input');i.type='file';i.accept='image/*';i.onchange=async function(){var f=i.files[0];if(!f)return;try{V.av=await ZX.shrink(f,240,.85);}catch(e){return;}V.custom=1;img.style.backgroundImage='url('+V.av+')';av.classList.remove('back');av.classList.add('on');};i.click();}
+  if(!qqInp)return;
+  qqInp.addEventListener('input',function(){qqInp.value=qqInp.value.replace(/\D/g,'');V.qq=qqInp.value;clearTimeout(tm);if(V.custom)return;
+    if(!okQQ(qqInp.value)){av.classList.remove('on','load');return;}
+    av.classList.remove('on');av.classList.add('load');var q=qqInp.value;
+    tm=setTimeout(function(){var u=qav(q),t=new Image(),fin=function(ok){if(q!==qqInp.value)return;av.classList.remove('load');if(!ok)return;img.style.backgroundImage='url('+u+')';V.av=u;V.avQQ=q;av.classList.add('on');buzz(10);cache(u,q);};
+      t.onload=function(){fin(true);};t.onerror=function(){fin(false);};t.src=u;setTimeout(function(){if(av.classList.contains('load'))fin(false);},6000);},500);});
+}
+/* 把头像存成本机图（拿不到就留链接） */
+function cache(u,q){try{fetch(u,{mode:'cors'}).then(function(r){return r.blob();}).then(function(b){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok(fr.result);};fr.readAsDataURL(b);});}).then(function(d){if(V.avQQ===q&&!V.custom&&/^data:image/.test(d))V.av=d;}).catch(function(){});}catch(e){}}
+
+function bindSlide(r,act){
+  var sl=r.querySelector('#zgSl'),kb=r.querySelector('#zgKb'),sx=null,x=0,max=0,busy=false;
+  function reset(){busy=false;sl.classList.remove('busy');kb.style.transition='transform .3s';kb.style.transform='';}
+  kb.addEventListener('pointerdown',function(e){if(busy)return;sx=e.clientX;x=0;max=sl.clientWidth-60;try{kb.setPointerCapture(e.pointerId);}catch(_){}kb.style.transition='none';});
+  kb.addEventListener('pointermove',function(e){if(sx==null)return;x=Math.max(0,Math.min(max,e.clientX-sx));kb.style.transform='translateX('+x+'px)';});
+  function up(){if(sx==null)return;sx=null;kb.style.transition='transform .3s';
+    if(x>max*.82){kb.style.transform='translateX('+max+'px)';busy=true;sl.classList.add('busy');buzz(12);Promise.resolve().then(act).then(function(ok){if(ok===false)reset();},function(){reset();});}
+    else kb.style.transform='';x=0;}
+  kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
+  sl.onclick=function(e){if(e.target.closest('#zgKb'))return;kb.style.transition='transform .25s';kb.style.transform='translateX(36px)';setTimeout(function(){kb.style.transform='';},260);};
+  return reset;
+}
+function eyes(r){r.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';};});}
+function codeBtn(r,f){var b=r.querySelector('[data-code]');if(!b)return;b.onclick=function(){var q=(r.querySelector('#zgQ')||{}).value||'';q=q.trim();if(!okQQ(q)){shake(r,'QQ 号不对');return;}b.disabled=true;b.textContent='发送中';
+  call('/acct/code',{qq:q,for:f}).then(function(){T('验证码发到 '+q+' 的 QQ 邮箱了');var n=60;b.textContent=n+' 秒';var t=setInterval(function(){if(!b.isConnected){clearInterval(t);return;}if(--n<=0){clearInterval(t);b.disabled=false;b.textContent='重发';}else b.textContent=n+' 秒';},1000);},function(er){b.disabled=false;b.textContent='获取';shake(r,er.message);});};}
+
+/* 成功：写 QQ 账号（和设置里同一个）+ 本机密码哈希（没网也能开） */
+async function adopt(j,pwd,nick){
+  var g=G(),ac=j.acct||{};
+  try{localStorage.setItem(QKEY,JSON.stringify({qq:ac.qq,nick:ac.nick,uid:ac.uid,tok:ac.tok}));}catch(e){}
+  var a=g.accounts.find(function(x){return x.type==='qq'&&x.login===String(ac.qq);});
+  if(!a){a={id:'ga_'+Date.now().toString(36),type:'qq',login:String(ac.qq),created:Date.now()};g.accounts.push(a);}
+  a.nick=ac.nick||nick||a.nick||String(ac.qq);if(V.av&&(V.avQQ===String(ac.qq)||V.custom))a.av=V.av;else if(!a.av)a.av=qav(ac.qq);
+  a.salt=salt();a.hash=await hash(pwd,a.salt);a.lastLogin=Date.now();
+  g.last=a.id;g.require=true;g.fails=0;save();
+  try{var c=D.getElementById('zqqCard');if(c&&W.zQQ)c.innerHTML='<div class="av">'+E((a.nick||'Q').slice(0,1))+'</div><div><b>'+E(a.nick)+'</b><s>QQ '+E(a.login)+'</s></div><i>›</i>';}catch(e){}
+  return a;
+}
+
+function enter(r,a,isNew){
+  var g=G();
+  function hello(){var d=r.querySelector('#zgDone');r.querySelector('#zgDa').style.backgroundImage=a&&a.av?'url('+a.av+')':'';r.querySelector('#zgHi').textContent=(isNew?'欢迎，':'欢迎回来，')+((a&&(a.nick||a.login))||'');d.classList.add('on');buzz(14);setTimeout(function(){H().close();V={mode:'login',av:'',avQQ:'',nick:'',qq:'',sw:false};},1000);}
+  if(g.noteV===NOTE_V){hello();return;}
+  var tip=r.querySelector('#zgTip'),nb=r.querySelector('#zgNb'),ag=r.querySelector('#zgAg'),go=r.querySelector('#zgGo'),read=false;
+  tip.classList.add('on');
+  function chk(){var p=nb.scrollTop/Math.max(1,nb.scrollHeight-nb.clientHeight);r.querySelector('#zgPg').style.width=Math.min(100,p*100)+'%';if(p>.97&&!read){read=true;ag.classList.add('can');}}
+  nb.onscroll=chk;setTimeout(chk,80);
+  ag.onclick=function(){if(!read){nb.scrollBy({top:220,behavior:'smooth'});ag.classList.remove('shake');void ag.offsetWidth;ag.classList.add('shake');return;}ag.classList.toggle('ok');go.classList.toggle('dis',!ag.classList.contains('ok'));buzz(8);};
+  go.onclick=function(){if(go.classList.contains('dis')){ag.classList.remove('shake');void ag.offsetWidth;ag.classList.add('shake');return;}g.noteV=NOTE_V;save();tip.classList.remove('on');hello();};
+}
+
+/* 之后开机：本机账号解锁 */
+function unlock(){
+  var a=lastA();if(!a){V.sw=true;form();return;}
+  var r=root(),isQ=a.type==='qq';
+  r.innerHTML='<div class="wrap"><div class="card">'+avHtml(a.av||(isQ?qav(a.login):''))+'<div class="nm">'+E(a.nick||a.login)+'</div><div class="qq">'+(isQ?'QQ ':'账号 ')+E(a.login)+'</div>'+
+    '<label class="f"><span class="l">密码</span><input id="zgP" type="password" autocomplete="current-password"><button type="button" class="pb" data-eye>'+IC.eye+'</button></label>'+
+    slider('右滑解锁')+'<button type="button" class="quick" id="zgQuick">一键进入</button>'+
+    '<div class="lk"><button type="button" data-a="switch">换账号</button>'+(isQ?'<button type="button" data-a="forgot">忘记密码</button>':'')+'<button type="button" data-a="new" style="display:none"></button></div></div></div>'+tipHtml();
+  if(!a.av&&!isQ)r.querySelector('#zgAv').classList.remove('on');
+  bindAv(r,null);r.querySelector('#zgAv').onclick=null;eyes(r);
+  bindSlide(r,async function(){var p=r.querySelector('#zgP').value;if(!p){shake(r,'先写密码');return false;}
+    if(a.hash&&await hash(p,a.salt)===a.hash){var g=G();g.fails=0;g.last=a.id;a.lastLogin=Date.now();save();enter(r,a,false);return;}
+    if(isQ){try{var j=await call('/acct/login',{qq:a.login,pwd:p,olduid:devUid()});V.av=a.av;V.avQQ=a.login;var b=await adopt(j,p);enter(r,b,false);return;}catch(er){if(!er.net){shake(r,er.message);return false;}}}
+    var g2=G();g2.fails=(g2.fails||0)+1;save();shake(r,'密码不对');return false;});
+  r.querySelector('#zgQuick').onclick=function(){var g=G();g.fails=0;g.last=a.id;a.lastLogin=Date.now();save();enter(r,a,false);};
+  r.querySelector('[data-a=switch]').onclick=function(){V.sw=true;V.mode='login';form();};
+  var fg=r.querySelector('[data-a=forgot]');if(fg)fg.onclick=function(){V.qq=a.login;reset();};
+  r.querySelector('[data-a=new]').onclick=function(){V.sw=true;V.mode='reg';form();};
+  setTimeout(function(){var p=r.querySelector('#zgP');p&&p.focus();},420);
+}
+
+/* 登录 / 注册 */
+function form(){
+  var r=root(),g=G(),reg=V.mode==='reg',first=!g.accounts.length;
+  r.innerHTML='<div class="wrap"><div class="card">'+avHtml(V.av)+
+    '<div class="seg'+(reg?' r':'')+'"><div class="k"></div><button type="button" class="'+(reg?'':'on')+'" data-m="login">登录</button><button type="button" class="'+(reg?'on':'')+'" data-m="reg" data-a="new">注册</button></div>'+
+    (reg?'<label class="f"><span class="l">昵称</span><input id="zgN" maxlength="20" value="'+E(V.nick)+'"></label>':'')+
+    '<label class="f"><span class="l">QQ 号</span><input id="zgQ" inputmode="numeric" maxlength="12" autocomplete="username" value="'+E(V.qq)+'"></label>'+
+    (reg?'<label class="f"><span class="l">验证码</span><input id="zgC" inputmode="numeric" maxlength="6"><button type="button" class="pb" data-code>获取</button></label>':'')+
+    '<label class="f"><span class="l">密码</span><input id="zgP" type="password" autocomplete="'+(reg?'new':'current')+'-password"><button type="button" class="pb" data-eye>'+IC.eye+'</button></label>'+
+    slider(reg?'右滑注册':'右滑登录')+
+    '<div class="lk">'+(reg?'':'<button type="button" data-a="forgot">忘记密码</button>')+(first?'<button type="button" data-a="skip">暂不设置，直接进入</button>':'<button type="button" data-a="back">返回</button>')+'</div></div></div>'+tipHtml();
+  var q=r.querySelector('#zgQ');bindAv(r,q);eyes(r);codeBtn(r,'reg');
+  if(V.av)r.querySelector('#zgAv').classList.add('on');
+  function keep(){V.qq=q.value.trim();var n=r.querySelector('#zgN');if(n)V.nick=n.value;}
+  r.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){if(V.mode===b.dataset.m)return;keep();V.mode=b.dataset.m;form();};});
+  bindSlide(r,async function(){keep();var p=r.querySelector('#zgP').value,qq=V.qq;
+    if(!okQQ(qq)){shake(r,'QQ 号不对');return false;}
+    if(reg){var c=(r.querySelector('#zgC').value||'').trim();if(!c){shake(r,'先写验证码');return false;}if(p.length<6){shake(r,'密码至少 6 位');return false;}
+      try{var j=await call('/acct/reg',{qq:qq,code:c,pwd:p,nick:V.nick.trim(),olduid:devUid()});var a=await adopt(j,p,V.nick.trim());enter(r,a,true);}catch(er){shake(r,er.message);return false;}return;}
+    if(!p){shake(r,'先写密码');return false;}
+    try{var j2=await call('/acct/login',{qq:qq,pwd:p,olduid:devUid()});var a2=await adopt(j2,p);enter(r,a2,false);}
+    catch(er){var loc=G().accounts.find(function(x){return x.type==='qq'&&x.login===qq;});
+      if(er.net&&loc&&loc.hash&&await hash(p,loc.salt)===loc.hash){var g3=G();g3.last=loc.id;g3.fails=0;save();enter(r,loc,false);return;}
+      shake(r,er.message);return false;}});
+  var fg=r.querySelector('[data-a=forgot]');if(fg)fg.onclick=function(){keep();reset();};
+  var sk=r.querySelector('[data-a=skip]');if(sk)sk.onclick=function(){var g4=G();g4.require=false;save();H().close();};
+  var bk=r.querySelector('[data-a=back]');if(bk)bk.onclick=function(){V.sw=false;V.av='';V.custom=0;unlock();};
+}
+
+/* 忘记密码：QQ 邮箱验证码 */
+function reset(){
+  var r=root();
+  r.innerHTML='<div class="wrap"><div class="card">'+avHtml(V.qq&&okQQ(V.qq)?qav(V.qq):'')+
+    '<label class="f"><span class="l">QQ 号</span><input id="zgQ" inputmode="numeric" maxlength="12" value="'+E(V.qq)+'"></label>'+
+    '<label class="f"><span class="l">验证码</span><input id="zgC" inputmode="numeric" maxlength="6"><button type="button" class="pb" data-code>获取</button></label>'+
+    '<label class="f"><span class="l">新密码</span><input id="zgP" type="password" autocomplete="new-password"><button type="button" class="pb" data-eye>'+IC.eye+'</button></label>'+
+    slider('右滑改好')+'<div class="lk"><button type="button" data-a="back">返回</button></div></div></div>'+tipHtml();
+  var q=r.querySelector('#zgQ');bindAv(r,q);eyes(r);codeBtn(r,'reset');
+  if(V.qq&&okQQ(V.qq))r.querySelector('#zgAv').classList.add('on');
+  bindSlide(r,async function(){var qq=q.value.trim(),c=(r.querySelector('#zgC').value||'').trim(),p=r.querySelector('#zgP').value;
+    if(!okQQ(qq)){shake(r,'QQ 号不对');return false;}if(!c){shake(r,'先写验证码');return false;}if(p.length<6){shake(r,'密码至少 6 位');return false;}
+    try{var j=await call('/acct/reset',{qq:qq,code:c,pwd:p});var a=await adopt(j,p);T('密码改好了');enter(r,a,false);}catch(er){shake(r,er.message);return false;}});
+  r.querySelector('[data-a=back]').onclick=function(){V.qq=q.value.trim();if(lastA()&&!V.sw)unlock();else form();};
+}
+
+W.zGate2={show:function(k){
+  try{if(k==='reset'){reset();return;}if(k==='switch'){V.sw=true;form();return;}if(k==='reg'){V.mode='reg';V.sw=true;form();return;}
+    if(lastA()&&!V.sw)unlock();else form();}catch(e){console.warn('[zGate2]',e);}
+}};
+})();
+
+</script>
 <script id="zQQ1222g">/* __zQQ1222g 12-22 QQ 号账号：设置顶上账号卡；注册验证码发到 QQ 邮箱；登录后仓库身份跟账号走。数据 zx_qq_acct_v1 */
 (function(){'use strict';var W=window,D=document;if(W.zQQ)return;
 var API='http://43.143.9.194:8090',KEY='zx_qq_acct_v1';
