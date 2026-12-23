@@ -96087,6 +96087,250 @@ W.zMcp={open:open,call:call,connect:connect,db:function(){return DB;}};
 })();
 
 </script>
+<script id="zCon1223f">
+/* __zCon1223f 演唱会：真实巡演（2026-12-23 官宣信息）+ 官方海报（联网加载）；开抢倒计时、排队、选票、付款、票夹、发给 TA、让 TA 帮抢。抢票过程是模拟的 */
+(function(){'use strict';var W=window,D=document;if(W.__zCon1223f)return;W.__zCon1223f=1;
+var NAME='演唱会',K='zx_concert_v1';
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function T(m){try{ZX.toast(m);}catch(e){}}
+function p2(n){return String(n).padStart(2,'0');}
+function M(n){return Number(n).toLocaleString('zh-CN');}
+var WK='日一二三四五六';
+
+/* ---------- 演出（真实信息，来源：各城市文旅/主办方官宣，2026-12-23 整理） ---------- */
+function S(d,t){return {d:d,t:t||'19:00'};}
+var SHOWS=[
+{id:'rxq27bj',artist:'任贤齐',name:'任贤齐「齐迹」演唱会 北京站',city:'北京',venue:'国家体育馆',ss:[S('2027-01-15'),S('2027-01-16'),S('2027-01-22'),S('2027-01-23')],tiers:[588,1288],sale:'2026-12-25T11:00:00+08:00',img:'https://img.alicdn.com/bao/uploaded/https://img.alicdn.com/imgextra/i1/2251059038/O1CN01fNiouedPJwC24P4m_!!2251059038.jpg',hot:.8},
+{id:'ldh27sh',artist:'刘德华',name:'About Life 刘德华巡回演唱会 上海站',city:'上海',venue:'梅赛德斯-奔驰文化中心',ss:[S('2027-02-13'),S('2027-02-14'),S('2027-02-15'),S('2027-02-19'),S('2027-02-20'),S('2027-02-21'),S('2027-02-26'),S('2027-02-27'),S('2027-02-28')],tiers:[780,1380,1980,2580],img:'https://sghimages.shobserver.cn/img/sgh/20261203/aVDIpegIDG/953c89dd1d7e4e0d983eecaf10adc3cf.jpg',hot:1},
+{id:'ldh27nj',artist:'刘德华',name:'About Life 刘德华巡回演唱会 南京站',city:'南京',venue:'南京青奥体育公园体育馆',ss:[S('2027-03-05'),S('2027-03-06'),S('2027-03-07'),S('2027-03-12'),S('2027-03-13'),S('2027-03-14')],tiers:[780,1380,1980,2580],img:'https://sghimages.shobserver.cn/img/sgh/20261203/aVDIpegIDG/953c89dd1d7e4e0d983eecaf10adc3cf.jpg',hot:.95},
+{id:'xzq27sy',artist:'薛之谦',name:'薛之谦「万兽之王」巡回演唱会 三亚站',city:'三亚',venue:'三亚市体育中心白鹭体育场',ss:[S('2027-01-09'),S('2027-01-10')],tiers:[317,517,717,917,1117,1317,1517,1717],img:'https://x0.ifengimg.com/ucms/2026_45/AB19DB150DE9863C5AAD829C90E90D1FAC18DD6B_size169_w1080_h1550.jpg',hot:.9},
+{id:'cl27bj',artist:'陈粒',name:'陈粒「一粒」十周年巡回演唱会 北京站',city:'北京',venue:'华熙生物·润百颜ECM中心',ss:[S('2027-01-30'),S('2027-01-31')],tiers:[399,999],sale:'2026-12-28T13:00:00+08:00',img:'https://q4.itc.cn/q_70/images03/20260115/909b1bd1e3c5449c97eb126f9233d5b8.jpeg',hot:.85},
+{id:'wlh27sz',artist:'王力宏',name:'王力宏「最好的地方II」世界巡回演唱会 深圳站',city:'深圳',venue:'深圳大运中心体育场',ss:[S('2027-01-16'),S('2027-01-17')],tiers:[380,580,780,980,1380,1680,1880],img:'https://wangleehom.com/images/news/leehom-returns-tour-2026.jpeg',hot:.8},
+{id:'tjc27sz',artist:'檀健次',name:'檀健次「坐标之外」2027 巡回演唱会 深圳站',city:'深圳',venue:'深圳大运中心体育馆',ss:[S('2027-01-22'),S('2027-01-23')],tiers:[388,688,988,1688,1988,2288],img:'',hot:.95},
+{id:'lry27sy',artist:'刘若英',name:'刘若英「飞行日」2027 巡回演唱会 三亚站',city:'三亚',venue:'三亚市体育中心白鹭体育馆',ss:[S('2027-01-23','19:30')],tiers:[499,699,999,1299],img:'https://img.galaxymacau.com/2026-07/Rene_Final_Call_2026_547.jpg',hot:.6},
+{id:'ysx27gz',artist:'虞书欣',name:'虞书欣「U&S 心迹」巡回演唱会 广州站',city:'广州',venue:'宝能广州国际体育演艺中心',ss:[S('2027-01-09'),S('2027-01-10')],tiers:[388,588,888,1188,1388,1688],img:'',hot:.85},
+{id:'lyq27bj',artist:'梁咏琪',name:'梁咏琪「LOVE GiGi 爱自己」巡回演唱会 北京站',city:'北京',venue:'华熙生物·润百颜ECM中心',ss:[S('2027-03-20')],tiers:[380,580,780,980,1280],img:'https://static.timable.com/image_4961a7d8-f4b5-47c1-88cb-5559f8417e29-1365x2048.webp',hot:.55},
+{id:'zpc27gz',artist:'曾沛慈',name:'曾沛慈《礼物》世界巡回演唱会 广州站',city:'广州',venue:'广州体育馆1号馆',ss:[S('2027-03-06','19:30')],tiers:[480,580,780,980,1180,1380],img:'',hot:.5}
+];
+var GR=['linear-gradient(160deg,#ffb199,#ff0844 60%,#3d0016)','linear-gradient(160deg,#00d2ff,#3a47d5 60%,#0b0f3a)','radial-gradient(circle at 30% 30%,#c1ff72,#1fa37a 45%,#0b2a24)','radial-gradient(circle at 75% 25%,#ffd36e,#ff7aa8 30%,#6a2cff 70%,#1a0b3d)'];
+function grad(s){var h=0;for(var i=0;i<s.id.length;i++)h=(h*31+s.id.charCodeAt(i))>>>0;return GR[h%GR.length];}
+
+/* ---------- 存储 ---------- */
+function ld(){var d=null;try{d=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}d=d||{};d.tk=d.tk||[];d.want=d.want||{};d.rem=d.rem||{};d.reg=d.reg||{};d.cover=d.cover||{};return d;}
+var DB=ld();function sv(){try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){T('存储空间不够了');}}
+function cover(s){return DB.cover[s.id]||s.img||'';}
+function now(){return Date.now();}
+function ts(ss){return new Date(ss.d+'T'+ss.t+':00+08:00').getTime();}
+function live(){return SHOWS.filter(function(s){return s.ss.some(function(x){return ts(x)>now();});});}
+function shw(id){return SHOWS.find(function(s){return s.id===id;});}
+function saleLeft(s){if(!s.sale)return 0;return new Date(s.sale).getTime()-now();}
+function md(d){var b=bj(new Date(d+'T12:00:00+08:00').getTime());return p2(b.M)+'.'+p2(b.D)+' 周'+WK[b.w];}
+function range(s){var a=s.ss[0].d,b=s.ss[s.ss.length-1].d;return a.replace(/-/g,'.')+(a===b?'':'-'+b.slice(5).replace('-','.'));}
+function cd(ms){ms=Math.max(0,ms);var sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec-=d*86400;var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return (d?d+' 天 ':'')+p2(h)+':'+p2(m)+':'+p2(x);}
+function bj(ms){var x=new Date(ms+8*3600e3);return {M:x.getUTCMonth()+1,D:x.getUTCDate(),w:x.getUTCDay(),h:x.getUTCHours(),m:x.getUTCMinutes(),s:x.getUTCSeconds()};}
+function saleTxt(s){var l=saleLeft(s);if(l>0){var b=bj(new Date(s.sale).getTime());return p2(b.M)+'.'+p2(b.D)+' 周'+WK[b.w]+' '+p2(b.h)+':'+p2(b.m)+' 开售';}return '';}
+function _old(s){var l=saleLeft(s);if(l>0){var x=new Date(s.sale);return p2(x.getMonth()+1)+'.'+p2(x.getDate())+' 周'+WK[x.getDay()]+' '+p2(x.getHours())+':'+p2(x.getMinutes())+' 开售';}return '';}
+function tag(s){if(saleLeft(s)>0)return ['预售','f'];if(DB.reg[s.id])return ['已登记',''];return s.hot>.8?['缺货登记','']:['在售',''];}
+
+/* ---------- 钱 ---------- */
+function bal(){try{if(W.ZXBank)return +ZXBank.balance()||0;}catch(e){}try{return +zxWxPay.get().change||0;}catch(e){}return 0;}
+function pay(amt,title){if(amt>bal()+1e-6){T('余额不足（¥'+M(bal())+'）');return false;}try{if(W.ZXBank)ZXBank.addTxn({title:title,amount:-amt,cat:'演出'});else zxWxPay.add('change',-amt);}catch(e){return false;}return true;}
+
+/* ---------- 人 ---------- */
+function me(){try{var m=getMyChatInfo();return (m.p&&m.p.name)||m.name||'我';}catch(e){return '我';}}
+function chats(){try{return (wxData.chats||[]).filter(function(c){return !c.isGroup;});}catch(e){return [];}}
+function avOf(c){try{var i=getChatPartnerInfo(c);return i.av||(i.r&&i.r.av)||c.av||'';}catch(e){return c.av||'';}}
+
+/* ---------- 样式 ---------- */
+var css=D.createElement('style');css.id='zCon1223fCss';css.textContent=[
+'#zcon{position:fixed;inset:0;z-index:2147482300;background:#f5f5f7;color:#1c1c1e;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-family:inherit;display:flex;flex-direction:column;overflow:hidden}',
+'#zcon.on{transform:none}#zcon *{box-sizing:border-box}#zcon button{font-family:inherit;border:0;background:none;color:inherit;padding:0}',
+'#zcon .zyc-G{background:linear-gradient(135deg,#ff2e63 0%,#ff5a36 100%)}',
+'#zcon .zyc-sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}',
+'#zcon .zyc-sat{height:var(--llj-sat,env(safe-area-inset-top,0px))}',
+'#zcon .zyc-top{color:#fff;padding-bottom:22px}#zcon .zyc-bar{display:flex;align-items:center;gap:10px;padding:8px 14px}',
+'#zcon .zyc-bk{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;flex:none}#zcon .zyc-bk svg{width:20px;height:20px}',
+'#zcon .zyc-city{font-size:16px;font-weight:800;flex:none}#zcon .zyc-srch{flex:1;height:34px;border-radius:17px;background:rgba(255,255,255,.25);display:flex;align-items:center;padding:0 12px;font-size:13px;color:#fff;min-width:0}#zcon .zyc-srch input{background:none;border:0;outline:none;color:#fff;font-size:13px;width:100%;font-family:inherit}#zcon .zyc-srch input::placeholder{color:rgba(255,255,255,.85)}',
+'#zcon .zyc-cities{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 0;scrollbar-width:none}#zcon .zyc-cities::-webkit-scrollbar{display:none}#zcon .zyc-cities button{flex:none;font-size:13px;padding:6px 14px;border-radius:15px;background:rgba(255,255,255,.22);color:#fff}#zcon .zyc-cities .on{background:#fff;color:#ff2e63;font-weight:800}',
+'#zcon .zyc-ban{margin:-12px 12px 14px;height:180px;border-radius:16px;position:relative;overflow:hidden;color:#fff;display:block;width:calc(100% - 24px);text-align:left;background:#333}',
+'#zcon .zyc-ban img,#zcon .zyc-po img,#zcon .zyc-dh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+'#zcon .zyc-ban:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.7))}',
+'#zcon .zyc-ban .zyc-tx{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}#zcon .zyc-ban b{display:block;font-size:17px;font-weight:900;line-height:1.3}#zcon .zyc-ban small{font-size:12px;opacity:.9}',
+'#zcon .zyc-ban em{position:absolute;right:12px;top:12px;z-index:1;font-style:normal;background:#fff;color:#ff2e63;font-size:12px;font-weight:800;border-radius:11px;padding:4px 9px}',
+'#zcon .zyc-hd{display:flex;justify-content:space-between;align-items:center;margin:4px 14px 10px}#zcon .zyc-hd b{font-size:17px;font-weight:900}',
+'#zcon .zyc-li{display:flex;gap:12px;background:#fff;border-radius:14px;margin:0 12px 10px;padding:10px;width:calc(100% - 24px);text-align:left}',
+'#zcon .zyc-po{width:76px;height:100px;border-radius:8px;flex:none;position:relative;overflow:hidden;color:#fff;font-weight:900;font-size:14px;padding:7px;display:flex;align-items:flex-end;line-height:1.15;word-break:break-all}',
+'#zcon .zyc-li .zyc-tx{flex:1;min-width:0;display:flex;flex-direction:column}#zcon .zyc-li b{font-size:14px;line-height:1.35;font-weight:700}#zcon .zyc-li s{text-decoration:none;font-size:11px;color:#999;margin-top:4px}',
+'#zcon .zyc-pr{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px}#zcon .zyc-pr em{font-style:normal;color:#ff2e63;font-size:17px;font-weight:900}#zcon .zyc-pr em small{font-size:11px;font-weight:normal}',
+'#zcon .zyc-tg{font-size:10px;border-radius:4px;padding:2px 6px;color:#ff2e63;border:1px solid #ff2e63;flex:none;white-space:nowrap}#zcon .zyc-tg.f{background:#ff2e63;color:#fff}',
+'#zcon .zyc-tab{flex:none;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;display:flex;border-top:1px solid #eee}#zcon .zyc-tab button{flex:1;font-size:12px;color:#999}#zcon .zyc-tab .on{color:#ff2e63;font-weight:800}',
+'#zcon .zyc-dh{height:280px;position:relative;background:#333;flex:none}#zcon .zyc-dh .zyc-nav{position:absolute;left:0;right:0;top:var(--llj-sat,env(safe-area-inset-top,0px));display:flex;justify-content:space-between;padding:8px 14px;z-index:2}#zcon .zyc-dh .zyc-nav button{width:34px;height:34px;border-radius:17px;background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center}#zcon .zyc-dh .zyc-nav svg{width:18px;height:18px}',
+'#zcon .zyc-dh .zyc-cv{position:absolute;right:14px;bottom:26px;z-index:2;font-size:11px;color:#fff;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 9px}',
+'#zcon .zyc-sheet{background:#fff;border-radius:18px 18px 0 0;margin-top:-16px;position:relative;z-index:2;padding:16px 14px 20px;min-height:60%}',
+'#zcon .zyc-tt{font-size:19px;font-weight:900;margin:8px 0 4px;line-height:1.35}#zcon .zyc-meta{font-size:12px;color:#999;margin-bottom:6px}',
+'#zcon .zyc-k{font-size:13px;font-weight:800;margin:14px 0 10px}',
+'#zcon .zyc-opt{display:flex;flex-wrap:wrap;gap:8px}#zcon .zyc-opt button{font-size:13px;padding:9px 12px;border-radius:8px;background:#f5f5f7;border:1.5px solid #f5f5f7;position:relative}#zcon .zyc-opt .on{border-color:#ff2e63;color:#ff2e63;background:#fff1f4;font-weight:700}#zcon .zyc-opt .no{color:#c8c8c8}#zcon .zyc-opt .no:after{content:"缺货";position:absolute;right:-4px;top:-8px;font-size:9px;background:#c8c8c8;color:#fff;border-radius:6px;padding:1px 4px}',
+'#zcon .zyc-ft{flex:none;display:flex;align-items:center;gap:14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #f0f0f0}#zcon .zyc-ft .zyc-ic{font-size:11px;color:#666;display:flex;flex-direction:column;align-items:center;gap:2px}#zcon .zyc-ft .zyc-ic svg{width:20px;height:20px}#zcon .zyc-ft .zyc-ic.on{color:#ff2e63}',
+'#zcon .zyc-ft .zyc-bt,#zcon .zyc-big{flex:1;height:48px;border-radius:24px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:16px;line-height:1.2}#zcon .zyc-ft .zyc-bt small{font-size:11px;font-weight:normal;opacity:.9}#zcon .zyc-bt.dis{background:#d9d9d9}',
+'#zcon .zyc-q{flex:1;color:#fff;display:flex;flex-direction:column;align-items:center;padding:30px 22px 0;position:relative;overflow:hidden}',
+'#zcon .zyc-q .zyc-glow{position:absolute;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 60%);top:0;animation:zconP 1.6s ease-in-out infinite}@keyframes zconP{50%{transform:scale(1.12);opacity:.7}}',
+'#zcon .zyc-qn{font-size:13px;opacity:.9;margin-top:46px;z-index:1}#zcon .zyc-qbig{font-size:58px;font-weight:900;z-index:1;font-variant-numeric:tabular-nums}#zcon .zyc-qs{font-size:13px;opacity:.9;z-index:1}',
+'#zcon .zyc-prog{width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.3);margin-top:28px;overflow:hidden;z-index:1}#zcon .zyc-prog i{display:block;height:100%;width:0;background:#fff;border-radius:5px;transition:width .4s}',
+'#zcon .zyc-qcard{width:100%;background:#fff;color:#1c1c1e;border-radius:16px;margin-top:22px;padding:14px;z-index:1}#zcon .zyc-qcard b{font-size:14px}#zcon .zyc-qcard s{display:block;text-decoration:none;font-size:12px;color:#999;margin-top:4px}',
+'#zcon .zyc-feed{width:100%;margin-top:12px;font-size:12px;line-height:2.1;z-index:1}#zcon .zyc-feed span{display:block;background:rgba(0,0,0,.18);border-radius:12px;padding:0 10px;margin-bottom:6px;animation:zconF .3s}@keyframes zconF{from{opacity:0;transform:translateY(-6px)}}',
+'#zcon .zyc-qft{flex:none;padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}#zcon .zyc-qft button{flex:1;height:46px;border-radius:23px;font-weight:800;font-size:14px}',
+'#zcon .zyc-ok{color:#fff;padding:0 18px 70px}#zcon .zyc-ok b{font-size:26px;font-weight:900;display:block;margin-top:6px}#zcon .zyc-ok small{font-size:13px;opacity:.9}',
+'#zcon .zyc-tk{margin:-56px 14px 0;background:#fff;border-radius:16px;overflow:hidden;position:relative}#zcon .zyc-tk .zyc-pt{display:flex;gap:12px;padding:14px}#zcon .zyc-tk .zyc-pt .zyc-po{width:62px;height:82px}#zcon .zyc-tk .zyc-pt b{font-size:15px;line-height:1.35}#zcon .zyc-tk .zyc-pt s{display:block;text-decoration:none;font-size:12px;color:#999;margin-top:4px}',
+'#zcon .zyc-cut{position:relative;height:18px}#zcon .zyc-cut:before{content:"";position:absolute;left:14px;right:14px;top:8px;border-top:2px dashed #eee}#zcon .zyc-cut i,#zcon .zyc-cut u{position:absolute;top:0;width:18px;height:18px;border-radius:9px;background:#f5f5f7}#zcon .zyc-cut i{left:-9px}#zcon .zyc-cut u{right:-9px}',
+'#zcon .zyc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 10px;font-size:13px;font-weight:700}#zcon .zyc-grid small{display:block;color:#999;font-size:11px;font-weight:normal}',
+'#zcon .zyc-qr{width:128px;height:128px;margin:6px auto 14px;display:grid;grid-template-columns:repeat(21,1fr);border:6px solid #fff;outline:1px solid #eee}#zcon .zyc-qr i{display:block}#zcon .zyc-qr .b{background:#1c1c1e}',
+'#zcon .zyc-inv{margin:12px 14px 0;background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;width:calc(100% - 28px);text-align:left}#zcon .zyc-inv .zyc-a{width:38px;height:38px;border-radius:19px;background:#ffd0dc center/cover;flex:none}#zcon .zyc-inv .zyc-tx{flex:1;font-size:14px;font-weight:700}#zcon .zyc-inv .zyc-b2{color:#fff;font-size:13px;font-weight:800;border-radius:16px;padding:8px 14px}',
+'#zcon .zyc-emp{text-align:center;color:#aaa;font-size:13px;padding:60px 0}',
+'#zcon .zyc-dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:10;display:flex;align-items:flex-end}#zcon .zyc-pk{background:#fff;border-radius:18px 18px 0 0;width:100%;max-height:70%;overflow-y:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}#zcon .zyc-pk h3{font-size:16px;margin-bottom:10px}#zcon .zyc-pk .zyc-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border-bottom:1px solid #f3f3f3;text-align:left;font-size:15px}#zcon .zyc-pk .zyc-row i{width:38px;height:38px;border-radius:19px;background:#eee center/cover;flex:none}',
+'#zcon .zyc-sum{display:flex;justify-content:space-between;font-size:14px;padding:8px 0}#zcon .zyc-sum b{color:#ff2e63;font-size:18px}'
+].join('\n');(D.head||D.documentElement).appendChild(css);
+var SV=function(p,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';};
+var IC={bk:SV('<path d="M15 5 8 12l7 7"/>'),heart:SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',1.8),heartF:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',bell:SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4"/>',1.8)};
+function poster(s,cls){var c=cover(s);return '<div class="'+(cls||'zyc-po')+'" style="background:'+grad(s)+'"><span style="position:relative;z-index:0">'+E(s.artist)+'</span>'+(c?'<img src="'+E(c)+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':'')+'</div>';}
+
+/* ---------- 页面 ---------- */
+var root=null,S0={pg:'home',city:'全部',q:'',id:'',si:0,ti:-1,n:1,who:[],tab:'home'},St=JSON.parse(JSON.stringify(S0)),tick=null,qrun=null;
+function el(){if(root&&D.body.contains(root))return root;root=D.createElement('div');root.id='zcon';D.body.appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',function(e){if(e.target.id==='zconQ'){St.q=e.target.value;var p=e.target.selectionStart;draw();var n=root.querySelector('#zconQ');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(x){}}}});return root;}
+function home(){var L=live();var cs=['全部'];L.forEach(function(s){if(cs.indexOf(s.city)<0)cs.push(s.city);});
+ var F=L.filter(function(s){return (St.city==='全部'||s.city===St.city)&&(!St.q||(s.name+s.venue+s.city).indexOf(St.q)>=0);});
+ var up=L.filter(function(s){return saleLeft(s)>0;}).sort(function(a,b){return saleLeft(a)-saleLeft(b);})[0]||L[0];
+ var h='<div class="zyc-sc"><div class="zyc-G zyc-top"><div class="zyc-sat"></div><div class="zyc-bar"><button type="button" class="zyc-bk" data-a="close">'+IC.bk+'</button><span class="zyc-srch"><input id="zconQ" placeholder="搜演出、艺人、场馆" value="'+E(St.q)+'"></span></div>'+
+  '<div class="zyc-cities">'+cs.map(function(c){return '<button type="button" data-a="city" data-v="'+E(c)+'" class="'+(St.city===c?'on':'')+'">'+E(c)+'</button>';}).join('')+'</div></div>';
+ if(up&&!St.q)h+='<button type="button" class="zyc-ban" data-a="show" data-v="'+up.id+'" style="background:'+grad(up)+'">'+(cover(up)?'<img src="'+E(cover(up))+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':'')+'<em data-cd="'+up.id+'">'+(saleLeft(up)>0?'开抢 '+cd(saleLeft(up)):'热卖中')+'</em><div class="zyc-tx"><b>'+E(up.name)+'</b><small>'+(saleTxt(up)||range(up))+' · '+E(up.venue)+'</small></div></button>';
+ h+='<div class="zyc-hd"><b>'+(St.city==='全部'?'热门演出':E(St.city)+'的演出')+'</b></div>';
+ h+=F.length?F.map(function(s){var tg=tag(s);return '<button type="button" class="zyc-li" data-a="show" data-v="'+s.id+'">'+poster(s)+'<div class="zyc-tx"><b>'+E(s.name)+'</b><s>'+range(s)+' · '+E(s.venue)+'</s><div class="zyc-pr"><em><small>¥</small>'+s.tiers[0]+'<small> 起</small></em><span class="zyc-tg'+(tg[1]?' f':'')+'">'+tg[0]+'</span></div></div></button>';}).join(''):'<div class="zyc-emp">没有找到演出</div>';
+ return h+'<div style="height:12px"></div></div>'+tabs();}
+function tabs(){return '<div class="zyc-tab"><button type="button" data-a="tab" data-v="home" class="'+(St.tab==='home'?'on':'')+'">首页</button><button type="button" data-a="tab" data-v="wallet" class="'+(St.tab==='wallet'?'on':'')+'">票夹'+(DB.tk.length?' '+DB.tk.length:'')+'</button></div>';}
+function sold(s,ti,si){/* 稳定的「缺货」：最便宜和最贵热门档更容易没 */var h=0,k=s.id+'#'+si+'#'+ti;for(var i=0;i<k.length;i++)h=(h*33+k.charCodeAt(i))>>>0;var r=(h%100)/100;var base=ti===0?.55:(ti===s.tiers.length-1?.35:.15);return r<base*s.hot;}
+function detail(){var s=shw(St.id);if(!s){St.pg='home';return home();}var ss=s.ss.filter(function(x){return ts(x)>now();});if(St.si>=ss.length)St.si=0;var sl=saleLeft(s);
+ var h='<div class="zyc-sc"><div class="zyc-dh" style="background:'+grad(s)+'">'+(cover(s)?'<img src="'+E(cover(s))+'" referrerpolicy="no-referrer" alt="" onerror="this.remove()" style="object-position:center 20%">':'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:900">'+E(s.artist)+'</div>')+
+  '<div class="zyc-nav"><button type="button" data-a="back">'+IC.bk+'</button><button type="button" data-a="want" style="color:'+(DB.want[s.id]?'#ff2e63':'#fff')+'">'+(DB.want[s.id]?IC.heartF:IC.heart)+'</button></div><button type="button" class="zyc-cv" data-a="cover">换封面</button></div>'+
+  '<div class="zyc-sheet"><span class="zyc-tg f">'+(sl>0?'预售 · 实名制':'实名制')+'</span><div class="zyc-tt">'+E(s.name)+'</div><div class="zyc-meta">'+range(s)+' · '+E(s.venue)+'</div>'+
+  '<div class="zyc-k">场次</div><div class="zyc-opt">'+ss.map(function(x,i){return '<button type="button" data-a="si" data-v="'+i+'" class="'+(St.si===i?'on':'')+'">'+md(x.d)+' '+x.t+'</button>';}).join('')+'</div>'+
+  '<div class="zyc-k">票档</div><div class="zyc-opt">'+s.tiers.map(function(p,i){var no=sl<=0&&sold(s,i,St.si);return '<button type="button" data-a="ti" data-v="'+i+'" class="'+(no?'no':'')+(St.ti===i?' on':'')+'">¥'+p+'</button>';}).join('')+'</div>'+
+  '<div class="zyc-k">数量</div><div class="zyc-opt">'+[1,2].map(function(n){return '<button type="button" data-a="n" data-v="'+n+'" class="'+(St.n===n?'on':'')+'">'+n+' 张</button>';}).join('')+'</div>'+
+  '<div class="zyc-k">观演人</div><div class="zyc-opt"><button type="button" class="on">'+E(me())+'</button>'+(St.n>1?(St.who[0]?'<button type="button" class="on" data-a="who">'+E(St.who[0])+'</button>':'<button type="button" data-a="who">+ 选一位</button>'):'')+'</div>'+
+  '</div></div>';
+ var btn=sl>0?'<button type="button" class="zyc-bt zyc-G" data-a="pre"><span data-cd="'+s.id+'">'+cd(sl)+'</span><small>'+(DB.rem[s.id]?'已设提醒 · 开售后点这里抢':'即将开抢')+'</small></button>':'<button type="button" class="zyc-bt zyc-G" data-a="buy">立即购买</button>';
+ h+='<div class="zyc-ft"><button type="button" class="zyc-ic'+(DB.want[s.id]?' on':'')+'" data-a="want">'+(DB.want[s.id]?IC.heartF:IC.heart)+'想看</button><button type="button" class="zyc-ic'+(DB.rem[s.id]?' on':'')+'" data-a="rem">'+IC.bell+'提醒</button>'+btn+'</div>';return h;}
+function queue(){var q=qrun;var s=shw(q.id);return '<div class="zyc-G" style="flex:1;display:flex;flex-direction:column"><div class="zyc-sat"></div><div class="zyc-bar"><button type="button" class="zyc-bk" data-a="qquit" style="color:#fff">'+IC.bk+'</button></div><div class="zyc-q"><div class="zyc-glow"></div><div class="zyc-qn">前方还有</div><div class="zyc-qbig" id="zconN">'+M(q.left)+'</div><div class="zyc-qs">人在排队 · 别退出哦</div><div class="zyc-prog"><i id="zconP" style="width:'+Math.round(q.p*100)+'%"></i></div>'+
+ '<div class="zyc-qcard"><b>'+E(s.artist)+' · ¥'+s.tiers[q.ti]+' × '+q.n+'</b><s>'+md(q.ss.d)+' '+q.ss.t+' · '+E(s.venue)+'</s></div><div class="zyc-feed" id="zconF">'+q.feed.slice(0,4).map(function(x){return '<span>'+E(x)+'</span>';}).join('')+'</div></div>'+
+ '<div class="zyc-qft"><button type="button" data-a="qquit" style="background:rgba(255,255,255,.25);color:#fff">放弃</button><button type="button" data-a="qta" style="background:#fff;color:#ff2e63">让 TA 帮我抢</button></div></div>';}
+function fail(){var q=qrun,s=shw(q.id);return '<div class="zyc-sc"><div class="zyc-G zyc-ok"><div class="zyc-sat"></div><div class="zyc-bar" style="padding-left:0"><button type="button" class="zyc-bk" data-a="back" style="color:#fff">'+IC.bk+'</button></div><b>没抢到</b><small>¥'+s.tiers[q.ti]+' 被抢光了，'+md(q.ss.d)+' 这场还有别的票档</small></div>'+
+ '<div class="zyc-tk" style="padding:14px"><div class="zyc-pt" style="padding:0">'+poster(s)+'<div><b>'+E(s.name)+'</b><s>'+md(q.ss.d)+' '+q.ss.t+'</s><s>'+E(s.venue)+'</s></div></div></div>'+
+ '<button type="button" class="zyc-inv" data-a="again"><div class="zyc-tx">换一档再抢</div><span class="zyc-b2 zyc-G">再抢</span></button>'+
+ '<button type="button" class="zyc-inv" data-a="qta"><div class="zyc-tx">让 TA 帮我抢</div><span class="zyc-b2 zyc-G">找 TA</span></button>'+
+ '<button type="button" class="zyc-inv" data-a="reg"><div class="zyc-tx">缺货登记，有回流票提醒我</div><span class="zyc-b2 zyc-G">'+(DB.reg[s.id]?'已登记':'登记')+'</span></button></div>';}
+function confirmPg(){var q=qrun,s=shw(q.id);var tot=s.tiers[q.ti]*q.n;return '<div class="zyc-sc"><div class="zyc-G zyc-ok"><div class="zyc-sat"></div><div class="zyc-bar" style="padding-left:0"><button type="button" class="zyc-bk" data-a="back" style="color:#fff">'+IC.bk+'</button></div><b>抢到了，快付款</b><small>15 分钟内不付就放回去了</small></div>'+
+ '<div class="zyc-tk" style="padding:14px"><div class="zyc-pt" style="padding:0 0 10px">'+poster(s)+'<div><b>'+E(s.name)+'</b><s>'+md(q.ss.d)+' '+q.ss.t+'</s><s>'+E(s.venue)+'</s></div></div>'+
+ '<div class="zyc-sum"><span>¥'+s.tiers[q.ti]+' × '+q.n+'</span><span style="text-align:right">'+q.seats.map(E).join('<br>')+'</span></div><div class="zyc-sum"><span>观演人</span><span>'+[me()].concat(q.who).slice(0,q.n).map(E).join('、')+'</span></div><div class="zyc-sum"><span>零钱余额 ¥'+M(bal())+'</span><b>¥'+M(tot)+'</b></div></div>'+
+ '<div style="padding:16px 14px"><button type="button" class="zyc-big zyc-G" data-a="pay" style="width:100%">确认支付 ¥'+M(tot)+'</button></div></div>';}
+function qrHtml(seed){var h=0;for(var i=0;i<seed.length;i++)h=(h*131+seed.charCodeAt(i))>>>0;var o='';for(var y=0;y<21;y++)for(var x=0;x<21;x++){var f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);var b;if(f){var cx=x>13?x-14:x,cy=y>13?y-14:y;b=(cx===0||cx===6||cy===0||cy===6)||(cx>1&&cx<5&&cy>1&&cy<5);}else{h=(h*1103515245+12345)>>>0;b=(h>>>16)&1;}o+='<i class="'+(b?'b':'')+'"></i>';}return '<div class="zyc-qr">'+o+'</div>';}
+function ticket(){var t=DB.tk.find(function(x){return x.id===St.tid;});if(!t){St.pg='wallet';return wallet();}var s=shw(t.show)||{name:t.name,venue:t.venue,artist:t.artist,id:t.show,img:t.img};
+ return '<div class="zyc-sc"><div class="zyc-G zyc-ok"><div class="zyc-sat"></div><div class="zyc-bar" style="padding-left:0"><button type="button" class="zyc-bk" data-a="back" style="color:#fff">'+IC.bk+'</button></div><b>'+(t.by?E(t.by)+' 帮你抢到了':'抢到啦！')+'</b><small>'+(t.paid?'已支付 ¥'+M(t.paid)+' · 零钱':'')+'</small></div>'+
+ '<div class="zyc-tk"><div class="zyc-pt">'+poster(s)+'<div><b>'+E(t.name)+'</b><s>'+md(t.d)+' '+t.t+'</s><s>'+E(t.venue)+'</s></div></div><div class="zyc-cut"><i></i><u></u></div>'+
+ '<div class="zyc-grid">'+t.seats.map(function(x,i){return '<div><small>座位</small>'+E(x)+'</div>';}).join('')+t.who.map(function(x){return '<div><small>观演人</small>'+E(x)+'</div>';}).join('')+'</div>'+qrHtml(t.id)+'</div>'+
+ (t.with?'<div class="zyc-inv"><div class="zyc-tx">已经发给 '+E(t.with)+'</div></div>':'<button type="button" class="zyc-inv" data-a="send"><div class="zyc-a"></div><div class="zyc-tx">发给 TA，一起去</div><span class="zyc-b2 zyc-G">发给 TA</span></button>')+'<div style="height:20px"></div></div>';}
+function wallet(){var L=DB.tk.slice();var h='<div class="zyc-sc"><div class="zyc-G zyc-top" style="padding-bottom:16px"><div class="zyc-sat"></div><div class="zyc-bar"><button type="button" class="zyc-bk" data-a="close">'+IC.bk+'</button><span class="zyc-city">票夹</span></div></div><div style="height:12px"></div>';
+ h+=L.length?L.map(function(t){var s=shw(t.show)||{artist:t.artist,id:t.show,img:t.img};var past=new Date(t.d+'T23:59:00+08:00').getTime()<now();return '<button type="button" class="zyc-li" data-a="tk" data-v="'+t.id+'">'+poster(s)+'<div class="zyc-tx"><b>'+E(t.name)+'</b><s>'+md(t.d)+' '+t.t+' · '+E(t.venue)+'</s><s>'+t.seats.length+' 张 · '+E(t.seats[0])+(t.seats.length>1?' 等':'')+'</s><div class="zyc-pr"><span></span><span class="zyc-tg'+(past?'':' f')+'">'+(past?'已结束':'待观演')+'</span></div></div></button>';}).join(''):'<div class="zyc-emp">还没有票，去首页抢一张</div>';
+ return h+'</div>'+tabs();}
+function draw(){var r=el();var sc=r.querySelector('.zyc-sc'),y=sc?sc.scrollTop:0;var h;
+ if(St.pg==='detail')h=detail();else if(St.pg==='queue')h=queue();else if(St.pg==='fail')h=fail();else if(St.pg==='confirm')h=confirmPg();else if(St.pg==='ticket')h=ticket();else if(St.pg==='wallet')h=wallet();else h=home();
+ r.innerHTML=h;var n=r.querySelector('.zyc-sc');if(n&&St.keep)n.scrollTop=y;St.keep=false;}
+function tickCd(){if(!root||!root.classList.contains('on'))return;root.querySelectorAll('[data-cd]').forEach(function(x){var s=shw(x.dataset.cd);if(!s)return;var l=saleLeft(s);if(l<=0){if(St.pg==='detail'||St.pg==='home'){St.keep=true;draw();}return;}x.textContent=(x.tagName==='EM'?'开抢 ':'')+cd(l);});
+ checkRem();}
+function checkRem(){Object.keys(DB.rem).forEach(function(id){var s=shw(id);if(!s||!DB.rem[id]||DB.rem[id]==='done')return;var l=saleLeft(s);if(l<=0){DB.rem[id]='done';sv();T(s.artist+' 开抢了！快去演唱会');}else if(l<60000&&DB.rem[id]!=='1m'){DB.rem[id]='1m';sv();T(s.artist+' 还有 1 分钟开抢');}});}
+setInterval(function(){try{tickCd();if(!root||!root.classList.contains('on'))checkRem();}catch(e){}},1000);
+function open(){el();DB=ld();St=JSON.parse(JSON.stringify(S0));draw();requestAnimationFrame(function(){root.classList.add('on');});}
+function close(){if(!root)return;stopQ();root.classList.remove('on');setTimeout(function(){if(root&&!root.classList.contains('on'))root.remove();root=null;},320);}
+function back(){if(D.querySelector('#zcon .zyc-dim')){D.querySelector('#zcon .zyc-dim').remove();return true;}
+ if(St.pg==='queue'){stopQ();St.pg='detail';draw();return true;}
+ if(St.pg==='fail'||St.pg==='confirm'){St.pg='detail';draw();return true;}
+ if(St.pg==='detail'){St.pg=St.tab==='wallet'?'wallet':'home';draw();return true;}
+ if(St.pg==='ticket'){St.pg='wallet';St.tab='wallet';draw();return true;}
+ close();return true;}
+
+/* ---------- 抢票（模拟） ---------- */
+function stopQ(){if(qrun&&qrun.t){clearInterval(qrun.t);qrun.t=null;}}
+function seatsFor(s,ti,n){var top=ti>=s.tiers.length-2&&s.tiers.length>2;var area=top?'内场 '+String.fromCharCode(65+Math.floor(Math.random()*4))+' 区':'看台 '+(100+Math.floor(Math.random()*120))+' 区';var row=1+Math.floor(Math.random()*(top?12:28)),c=1+Math.floor(Math.random()*30);var o=[];for(var i=0;i<n;i++)o.push(area+' '+row+' 排 '+(c+i)+' 座');return o;}
+function startQ(){var s=shw(St.id);var ss=s.ss.filter(function(x){return ts(x)>now();})[St.si];if(St.ti<0){T('先选一个票档');return;}
+ if(St.n>1&&!St.who[0]){T('第二张票要选一位观演人');return;}
+ if(saleLeft(s)<=0&&sold(s,St.ti,St.si)){T('这一档缺货，换一档或者缺货登记');return;}
+ var tot=Math.round((2000+Math.random()*7000)*s.hot);var dur=6500+Math.random()*4000;var t0=now();
+ var win=Math.random()<(St.ti===0?.4:St.ti===s.tiers.length-1?.72:.58)*(1.1-s.hot*.3);
+ qrun={id:s.id,ss:ss,ti:St.ti,n:St.n,who:St.who.slice(),left:tot,p:0,feed:[p2(new Date().getHours())+':'+p2(new Date().getMinutes())+':'+p2(new Date().getSeconds())+' 开抢！'],win:win};St.pg='queue';draw();
+ qrun.t=setInterval(function(){var q=qrun;if(!q)return;var k=Math.min(1,(now()-t0)/dur);q.p=k;q.left=Math.max(0,Math.round(tot*(1-Math.pow(k,.7))));
+  if(Math.random()<.3){var i=Math.floor(Math.random()*s.tiers.length),d=new Date();var st=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());q.feed.unshift(st+' '+(Math.random()<.5?'有人抢到 ¥'+s.tiers[i]:'¥'+s.tiers[i]+' 余票紧张'));}
+  var n=D.getElementById('zconN');if(n){n.textContent=M(q.left);D.getElementById('zconP').style.width=Math.round(k*100)+'%';var f=D.getElementById('zconF');if(f)f.innerHTML=q.feed.slice(0,4).map(function(x){return '<span>'+E(x)+'</span>';}).join('');}
+  if(k>=1){stopQ();if(q.win){q.seats=seatsFor(s,q.ti,q.n);St.pg='confirm';}else St.pg='fail';draw();}},260);}
+function addTicket(s,q,paid,by){var t={id:'tk'+Date.now().toString(36),show:s.id,name:s.name,artist:s.artist,venue:s.venue,img:cover(s),d:q.ss.d,t:q.ss.t,price:s.tiers[q.ti],seats:q.seats||seatsFor(s,q.ti,q.n),who:[me()].concat(q.who).slice(0,q.n),paid:paid,by:by||'',ts:now()};DB.tk.unshift(t);sv();return t;}
+
+/* ---------- 发给 TA / 让 TA 帮抢 ---------- */
+function picker(title,cb){var cs=chats();if(!cs.length){T('先在微信里加个好友');return;}var d=D.createElement('div');d.className='zyc-dim';d.innerHTML='<div class="zyc-pk"><h3>'+E(title)+'</h3>'+cs.map(function(c){var a=avOf(c);return '<button type="button" class="zyc-row" data-pk="'+E(c.id)+'"><i style="background-image:url(\''+E(a)+'\')"></i>'+E(c.name)+'</button>';}).join('')+'</div>';root.appendChild(d);
+ d.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-pk]');if(b){var c=cs.find(function(x){return String(x.id)===b.dataset.pk;});d.remove();cb(c);}else if(e.target===d)d.remove();});}
+function card(chat,o){try{var d=new Date();chat.time=p2(d.getHours())+':'+p2(d.getMinutes());chat.msgs=chat.msgs||[];chat.msgs.push({in:!!o.in,ts:Date.now(),type:'zshare',app:NAME,ab:'yc',ref:'',title:o.title,body:o.body,img:o.img||'',au:'',text:o.text});
+ if(o.in){var op=false;try{op=wxActiveChatId===chat.id&&!!D.getElementById('wxRoom');}catch(e){}if(!op)chat.unread=(chat.unread||0)+1;}
+ saveWx();try{if(typeof wxActiveChatId!=='undefined'&&wxActiveChatId===chat.id)renderWxRoom(chat.id);}catch(e){}
+ if(!o.noReply)setTimeout(function(){try{triggerCharacterReply(chat,o.prompt||o.text);}catch(e){}},550);}catch(e){T('发送失败');}}
+function sendTicket(t){picker('发给谁',function(c){card(c,{title:t.name,body:md(t.d)+' '+t.t+' · '+t.venue+'\n'+t.seats.join('\n'),img:t.img,text:'[演唱会门票] 我抢到了'+t.artist+'演唱会的票，'+md(t.d)+' '+t.t+'在'+t.venue+'，'+t.seats.length+' 张，'+(t.seats.length>1?'一起去吗？':'给你看看'),prompt:'（用户给你发了演唱会门票：'+t.name+'，'+md(t.d)+' '+t.t+'，'+t.venue+'，座位 '+t.seats.join('、')+'。'+(t.seats.length>1?'这是两张票，用户想约你一起去，按你的人设回应。':'')+'）'});t.with=c.name;if(t.who.length>1&&t.who[1]!==c.name)t.who[1]=c.name;sv();St.keep=true;draw();T('已发给 '+c.name);});}
+function askTa(){var q=qrun,s=shw(q.id);stopQ();picker('让谁帮你抢',function(c){card(c,{title:s.name,body:md(q.ss.d)+' '+q.ss.t+' · ¥'+s.tiers[q.ti]+' × '+q.n,img:cover(s),text:'[演唱会] 帮我抢一下'+s.artist+'的票！'+md(q.ss.d)+'这场，¥'+s.tiers[q.ti]+'，'+q.n+' 张，我手速不行',prompt:'（用户在抢'+s.name+'的票没抢到，请你帮忙抢 '+md(q.ss.d)+' ¥'+s.tiers[q.ti]+' 的 '+q.n+' 张。按你的人设答应或吐槽，说你去试试。）'});
+  T('已经找 '+c.name+' 帮忙了');var ok=Math.random()<.68;var qq=JSON.parse(JSON.stringify({ss:q.ss,ti:q.ti,n:q.n,who:q.who}));
+  setTimeout(function(){try{if(ok){qq.seats=seatsFor(s,qq.ti,qq.n);var t=addTicket(s,qq,0,c.name);t.with=c.name;sv();card(c,{in:true,title:s.name,body:md(t.d)+' '+t.t+'\n'+t.seats.join('\n'),img:cover(s),text:'[演唱会门票] 抢到了！'+md(t.d)+' '+t.seats.join('、'),noReply:true});T(c.name+' 帮你抢到了，在票夹里');}
+   else{chatPush(c,c.name+' 没抢到');}}catch(e){}},25000+Math.random()*20000);
+  St.pg='detail';draw();});}
+function chatPush(c,txt){try{c.msgs.push({sys:true,text:txt,ts:Date.now()});saveWx();}catch(e){}}
+
+/* ---------- 换封面 ---------- */
+function pickCover(s){var i=D.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(700,im.width),h=Math.round(im.height*w/im.width);var cv=D.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);DB.cover[s.id]=cv.toDataURL('image/jpeg',.82);sv();draw();T('封面换好了');};im.src=rd.result;};rd.readAsDataURL(f);};i.click();}
+
+function onClick(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b)||b.closest('.zyc-dim'))return;var a=b.dataset.a,v=b.dataset.v;
+ if(a==='close'){close();return;}if(a==='back'){back();return;}
+ if(a==='tab'){St.tab=v;St.pg=v==='wallet'?'wallet':'home';draw();return;}
+ if(a==='city'){St.city=v;draw();return;}
+ if(a==='show'){St.pg='detail';St.id=v;St.si=0;St.ti=-1;St.n=1;St.who=[];draw();return;}
+ if(a==='si'){St.si=+v;St.ti=-1;St.keep=true;draw();return;}
+ if(a==='ti'){if(b.classList.contains('no')){T('这一档缺货了');return;}St.ti=+v;St.keep=true;draw();return;}
+ if(a==='n'){St.n=+v;St.keep=true;draw();return;}
+ if(a==='who'){picker('第二位观演人',function(c){St.who=[c.name];St.keep=true;draw();});return;}
+ if(a==='want'){DB.want[St.id]=!DB.want[St.id];sv();St.keep=true;draw();return;}
+ if(a==='rem'){DB.rem[St.id]=DB.rem[St.id]?0:1;sv();St.keep=true;draw();T(DB.rem[St.id]?'开抢前 1 分钟提醒你':'取消提醒');return;}
+ if(a==='cover'){pickCover(shw(St.id));return;}
+ if(a==='pre'){var s0=shw(St.id);if(saleLeft(s0)>0){T('还没开抢，'+cd(saleLeft(s0))+' 后再来');return;}startQ();return;}
+ if(a==='buy'){startQ();return;}
+ if(a==='qquit'){stopQ();St.pg='detail';draw();return;}
+ if(a==='qta'){askTa();return;}
+ if(a==='again'){St.pg='detail';St.ti=-1;draw();return;}
+ if(a==='reg'){DB.reg[St.id]=1;sv();St.keep=true;draw();T('登记好了');return;}
+ if(a==='pay'){var q=qrun,s=shw(q.id),tot=s.tiers[q.ti]*q.n;if(!pay(tot,s.artist+' 演唱会门票'))return;var t=addTicket(s,q,tot);St.tid=t.id;St.pg='ticket';draw();return;}
+ if(a==='tk'){St.tid=v;St.pg='ticket';draw();return;}
+ if(a==='send'){var t2=DB.tk.find(function(x){return x.id===St.tid;});if(t2)sendTicket(t2);return;}
+}
+
+/* ---------- 桌面图标 / 返回键 ---------- */
+var GL='<svg width="26" height="26" viewBox="2 1 20 22" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>';
+function cust(){try{var c=setState.customIcons&&setState.customIcons[NAME];return !!(c&&(c.img||c.text));}catch(e){return false;}}
+try{if(typeof getAppGlyph==='function'&&!getAppGlyph._zCon){var _g=getAppGlyph;var ng=function(n){if(n===NAME&&!cust())return GL;return _g.apply(this,arguments);};Object.keys(_g).forEach(function(k){ng[k]=_g[k];});ng._zCon=1;getAppGlyph=ng;}}catch(e){}
+function paint(){if(cust())return;try{D.querySelectorAll('#pagesTrack .app[data-kind="app"][data-id="'+NAME+'"],#dock .app[data-kind="app"][data-id="'+NAME+'"],#folderCard .app[data-kind="app"][data-id="'+NAME+'"]').forEach(function(b){var ic=b.querySelector('.ic');if(ic&&ic.innerHTML.indexOf('M12 14c1.66')<0)ic.innerHTML=GL;});}catch(e){}}
+var pq=0;function sch(){if(pq)return;pq=1;requestAnimationFrame(function(){pq=0;paint();});}
+function watch(){['pagesTrack','dock','folderCard'].forEach(function(id){var x=D.getElementById(id);if(x&&!x._zCon){x._zCon=1;new MutationObserver(sch).observe(x,{childList:true,subtree:true});}});}
+watch();paint();setTimeout(function(){watch();paint();},800);setTimeout(function(){watch();paint();},3000);
+function reg(){try{if(!W.ZX||typeof ZX.registerApp!=='function')return false;ZX.registerApp(NAME,GL);if(ZX.SLUG)ZX.SLUG[NAME]='concert';ZX.routes=ZX.routes||{};ZX.routes[NAME]=function(){open();};return true;}catch(e){return false;}}
+function onDesk(){try{return (state.pages||[]).some(function(pg){return Array.isArray(pg)&&pg.indexOf(NAME)>=0;})||(state.dock||[]).indexOf(NAME)>=0||Object.values(state.folders||{}).some(function(f){return f&&Array.isArray(f.items)&&f.items.indexOf(NAME)>=0;});}catch(e){return true;}}
+(function w(n){n=n||0;var ok=reg();if(ok){try{(ZX.lateInstall=ZX.lateInstall||[]).push(reg);}catch(e){}}
+ if(ok&&D.documentElement.classList.contains('zx-ready')){try{if(ZX.installApps&&!onDesk())ZX.installApps();if(typeof renderAll==='function')renderAll();}catch(e){}return;}
+ if(n<120)setTimeout(function(){w(n+1);},250);})();
+(function ho(n){var o=W.openApp;if(typeof o==='function'&&!o._zCon){var f=function(nm){if(nm===NAME){open();return;}if(root&&root.classList.contains('on'))close();return o.apply(this,arguments);};try{Object.keys(o).forEach(function(k){f[k]=o[k];});}catch(e){}f._zCon=1;W.openApp=f;try{openApp=f;}catch(e){}}if((n||0)<40)setTimeout(function(){ho((n||0)+1);},500);})();
+function hb(){var b=W.LLJ_back;if(b&&b._zCon)return;var w=function(){try{if(root&&root.classList.contains('on'))return back();}catch(e){}return typeof b==='function'?b.apply(this,arguments):false;};w._zCon=1;try{Object.keys(b||{}).forEach(function(k){if(k!=='_zCon')w[k]=b[k];});}catch(e){}W.LLJ_back=w;}
+hb();var hbn=0,hbt=setInterval(function(){hb();if(++hbn>30)clearInterval(hbt);},1000);
+W.zCon={open:open,shows:SHOWS,db:function(){return DB;},_st:function(){return St;},_q:function(){return qrun;}};
+})();
+
+</script>
 <script id="zQQ1222g">/* __zQQ1222g 12-22 QQ 号账号：设置顶上账号卡；注册验证码发到 QQ 邮箱；登录后仓库身份跟账号走。数据 zx_qq_acct_v1 */
 (function(){'use strict';var W=window,D=document;if(W.zQQ)return;
 var API='http://43.143.9.194:8090',KEY='zx_qq_acct_v1';
