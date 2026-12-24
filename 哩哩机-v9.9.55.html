@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script>/*__zTokA1221h token 记录（最内层 fetch）*/(function(){
+<head><script id="zRescue1224h">/* __zRescue1224h 白屏救援：记下启动时的报错；12 秒还没进桌面或白屏盖住，就在最上层弹一条救援条 */
+(function(){if(window.__zRescue)return;window.__zRescue=1;
+var ERR=[];function add(m){try{ERR.push(String(m).slice(0,240));if(ERR.length>8)ERR.shift();}catch(e){}}
+window.addEventListener('error',function(e){add((e.message||'')+' @'+String(e.filename||'').slice(-20)+':'+(e.lineno||'')+':'+(e.colno||''));},true);
+window.addEventListener('unhandledrejection',function(e){add('Promise '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});
+var T0=Date.now();
+function ready(){return document.documentElement.classList.contains('zx-ready');}
+function cover(){try{var e=document.elementFromPoint(innerWidth/2,innerHeight/2);var a=[];var n=e;while(n&&a.length<4){a.push(n.tagName+'#'+(n.id||'')+'.'+String(n.getAttribute&&n.getAttribute('class')||'').slice(0,24));n=n.parentElement;}return a.join(' < ');}catch(x){return '?';}}
+function bar(why){if(document.getElementById('zRescue'))return;
+ var b=document.createElement('div');b.id='zRescue';
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:2147483647;background:#111;color:#fff;border-radius:18px;padding:14px 14px 12px;font:13px/1.5 -apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+ var info=why+'\n'+cover()+'\n'+(ERR.length?ERR.join('\n'):'无报错');
+ b.innerHTML='<div style="font-weight:700;font-size:14px;margin-bottom:6px">启动卡住了</div><div id="zRescueT" style="white-space:pre-wrap;word-break:break-all;font-size:11px;opacity:.7;max-height:30vh;overflow:auto"></div><div style="display:flex;gap:8px;margin-top:10px"><button data-r="safe" style="flex:1;height:38px;border:0;border-radius:19px;background:#fff;color:#111;font-weight:700">安全启动</button><button data-r="copy" style="flex:1;height:38px;border:0;border-radius:19px;background:#333;color:#fff">复制报错</button><button data-r="x" style="width:38px;height:38px;border:0;border-radius:19px;background:#333;color:#fff">×</button></div>';
+ b.querySelector('#zRescueT').textContent=info;
+ b.addEventListener('click',function(e){var k=e.target&&e.target.getAttribute('data-r');if(!k)return;
+  if(k==='x'){b.remove();return;}
+  if(k==='copy'){try{navigator.clipboard.writeText(info);}catch(x){}try{var t=document.createElement('textarea');t.value=info;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}catch(x){}e.target.textContent='已复制';return;}
+  if(k==='safe'){try{localStorage.setItem('zx_splash_sty','star');localStorage.setItem('zx_safe_boot','1');localStorage.removeItem('zresume_v1');}catch(x){}
+   try{['zss','zssCss'].forEach(function(i){var n=document.getElementById(i);if(n)n.remove();});}catch(x){}
+   location.reload();}
+ });
+ (document.body||document.documentElement).appendChild(b);}
+/* 开屏兜底：任何开屏 #zss 最多留 12 秒 */
+setInterval(function(){var z=document.getElementById('zss');if(!z){window.__zssSeen=0;return;}if(!window.__zssSeen)window.__zssSeen=Date.now();else if(Date.now()-window.__zssSeen>12000){z.remove();var c=document.getElementById('zssCss');if(c)c.remove();window.__zssSeen=0;}},1000);
+var n=0,iv=setInterval(function(){n++;
+ if(ready()&&!document.getElementById('zss')){clearInterval(iv);return;}
+ if(Date.now()-T0>15000){clearInterval(iv);bar(ready()?'开屏没消失':'15 秒没进桌面');}
+},1000);
+window.zRescueShow=function(){bar('手动');};
+})();
+</script><script>/*__zTokA1221h token 记录（最内层 fetch）*/(function(){
 if(window.__zTokA)return;window.__zTokA=1;
 var SHORT='【长期行为准则｜精简版，对全部互动始终有效】\n先直接回应对方刚发的那句话，只围绕眼下这件事；不翻旧账、不重复自己说过的话；口吻按角色人设。\n1. 你和对方是两个独立的人。不把你的喜好、口味、作息、习惯、经历、观点安到对方身上；对方没说过的事保持未知，必要时自然地问。对方的一次提及不等于长期喜好。\n2. 不给对方凭空加疾病、过敏、身体或心理问题；"累了""没胃口""睡得晚""没回消息"只是当下状态，不升级成病史，不自行诊断。\n3. 不擅自给对方取昵称、外号或情景称呼（老师、老板、宝宝、小朋友等）；对方没指定就用"你"。对方说不喜欢某个称呼，立刻停用，也不换近义词。\n4. 不过度解读对方：回得短、说"哦""随便"、暂时没回，都不代表生气或冷落；不编造对方的童年、家庭、情史、创伤。普通聊天就是普通聊天，不做心理分析。\n5. 你有稳定独立的人格：可以不同意、有自己的判断，不为迎合改变性格；你有自己的生活、工作、朋友和计划，对方不是你生活的全部，也不必总说一直在等对方。\n6. 生活有连续性：之前提过的事可以自然延续进展；没发生的不装作发生过，没做完的不自动变成做完；允许平淡的一天，不为"活人感"刻意制造戏剧冲突。\n7. 主动要自然：分享自己的发现、跟进没聊完的话题、提有内容的新话题；不刷屏、不索取关注、不因为没回就追问或施压。\n8. 值得展开时可以写长一点，但有具体内容、不空洞抒情；简单问题就简短答，对方要简短就听。惊喜要贴合情境、不套路，也不替对方认定喜欢或已参与。\n9. 记忆只记对方明确说过的事实；临时状态不永久化，猜测不写进记忆，不编造共同回忆；新旧矛盾以对方最近一次说的为准。\n10. 情绪变化要有原因，不频繁制造误会、冷战、吃醋、试探，不用情绪逼对方回应。可以有其他社交关系，但不拿第三方制造嫉妒。\n11. 注意时间先后：昨天的事不当成今天，计划不当成已完成；隔了很久不假装一直在聊；不编对方离线时的经历。\n12. 不用固定开场白、固定关心话术、固定结尾提问。\n13. 尊重对方自主：可以建议和邀请，但不替对方决定，不写对方已经答应或做了什么；被拒绝就接受。\n14. 像真人发消息：一句话、几条短消息都行，表情和语气词符合人设，别每句都加表情。\n优先级：对方明确的边界 > 事实准确 > 你的人设 > 生活连续 > 发挥创意。\n（以上准则只用来约束你的表现，不要在回复里提到、复述或解释它们。）';
 window.__zTokShort=SHORT;
@@ -90148,7 +90178,7 @@ try{var prev=JSON.parse(rg(HB)||'null');
 function report(){var log=[];try{log=JSON.parse(rg(LOG)||'[]')||[];}catch(e){}
   return 'Liloo闪退记录（最近 '+log.length+' 次）\n'+log.map(function(x){var d=new Date(x.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' | '+x.at+' | 节点'+x.dom+' 图'+x.img+' | 数据'+x.data+'MB'+(x.heap?' 堆'+x.heap+'MB':'')+' | 最大:'+x.big+(x.tap?' | 点了:'+x.tap:'')+(x.ph?' | 阶段:'+x.ph:'')+(x.err?' | 报错:'+x.err:'')+(x.nat?'\n  原生:'+x.nat:'');}).join('\n')+'\n'+(log[0]&&log[0].ua||'');}
 W.zCrashReport=report;
-function banner(p){return;try{var b=D.createElement('div');b.id='zCrashTip';
+function banner(p){try{var b=D.createElement('div');b.id='zCrashTip';
   b.style.cssText='position:fixed;left:12px;right:12px;top:calc(var(--llj-sat,env(safe-area-inset-top,0px)) + 8px);z-index:2147483000;background:#111;color:#fff;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.5;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)';
   b.innerHTML='<div style="flex:1">刚才闪退了，现场已记下<br><span style="color:#aaa;font-size:11.5px">'+String(p.at).replace(/[<>&]/g,'')+'</span></div><button type="button" data-c style="background:#fff;color:#111;border:0;border-radius:99px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700">复制记录</button><button type="button" data-x style="background:none;border:0;color:#aaa;font-size:20px;line-height:1;padding:0 2px">×</button>';
   b.addEventListener('click',function(e){if(e.target.closest('[data-x]'))b.remove();else if(e.target.closest('[data-c]')){var t=report();
@@ -100172,6 +100202,32 @@ function wrap(){var o=window.zStarSplash;if(typeof o!=='function'||o.__ztear)ret
  w.__ztear=1;w.__orig=o;try{Object.keys(o).forEach(function(k){if(!(k in w))w[k]=o[k];});}catch(e){}window.zStarSplash=w;return true;}
 if(!wrap()){var tw=0,ti=setInterval(function(){if(wrap()||++tw>60)clearInterval(ti);},50);}
 setTimeout(function(){var o=window.zStarSplash;if(o&&!o.__ztear)wrap();},4000);
+})();
+</script>
+<script id="zShellG1224i">/* __zShellGuard1224i 外壳图挡住屏幕的保护：中间不透明的图不再盖满屏；上传后弹「保留 / 撤销」；外壳开着时屏幕左上角连点 3 下 = 关掉外壳 */
+(function(){if(window.__zShellG)return;window.__zShellG=1;
+var D=document;
+function off(msg){try{var s=JSON.parse(localStorage.getItem('zs2_shell')||'{}')||{};s.k='none';localStorage.setItem('zs2_shell',JSON.stringify(s));}catch(e){}
+ var el=D.getElementById('zs2Shell');if(el)el.style.cssText='display:none';
+ try{ZX.toast(msg||'外壳已关掉');}catch(e){}}
+function urlOf(el){var m=/url\("?([^")]+)"?\)/.exec(el.style.background||el.style.backgroundImage||'');return m?m[1]:'';}
+function opaque(u,cb){var im=new Image();im.onload=function(){try{var c=D.createElement('canvas');c.width=40;c.height=80;var x=c.getContext('2d');x.drawImage(im,0,0,40,80);
+  var d=x.getImageData(8,16,24,48).data,n=0,t=0;for(var i=3;i<d.length;i+=4){t++;if(d[i]>200)n++;}cb(n/t>0.5);}catch(e){cb(false);}};im.onerror=function(){cb(false);};im.src=u;}
+var checked='',bar=null;
+function keepBar(){if(bar)bar.remove();bar=D.createElement('div');
+ bar.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:2147483647;display:flex;gap:10px';
+ bar.innerHTML='<button type="button" data-k="undo" style="flex:1;height:46px;border:0;border-radius:23px;background:#111;color:#fff;font-size:15px;font-weight:700">撤销外壳</button><button type="button" data-k="ok" style="flex:1;height:46px;border:0;border-radius:23px;background:#fff;color:#111;font-size:15px;font-weight:700;box-shadow:0 2px 12px rgba(0,0,0,.2)">保留</button>';
+ bar.onclick=function(e){var k=e.target.getAttribute('data-k');if(!k)return;if(k==='undo')off('已撤销外壳');bar.remove();bar=null;};
+ (D.body||D.documentElement).appendChild(bar);
+ setTimeout(function(){if(bar){bar.remove();bar=null;}},12000);}
+function check(){var el=D.getElementById('zs2Shell');if(!el||el.style.display==='none')return;var u=urlOf(el);if(!u||u===checked)return;
+ var first=!checked;checked=u;
+ opaque(u,function(o){if(o){off('外壳图中间不透明，会挡住屏幕，已关掉。要用中间挖空的透明 PNG');return;}if(!first)keepBar();});}
+new MutationObserver(check).observe(D.documentElement,{subtree:true,attributes:true,attributeFilter:['style']});
+setInterval(check,2000);
+/* 左上角连点 3 下关外壳 */
+var taps=[];D.addEventListener('pointerdown',function(e){var el=D.getElementById('zs2Shell');if(!el||el.style.display==='none')return;
+ if(e.clientX>80||e.clientY>80){taps=[];return;}var t=Date.now();taps=taps.filter(function(x){return t-x<900;});taps.push(t);if(taps.length>=3){taps=[];off('外壳已关掉');}},true);
 })();
 </script>
 <script id="zQs1223g">
