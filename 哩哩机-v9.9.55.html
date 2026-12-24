@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script id="zRescue1224h">/* __zRescue1224h 白屏救援：记下启动时的报错；12 秒还没进桌面或白屏盖住，就在最上层弹一条救援条 */
+<head><script id="zEnc1224j">/* __zEnc1224j 读文件不乱码：所有按文字读文件的地方（txt/md/json 等）自动认编码（UTF-8 / GBK / UTF-16 带 BOM），docx 自动只取正文 */
+(function(){if(window.__zEnc)return;window.__zEnc=1;
+var MAX=30*1024*1024;
+function dec(u8){
+  if(u8.length>=3&&u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF)return new TextDecoder('utf-8').decode(u8.subarray(3));
+  if(u8.length>=2&&u8[0]===0xFF&&u8[1]===0xFE)return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if(u8.length>=2&&u8[0]===0xFE&&u8[1]===0xFF)return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  /* 没 BOM 的 UTF-16：中文英文混排时每隔一个字节是 0 */
+  if(u8.length>=8){var z0=0,z1=0,n=Math.min(u8.length,2000);for(var i=0;i<n;i++){if(!u8[i]){if(i&1)z1++;else z0++;}}if(z1>n*0.3&&z0<n*0.02)return new TextDecoder('utf-16le').decode(u8);if(z0>n*0.3&&z1<n*0.02)return new TextDecoder('utf-16be').decode(u8);}
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(u8);}catch(e){}
+  try{return new TextDecoder('gb18030').decode(u8);}catch(e){return new TextDecoder('utf-8').decode(u8);}
+}
+function isDocx(u8){if(u8.length<4||u8[0]!==0x50||u8[1]!==0x4B)return false;var t='word/document.xml';for(var i=0;i+t.length<u8.length;i++){if(u8[i]===119&&u8[i+1]===111&&u8[i+4]===47){var ok=true;for(var j=0;j<t.length;j++)if(u8[i+j]!==t.charCodeAt(j)){ok=false;break}if(ok)return true}}return false;}
+async function smart(buf){var u8=new Uint8Array(buf);
+  if(isDocx(u8)&&typeof window.extractTextFromZipDocx==='function'){try{var t=await window.extractTextFromZipDocx(buf);if(t)return t;}catch(e){}}
+  return dec(u8);}
+window.__zSmartText=smart;window.__zDecode=dec;
+/* decodeSmartText 也走这里（加上 BOM / UTF-16） */
+function hookDST(){try{if(typeof window.decodeSmartText==='function'&&!window.decodeSmartText._z){var w=function(buf){try{return dec(buf instanceof Uint8Array?buf:new Uint8Array(buf));}catch(e){return '';}};w._z=1;window.decodeSmartText=w;try{decodeSmartText=w;}catch(e){}}}catch(e){}}
+hookDST();setTimeout(hookDST,0);document.addEventListener('DOMContentLoaded',hookDST);addEventListener('load',hookDST);var hk=0,hi=setInterval(function(){hookDST();if(++hk>20)clearInterval(hi);},500);
+function plainEnc(e){return !e||/^utf-?8$/i.test(String(e));}
+/* Blob.text() */
+var BT=Blob.prototype.text;if(BT&&!BT._z){var nt=function(){if(this.size>MAX)return BT.call(this);var self=this;return this.arrayBuffer().then(smart,function(){return BT.call(self);});};nt._z=1;Blob.prototype.text=nt;}
+/* FileReader.readAsText */
+var FR=FileReader.prototype,RT=FR.readAsText;if(RT&&!RT._z){var nr=function(blob,enc){var me=this;if(!plainEnc(enc)||!blob||blob.size>MAX)return RT.apply(this,arguments);
+  var r=new FileReader();r.onload=function(){smart(r.result).then(function(t){try{Object.defineProperty(me,'result',{configurable:true,get:function(){return t;}});}catch(e){}
+    try{me.dispatchEvent(new ProgressEvent('load'));}catch(e){}try{me.dispatchEvent(new ProgressEvent('loadend'));}catch(e){}});};
+  r.onerror=function(){try{Object.defineProperty(me,'error',{configurable:true,get:function(){return r.error;}});}catch(e){}try{me.dispatchEvent(new ProgressEvent('error'));}catch(e){}try{me.dispatchEvent(new ProgressEvent('loadend'));}catch(e){}};
+  r.readAsArrayBuffer(blob);};nr._z=1;FR.readAsText=nr;}
+})();
+</script><script id="zRescue1224h">/* __zRescue1224h 白屏救援：记下启动时的报错；12 秒还没进桌面或白屏盖住，就在最上层弹一条救援条 */
 (function(){if(window.__zRescue)return;window.__zRescue=1;
 var ERR=[];function add(m){try{ERR.push(String(m).slice(0,240));if(ERR.length>8)ERR.shift();}catch(e){}}
 window.addEventListener('error',function(e){add((e.message||'')+' @'+String(e.filename||'').slice(-20)+':'+(e.lineno||'')+':'+(e.colno||''));},true);
@@ -6487,6 +6517,7 @@ function showWbToast(msg){
   setTimeout(()=>t.classList.remove('on'),2000);
 }
 
+function __zHasDocXml(u8){var t='word/document.xml',n=t.length;for(var i=0;i+n<u8.length;i++){if(u8[i]===119&&u8[i+1]===111&&u8[i+4]===47){var ok=true;for(var j=0;j<n;j++)if(u8[i+j]!==t.charCodeAt(j)){ok=false;break}if(ok)return true}}return false}
 async function extractTextFromZipDocx(buf){
   const u8=new Uint8Array(buf);
   const view=new DataView(buf);
@@ -6512,7 +6543,7 @@ async function extractTextFromZipDocx(buf){
     off+=46+nameLen+extraLen+commentLen;
 
     const isDocXml=name==='word/document.xml';
-    const isPlain=!name.endsWith('/')&&/\.(txt|md|json|jsonl|csv|xml)$/i.test(name)&&!name.startsWith('word/')&&!name.startsWith('_rels/')&&name!=='[Content_Types].xml';
+    const isPlain=!name.endsWith('/')&&/\.(txt|md|json|jsonl|csv|xml)$/i.test(name)&&!/^(customXml|docProps|xl|ppt)\//i.test(name)&&!/^\s*$/.test(name)&&!(/\.xml$/i.test(name)&&u8.length&&(function(){try{return __zHasDocXml(u8)}catch(e){return false}})())&&!name.startsWith('word/')&&!name.startsWith('_rels/')&&name!=='[Content_Types].xml';
     if(!isDocXml&&!isPlain)continue;
 
     const lNameLen=view.getUint16(lhOff+26,true);
@@ -15558,7 +15589,7 @@ async function importCharacterDocFile(file){
     }else{
       text=decodeSmartText(buf);
     }
-    const parsed=parseAnyCharacterFile(text,file.name);
+    const parsed=parseAnyCharacterFile(text,file.name);parsed.__src=text;
     if(!parsed.chars.length){showRosterToast('未识别到角色内容');return;}
     try{if(window.__zImpName)await window.__zImpName(parsed);}catch(_){}
     openRosterImportConfirmSub(parsed);
@@ -15603,6 +15634,7 @@ function openRosterImportConfirmSub(parsed){
       const nc=createRosterCharacter({name:c.name,sig:c.sig,persona:c.persona,imgPrompt:c.imgPrompt,av:c.av,isFriend:friendMode,faceLock});
       if(!firstId)firstId=nc.id;
     });
+    if(parsed.chars.length===1&&firstId&&parsed.__src&&parsed.__src.length>=40&&window.zFillApi&&zFillApi.openFill){const _src=String(parsed.__src).slice(0,20000);setTimeout(()=>{try{zFillApi.openFill(firstId);setTimeout(()=>{try{const t=document.getElementById('zfSrc');if(t){t.value=_src;t.dispatchEvent(new Event('input',{bubbles:true}));}zFillApi.run();}catch(e){}},500);}catch(e){}},400);}
     if(parsed.wb.length&&firstId&&typeof wbState!=='undefined'){
       parsed.wb.forEach(w=>{
         wbState.entries.unshift({
@@ -16053,7 +16085,7 @@ G.gomoku=function(b){
   }
   cv.onclick=e=>{
     if(over||(ai&&turn===2))return;const r=cv.getBoundingClientRect();
-    const x=Math.round((e.clientX-r.left)/g)-1,y=Math.round((e.clientY-r.top)/g)-1;
+    const _w=cv.clientWidth||r.width||1,_h=cv.clientHeight||r.height||1,_L=g*(N+1),_o=e.target===cv&&e.offsetX!=null,_ox=(_o?e.offsetX:(e.clientX-r.left)/(r.width||1)*_w)*_L/_w,_oy=(_o?e.offsetY:(e.clientY-r.top)/(r.height||1)*_h)*_L/_h;const x=Math.round(_ox/g)-1,y=Math.round(_oy/g)-1;
     if(x<0||y<0||x>=N||y>=N||bd[y][x])return;put(x,y);
   };
   $('#gkU').onclick=()=>{
@@ -24083,7 +24115,7 @@ G.gomoku=function(b){
   }
   function tap(e){
     if(S.over||(mode==='ai'&&S.turn===2)||(mode==='net'&&S.turn!==NETG.side))return;const r=cv.getBoundingClientRect();
-    const x=Math.round((e.clientX-r.left)/g)-1,y=Math.round((e.clientY-r.top)/g)-1;if(!inB(x,y)||S.bd[y][x])return;if(mode==='net')NETG.send({op:'put',x,y});put(x,y);
+    const _w=cv.clientWidth||r.width||1,_h=cv.clientHeight||r.height||1,_L=g*(N+1),_o=e.target===cv&&e.offsetX!=null,_ox=(_o?e.offsetX:(e.clientX-r.left)/(r.width||1)*_w)*_L/_w,_oy=(_o?e.offsetY:(e.clientY-r.top)/(r.height||1)*_h)*_L/_h;const x=Math.round(_ox/g)-1,y=Math.round(_oy/g)-1;if(!inB(x,y)||S.bd[y][x])return;if(mode==='net')NETG.send({op:'put',x,y});put(x,y);
   }
   function undo(){if(mode==='net'){toast('联机对局不能悔棋');return}
     if(S.over||!S.hist.length)return;if(S.undo<=0){toast('本局悔棋次数已用完');return}if(mode==='ai'&&S.turn===2)return;
