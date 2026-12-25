@@ -27227,7 +27227,7 @@ try{window.dispatchEvent(new Event('zg-ext'))}catch(e){}
     var vol=S.spk?1:0.55;
     var va=(typeof setState!=='undefined')?setState.voiceApi:null;
     if(va&&va.key&&va.base){
-      fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:t,voice:(S.p.r&&S.p.r.voice)||va.voice||'alloy',speed:va.speed||1})})
+      fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:t,voice:(window.zVoiceOf&&zVoiceOf(S.p.r))||(S.p.r&&S.p.r.voice)||va.voice||'alloy',speed:va.speed||1})})
       .then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(!S)return;stopSpeak();curAudio=new Audio(URL.createObjectURL(b));curAudio.volume=vol;curAudio.onended=function(){clearTimeout(est);end();};var p=curAudio.play();if(p&&p.catch)p.catch(function(){});})
       .catch(function(){localSpeak(t,vol,est,end);});
     }else localSpeak(t,vol,est,end);
@@ -38143,7 +38143,7 @@ async function speak(text){
   try{
     const va=typeof setState!=='undefined'&&setState.voiceApi;
     if(s.voiceApi&&va&&va.key&&va.base){
-      const res=await fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',voice:va.voice||'alloy',input:clean,speed:va.speed||1})});
+      const res=await fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',voice:(window.zVoiceOf&&C&&zVoiceOf(C.r))||va.voice||'alloy',input:clean,speed:va.speed||1})});
       if(res.ok){const b=await res.blob();curAudio=new Audio(URL.createObjectURL(b));curAudio.play();return;}
     }
     const u=new SpeechSynthesisUtterance(clean);u.lang='zh-CN';u.rate=1.02;speechSynthesis.cancel();speechSynthesis.speak(u);
@@ -77983,7 +77983,7 @@ function playClip(cid,idx,btn){
   try{
     const va=typeof setState!=='undefined'?setState.voiceApi:null;
     if(va&&va.key&&va.base){
-      fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:txt,voice:c.voice||va.voice||'alloy',speed:va.speed||1})})
+      fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:txt,voice:(window.zVoiceOf&&zVoiceOf(c))||c.voice||va.voice||'alloy',speed:va.speed||1})})
       .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{if(S.play!==p)return;p.au=new Audio(URL.createObjectURL(b));p.au.onended=()=>{if(S.play===p)stopPlay();};const q=p.au.play();q&&q.catch&&q.catch(()=>{});}).catch(()=>{if(S.play===p)local();});
     }else local();
   }catch(e){}
@@ -101802,6 +101802,207 @@ window.zRpFx={scan:function(name,n){clearTimeout(FT);var b=box();b.className='';
 function hook(){var o=window.openApp;if(typeof o!=='function'||o._zrpFx)return;var w=function(){if(window.__zrpImp)return;return o.apply(this,arguments);};try{Object.keys(o).forEach(function(k){w[k]=o[k];});}catch(e){}w._zrpFx=1;window.openApp=w;try{openApp=w;}catch(e){}}
 hook();var n=0,t=setInterval(function(){hook();if(++n>40)clearInterval(t);},1000);
 })();
-</script></body>
+</script><script id="zVoice1225u">
+/* 1225u 语音：ElevenLabs 接入 + 角色音色（音色 ID / 分组 / 备注）+ 聊天语音条点播 */
+(function(){
+if(window.__zVc1225u)return;window.__zVc1225u=1;
+var ELB='https://api.elevenlabs.io/v1',OAB='https://api.openai.com/v1';
+var OAI=['alloy','echo','fable','onyx','nova','shimmer'];
+var ELM=['eleven_multilingual_v2','eleven_flash_v2_5','eleven_turbo_v2_5','eleven_v3'];
+var OAM=['tts-1','tts-1-hd','gpt-4o-mini-tts','fish-speech-1.5'];
+function VA(){try{return setState.voiceApi||null;}catch(e){return null;}}
+function isEl(va){return !!(va&&va.provider==='eleven');}
+function save(){try{saveSettings();}catch(e){}}
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function tip(t){try{if(typeof showSetToast==='function'&&document.getElementById('zvcBox')){showSetToast(t);return;}}catch(e){}try{if(window.ZX&&ZX.toast){ZX.toast(t);return;}}catch(e){}}
+function cmap(){var va=VA();if(!va)return {};if(!va.chars||typeof va.chars!=='object')va.chars={};return va.chars;}
+function chars(){try{return (window.ZX&&ZX.chars)?ZX.chars():[];}catch(e){return [];}}
+function entry(r){if(!r)return null;var m=cmap();return m[r.id]||null;}
+window.zVoiceOf=function(r){var e=entry(r);return (e&&e.vid)||'';};
+
+/* ---------- fetch：ElevenLabs 转换 ---------- */
+var of=window.fetch.bind(window);
+window.fetch=function(u,o){
+  try{
+    var va=VA(),url=typeof u==='string'?u:(u&&u.url)||'';
+    if(isEl(va)&&va.base){
+      var base=va.base.replace(/\/+$/,'');
+      if(url.indexOf(base)===0){
+        var rest=url.slice(base.length),h={},oh=(o&&o.headers)||{};
+        Object.keys(oh).forEach(function(k){if(!/^authorization$/i.test(k))h[k]=oh[k];});
+        var auth=String(oh.Authorization||oh.authorization||'').replace(/^Bearer\s+/i,'');
+        h['xi-api-key']=auth||va.key||'';
+        if(/^\/audio\/speech/.test(rest)){
+          var b={};try{b=JSON.parse(o.body);}catch(e){}
+          var vid=b.voice;if(!vid||OAI.indexOf(vid)>=0)vid=(OAI.indexOf(va.voice)<0&&va.voice)||'';
+          if(!vid)return Promise.reject(new Error('没填音色 ID'));
+          var mdl=(b.model&&ELM.indexOf(b.model)>=0)?b.model:((va.model&&/^eleven/.test(va.model))?va.model:ELM[0]);
+          var sp=Math.min(1.2,Math.max(0.7,Number(b.speed)||1));
+          h['Content-Type']='application/json';h.Accept='audio/mpeg';
+          return of(base+'/text-to-speech/'+encodeURIComponent(vid)+'?output_format=mp3_44100_128',{method:'POST',headers:h,body:JSON.stringify({text:String(b.input||''),model_id:mdl,voice_settings:{stability:0.5,similarity_boost:0.75,speed:sp}})});
+        }
+        if(/^\/models\/?$/.test(rest)){
+          return of(base+'/models',{headers:h}).then(function(r){
+            if(!r.ok)return r;
+            return r.json().then(function(j){var d=(Array.isArray(j)?j:[]).filter(function(m){return m&&m.model_id&&m.can_do_text_to_speech!==false;}).map(function(m){return {id:m.model_id};});
+              return new Response(JSON.stringify({data:d}),{status:200,headers:{'Content-Type':'application/json'}});});
+          });
+        }
+        return of(u,Object.assign({},o||{},{headers:h}));
+      }
+    }
+  }catch(e){}
+  return of(u,o);
+};
+
+/* ---------- 播放 ---------- */
+var aud=null,playKey='';
+function stop(){try{if(aud){aud.pause();}}catch(e){}aud=null;playKey='';}
+function speakAs(r,text,key){
+  var va=VA();if(!va||!va.key||!va.base)return false;
+  var t=String(text||'').replace(/（[^）]*）|\([^)]*\)/g,'').trim();if(!t)return false;
+  var vid=window.zVoiceOf(r)||(r&&r.voice)||va.voice||'alloy';
+  stop();playKey=key||'x';var k=playKey;
+  fetch(va.base.replace(/\/+$/,'')+'/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+va.key},body:JSON.stringify({model:va.model||'tts-1',input:t.slice(0,1200),voice:vid,speed:va.speed||1})})
+  .then(function(res){if(!res.ok)throw new Error('接口 '+res.status);return res.blob();})
+  .then(function(bl){if(playKey!==k)return;aud=new Audio(URL.createObjectURL(bl));aud.onended=function(){if(playKey===k)stop();};var p=aud.play();if(p&&p.catch)p.catch(function(){});})
+  .catch(function(e){if(playKey===k)playKey='';tip('语音没出来：'+(e.message||e));});
+  return true;
+}
+window.zVoiceSpeakAs=speakAs;
+
+/* 记住当前聊天 */
+function wrapRoom(){
+  if(typeof renderWxRoom!=='function'||renderWxRoom.__zvc)return;
+  var o=renderWxRoom;var w=function(id){window.__zRoomChat=id;return o.apply(this,arguments);};w.__zvc=1;
+  window.renderWxRoom=w;try{renderWxRoom=w;}catch(e){}
+}
+wrapRoom();setTimeout(wrapRoom,1500);setTimeout(wrapRoom,5000);
+
+/* 聊天里点对方语音条：用 TA 的音色播 */
+document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest&&e.target.closest('#wxRoom [data-voice-idx]');if(!el)return;
+  try{
+    var chat=wxData.chats.find(function(x){return x.id===window.__zRoomChat;});if(!chat)return;
+    var i=+el.dataset.voiceIdx,m=chat.msgs[i];if(!m||!m.in||!m.text)return;
+    var key=chat.id+':'+i;if(playKey===key){stop();return;}
+    var r=null,R=(typeof rosterList!=='undefined')?rosterList:[];
+    if(m.from||m.sender)r=R.find(function(x){return x.id===m.from||x.name===m.sender||x.name===m.from;})||null;
+    if(!r){try{r=getChatPartnerInfo(chat).r;}catch(_){}}
+    if(!r)r={id:chat.cid,name:chat.name};
+    speakAs(r,m.text,key);
+  }catch(_){}
+},true);
+
+/* ---------- 设置页：服务商 + 角色音色 ---------- */
+var flt='全部',voiceList=null;
+function groups(){var m=cmap(),g=[];Object.keys(m).forEach(function(k){var x=m[k]&&m[k].group;if(x&&g.indexOf(x)<0)g.push(x);});return g;}
+function vlist(){var va=VA();return (va&&Array.isArray(va.voiceList))?va.voiceList:[];}
+function vname(id){var v=vlist().find(function(x){return x.id===id;});return v?v.name:'';}
+function rowHtml(r){
+  var e=entry(r)||{},av=r.av?'<img src="'+E(r.av)+'">':E((r.glyph||r.name||'?')[0]);
+  return '<div class="zvc-row" data-zvc-id="'+E(r.id)+'">'+
+    '<div class="zvc-hd"><i class="zvc-av">'+av+'</i><b>'+E(r.name)+'</b>'+(e.vid&&vname(e.vid)?'<em>'+E(vname(e.vid))+'</em>':'')+'<button type="button" class="zvc-try" data-zvc-try>试听</button></div>'+
+    '<label class="zvc-f"><span>音色 ID</span><input data-k="vid" list="zvcVl" value="'+E(e.vid||'')+'" placeholder="空着用默认音色"></label>'+
+    '<div class="zvc-2"><label class="zvc-f"><span>分组</span><input data-k="group" list="zvcGl" value="'+E(e.group||'')+'" placeholder="如 男声"></label>'+
+    '<label class="zvc-f"><span>备注</span><input data-k="note" value="'+E(e.note||'')+'" placeholder="如 低沉 慢一点"></label></div>'+
+  '</div>';
+}
+function listHtml(){
+  var cs=chars(),m=cmap(),gs=groups();
+  var show=cs.filter(function(r){var g=(m[r.id]&&m[r.id].group)||'';return flt==='全部'||(flt==='未分组'?!g:g===flt);});
+  return '<div class="zvc-chips">'+['全部'].concat(gs,['未分组']).map(function(g){return '<button type="button" class="zvc-chip'+(g===flt?' on':'')+'" data-zvc-g="'+E(g)+'">'+E(g)+'</button>';}).join('')+'</div>'+
+    (show.length?show.map(rowHtml).join(''):'<div class="zvc-empty">'+(cs.length?'这个分组还没有角色':'还没有角色')+'</div>')+
+    '<datalist id="zvcGl">'+gs.map(function(g){return '<option value="'+E(g)+'">';}).join('')+'</datalist>'+
+    '<datalist id="zvcVl">'+vlist().map(function(v){return '<option value="'+E(v.id)+'">'+E(v.name)+'</option>';}).join('')+'</datalist>';
+}
+function provHtml(va){
+  var el=isEl(va);
+  return '<div class="set-field" id="zvcProv"><label>语音服务商</label><div class="set-chips" style="margin-top:4px">'+
+    '<button type="button" class="set-chip'+(!el?' on':'')+'" data-zvc-prov="openai">OpenAI / 通用</button>'+
+    '<button type="button" class="set-chip'+(el?' on':'')+'" data-zvc-prov="eleven">ElevenLabs</button></div>'+
+    (el?'<div class="zvc-hint">Base 填 '+ELB+'，Key 在对方后台 API Keys 里建。音色 ID 可点「拉取音色」从你的音色库选，也能直接粘贴。</div>':'')+
+  '</div>';
+}
+function fillVoiceSelect(){
+  var va=VA(),sel=document.getElementById('sVoiceId'),cu=document.getElementById('sVoiceCustom');if(!sel||!isEl(va))return;
+  var L=vlist();
+  sel.innerHTML='<option value="">'+(L.length?'从音色库选':'先点「拉取音色」')+'</option>'+L.map(function(v){return '<option value="'+E(v.id)+'"'+(va.voice===v.id?' selected':'')+'>'+E(v.name)+'</option>';}).join('');
+  if(cu){cu.placeholder='粘贴音色 ID';if(OAI.indexOf(cu.value)>=0)cu.value='';}
+}
+function pullVoices(btn){
+  var va=VA();if(!va)return;
+  var base=(document.getElementById('sApiBase')||{}).value||va.base,key=(document.getElementById('sApiKey')||{}).value||va.key;
+  if(!key){tip('先填 Key');return;}
+  btn.textContent='拉取中…';
+  of(base.replace(/\/+$/,'')+'/voices',{headers:{'xi-api-key':key}}).then(function(r){if(!r.ok)throw new Error('接口 '+r.status);return r.json();})
+  .then(function(j){va.voiceList=((j&&j.voices)||[]).map(function(v){return {id:v.voice_id,name:v.name+(v.category==='cloned'?'（克隆）':'')};});save();btn.textContent='拉取音色';fillVoiceSelect();refreshList();tip('拉到 '+va.voiceList.length+' 个音色');})
+  .catch(function(e){btn.textContent='拉取音色';tip('拉取失败：'+(e.message||e));});
+}
+function refreshList(){var b=document.getElementById('zvcList');if(b)b.innerHTML=listHtml();}
+function inject(){
+  var sp=document.getElementById('sVoiceSpeed');if(!sp||document.getElementById('zvcBox'))return;
+  var va=VA();if(!va)return;
+  var vf=document.getElementById('sVoiceId');vf=vf&&vf.closest('.set-field');
+  if(vf){vf.insertAdjacentHTML('beforebegin',provHtml(va));
+    if(isEl(va)){var lb=vf.querySelector('label');if(lb){lb.style.cssText='display:flex;justify-content:space-between;align-items:center';lb.innerHTML='<span>默认音色</span><button type="button" class="set-pw-eye" id="zvcPull">拉取音色</button>';}fillVoiceSelect();}
+    else{var lb2=vf.querySelector('label');if(lb2)lb2.textContent='默认音色';}
+  }
+  if(isEl(va)){var spl=sp.closest('.set-field');if(spl){var l=spl.querySelector('label');if(l)l.insertAdjacentHTML('beforeend','<span class="zvc-sm">（0.7–1.2）</span>');}}
+  var tp=document.getElementById('sTestVoicePlay');var row=tp&&tp.closest('.api-row-2');var anchor=row||sp.closest('.set-field');
+  anchor.insertAdjacentHTML('afterend','<div id="zvcBox"><div class="zvc-tt"><b>角色音色</b><span>每个角色单独的音色，聊天语音条、打电话都用它</span></div><div id="zvcList">'+listHtml()+'</div></div>');
+}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var p=t.closest('[data-zvc-prov]');
+  if(p){var va=VA();if(!va)return;var to=p.dataset.zvcProv;if((va.provider||'openai')===to)return;
+    va.provider=to;
+    if(to==='eleven'){if(!va.base||/openai\.com/.test(va.base))va.base=ELB;va.models=ELM.slice();if(!/^eleven/.test(va.model||''))va.model=ELM[0];if(OAI.indexOf(va.voice)>=0)va.voice='';}
+    else{if(va.base===ELB)va.base=OAB;va.models=OAM.slice();if(/^eleven/.test(va.model||''))va.model='tts-1';if(!va.voice||OAI.indexOf(va.voice)<0)va.voice='alloy';}
+    save();try{openSetSub('api');}catch(_){}tip(to==='eleven'?'已切到 ElevenLabs':'已切到通用接口');return;}
+  if(t.closest('#zvcPull')){pullVoices(t.closest('#zvcPull'));return;}
+  var g=t.closest('[data-zvc-g]');if(g){flt=g.dataset.zvcG;refreshList();return;}
+  var tr=t.closest('[data-zvc-try]');
+  if(tr){var row=tr.closest('[data-zvc-id]'),id=row.dataset.zvcId,r=chars().find(function(x){return String(x.id)===id;})||{id:id,name:''};
+    var va2=VA();if(!va2||!va2.key){tip('先在上面填好语音 API');return;}
+    var line=(r.catchphrase?r.catchphrase+'。':'')+'你好呀，我是'+(r.name||'')+'，这是我的声音。';
+    speakAs(r,line,'try:'+id);tip('正在试听 '+(r.name||''));}
+},false);
+document.addEventListener('change',function(e){
+  var inp=e.target;if(!inp||!inp.closest)return;var row=inp.closest('#zvcBox [data-zvc-id]');if(!row||!inp.dataset.k)return;
+  var m=cmap(),id=row.dataset.zvcId,r=chars().find(function(x){return String(x.id)===id;});
+  var en=m[id]||(m[id]={});en[inp.dataset.k]=inp.value.trim();if(r)en.name=r.name;
+  if(!en.vid&&!en.group&&!en.note)delete m[id];
+  save();
+  if(inp.dataset.k==='group')refreshList();
+  else if(inp.dataset.k==='vid'){var em=row.querySelector('.zvc-hd em'),n=vname(en.vid||'');if(n){if(em)em.textContent=n;else row.querySelector('.zvc-hd b').insertAdjacentHTML('afterend','<em>'+E(n)+'</em>');}else if(em)em.remove();}
+},true);
+new MutationObserver(function(){if(document.getElementById('sVoiceSpeed')&&!document.getElementById('zvcBox'))inject();}).observe(document.documentElement,{childList:true,subtree:true});
+
+var st=document.createElement('style');st.id='zvcCss';
+st.textContent=
+'#zvcBox{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair,#e5e5e5)}'+
+'.zvc-tt b{display:block;font-size:15px;color:#111}.zvc-tt span{display:block;font-size:12px;color:#888;margin:3px 0 10px}'+
+'.zvc-hint{font-size:12px;color:#888;line-height:1.6;margin-top:8px}.zvc-sm{font-size:11.5px;color:#999;font-weight:400;margin-left:4px}'+
+'#zvcBox .zvc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;background:none!important;box-shadow:none!important}'+
+'#zvcBox .zvc-chip{border:1px solid #ddd!important;background:#fff!important;color:#555!important;border-radius:14px;padding:4px 12px;font-size:12.5px;box-shadow:none!important}'+
+'#zvcBox .zvc-chip.on{background:#111!important;border-color:#111!important;color:#fff!important}'+
+'#zvcBox .zvc-row{box-shadow:none!important;background:#f6f6f6;border-radius:12px;padding:10px 12px;margin-bottom:8px}'+
+'.zvc-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}'+
+'.zvc-av{width:30px;height:30px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#555;overflow:hidden;flex:none}'+
+'.zvc-av img{width:100%;height:100%;object-fit:cover}'+
+'.zvc-hd b{font-size:14px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+'.zvc-hd em{font-style:normal;font-size:11.5px;color:#777;background:#e8e8e8;border-radius:8px;padding:1px 7px;white-space:nowrap}'+
+'#zvcBox .zvc-try{box-shadow:none!important;margin-left:auto;border:1px solid #ccc;background:#fff;border-radius:12px;padding:3px 11px;font-size:12px;color:#333;flex:none}'+
+'.zvc-f{display:flex;align-items:center;gap:8px;margin-top:6px}'+
+'.zvc-f span{font-size:12px;color:#888;width:44px;flex:none}'+
+'.zvc-f input{flex:1;min-width:0;border:1px solid #e2e2e2!important;background:#fff!important;border-radius:8px!important;padding:6px 8px!important;font-size:12.5px!important;box-shadow:none!important;margin:0!important}'+
+'.zvc-2{display:flex;gap:8px}.zvc-2 .zvc-f{flex:1;min-width:0}.zvc-2 .zvc-f span{width:auto}'+
+'.zvc-empty{font-size:12.5px;color:#999;text-align:center;padding:14px 0}';
+document.head.appendChild(st);
+})();
+
+</script>
+</body>
 </html>
 <!-- r1218b -->
