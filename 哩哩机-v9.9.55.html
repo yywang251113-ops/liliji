@@ -23866,9 +23866,11 @@ const GAMES={
   survey:{t:'问卷',d:'单选 / 多选 / 填空 / 评分，可导入文件，发给名册角色作答',bg:'linear-gradient(150deg,#f6f0e3,#ede3cd)',art:SV('#c4ad7f','<rect x="11" y="8" width="26" height="33" rx="5" fill="#fff"/><path d="M17 17h14M17 24h14M17 31h8"/><path d="M19 8v-2h10v2"/>')}
 };
 const CG_KEY='zhili_games_v2_custom';
-const cgList=()=>{try{const v=JSON.parse(localStorage.getItem(CG_KEY));return Array.isArray(v)?v:[]}catch(e){return[]}};
+const cgIsHtml=t=>/^\s*(<!doctype|<html|<head|<body|<script|<canvas|<style|<svg|<div|<meta)/i.test(String(t||''))||(/<script[\s>]/i.test(t)&&/<\/script>/i.test(t));
+const cgTitle=(h,f)=>{const m=String(h).match(/<title[^>]*>([^<]{1,30})<\/title>/i);return (m&&m[1].trim())||String(f||'').replace(/\.(html?|txt)$/i,'')||'代码游戏'};
+const cgList=()=>{try{const v=JSON.parse(localStorage.getItem(CG_KEY));if(!Array.isArray(v))return[];let ch=0;v.forEach(c=>{if(c&&c.type!=='html'&&c.type!=='quiz'&&Array.isArray(c.items)){const j=c.items.join('\n');if(cgIsHtml(j)&&/<\/(html|script|body)>/i.test(j)){c.type='html';c.html=j;c.items=[];c.fixed=1;ch=1}}});if(ch)try{localStorage.setItem(CG_KEY,JSON.stringify(v))}catch(e){}return v}catch(e){return[]}};
 const cgSave=l=>{try{localStorage.setItem(CG_KEY,JSON.stringify(l))}catch(e){toast('保存失败：存储空间不足')}};
-const CG_TYPES={deck:{n:'抽卡',ico:'🃏',bg:'#eef2e7'},wheel:{n:'转盘',ico:'🎡',bg:'#f6efe2'},quiz:{n:'问答',ico:'💡',bg:'#eaf0f8'}};
+const CG_TYPES={deck:{n:'抽卡',ico:'🃏',bg:'#eef2e7'},wheel:{n:'转盘',ico:'🎡',bg:'#f6efe2'},quiz:{n:'问答',ico:'💡',bg:'#eaf0f8'},html:{n:'代码',ico:'</>',bg:'#ececec'}};
 window.renderGamesApp=function(){
   const app=document.getElementById('gamesApp');if(!app)return;
   stopAll();runId++;
@@ -23896,7 +23898,7 @@ function lobby(b){
   const r=rec();
   const tile=k=>{const g=GAMES[k],x=r[k];return'<button type="button" class="g2-tile" data-g="'+k+'"><div class="g2-art" style="background:'+g.bg+'">'+g.art+'</div><div class="g2-tinfo"><b>'+g.t+'</b><p>'+g.d+'</p>'+(x?'<span class="g2-rec">战绩 '+x.w+' 胜 '+x.l+' 负</span>':'')+'</div></button>'};
   const cs=cgList();
-  const ctile=c=>{const t=CG_TYPES[c.type]||CG_TYPES.deck;return'<button type="button" class="g2-tile" data-g="cg_'+esc(c.id)+'"><span class="g2-badge">'+t.n+'</span><div class="g2-art" style="background:'+t.bg+'"><span class="g2-emo">'+esc(c.icon||t.ico)+'</span></div><div class="g2-tinfo"><b>'+esc(c.name)+'</b><p>'+esc(c.desc||('共 '+c.items.length+' 项'))+'</p></div></button>'};
+  const ctile=c=>{const t=CG_TYPES[c.type]||CG_TYPES.deck;return'<button type="button" class="g2-tile" data-g="cg_'+esc(c.id)+'"><span class="g2-badge">'+t.n+'</span><div class="g2-art" style="background:'+t.bg+'"><span class="g2-emo">'+esc(c.icon||t.ico)+'</span></div><div class="g2-tinfo"><b>'+esc(c.name)+'</b><p>'+esc(c.desc||(c.type==='html'?'代码游戏':'共 '+c.items.length+' 项'))+'</p></div></button>'};
   b.innerHTML='<div class="g2-lobby"><div class="g2-hello"><h2>今天想玩点什么？</h2><p>一个人消磨时间，或者拉上名册里的角色一起玩</p></div>'+
     '<div class="g2-sec">棋牌对战<small>单机 · 人机</small></div><div class="g2-grid">'+tile('plane')+tile('gomoku')+'</div>'+
     '<div class="g2-sec">派对推理<small>聚会 · AI 主持</small></div><div class="g2-grid">'+tile('spy')+tile('soup')+tile('truth')+tile('survey')+'</div>'+
@@ -24651,8 +24653,10 @@ const CG_TPL_JSON=JSON.stringify([
   {name:'冷知识问答',type:'quiz',desc:'答对一题得一分',icon:'💡',items:[{q:'蜂蜜放久了会不会坏？',options:['会','基本不会'],a:'基本不会'},{q:'章鱼有几颗心脏？',options:['1','2','3'],a:'3'},{q:'说出一种不会飞的鸟',a:'企鹅 / 鸵鸟 / 几维鸟'}]}
 ],null,2);
 const CG_TPL_TXT='名称: 聚会抽卡\n类型: 抽卡\n说明: 每人轮流抽一张，按卡面执行\n图标: 🃏\n---\n左边的人喝一口水\n给大家讲一个笑话\n和右边的人交换座位\n说出你最近的一个小秘密\n\n===\n\n名称: 今晚吃什么\n类型: 转盘\n---\n火锅\n烧烤\n日料\n麻辣烫\n\n===\n\n名称: 冷知识问答\n类型: 问答\n---\nQ: 蜂蜜放久了会不会坏？\n- 会\n- 基本不会\nA: 基本不会\nQ: 说出一种不会飞的鸟\nA: 企鹅 / 鸵鸟\n';
-function cgType(t){t=String(t||'').toLowerCase().trim();if(/wheel|spin|转盘|轮盘/.test(t))return'wheel';if(/quiz|问答|题|答题|trivia/.test(t))return'quiz';if(/deck|card|卡|抽/.test(t))return'deck';return''}
+function cgType(t){if(/^(html|代码|网页|h5)$/i.test(String(t||'').trim()))return'html';return cgType0(t)}
+function cgType0(t){t=String(t||'').toLowerCase().trim();if(/wheel|spin|转盘|轮盘/.test(t))return'wheel';if(/quiz|问答|题|答题|trivia/.test(t))return'quiz';if(/deck|card|卡|抽/.test(t))return'deck';return''}
 function cgNorm(o){
+  if(o&&typeof o==='object'&&(o.html||cgType(o.type)==='html')){const h=String(o.html||o.code||'');if(h.length<20)throw new Error('代码是空的');return{id:o.id||uid(),name:String(o.name||o.title||cgTitle(h)).slice(0,30),type:'html',desc:String(o.desc||'').slice(0,80),icon:String(o.icon||'').slice(0,4),items:[],html:h}}
   if(!o||typeof o!=='object')throw new Error('格式不对');
   const items0=o.items||o.cards||o.options||o.questions||o.list||[];
   let type=cgType(o.type)||(items0.some&&items0.some(x=>x&&typeof x==='object'&&(x.q||x.question))?'quiz':'deck');
@@ -24680,8 +24684,9 @@ function cgFromTxt(t){
   if(cgType(o.type)==='quiz')o.items=o.items.filter(x=>typeof x==='object');
   return cgNorm(o);
 }
-function cgParse(text){
+function cgParse(text,fname){
   text=String(text).replace(/^\uFEFF/,'').trim();if(!text)throw new Error('内容为空');
+  if(cgIsHtml(text)||/\.html?$/i.test(fname||''))return[{id:uid(),name:cgTitle(text,fname).slice(0,30),type:'html',desc:'',icon:'',items:[],html:text}];
   if(/^[\[{]/.test(text)){let j;try{j=JSON.parse(text)}catch(e){throw new Error('JSON 解析失败：'+e.message)}const arr=Array.isArray(j)?(j.length&&typeof j[0]==='string'?[{items:j}]:j):(Array.isArray(j.games)?j.games:[j]);return arr.map(cgNorm)}
   return text.split(/\n\s*={3,}\s*\n/).filter(s=>s.trim()).map(cgFromTxt);
 }
@@ -24692,13 +24697,13 @@ function cgToTxt(c){
 G.custom=function(b){
   function list(){
     const L=cgList();
-    b.innerHTML='<div class="cg"><div class="td-hd"><h2 style="color:#8fa585">自定义游戏</h2><p>导入你自己的抽卡、转盘、问答游戏</p></div>'+
-      '<div class="g2-card"><h4>导入游戏</h4><div class="cg-row"><label class="g2-btn pri cg-file" style="text-align:center">选择文件<input type="file" id="cgF" accept=".json,.txt,application/json,text/plain"></label><button class="g2-btn" id="cgP">粘贴文本</button><button class="g2-btn" id="cgN">新建</button></div>'+
-      '<div class="g2-lab">支持 .json / .txt。一个文件可以放多个游戏（JSON 用数组，TXT 用 === 分隔）</div><div class="cg-row"><button class="g2-btn soft sm" id="cgTj">JSON 模板</button><button class="g2-btn soft sm" id="cgTt">TXT 模板</button><button class="g2-btn soft sm" id="cgTv">格式说明</button></div></div>'+
+    b.innerHTML='<div class="cg"><div class="td-hd"><h2 style="color:#8fa585">自定义游戏</h2><p>导入你自己的抽卡、转盘、问答，或整段 HTML 代码游戏</p></div>'+
+      '<div class="g2-card"><h4>导入游戏</h4><div class="cg-row"><label class="g2-btn pri cg-file" style="text-align:center">选择文件<input type="file" id="cgF" accept=".json,.txt,.html,.htm,application/json,text/plain,text/html"></label><button class="g2-btn" id="cgP">粘贴文本</button><button class="g2-btn" id="cgN">新建</button></div>'+
+      '<div class="g2-lab">支持 .json / .txt / .html。HTML 文件或粘贴的整段代码会直接当游戏运行</div><div class="cg-row"><button class="g2-btn soft sm" id="cgTj">JSON 模板</button><button class="g2-btn soft sm" id="cgTt">TXT 模板</button><button class="g2-btn soft sm" id="cgTv">格式说明</button></div></div>'+
       '<div class="g2-sec" style="margin-top:18px">我的游戏<small>'+L.length+' 个</small></div>'+
-      (L.length?L.map(c=>{const t=CG_TYPES[c.type];return'<div class="cg-item"><div class="cg-ic" style="background:'+t.bg+'">'+esc(c.icon||t.ico)+'</div><div class="cg-i"><b>'+esc(c.name)+'</b><small>'+t.n+' · '+c.items.length+' 项'+(c.desc?' · '+esc(c.desc):'')+'</small></div><div class="cg-ops"><button class="g2-btn sage sm" data-play="'+esc(c.id)+'">玩</button><button class="g2-btn sm" data-ed="'+esc(c.id)+'">编辑</button><button class="g2-btn sm" data-rm="'+esc(c.id)+'" style="color:#c08f92">删</button></div></div>'}).join(''):'<p class="g2-empty">还没有自定义游戏<br>下载模板改一改，或者点“新建”</p>')+'</div>';
+      (L.length?L.map(c=>{const t=CG_TYPES[c.type];return'<div class="cg-item"><div class="cg-ic" style="background:'+t.bg+'">'+esc(c.icon||t.ico)+'</div><div class="cg-i"><b>'+esc(c.name)+'</b><small>'+t.n+' · '+(c.type==='html'?Math.ceil((c.html||'').length/1024)+' KB':c.items.length+' 项')+(c.desc?' · '+esc(c.desc):'')+'</small></div><div class="cg-ops"><button class="g2-btn sage sm" data-play="'+esc(c.id)+'">玩</button><button class="g2-btn sm" data-ed="'+esc(c.id)+'">编辑</button><button class="g2-btn sm" data-rm="'+esc(c.id)+'" style="color:#c08f92">删</button></div></div>'}).join(''):'<p class="g2-empty">还没有自定义游戏<br>下载模板改一改，或者点“新建”</p>')+'</div>';
     $('#cgF').onchange=e=>readFileInput(e.target,(t,n)=>doImport(t,n));
-    $('#cgP').onclick=()=>{const m=modal('<h3>粘贴游戏内容</h3><p>JSON 或文本格式均可</p><textarea class="g2-inp" id="cgTa" rows="9" style="margin-top:10px;font-size:12.5px" placeholder="'+esc('名称: 我的转盘\n类型: 转盘\n---\n选项一\n选项二')+'"></textarea><div class="g2-row"><button class="g2-btn" data-n>取消</button><button class="g2-btn pri" data-y>导入</button></div>');$('[data-n]',m).onclick=()=>m.remove();$('[data-y]',m).onclick=()=>{if(doImport($('#cgTa',m).value))m.remove()}};
+    $('#cgP').onclick=()=>{const m=modal('<h3>粘贴游戏内容</h3><p>JSON、文本或整段 HTML 代码都行</p><textarea class="g2-inp" id="cgTa" rows="9" style="margin-top:10px;font-size:12.5px" placeholder="'+esc('名称: 我的转盘\n类型: 转盘\n---\n选项一\n选项二')+'"></textarea><div class="g2-row"><button class="g2-btn" data-n>取消</button><button class="g2-btn pri" data-y>导入</button></div>');$('[data-n]',m).onclick=()=>m.remove();$('[data-y]',m).onclick=()=>{if(doImport($('#cgTa',m).value))m.remove()}};
     $('#cgN').onclick=()=>edit(null);
     $('#cgTj').onclick=()=>dlText('自定义游戏模板.json',CG_TPL_JSON);
     $('#cgTt').onclick=()=>dlText('自定义游戏模板.txt',CG_TPL_TXT);
@@ -24708,21 +24713,33 @@ G.custom=function(b){
     $$('[data-rm]',b).forEach(x=>x.onclick=()=>{const c=cgList().find(y=>y.id===x.dataset.rm);const m=modal('<h3>删除「'+esc(c?c.name:'')+'」？</h3><p>删除后无法恢复</p><div class="g2-row"><button class="g2-btn" data-n>取消</button><button class="g2-btn red" data-y>删除</button></div>');$('[data-n]',m).onclick=()=>m.remove();$('[data-y]',m).onclick=()=>{cgSave(cgList().filter(y=>y.id!==x.dataset.rm));m.remove();list();toast('已删除')}});
   }
   function doImport(text,fname){
-    try{const gs=cgParse(text);const L=cgList();gs.forEach(g=>{if(L.some(x=>x.id===g.id))g.id=uid();L.push(g)});cgSave(L);list();toast('已导入 '+gs.length+' 个游戏');return true}
+    try{const gs=cgParse(text,fname);const L=cgList();gs.forEach(g=>{if(L.some(x=>x.id===g.id))g.id=uid();L.push(g)});cgSave(L);list();toast('已导入 '+gs.length+' 个游戏');return true}
     catch(e){toast((fname?fname+'：':'')+(e.message||'导入失败'));return false}
   }
   function edit(id){
     const c=id?cgList().find(x=>x.id===id):null;let type=c?c.type:'deck';
-    const ph={deck:'每行一张卡牌\n例如：\n讲一个笑话\n做 10 个深蹲',wheel:'每行一个选项（2-24 个）\n火锅\n烧烤\n日料',quiz:'Q: 题目\n- 选项一（可选）\n- 选项二\nA: 答案\n\nQ: 没有选项的题\nA: 参考答案'};
+    const ph={html:'整段 HTML 代码（<!doctype html> 开头，CSS/JS 写在里面）\n也可以在上面写一句想要什么，点「让 AI 写」',deck:'每行一张卡牌\n例如：\n讲一个笑话\n做 10 个深蹲',wheel:'每行一个选项（2-24 个）\n火锅\n烧烤\n日料',quiz:'Q: 题目\n- 选项一（可选）\n- 选项二\nA: 答案\n\nQ: 没有选项的题\nA: 参考答案'};
     b.innerHTML='<div class="cg"><div class="g2-card"><h4>'+(c?'编辑游戏':'新建游戏')+'</h4><div class="g2-lab" style="margin-top:0">名称</div><input class="g2-inp" id="ceN" maxlength="30" value="'+esc(c?c.name:'')+'" placeholder="给游戏起个名字"><div class="g2-lab">类型</div><div class="g2-seg" id="ceT">'+Object.keys(CG_TYPES).map(k=>'<button data-v="'+k+'">'+CG_TYPES[k].n+'</button>').join('')+'</div>'+
       '<div style="display:flex;gap:8px"><div style="width:76px"><div class="g2-lab">图标</div><input class="g2-inp" id="ceI" maxlength="4" value="'+esc(c?c.icon:'')+'" placeholder="🎲" style="text-align:center"></div><div style="flex:1"><div class="g2-lab">说明</div><input class="g2-inp" id="ceD" maxlength="80" value="'+esc(c?c.desc:'')+'" placeholder="一句话介绍（可选）"></div></div>'+
-      '<div class="g2-lab">内容</div><textarea class="g2-inp" id="ceC" rows="11" style="font-size:13px">'+esc(c?cgToTxt(c):'')+'</textarea></div><div class="cg-row"><button class="g2-btn" id="ceX">取消</button><button class="g2-btn pri" id="ceS">保存</button></div></div>';
-    const sync=()=>{$$('#ceT button',b).forEach(x=>x.classList.toggle('on',x.dataset.v===type));$('#ceC').placeholder=ph[type]};
+      '<div id="ceAi" style="display:none"><div class="g2-lab">想要什么游戏（给 AI 看）</div><div class="cg-row" style="margin:0"><input class="g2-inp" id="ceQ" placeholder="比如：跳一跳，按住蓄力松开起跳" style="flex:1"><button class="g2-btn sage" id="ceG" style="flex:none">让 AI 写</button></div><div class="cg-row" style="margin:8px 0 0;flex-wrap:wrap"><button class="g2-btn soft sm" id="ceE">导出给 AI</button><button class="g2-btn soft sm" id="ceP">粘贴回复</button><button class="g2-btn soft sm" id="ceF">导入文件</button><button class="g2-btn soft sm" id="ceB">空白模板</button></div></div>'+'<div class="g2-lab">内容</div><textarea class="g2-inp" id="ceC" rows="11" style="font-size:13px" spellcheck="false">'+esc(c?(c.type==='html'?(c.html||''):cgToTxt(c)):'')+'</textarea></div><div class="cg-row"><button class="g2-btn" id="ceX">取消</button><button class="g2-btn pri" id="ceS">保存</button></div></div>';
+    const sync=()=>{$$('#ceT button',b).forEach(x=>x.classList.toggle('on',x.dataset.v===type));$('#ceC').placeholder=ph[type];const H=type==='html';$('#ceAi').style.display=H?'':'none';$('#ceC').rows=H?16:11;$('#ceC').style.fontFamily=H?'monospace':'';$('#ceC').style.fontSize=H?'11.5px':'13px'};
+    const CGR='你是游戏前端工程师，给模拟手机里的游戏中心写一个能直接玩的小游戏。\n要求：\n1. 只输出一个完整 HTML 文件（<!doctype html> 开头），CSS 和 JS 全部内联，不引用任何外部资源（不联网、不用外链字体图片库）。\n2. 竖屏 360 宽左右，触屏操作（pointer 事件），画面撑满 100vh，不出滚动条。\n3. 有开始、计分、结束和再来一局；可以用 localStorage 存最高分。\n4. 文案中文，原创，不用真实品牌名。';
+    const ZK=window.zCodeKit;
+    $('#ceE').onclick=()=>ZK.exportSheet({title:$('#ceN').value.trim()||'小游戏',rules:CGR,code:ZK.looks($('#ceC').value)?$('#ceC').value:'',want:$('#ceQ').value.trim()});
+    $('#ceP').onclick=()=>ZK.pasteSheet(h=>{$('#ceC').value=h;if(!$('#ceN').value.trim())$('#ceN').value=cgTitle(h,'');toast('放进去了，保存后就能玩')});
+    $('#ceF').onclick=()=>ZK.pickFile((t,n)=>{const h=ZK.extract(t);if(!ZK.looks(h)){toast('文件里没找到 HTML');return}$('#ceC').value=h;if(!$('#ceN').value.trim())$('#ceN').value=cgTitle(h,n)});
+    $('#ceB').onclick=()=>{if($('#ceC').value.trim()&&!confirm('用空白模板替换现在的代码？'))return;$('#ceC').value=ZK.BLANK;if(!$('#ceN').value.trim())$('#ceN').value='小游戏'};
+    $('#ceG').onclick=()=>{const want=$('#ceQ').value.trim();if(!want){toast('先写一句想要什么');return}const A=(typeof setState!=='undefined'&&setState.api)||{};if(!A.base||!A.key){toast('先在设置里填聊天 API');return}const bt=$('#ceG');if(bt.dataset.busy)return;bt.dataset.busy=1;bt.textContent='写代码中…';
+      const old=$('#ceC').value.trim();const sys='你是游戏前端工程师，给模拟手机里的游戏中心写一个能直接玩的小游戏。只输出一个完整 HTML 文件（<!doctype html> 开头），不要解释，不要 markdown。CSS 和 JS 全部内联，不引用任何外部资源。竖屏 360 宽、触屏操作（pointer 事件），画面撑满 100vh，有开始、计分、结束和再来一局。可以用 localStorage 存最高分。';
+      const user='想要的游戏：'+want+(cgIsHtml(old)?'\n\n在这份代码基础上改：\n'+old.slice(0,14000):'');
+      fetch(String(A.base).replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+A.key},body:JSON.stringify({model:A.model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:.7,max_tokens:8000,stream:false})})
+      .then(r=>r.json().then(j=>{if(!r.ok)throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));return j})).then(j=>{let t=String(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'');const m=t.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m)t=m[1];const k=t.search(/<!doctype|<html/i);if(k>0)t=t.slice(k);t=t.trim();if(!cgIsHtml(t))throw new Error('没写出代码，再试一次');$('#ceC').value=t;if(!$('#ceN').value.trim())$('#ceN').value=cgTitle(t,want.slice(0,10));toast('写好了，保存后就能玩')})
+      .catch(e=>toast(String(e&&e.message||e).slice(0,60))).finally(()=>{delete bt.dataset.busy;bt.textContent='让 AI 写'})};
     $$('#ceT button',b).forEach(x=>x.onclick=()=>{type=x.dataset.v;sync()});sync();
     $('#ceX').onclick=list;
     $('#ceS').onclick=()=>{
       try{const name=$('#ceN').value.trim();if(!name){toast('请填写名称');return}
-        const g=cgFromTxt('名称: '+name+'\n类型: '+type+'\n---\n'+$('#ceC').value);
+        const g=type==='html'?cgNorm({name:name,type:'html',html:$('#ceC').value.trim()}):cgFromTxt('名称: '+name+'\n类型: '+type+'\n---\n'+$('#ceC').value);
         g.icon=$('#ceI').value.trim();g.desc=$('#ceD').value.trim();g.type=type;if(type==='quiz'&&!g.items.length)throw new Error('问答题请用 Q: 开头');
         const L=cgList();if(c){g.id=c.id;const i=L.findIndex(x=>x.id===c.id);if(i>=0)L[i]=g;else L.push(g)}else L.push(g);cgSave(L);toast('已保存');list();
       }catch(e){toast(e.message||'保存失败')}
@@ -24730,7 +24747,19 @@ G.custom=function(b){
   }
   list();
 };
+function cgShim(id){let d={};try{d=JSON.parse(localStorage.getItem('zcg_ls_'+id))||{}}catch(e){}
+  return '<script>(function(){var D='+JSON.stringify(d).replace(/</g,'\\u003c')+';function P(){try{parent.postMessage({zcgls:'+JSON.stringify(id)+',d:D},"*")}catch(e){}}var S={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null},setItem:function(k,v){D[String(k)]=String(v);P()},removeItem:function(k){delete D[String(k)];P()},clear:function(){D={};P()},key:function(i){return Object.keys(D)[i]||null},get length(){return Object.keys(D).length}};try{Object.defineProperty(window,"localStorage",{value:S,configurable:true})}catch(e){}try{Object.defineProperty(window,"sessionStorage",{value:S,configurable:true})}catch(e){}window.alert=window.alert||function(){};})();<\/script>'}
+if(!window.__zcgLsOn){window.__zcgLsOn=1;window.addEventListener('message',e=>{const m=e.data;if(m&&m.zcgls){try{localStorage.setItem('zcg_ls_'+m.zcgls,JSON.stringify(m.d||{}))}catch(x){}}})}
+function cgPlayHtml(b,c){
+  const h0=String(c.html||'');const sh=cgShim(c.id);
+  const doc=/<head[^>]*>/i.test(h0)?h0.replace(/<head([^>]*)>/i,'<head$1>'+sh):(/<html[^>]*>/i.test(h0)?h0.replace(/<html([^>]*)>/i,'<html$1>'+sh):sh+h0);
+  b.innerHTML='<div class="cgh" style="display:flex;flex-direction:column;height:100%;min-height:100%"><div style="display:flex;gap:8px;padding:8px 12px;align-items:center"><span style="flex:1;font-size:12px;color:#888">'+(c.fixed?'旧导入已转成代码游戏，跑不起来就重新导入一次':'代码游戏')+'</span><button class="g2-btn sm" id="cghR">重开</button><button class="g2-btn sm" id="cghF">全屏</button></div><iframe id="cghI" sandbox="allow-scripts allow-modals allow-pointer-lock" style="flex:1;width:100%;min-height:520px;border:0;background:#fff;display:block"></iframe></div>';
+  const f=$('#cghI');f.srcdoc=doc;
+  $('#cghR').onclick=()=>{f.srcdoc=doc+' '};
+  $('#cghF').onclick=()=>{const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column';v.innerHTML='<button style="position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2;border:0;border-radius:16px;padding:6px 14px;background:rgba(255,255,255,.85);font-size:13px">退出</button>';const g=document.createElement('iframe');g.setAttribute('sandbox','allow-scripts allow-modals allow-pointer-lock');g.style.cssText='flex:1;border:0;width:100%;background:#fff';g.srcdoc=doc;v.appendChild(g);document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();f.srcdoc=doc+'  '}};
+}
 function cgPlay(b,c){
+  if(c.type==='html'){cgPlayHtml(b,c);return}
   const my=runId,t=CG_TYPES[c.type];
   const head='<div class="td-hd"><h2 style="color:#8fa585;font-size:20px">'+esc(c.name)+'</h2><p>'+esc(c.desc||t.n+' · '+c.items.length+' 项')+'</p></div>';
   if(c.type==='deck'){
@@ -90487,6 +90516,17 @@ W.__lljBackup=function(force){if(!force)return;lastT=0;setTimeout(run,300);};
 #zstS .sver{font-size:12px;color:#888}
 #zstS .spv{position:relative;margin:0 14px;height:46%;min-height:220px;background:#fff;border-radius:26px;overflow:hidden;flex:none;transition:height .25s}
 #zstS .spv.fold{height:46px;min-height:0}
+#zstS .stab{display:flex;gap:18px;padding:0 20px 8px;flex:none}#zstS .stab button{font-size:14px;color:#999;padding-bottom:3px}#zstS .stab button.on{color:#111;font-weight:700;box-shadow:inset 0 -2.5px #111}
+#zstS .sed,#zstS .slog{display:none}
+#zstS[data-tab=code] .spv,#zstS[data-tab=code] .smsg,#zstS[data-tab=pv] .smsg{display:none}
+#zstS[data-tab=code] .sed{display:flex;flex-direction:column;flex:1;min-height:0;margin:0 12px 8px;background:#161616;border-radius:22px;overflow:hidden}
+#zstS .set{display:flex;gap:6px;padding:10px;overflow-x:auto;flex:none;border-bottom:1px solid #2a2a2a}#zstS .set button{flex:none;color:#ccc;border:1px solid #3a3a3a;border-radius:12px;padding:4px 10px;font-size:11.5px}
+#zstS .sedta{flex:1;min-height:0;border:0;outline:none;resize:none;background:transparent;color:#e6e6e6;font:11px/1.6 ui-monospace,Menlo,monospace;padding:10px 12px;white-space:pre;overflow:auto;tab-size:2}
+#zstS .sedta::placeholder{color:#666}
+#zstS .sapi{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid #2a2a2a;font-size:10.5px;color:#777;align-items:center;flex:none;min-height:34px}#zstS .sapi span{background:#e8e8e8;color:#111;border-radius:10px;padding:2px 8px}
+#zstS[data-tab=pv] .spv{flex:1;height:auto;min-height:0;margin-bottom:8px}#zstS[data-tab=pv] .spv.fold iframe{visibility:visible}
+#zstS[data-tab=pv] .slog{display:block;margin:0 14px 8px;background:#161616;color:#bbb;border-radius:14px;padding:8px 12px;font:10.5px/1.6 ui-monospace,Menlo,monospace;max-height:110px;overflow:auto;flex:none}
+#zstS .slog .e{color:#fff}#zstS .slog .m{color:#666}#zstS .slh{display:flex;justify-content:space-between;align-items:center;color:#888;margin-bottom:2px}#zstS .slh button{background:#fff;color:#111;border-radius:10px;padding:2px 9px;font-size:11px}
 #zstS .spv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 #zstS .spv.fold iframe,#zstS .spv.fold .scode{visibility:hidden}
 #zstS .semp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:#fff;background-image:radial-gradient(#dcdcdc 1px,transparent 1.2px);background-size:7px 7px}
@@ -90636,7 +90676,7 @@ function bridgeJs(a){var c=charOf(a),me='我';try{me=ZX.myName();}catch(e){}
    +'addEventListener("message",function(e){var m=e.data;if(!m||!m.zstR||!q[m.id])return;var p=q[m.id];delete q[m.id];m.err?p[1](new Error(m.err)):p[0](m.v);});'
    +'window.LILI={char:'+JSON.stringify(ctx.char)+',me:'+JSON.stringify(ctx.me)+',app:'+JSON.stringify(ctx.app)+',ask:function(p){return call("ask",String(p||""));},get:function(k){return call("get",String(k));},set:function(k,v){return call("set",{k:String(k),v:v});}};})();<\/script>';
 }
-function srcdoc(a){var h=String(a.html||'');var b=bridgeJs(a);
+function srcdoc(a){var h=String(a.html||'');var b=bridgeJs(a)+(window.zCodeKit?zCodeKit.shim('zck_app_'+(a.id||'draft')):'');
   if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,function(m){return m+'<meta name="viewport" content="width=device-width,initial-scale=1">'+b;});
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+b+'</head><body>'+h+'</body></html>';}
 function runApp(id,draft){
@@ -90826,7 +90866,7 @@ function splitReply(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').
   var h='';if(/<!doctype|<html|<body|<style|<script|<div/i.test(t)){h=cleanHtml(t);if(h.length<40)h='';}
   if(!h&&!note)note=t.slice(0,300);else if(!note&&h)note='写好了';return {note:note,html:h};}
 function studioSend(){
-  if(!SS||SS.busy)return;var ta=sEl.querySelector('textarea');var txt=(ta&&ta.value||'').trim();var imgs=SS.att.slice();
+  if(!SS||SS.busy)return;var ta=sEl.querySelector('.sin textarea');var txt=(ta&&ta.value||'').trim();var imgs=SS.att.slice();
   if(!txt&&!imgs.length)return;if(!(window.ZX&&(!ZX.hasAI||ZX.hasAI()))){toast('先在设置里填聊天 API');return;}
   SS.msgs.push({r:'me',t:txt||'参考这张图做',imgs:imgs});SS.att=[];if(ta)ta.value='';
   if(!SS.name){var mm=txt.match(/[「“"]([^」”"]{1,8})[」”"]/);if(mm)SS.name=mm[1];}
@@ -90844,19 +90884,26 @@ function studioSend(){
     throw e;}).catch(function(e){SS.busy=false;SS.msgs.push({r:'ai',t:'出错了：'+String(e&&e.message||e).slice(0,80),err:1});sDraw();mk('工坊2:失败');});
 }
 function sDraft(){return {id:SS.id||'draft',name:SS.name||'小应用',icon:SS.icon,iconImg:SS.iconImg,html:SS.html,persona:SS.persona,charId:SS.charId};}
-function sPreview(){var f=sEl&&sEl.querySelector('.spv iframe');if(!f)return;if(!SS.html){f.removeAttribute('srcdoc');return;}f.srcdoc=srcdoc(sDraft());}
+function sPreview(){var f=sEl&&sEl.querySelector('.spv iframe');if(!f)return;SS.logs=[];sLog();if(!SS.html){f.removeAttribute('srcdoc');return;}f.srcdoc=window.zCodeKit?zCodeKit.inject(srcdoc(sDraft()),zCodeKit.LOG):srcdoc(sDraft());}
+function sMeta(){if(!sEl)return;var Z=window.zCodeKit,h=SS.html||'';var ap=sEl.querySelector('.sapi');if(ap&&Z){var a=Z.apis(h);ap.innerHTML=(h?(Math.ceil(h.length/102.4)/10)+' KB　':'')+(a.length?'用到 '+a.map(function(x){return '<span>'+x+'</span>';}).join(''):(h?'没用到接口':''));}
+  var pt=sEl.querySelector('.sput');if(pt)pt.disabled=!h;var pv=sEl.querySelector('.spv');if(pv)pv.classList.toggle('has',!!h);}
+function sLog(){if(!sEl)return;var el=sEl.querySelector('.slog');if(!el)return;var L=SS.logs||[];var er=L.filter(function(x){return x.t==='e';});
+  el.innerHTML='<div class="slh"><span>控制台</span>'+(er.length?'<button type="button" data-s="c_fix">发给 AI 修</button>':'')+'</div>'+(L.length?L.slice(-12).map(function(x){return '<div class="'+(x.t==='e'?'e':'')+'">› '+esc(x.x)+'</div>';}).join(''):'<div class="m">没有报错</div>');}
+addEventListener('message',function(e){var m=e.data;if(!m||!m.zcklog||!sEl||!SS)return;var f=sEl.querySelector('.spv iframe');if(!f||e.source!==f.contentWindow)return;(SS.logs=SS.logs||[]).push({t:m.t,x:m.x});if(SS.logs.length>50)SS.logs.shift();sLog();});
+function sSet(h,note){if(SS.html&&SS.html!==h){SS.vers.push(SS.html);if(SS.vers.length>8)SS.vers.shift();}SS.html=h;SS.msgs.push({r:'ai',t:note,v:h?SS.vers.length+1:0});saveDraft();sDraw(true);}
 function sDraw(reload){if(!sEl)return;var cs=chars(),ch=SS.persona?(cs.find(function(c){return c.id===SS.charId;})||cs[0]):null;if(ch&&!SS.charId)SS.charId=ch.id;
-  var keepTa=sEl.querySelector('textarea'),tv=keepTa?keepTa.value:'';
+  var keepTa=sEl.querySelector('.sin textarea'),tv=keepTa?keepTa.value:'';
   var first=!sEl.querySelector('.spv');
   if(first){
     sEl.innerHTML='<div class="sh"><button type="button" data-s="x">'+I('back',22)+'</button><button type="button" class="sic" data-s="icon"></button><input class="snm" maxlength="8" placeholder="给它起个名字"><button type="button" class="sput" data-s="put"></button></div>'
-     +'<div class="sop"><button type="button" data-s="who"></button><span class="sver"></span></div>'
+     +'<div class="sop"><button type="button" data-s="who"></button><span class="sver"></span></div>'+'<div class="stab"><button type="button" data-s="t_chat">对话</button><button type="button" data-s="t_code">代码</button><button type="button" data-s="t_pv">预览</button></div>'
      +'<div class="spv"><iframe sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer"></iframe><div class="semp"><b>说说想做什么</b><span>我来写代码，写好在这里直接预览。<br>不满意就接着说，改到喜欢为止。<br>可以发图给我参考。</span></div>'
      +'<div class="stool"><button type="button" data-s="undo">'+I('undo',16)+'</button><button type="button" data-s="code">'+I('code',16)+'</button><button type="button" data-s="full">'+I('full',16)+'</button><button type="button" data-s="fold">'+I('fold',16)+'</button></div><div class="scode"></div></div>'
-     +'<div class="smsg"></div>'
+     +'<div class="smsg"></div>'+'<div class="sed"><div class="set"><button type="button" data-s="c_tpl">空白游戏模板</button><button type="button" data-s="c_imp">导入</button><button type="button" data-s="c_exp">导出给 AI</button><button type="button" data-s="c_paste">粘贴回复</button><button type="button" data-s="c_cp">复制</button><button type="button" data-s="c_clr">清空</button></div><textarea class="sedta" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// 粘贴或手写整段 HTML&#10;// 存数据   LILI.set(键,值) / LILI.get(键)&#10;// 让TA说话 LILI.ask(提示词)&#10;// 角色名   LILI.char.name"></textarea><div class="sapi"></div></div><div class="slog"></div>'
      +'<div class="satt"></div><div class="sin"><button type="button" data-s="img">'+I('img',22)+'</button><textarea rows="1" placeholder="想要什么样的？比如：每天抽一张牌，TA 来解读"></textarea><button type="button" class="ssend" data-s="send">'+I('up',18)+'</button></div>';
     var nm=sEl.querySelector('.snm');nm.addEventListener('input',function(){SS.name=nm.value;saveDraft();});
-    var ta=sEl.querySelector('textarea');ta.addEventListener('input',function(){ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px';});
+    var ta=sEl.querySelector('.sin textarea');ta.addEventListener('input',function(){ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px';});
+    var ed0=sEl.querySelector('.sedta');ed0.addEventListener('input',function(){SS.html=ed0.value;clearTimeout(SS._t);SS._t=setTimeout(function(){saveDraft();},600);sMeta();});
     reload=true;
   }
   var nm2=sEl.querySelector('.snm');if(D.activeElement!==nm2)nm2.value=SS.name||'';
@@ -90867,6 +90914,8 @@ function sDraw(reload){if(!sEl)return;var cs=chars(),ch=SS.persona?(cs.find(func
   var pv=sEl.querySelector('.spv');pv.classList.toggle('fold',!!SS.fold);pv.classList.toggle('has',!!SS.html);
   sEl.querySelector('[data-s=fold]').innerHTML=I(SS.fold?'unfold':'fold',16);sEl.querySelector('[data-s=undo]').style.display=SS.vers.length?'':'none';
   var sc=sEl.querySelector('.scode');sc.style.display=SS.code&&SS.html?'block':'none';if(SS.code)sc.textContent=SS.html;
+  sEl.dataset.tab=SS.tab||'chat';sEl.querySelectorAll('.stab button').forEach(function(b){b.classList.toggle('on',b.dataset.s==='t_'+(SS.tab||'chat'));});
+  var ed1=sEl.querySelector('.sedta');if(ed1&&D.activeElement!==ed1&&ed1.value!==(SS.html||''))ed1.value=SS.html||'';sMeta();sLog();
   if(reload)sPreview();
   var ms=sEl.querySelector('.smsg');
   ms.innerHTML=SS.msgs.map(function(m){return '<div class="sb '+(m.r==='me'?'me':'ai')+(m.err?' err':'')+'">'+((m.imgs&&m.imgs.length)?'<div class="sbi">'+m.imgs.map(function(u){return '<img src="'+esc(u)+'" alt="">';}).join('')+'</div>':(m.n?'<div class="sbn">'+I('img',13)+m.n+' 张参考图</div>':''))+(m.t?'<div class="sbt">'+esc(m.t)+'</div>':'')+(m.v?'<div class="sbv">第 '+m.v+' 版</div>':'')+'</div>';}).join('')
@@ -90875,7 +90924,7 @@ function sDraw(reload){if(!sEl)return;var cs=chars(),ch=SS.persona?(cs.find(func
   ms.scrollTop=ms.scrollHeight;
   var at=sEl.querySelector('.satt');at.innerHTML=SS.att.map(function(u,i){return '<span><img src="'+esc(u)+'" alt=""><button type="button" data-s="rmatt" data-i="'+i+'">'+I('x',10)+'</button></span>';}).join('');at.style.display=SS.att.length?'flex':'none';
   sEl.querySelector('.ssend').disabled=!!SS.busy;
-  var ta2=sEl.querySelector('textarea');if(ta2&&tv&&!ta2.value)ta2.value=tv;
+  var ta2=sEl.querySelector('.sin textarea');if(ta2&&tv&&!ta2.value)ta2.value=tv;
 }
 function miniSheet(title,html,bind){var bg=D.createElement('div');bg.className='zss-bg';bg.innerHTML='<div class="zss"><b>'+esc(title)+'</b>'+html+'</div>';sEl.appendChild(bg);bg.addEventListener('click',function(e){if(e.target===bg)bg.remove();});bind(bg.firstChild,function(){bg.remove();});}
 function iconPick(){miniSheet('图标','<div class="zsi">'+GEN_ICONS.map(function(k){return '<button type="button" data-k="'+k+'" class="'+(!SS.iconImg&&SS.icon===k?'on':'')+'">'+I(k,20)+'</button>';}).join('')+'</div><button type="button" class="zsu">'+I('img',16)+'上传图片做图标</button>'+(SS.iconImg?'<button type="button" class="zsu g" data-rm>不用图片</button>':''),function(b,close){
@@ -90884,7 +90933,7 @@ function iconPick(){miniSheet('图标','<div class="zsi">'+GEN_ICONS.map(functio
   var rm=b.querySelector('[data-rm]');if(rm)rm.onclick=function(){SS.iconImg='';saveDraft();sDraw();close();};});}
 function whoPick(){var cs=chars();miniSheet('这个应用里的 TA','<div class="zsw"><button type="button" data-id="" class="'+(!SS.persona?'on':'')+'">不用角色</button>'+cs.slice(0,30).map(function(c){return '<button type="button" data-id="'+esc(c.id)+'" class="'+(SS.persona&&SS.charId===c.id?'on':'')+'">'+esc(c.name)+'</button>';}).join('')+'</div><p>选了角色，应用里调用 AI 时就是 TA 在回应你。</p>',function(b,close){
   b.querySelectorAll('[data-id]').forEach(function(x){x.onclick=function(){var id=x.dataset.id;SS.persona=!!id;SS.charId=id;saveDraft();sDraw(true);close();};});});}
-function studioPut(){if(!SS.html)return toast('先让 AI 写好');var name=(SS.name||'').trim()||'小应用';
+function studioPut(){if(!SS.html)return toast('先写好代码');var name=(SS.name||'').trim()||'小应用';
   var list=myApps(),old=list.find(function(x){return x.id===SS.id;});
   if((!old||old.name!==name)&&exists(name))return toast('「'+name+'」和已有的应用重名了，换一个');
   var a={id:SS.id||('a'+Date.now().toString(36)),name:name,icon:SS.icon,iconImg:SS.iconImg,html:SS.html,persona:SS.persona,charId:SS.charId,desc:(SS.msgs.find(function(m){return m.r==='me';})||{}).t||'',placed:1,ts:Date.now(),chat:SS.msgs.slice(-20).map(function(m){return {r:m.r,t:m.t,v:m.v};})};
@@ -90897,20 +90946,29 @@ function sClick(e){var b=e.target.closest('[data-s]');if(!b||!sEl.contains(b))re
   if(k==='send')return studioSend();
   if(k==='img')return pickImg(function(fs){Promise.all(fs.slice(0,4).map(function(f){return shrink(f,1024,.82);})).then(function(us){us.filter(Boolean).forEach(function(u){if(SS.att.length<4)SS.att.push(u);});sDraw();});},true);
   if(k==='rmatt'){SS.att.splice(+b.dataset.i,1);sDraw();return;}
-  if(k==='ex'){var ta=sEl.querySelector('textarea');ta.value=b.textContent;ta.focus();return;}
+  if(k==='ex'){var ta=sEl.querySelector('.sin textarea');ta.value=b.textContent;ta.focus();return;}
   if(k==='icon')return iconPick();
   if(k==='who')return whoPick();
   if(k==='put')return studioPut();
   if(k==='fold'){SS.fold=!SS.fold;sDraw();return;}
   if(k==='code'){SS.code=!SS.code;sDraw();return;}
   if(k==='full'){if(SS.html)runApp(null,sDraft());return;}
+  var Z=window.zCodeKit;
+  if(k==='t_chat'||k==='t_code'||k==='t_pv'){var was=SS.tab;SS.tab=k.slice(2);sDraw(SS.tab==='pv'&&was!=='pv');return;}
+  if(k==='c_tpl'){if(SS.html&&!confirm('换成空白游戏模板？现在的代码会留成上一版，可以撤回'))return;sSet(Z.BLANK,'换成了空白游戏模板');if(!SS.name)SS.name='小游戏';return;}
+  if(k==='c_imp'){Z.pickFile(function(t,n){var h=Z.extract(t);if(!Z.looks(h))return toast('文件里没找到 HTML');if(!SS.name)SS.name=String(n||'').replace(/\.\w+$/,'').slice(0,8);sSet(h,'导入了 '+n);});return;}
+  if(k==='c_exp'){Z.exportSheet({title:SS.name||'小应用',rules:genPrompt(),code:SS.html||'',want:''});return;}
+  if(k==='c_paste'){Z.pasteSheet(function(h){sSet(h,'放进了 AI 写的代码');});return;}
+  if(k==='c_cp'){if(!SS.html)return toast('还没有代码');Z.copy(SS.html).then(function(ok){toast(ok?'代码已复制':'复制不了');});return;}
+  if(k==='c_clr'){if(!SS.html)return;if(!confirm('清空代码？可以用撤回找回'))return;sSet('','清空了代码');return;}
+  if(k==='c_fix'){var er=(SS.logs||[]).filter(function(x){return x.t==='e';}).map(function(x){return x.x;});var ta=sEl.querySelector('.sin textarea');ta.value='预览报错了，帮我修：\n'+er.slice(-5).join('\n');SS.tab='chat';sDraw();ta.focus();return;}
   if(k==='undo'){if(!SS.vers.length)return;SS.html=SS.vers.pop();SS.msgs.push({r:'ai',t:'已退回上一版',v:SS.vers.length+1});saveDraft();sDraw(true);return;}
 }
 function openStudio(id){
   if(id){var a=myApps().find(function(x){return x.id===id;});if(!a)return;SS=blankSS();SS.id=a.id;SS.name=a.name;SS.icon=a.icon||'spark';SS.iconImg=a.iconImg||'';SS.html=a.html;SS.persona=!!a.persona;SS.charId=a.charId||'';SS.msgs=(a.chat||[]).slice();if(!SS.msgs.length&&a.desc)SS.msgs=[{r:'me',t:a.desc},{r:'ai',t:'这是现在的样子，想改哪里直接说',v:1}];}
   else{var d=null;try{d=JSON.parse(localStorage.getItem(SK)||'null');}catch(e){}SS=blankSS();if(d&&!d.id&&(d.html||(d.msgs&&d.msgs.length))){for(var k in d)SS[k]=d[k];SS.att=[];SS.busy=false;}}
   if(!sEl||!D.body.contains(sEl)){sEl=D.createElement('div');sEl.id='zstS';D.body.appendChild(sEl);sEl.addEventListener('click',sClick);
-    sEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.tagName==='TEXTAREA'){e.preventDefault();studioSend();}});}
+    sEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.closest('.sin')){e.preventDefault();studioSend();}});}
   sEl.innerHTML='';sDraw(true);requestAnimationFrame(function(){sEl.classList.add('on');});}
 function closeStudio(){if(!sEl)return;saveDraft();sEl.classList.remove('on');var r=sEl;setTimeout(function(){if(!r.classList.contains('on'))r.innerHTML='';},320);}
 function studioOpen(){return !!(sEl&&sEl.classList.contains('on'));}
@@ -100942,6 +101000,98 @@ setInterval(check,2000);
 var taps=[];D.addEventListener('pointerdown',function(e){var el=D.getElementById('zs2Shell');if(!el||el.style.display==='none')return;
  if(e.clientX>80||e.clientY>80){taps=[];return;}var t=Date.now();taps=taps.filter(function(x){return t-x<900;});taps.push(t);if(taps.length>=3){taps=[];off('外壳已关掉');}},true);
 })();
+</script>
+<script id="zCodeKit1225">
+/* 1225r 代码工具：导出给 AI（任何 AI 都行）/ 粘贴回复 / 导入文件 / 抽代码 / 本地存储垫片 */
+(function(){
+var D=document;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function extract(t){t=String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/^\uFEFF/,'').trim();
+  var bl=[],re=/```[a-zA-Z0-9_-]*\s*\n?([\s\S]*?)```/g,m;while((m=re.exec(t)))bl.push(m[1].trim());
+  if(bl.length){var h=bl.filter(function(b){return /<!doctype|<html|<body|<div|<canvas|<script|<style/i.test(b);});t=(h.length?h.sort(function(a,b){return b.length-a.length;})[0]:bl[0]);}
+  var i=t.search(/<!doctype|<html/i);if(i<0)i=t.search(/<(style|div|canvas|script|body|main|section|svg)[\s>]/i);if(i>0)t=t.slice(i);
+  var e=t.search(/<\/html>/i);if(e>0)t=t.slice(0,e+7);return t.trim();}
+function looks(t){return /<(!doctype|html|body|div|canvas|script|style|svg|main|section)[\s>]/i.test(String(t||''));}
+function copy(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t).then(function(){return true;},function(){return fb();});}}catch(e){}return Promise.resolve(fb());
+  function fb(){try{var a=D.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0';D.body.appendChild(a);a.select();var ok=D.execCommand('copy');a.remove();return ok;}catch(e){return false;}}}
+function toast(m){var d=D.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2147483300;background:rgba(20,20,20,.86);color:#fff;font-size:13px;padding:9px 16px;border-radius:12px;max-width:80%;text-align:center';D.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
+function sheet(title,inner,on){var bg=D.createElement('div');bg.className='zck-bg';bg.innerHTML='<div class="zck"><div class="zck-h"><b>'+esc(title)+'</b><button type="button" data-x>关闭</button></div>'+inner+'</div>';D.body.appendChild(bg);
+  var close=function(){bg.remove();};bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))close();});on&&on(bg.firstChild,close);return close;}
+function dl(name,text){try{var b=new Blob([text],{type:'text/plain;charset=utf-8'});var a=D.createElement('a');a.href=URL.createObjectURL(b);a.download=name;D.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}catch(e){toast('下载不了，用复制吧');}}
+/* 导出：一段要求文字 */
+function exportSheet(o){/* o:{title, rules, code, want} */
+  var want=o.want||'';
+  var build=function(w){return o.rules+'\n\n【我想要】\n'+(w||'（在这里写你想要什么）')+(o.code?'\n\n【现在的代码，在它基础上改，没提到的地方别动】\n'+o.code:'')+'\n\n【输出】只回一个完整的 HTML 文件，从 <!doctype html> 开始，到 </html> 结束，不要解释。';};
+  sheet('导出给 AI','<p class="zck-p">复制下面这段，贴给任何一个 AI（网页版、App 都行）。它回的整段话再用「粘贴回复」放回来，我会自动挑出代码。</p><input class="zck-in" placeholder="我想要…（可不填，贴过去再说）" value="'+esc(want)+'"><textarea class="zck-ta" readonly></textarea><div class="zck-r"><button type="button" class="zck-b g" data-dl>存成文件</button><button type="button" class="zck-b" data-cp>复制</button></div>',function(b){
+    var ta=b.querySelector('textarea'),inp=b.querySelector('input');var up=function(){ta.value=build(inp.value.trim());};up();inp.oninput=up;
+    b.querySelector('[data-cp]').onclick=function(){copy(ta.value).then(function(ok){if(ok)toast('已复制，去贴给 AI');else{ta.removeAttribute('readonly');ta.focus();ta.select();toast('复制不了，长按全选手动复制');}});};
+    b.querySelector('[data-dl]').onclick=function(){dl((o.title||'给AI的要求')+'.txt',ta.value);};});}
+/* 粘贴回复 */
+function pasteSheet(cb,tip){sheet('粘贴 AI 的回复','<p class="zck-p">'+(tip||'把 AI 回的整段直接粘进来，带解释、带 ``` 都没关系。')+'</p><textarea class="zck-ta" style="height:46vh" placeholder="粘贴到这里"></textarea><div class="zck-r"><button type="button" class="zck-b g" data-f>选文件</button><button type="button" class="zck-b" data-ok>放进去</button></div>',function(b,close){
+  var ta=b.querySelector('textarea');
+  b.querySelector('[data-f]').onclick=function(){pickFile(function(t){ta.value=t;});};
+  b.querySelector('[data-ok]').onclick=function(){var h=extract(ta.value);if(!looks(h)||h.length<20){toast('没找到 HTML 代码');return;}close();cb(h);};});}
+function pickFile(cb){var i=D.createElement('input');i.type='file';i.accept='.html,.htm,.txt,.md,text/html,text/plain';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(String(r.result||''),f.name);};r.onerror=function(){toast('读取文件失败');};r.readAsText(f,'utf-8');};i.click();}
+/* iframe 里用的 localStorage 垫片，数据存到外面 key */
+function shim(key){var d={};try{d=JSON.parse(localStorage.getItem(key))||{};}catch(e){}
+  return '<script>(function(){var D='+JSON.stringify(d).replace(/</g,'\\u003c')+';function P(){try{parent.postMessage({zckls:'+JSON.stringify(key)+',d:D},"*")}catch(e){}}var S={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null},setItem:function(k,v){D[String(k)]=String(v);P()},removeItem:function(k){delete D[String(k)];P()},clear:function(){D={};P()},key:function(i){return Object.keys(D)[i]||null},get length(){return Object.keys(D).length}};try{Object.defineProperty(window,"localStorage",{value:S,configurable:true})}catch(e){}try{Object.defineProperty(window,"sessionStorage",{value:S,configurable:true})}catch(e){}})();<\/script>';}
+addEventListener('message',function(e){var m=e.data;if(m&&m.zckls&&/^z(ck|hw)_/.test(m.zckls)){try{localStorage.setItem(m.zckls,JSON.stringify(m.d||{}));}catch(x){}}});
+/* 报错收集脚本 */
+var LOG='<script>(function(){function S(t,x){try{parent.postMessage({zcklog:1,t:t,x:String(x).slice(0,300)},"*")}catch(e){}}addEventListener("error",function(e){S("e",(e.lineno?"第 "+e.lineno+" 行：":"")+(e.message||"出错了"))});addEventListener("unhandledrejection",function(e){S("e",(e.reason&&e.reason.message)||e.reason)});var l=console.log,w=console.error;console.log=function(){S("l",[].slice.call(arguments).join(" "));l.apply(console,arguments)};console.error=function(){S("e",[].slice.call(arguments).join(" "));w.apply(console,arguments)};})();<\/script>';
+function inject(html,extra){var h=String(html||'');if(/<head[^>]*>/i.test(h))return h.replace(/<head([^>]*)>/i,function(m){return m+extra;});if(/<html[^>]*>/i.test(h))return h.replace(/<html([^>]*)>/i,function(m){return m+extra;});return extra+h;}
+var BLANK='<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<style>\n*{box-sizing:border-box;margin:0}\nhtml,body{height:100%;background:#fff;font-family:sans-serif;color:#111;overflow:hidden;touch-action:none}\n#top{position:absolute;left:16px;top:14px;font-size:28px;font-weight:700}\n#best{position:absolute;right:16px;top:20px;font-size:12px;color:#888}\ncanvas{display:block;width:100%;height:100%}\n#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.9)}\n#over button{border:0;background:#111;color:#fff;border-radius:22px;padding:10px 26px;font-size:15px}\n</style></head>\n<body>\n<canvas id="c"></canvas>\n<div id="top">0</div><div id="best">最高 0</div>\n<div id="over"><b id="res"></b><button id="again">再来一局</button></div>\n<script>\nconst c=document.getElementById(\'c\'),g=c.getContext(\'2d\');\nlet W,H,score=0,best=+(localStorage.getItem(\'best\')||0),running=true;\nfunction size(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}\naddEventListener(\'resize\',size);size();\ndocument.getElementById(\'best\').textContent=\'最高 \'+best;\n\n// 在这里写游戏：状态、点击、每帧更新\nc.addEventListener(\'pointerdown\',e=>{ if(!running)return; score++; });\n\nfunction draw(){\n  g.clearRect(0,0,W,H);\n  // 画东西\n  document.getElementById(\'top\').textContent=score;\n  if(running)requestAnimationFrame(draw);\n}\nfunction gameOver(){\n  running=false;\n  if(score>best){best=score;localStorage.setItem(\'best\',best)}\n  document.getElementById(\'res\').textContent=\'得分 \'+score+\'　最高 \'+best;\n  document.getElementById(\'over\').style.display=\'flex\';\n}\ndocument.getElementById(\'again\').onclick=()=>{score=0;running=true;document.getElementById(\'over\').style.display=\'none\';draw()};\ndraw();\n<\/script>\n</body></html>';
+var st=D.createElement('style');st.textContent='.zck-bg{position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.32);display:flex;align-items:flex-end}.zck{width:100%;max-height:92%;overflow:auto;background:#f4f4f4;border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 16px);color:#111;font-family:inherit}.zck *{box-sizing:border-box}.zck-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.zck-h b{font-size:16px}.zck-h button{border:0;background:none;font:inherit;font-size:13px;color:#888}.zck-p{font-size:12px;color:#888;line-height:1.6;margin:0 2px 10px}.zck-in{width:100%;border:0;border-radius:14px;background:#fff;padding:11px 12px;font:inherit;font-size:13.5px;outline:none;margin-bottom:8px}.zck-ta{width:100%;height:34vh;border:0;border-radius:14px;background:#161616;color:#ddd;padding:10px 12px;font:11px/1.55 ui-monospace,Menlo,monospace;outline:none;resize:none}.zck-r{display:flex;gap:8px;margin-top:10px}.zck-b{flex:1;height:44px;border:0;border-radius:22px;background:#111;color:#fff;font:inherit;font-size:14px;font-weight:700}.zck-b.g{background:#fff;color:#111}';D.head.appendChild(st);
+window.zCodeKit={extract:extract,looks:looks,copy:copy,toast:toast,sheet:sheet,exportSheet:exportSheet,pasteSheet:pasteSheet,pickFile:pickFile,shim:shim,LOG:LOG,inject:inject,BLANK:BLANK,esc:esc,
+  apis:function(h){h=String(h||'');var a=[];if(/LILI\.(get|set)\b/.test(h))a.push('存数据');if(/LILI\.ask\b/.test(h))a.push('让 TA 说话');if(/LILI\.char\b/.test(h))a.push('读角色');if(/LILI\.me\b/.test(h))a.push('读你的名字');if(/localStorage/.test(h))a.push('本地存档');if(/fetch\(|XMLHttpRequest/.test(h))a.push('联网（会被拦）');return a;}};
+})();
+
+</script>
+<script id="zHtmlWidget1225">
+/* 1225r 桌面 HTML 组件：组件库里「导入 HTML 组件」，iframe 运行，可导出给 AI / 粘贴回复 / 导入文件 */
+(function(){var tries=0;function boot(){if(typeof EXTRA_WIDGET_CATALOG==='undefined'||typeof makeWidgetCardEl!=='function'||typeof renderWidgetPicker!=='function'||!window.zCodeKit||(!renderWidgetPicker._wk&&tries<60)){if(++tries<200)setTimeout(boot,250);return;}try{
+var K='zx_hw_v1',D=document,Z=window.zCodeKit;
+function L(){try{var v=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function SVL(l){try{localStorage.setItem(K,JSON.stringify(l));return true;}catch(e){Z.toast('存不下了：代码太大');return false;}}
+var CAT={'1x1':'sm','2x1':'md','2x2':'lg'},PX={'1x1':'约 160×160','2x1':'约 340×160','2x2':'约 340×340'};
+function sync(){var l=L();l.forEach(function(w){if(!EXTRA_WIDGET_CATALOG.some(function(x){return x.id===w.id;}))EXTRA_WIDGET_CATALOG.push({id:w.id,name:w.name,desc:'HTML 组件',cat:w.cat});else{var c=EXTRA_WIDGET_CATALOG.find(function(x){return x.id===w.id;});c.name=w.name;c.cat=w.cat;}});
+  for(var i=EXTRA_WIDGET_CATALOG.length-1;i>=0;i--){var x=EXTRA_WIDGET_CATALOG[i];if(/^w_hw_/.test(x.id)&&!l.some(function(w){return w.id===x.id;}))EXTRA_WIDGET_CATALOG.splice(i,1);}}
+sync();
+var st=D.createElement('style');st.textContent='.zhw{padding:0!important;overflow:hidden;position:relative;background:#fff}.zhw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}body.w-editing .zhw iframe{pointer-events:none}.zhw-pk{background:#fff;border-radius:18px;padding:12px;margin:4px 0 12px}.zhw-pk b{font-size:14px}.zhw-pk p{font-size:11.5px;color:#888;margin:4px 0 10px;line-height:1.5}.zhw-pk .r{display:flex;gap:8px;flex-wrap:wrap}.zhw-pk button{border:0;border-radius:16px;padding:7px 13px;font:inherit;font-size:12.5px;background:#f0f0f0;color:#111}.zhw-pk button.k{background:#111;color:#fff}.zhw-it{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f0f0;font-size:13px}.zhw-it span{flex:1}.zhw-it small{color:#999;font-size:11px}.zhw-seg{display:flex;gap:6px;margin-bottom:8px}.zhw-seg button{flex:1;height:36px;border:0;border-radius:12px;background:#fff;font:inherit;font-size:13px}.zhw-seg button.on{background:#111;color:#fff}';D.head.appendChild(st);
+function doc(w){return Z.inject(w.html,'<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:transparent}</style>'+Z.shim('zhw_'+w.id));}
+addEventListener('message',function(e){var m=e.data;if(m&&m.zhwOpen){try{openApp(String(m.zhwOpen));}catch(x){}}});
+var _mk=makeWidgetCardEl;makeWidgetCardEl=function(id){if(!/^w_hw_/.test(String(id)))return _mk.apply(this,arguments);
+  var w=L().find(function(x){return x.id===id;})||{name:'组件',cat:'2x1',html:'<p style="font:12px sans-serif;color:#999;padding:12px">组件被删了</p>'};
+  var el=D.createElement('div');el.className='w-card zhw sz-'+(wState.size[id]||CAT[w.cat]||'md');el.dataset.wid=id;
+  var f=D.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('scrolling','no');f.srcdoc=doc(w);el.appendChild(f);
+  try{setupWidgetGridDrag(el,id);}catch(e){}return el;};
+var RULE=function(cat){return '你是前端工程师，给一个模拟手机的桌面写一个「桌面组件」（像手机桌面上的小卡片）。\n要求：\n1. 只输出一个完整的 HTML 文件（<!doctype html> 开头），CSS 和 JS 全部内联，不引用任何外部资源（不联网、不用外链字体图片库）。\n2. 组件尺寸：'+cat.replace('x','×')+' 格，'+PX[cat]+' 像素，画面撑满 100vw×100vh，不出滚动条，圆角留给外框，自己不用加外边距。\n3. 可以用 localStorage 存数据；想点了打开某个应用就调用 parent.postMessage({zhwOpen:"应用名"},"*")（应用名如 微信、相册、音乐、日历）。\n4. 文案中文，原创，不用真实品牌名。';};
+function edit(id){var l=L(),w=id?l.find(function(x){return x.id===id;}):null;var cat=w?w.cat:'2x1';
+  Z.sheet(w?'改 HTML 组件':'导入 HTML 组件','<input class="zck-in" id="hwN" maxlength="12" placeholder="组件名字" value="'+Z.esc(w?w.name:'')+'"><div class="zhw-seg">'+['1x1','2x1','2x2'].map(function(k){return '<button type="button" data-c="'+k+'">'+k.replace('x','×')+'</button>';}).join('')+'</div><textarea class="zck-ta" id="hwC" spellcheck="false" placeholder="粘贴整段 HTML，或用下面的按钮">'+Z.esc(w?w.html:'')+'</textarea><div class="zck-r"><button type="button" class="zck-b g" data-f>导入文件</button><button type="button" class="zck-b g" data-e>导出给 AI</button><button type="button" class="zck-b g" data-p>粘贴回复</button></div><div class="zck-r"><button type="button" class="zck-b" data-s>保存并放到桌面</button></div>',function(b,close){
+    var seg=function(){b.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('on',x.dataset.c===cat);});};seg();
+    b.querySelectorAll('[data-c]').forEach(function(x){x.onclick=function(){cat=x.dataset.c;seg();};});
+    var ta=b.querySelector('#hwC'),nm=b.querySelector('#hwN');
+    b.querySelector('[data-f]').onclick=function(){Z.pickFile(function(t,n){var h=Z.extract(t);if(!Z.looks(h))return Z.toast('文件里没找到 HTML');ta.value=h;if(!nm.value)nm.value=String(n||'').replace(/\.\w+$/,'').slice(0,12);});};
+    b.querySelector('[data-e]').onclick=function(){Z.exportSheet({title:(nm.value||'桌面组件'),rules:RULE(cat),code:Z.looks(ta.value)?ta.value:'',want:''});};
+    b.querySelector('[data-p]').onclick=function(){Z.pasteSheet(function(h){ta.value=h;});};
+    b.querySelector('[data-s]').onclick=function(){var h=Z.extract(ta.value);if(!Z.looks(h))return Z.toast('还没有 HTML 代码');var name=(nm.value.trim()||'HTML 组件').slice(0,12);
+      var l2=L(),o={id:w?w.id:'w_hw_'+Date.now().toString(36),name:name,cat:cat,html:h,ts:Date.now()};var i=l2.findIndex(function(x){return x.id===o.id;});if(i>=0)l2[i]=o;else l2.push(o);if(!SVL(l2))return;sync();
+      if(w&&w.cat!==cat){try{delete wState.size[o.id];}catch(e){}}
+      wState.show[o.id]=true;if(!state.pages.some(function(pg){return pg.includes(o.id);})){var d=findOrCreatePageFor(o.id);state.pages[d.pageIdx][d.slotIdx]=o.id;try{currentPage=d.pageIdx;}catch(e){}}
+      saveWidgets();saveLayout();renderAll();try{renderWidgetPicker();}catch(e){}close();Z.toast(w?'已更新':'放到桌面了');};});}
+function del(id){var w=L().find(function(x){return x.id===id;});if(!w)return;if(!confirm('删除组件「'+w.name+'」？'))return;
+  state.pages.forEach(function(pg){for(var i=0;i<pg.length;i++)if(pg[i]===id)pg[i]=null;});delete wState.show[id];SVL(L().filter(function(x){return x.id!==id;}));try{localStorage.removeItem('zhw_'+id);}catch(e){}sync();saveWidgets();saveLayout();renderAll();try{renderWidgetPicker();}catch(e){}}
+var _pk=renderWidgetPicker;var nw=function(){_pk.apply(this,arguments);var sc=D.getElementById('wgPkScroll');if(!sc)return;var l=L();
+  var box=D.createElement('div');box.className='zhw-pk';box.innerHTML='<b>HTML 组件</b><p>自己写、或导出要求给任何 AI 写好再粘回来，做成桌面组件。</p><div class="r"><button type="button" class="k" data-hn>导入 HTML 组件</button><button type="button" data-hb>导出给 AI</button></div>'+l.map(function(w){return '<div class="zhw-it"><span>'+Z.esc(w.name)+' <small>'+w.cat.replace('x','×')+'</small></span><button type="button" data-he="'+w.id+'">改</button><button type="button" data-hd="'+w.id+'">删</button></div>';}).join('');
+  sc.insertBefore(box,sc.firstChild);
+  box.querySelector('[data-hn]').onclick=function(){edit(null);};
+  box.querySelector('[data-hb]').onclick=function(){Z.exportSheet({title:'桌面组件',rules:RULE('2x1'),code:'',want:''});};
+  box.querySelectorAll('[data-he]').forEach(function(x){x.onclick=function(){edit(x.dataset.he);};});
+  box.querySelectorAll('[data-hd]').forEach(function(x){x.onclick=function(){del(x.dataset.hd);};});};
+Object.keys(_pk).forEach(function(k){try{nw[k]=_pk[k];}catch(e){}});nw._wk=1;nw._hw=1;renderWidgetPicker=nw;window.renderWidgetPicker=nw;
+window.zHtmlWidget={edit:edit,list:L};
+try{if(L().length)renderAll();}catch(e){}
+}catch(e){console.warn('hw',e);}}boot();})();
+
 </script>
 <script id="zQs1223g">
 /* __zQs1223g 灵犀：灵魂社交。星球（陌生人 + 匿名的名册角色）、灵魂匹配、广场（动态/评论/自己发）、匿名聊天（火花到 100% 揭晓真身）、加微信 */
