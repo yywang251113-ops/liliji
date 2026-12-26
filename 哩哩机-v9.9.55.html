@@ -61023,15 +61023,21 @@ function pack(gEl,force){
     var ps=POS[id];if(ps&&fits(ps.r,ps.c,sp.w,sp.h))at=ps;else at=first(sp.w,sp.h);
     if(at){take(at.r,at.c,sp.w,sp.h);place[i]={r:at.r,c:at.c,w:sp.w,h:sp.h};}else over.push(id);
   });
-  var free=0;occ.forEach(function(o){if(!o)free++;});
-  var icons=0;slots.forEach(function(s,i){if(!isW(s)&&pg[i])icons++;});
-  var holes=Math.max(0,free-icons);
-  slots.forEach(function(s,i){
-    if(isW(s))return;var id=pg[i];
-    if(!id){if(holes<=0)return;holes--;}
-    var at=first(1,1);
-    if(at){take(at.r,at.c,1,1);place[i]={r:at.r,c:at.c,w:1,h:1};}else if(id)over.push(id);
-  });
+  /*__zGrid1226c 图标定格：第 i 个就放第 i 格；被组件压住的挪到最近空格；空格也占位 */
+  var N=R*C,pend=[],pg0=pg.slice();
+  slots.forEach(function(s,i){if(isW(s))return;var id=pg[i];if(!id)return;
+    if(i<N&&!occ[i]){take(Math.floor(i/C),i%C,1,1);place[i]={r:Math.floor(i/C),c:i%C,w:1,h:1};}else pend.push(i);});
+  pend.forEach(function(i){var at=null,bd=1e9,r0=Math.floor(Math.min(i,N-1)/C),c0=Math.min(i,N-1)%C;
+    for(var k=0;k<N;k++){if(occ[k])continue;var dd=Math.abs(Math.floor(k/C)-r0)*C+Math.abs(k%C-c0);if(dd<bd){bd=dd;at=k;}}
+    if(at!=null){take(Math.floor(at/C),at%C,1,1);place[i]={r:Math.floor(at/C),c:at%C,w:1,h:1};}else over.push(pg[i]);});
+  /* 存档对齐：组件记在它左上角那格，图标记在它所在的格 */
+  var np=[];for(var k=0;k<Math.max(N,pg.length);k++)np.push(null);var ok=true;
+  slots.forEach(function(s,i){var q=place[i],id=pg[i];if(!q||!id)return;var k=q.r*C+q.c;if(np[k]){ok=false;return;}np[k]=id;});
+  if(ok){var rest=over.slice();for(var k2=0;k2<np.length&&rest.length;k2++)if(!np[k2])np[k2]=rest.shift();
+    var diff=false;for(var k3=0;k3<np.length;k3++)if((np[k3]||null)!==(pg[k3]||null)){diff=true;break;}
+    if(diff&&!rest.length){for(var k4=0;k4<np.length;k4++)pg[k4]=np[k4];window.__zgNorm=true;}}
+  /* 空格：自己那格空着就占那格，没空就藏起来 */
+  slots.forEach(function(s,i){if(isW(s)||pg0[i]||place[i])return;if(i<N&&!occ[i]){take(Math.floor(i/C),i%C,1,1);place[i]={r:Math.floor(i/C),c:i%C,w:1,h:1};}});
   setP(gEl,'grid-template-rows','repeat('+R+',var(--lv-rh,84px))');setP(gEl,'grid-template-columns','repeat('+C+',minmax(0,1fr))');
   setP(gEl,'grid-auto-flow','row');
   slots.forEach(function(s,i){
@@ -61065,7 +61071,7 @@ function hookRender(){
     var r=_r.apply(this,arguments);
     if(busy)return r;busy=true;
     try{
-      for(var n=0;n<8;n++){var o=packAll();if(!o.length)break;spill(o);try{saveLayout()}catch(e){}_r.apply(this,arguments);}
+      for(var n=0;n<8;n++){window.__zgNorm=false;var o=packAll();if(!o.length&&!window.__zgNorm)break;if(o.length)spill(o);try{saveLayout()}catch(e){}_r.apply(this,arguments);}
     }catch(e){console.warn('fr',e)}
     busy=false;
     requestAnimationFrame(function(){try{packAll()}catch(e){}});
@@ -102000,6 +102006,474 @@ st.textContent=
 '.zvc-2{display:flex;gap:8px}.zvc-2 .zvc-f{flex:1;min-width:0}.zvc-2 .zvc-f span{width:auto}'+
 '.zvc-empty{font-size:12.5px;color:#999;text-align:center;padding:14px 0}';
 document.head.appendChild(st);
+})();
+
+</script>
+<script id="zLiveCss1226a">
+/* 1226a 边写边看：聊天 / 列表 / 心声 框架 CSS，编辑框浮在真页面上，实时生效，自动加 !important */
+(function(){
+'use strict';
+if(window.__zLc1226)return;window.__zLc1226=1;
+var D=document,W=window;
+var KEY='zx_livecss_v1',DKEY='zx_livecss_draft_v1';
+var FW={
+chat:'/* ===== 聊天页 美化框架 ===== */\n\n/* ---------- 整体 ---------- */\nbody #wxRoom { }                     /* 整个聊天页 */\nbody #wxRoom .wx-room-bg { }         /* 聊天背景图 */\nbody #wxRoom .wx-room-dim { }        /* 背景上的暗色遮罩 */\n\n/* ---------- 顶栏 ---------- */\nbody #wxRoom .wx-top { }             /* 顶栏整块 */\nbody #wxRoom #wxRoomBack { }         /* 左上角头像（点它返回） */\nbody #wxRoom .wx-title { }           /* 对方名字 */\nbody #wxRoom .wx-top-status { }      /* 名字下的状态整条 */\nbody #wxRoom .wx-top-status span { } /* 状态文字 */\nbody #wxRoom .wx-status-dot { }      /* 在线绿点 */\nbody #wxRoom #wxCallBtn { }          /* 电话键 */\nbody #wxRoom #wxThoughtTopBtn { }    /* 爱心（心声按钮） */\nbody #wxRoom #wxChatSetBtn { }       /* 右上角 ··· */\n\n/* ---------- 消息区 ---------- */\nbody #wxRoom .wx-room-msgs { }       /* 消息滚动区 */\nbody #wxRoom .wx-msg-row.in { }      /* 对方那一行 */\nbody #wxRoom .wx-msg-row.out { }     /* 我这一行 */\nbody #wxRoom .wx-msg-av { }          /* 头像框 */\nbody #wxRoom .wx-msg-av img { }      /* 头像图片 */\nbody #wxRoom .wx-msg { }             /* 所有气泡 */\nbody #wxRoom .wx-msg.in { }          /* 对方气泡 */\nbody #wxRoom .wx-msg.out { }         /* 我的气泡 */\nbody #wxRoom .wx-sys-msg { }         /* 中间灰字提示 */\nbody #wxRoom .zwt-sep span { }       /* 中间的时间 */\nbody #wxRoom .zx-read { }            /* 已读 / 未读 */\nbody #wxRoom .wx-stk-img { }         /* 表情包 */\nbody #wxRoom .wx-img-msg { }         /* 图片消息 */\nbody #wxRoom .wx-voice-msg { }       /* 语音条 */\nbody #wxRoom .wx-quote-in-bub { }    /* 气泡里的引用 */\nbody #wxRoom .wx-pay-card { }        /* 转账 / 红包卡 */\nbody #wxRoom .wx-thought-card { }    /* 气泡下的心声卡 */\n\n/* ---------- 底栏 ---------- */\nbody #wxRoom .wx-room-foot { }       /* 底栏整块 */\nbody #wxRoom .wx-pill-box { }        /* 输入框外面的长条 */\nbody #wxRoom .wx-bar-inp { }         /* 输入框文字 */\nbody #wxRoom #wxVoiceModeBtn { }     /* 左边语音键 */\nbody #wxRoom #wxEmojiBtn { }         /* 表情键 */\nbody #wxRoom #wxMoreBtn { }          /* ＋号 */\nbody #wxRoom .wx-send-btn { }        /* 发送键 */\nbody #wxRoom .wx-fn-item { }         /* ＋号面板里的功能 */\n',
+list:'/* ===== 聊天列表 美化框架 ===== */\n\n/* ---------- 整体 ---------- */\nbody #wxApp { }                      /* 微信整页（背景图在这层） */\nbody #wxApp .wx-scroll { }           /* 列表滚动区 */\n\n/* ---------- 顶部 ---------- */\nbody #wxApp .zbg-hd h1 { }           /* 「消息」大标题 */\nbody #wxApp .zbg-cb { }              /* 右上角圆按钮 */\nbody #wxApp .zbg-srch { }            /* 搜索框 */\nbody #wxApp #wxSearch { }            /* 搜索框文字 */\nbody #wxApp .zbg-seg { }             /* 全部 / 未读 切换条 */\nbody #wxApp .zbg-seg button.on { }   /* 当前选中的那个 */\nbody #wxApp .zbg-lbl { }             /* 「N 个对话」 */\n\n/* ---------- 每一行 ---------- */\nbody #wxApp .zp-grp { }              /* 一组聊天的外框 */\nbody #wxApp .wx-clean-row { }        /* 一个聊天行 */\nbody #wxApp .wx-clean-av { }         /* 头像 */\nbody #wxApp .wx-clean-name { }       /* 名字 */\nbody #wxApp .wx-clean-prev { }       /* 最后一条消息 */\nbody #wxApp .wx-clean-time { }       /* 右边时间 */\nbody #wxApp .wx-clean-badge { }      /* 未读数 */\nbody #wxApp .zx-sw-acts button { }   /* 左滑出来的按钮 */\n\n/* ---------- 帖子卡片样式 ---------- */\nbody #wxApp .zp-tile { }             /* 三张相框照片 */\n\n/* ---------- 底部导航 ---------- */\nbody #wxApp .wx-nav { }              /* 底栏 */\nbody #wxApp .wx-nav-btn { }          /* 底栏按钮 */\nbody #wxApp .wx-nav-btn.on { }       /* 当前按钮 */\n\n/* ---------- 微信经典（聊天主页美化 = 微信经典 时） ---------- */\nbody .zwk .zwk-hd { }                /* 顶栏 */\nbody .zwk .zwk-row { }               /* 聊天行 */\nbody .zwk .zwk-av { }                /* 头像 */\nbody .zwk .zwk-tb { }                /* 底栏 */\n',
+th:'/* ===== 心声 美化框架 ===== */\n\n/* ---------- 面板 ---------- */\nbody .zx-ths { }                     /* 面板后面的遮罩 */\nbody .zx-ths-panel { }               /* 弹出的面板 */\nbody .zx-ths-grab { }                /* 顶上的小横条 */\nbody .zx-ths-hd b { }                /* 「心声」标题 */\nbody .zx-ths-hd span { }             /* 标题下的小字 */\nbody .zx-ths-hd .zx-switch { }       /* 开关 */\nbody .zx-ths-list { }                /* 心声列表 */\n\n/* ---------- 每张心声卡 ---------- */\nbody .zx-ths .zx-th { }              /* 心声卡片 */\nbody .zx-ths .wx-th-hd { }           /* ❝ 心声 小标题 */\nbody .zx-thd-think { }               /* 内心独白正文 */\nbody .zx-thd-mood { }                /* 心情 */\nbody .zx-thd-favn { }                /* 好感度数字 */\nbody .zx-thd-bar { }                 /* 好感度进度条底 */\nbody .zx-thd-bar i { }               /* 进度条填充 */\nbody .zx-thd-row { }                 /* 穿着 / 在做什么 等小项 */\nbody .zx-th-for { }                  /* 「对应：…」 */\n\n/* ---------- 底部 ---------- */\nbody .zx-ths-ft .zx-pill { }         /* 「好的」按钮 */\n\n/* ---------- 聊天里气泡下的心声 ---------- */\nbody #wxRoom .wx-thought-card { }    /* 心声卡 */\n',
+desk:'/* ===== 桌面 美化框架 ===== */\n\n/* ---------- 整体 ---------- */\nbody .home { }                       /* 整个桌面 */\nbody #pagesTrack { }                 /* 图标页（左右滑的那层） */\n\n/* ---------- 图标 ---------- */\nbody #pagesTrack .app { }            /* 每个图标（含名字） */\nbody #pagesTrack .app .ic { }        /* 图标本体 */\nbody #pagesTrack .app .lb { }        /* 图标名字 */\nbody .folder-ic { }                  /* 文件夹图标 */\nbody .folder-card { }                /* 打开的文件夹 */\n\n/* ---------- Dock ---------- */\nbody .dock { }                       /* 底部 Dock */\nbody .dock .app .ic { }              /* Dock 里的图标 */\nbody .dock .app .lb { }              /* Dock 里的名字 */\n\n/* ---------- 组件 ---------- */\nbody .w-card { }                     /* 桌面组件卡片 */\n\n/* ---------- 翻页点 ---------- */\nbody .dots { }                       /* 下面的翻页小点 */\n'
+};
+var TAB=[['chat','聊天'],['list','列表'],['th','心声'],['desk','桌面']];
+function ld(k,def){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:def;}catch(e){return def;}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var KS=['chat','list','th','desk'];var saved=ld(KEY,{chat:'',list:'',th:'',desk:''});
+/* 自动加 !important：只处理最里层的 { } */
+var PFX='html:not(#zlc1):not(#zlc2):not(#zlc3)';
+function boost(css){
+  css=String(css||'').replace(/\/\*[\s\S]*?\*\//g,'');
+  return css.replace(/([^{}]*)\{([^{}]*)\}/g,function(m,sel,body){
+    var kf=/^\s*(from|to|[\d.]+%)/.test(sel);
+    var out=kf?body.trim():body.split(';').map(function(d){var t=d.trim();if(!t||t.indexOf(':')<0)return t;if(/!important\s*$/i.test(t))return t;return t+'!important';}).filter(Boolean).join(';');
+    if(!out)return '';
+    var st=sel.trim();
+    if(st&&st.charAt(0)!=='@'&&!/^(from|to|\d+%)/.test(st)){
+      st=st.split(',').map(function(x){x=x.trim();if(!x)return x;if(/^(html|:root)\b/.test(x))return x.replace(/^(html|:root)/,PFX);return PFX+' '+x;}).join(',');
+    }
+    var lead=sel.match(/^\s*/)[0];
+    return lead+st+'{'+out+';}';
+  });
+}
+function styleEl(id){var s=D.getElementById(id);if(!s){s=D.createElement('style');s.id=id;}D.head.appendChild(s);return s;}
+function allCss(o){return KS.map(function(k){return boost(o[k]||'');}).join('\n');}
+function applySaved(re){if(re)saved=ld(KEY,saved);var s=styleEl('zlcSaved');s.textContent=allCss(saved);s.disabled=false;}
+W.zLiveCssApply=function(){applySaved(1);};
+applySaved(1);setTimeout(function(){applySaved(1);},1500);setTimeout(function(){applySaved(1);},4000);setTimeout(function(){applySaved(1);},9000);
+var css=D.createElement('style');css.id='zlcCss';css.textContent=
+'#zlc{position:fixed;left:0;right:0;bottom:0;height:44vh;z-index:2147483000;background:#fff;border-top:1px solid #e3e3e3;border-radius:16px 16px 0 0;display:flex;flex-direction:column;font:14px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#111;transition:height .2s}'+
+'#zlc.top{top:0;bottom:auto;border-top:0;border-bottom:1px solid #e3e3e3;border-radius:0 0 16px 16px;padding-top:env(safe-area-inset-top)}'+
+'#zlc.min{height:52px}#zlc.min .zlc-ta,#zlc.min .zlc-ft,#zlc.min .zlc-st{display:none}'+
+'#zlc .zlc-hd{display:flex;align-items:center;gap:8px;padding:8px 10px 6px}'+
+'#zlc .zlc-seg{flex:1;display:flex;background:#efefef;border-radius:9px;padding:3px}'+
+'#zlc .zlc-seg button{flex:1;height:30px;border:0;background:transparent;border-radius:7px;font-size:13px;color:#666}'+
+'#zlc .zlc-seg button.on{background:#fff;color:#111;font-weight:600}'+
+'#zlc .zlc-ic{width:34px;height:34px;border-radius:9px;border:1px solid #e3e3e3;background:#fff;font-size:15px;color:#333;flex:none;display:grid;place-items:center;padding:0}'+
+'#zlc .zlc-ta{flex:1;margin:0 10px;border:1px solid #e6e6e6;border-radius:10px;padding:8px 10px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#222;background:#fafafa;resize:none;outline:0;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text}'+
+'#zlc .zlc-st{font-size:11.5px;color:#888;padding:5px 12px 0;height:20px}'+
+'#zlc .zlc-ft{display:flex;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}'+
+'#zlc .zlc-ft button{flex:1;height:36px;border-radius:9px;border:1px solid #e0e0e0;background:#fff;font-size:13px;color:#111;padding:0}'+
+'#zlc .zlc-ft button.pri{background:#111;color:#fff;border-color:#111;flex:1.3}';
+D.head.appendChild(css);
+var el=null,cur='chat',draft=null,tm=0;
+function txt(k){return (draft[k]!=null&&draft[k]!=='')?draft[k]:(saved[k]||FW[k]);}
+function live(){var s=styleEl('zlcLive');var o={};KS.forEach(function(k){o[k]=txt(k);});s.textContent=allCss(o);}
+function dirty(){return KS.some(function(k){return draft[k]!=null&&draft[k]!==''&&draft[k]!==(saved[k]||FW[k]);});}
+function st(t){var e=el&&el.querySelector('.zlc-st');if(e)e.textContent=t;}
+function T(m){try{(W.toast||W.showWxToast||function(){})(m);}catch(e){}}
+function chatId(){try{if(typeof wxActiveChatId!=='undefined'&&wxActiveChatId)return wxActiveChatId;}catch(e){}
+  try{var cs=(wxData.chats||[]).filter(function(c){return c&&!c.isGroup;});cs.sort(function(a,b){var la=a.msgs&&a.msgs.length?(a.msgs[a.msgs.length-1].ts||0):0,lb=b.msgs&&b.msgs.length?(b.msgs[b.msgs.length-1].ts||0):0;return lb-la;});return cs[0]?cs[0].id:((wxData.chats||[])[0]||{}).id;}catch(e){return null;}}
+function go(k){
+  if(k==='desk'){try{if(W.zMh&&zMh.isOpen&&zMh.isOpen())zMh.close();}catch(e){}try{W.ZX.closeSheet();}catch(e){}return;}
+  try{if(W.zMh&&zMh.isOpen&&zMh.isOpen())zMh.close();}catch(e){}
+  try{if(!D.getElementById('wxApp')||!D.getElementById('sheet').classList.contains('on')||D.getElementById('sheet').dataset.zxName!=='微信')openApp('微信');}catch(e){try{openApp('微信');}catch(_){}}
+  setTimeout(function(){
+    var room=D.getElementById('wxRoom');
+    if(k==='list'){
+      try{var ths=D.querySelector('.zx-ths');if(ths)ths.click();}catch(e){}
+      if(room&&room.classList.contains('on')){try{room.querySelector('#wxRoomBack').click();}catch(e){room.classList.remove('on');}}
+      try{wxData.tab='chats';renderWxApp();}catch(e){}
+      return;
+    }
+    var id=chatId();
+    if(!(room&&room.classList.contains('on'))){if(!id){T('先建一个聊天');return;}try{openWxChat(id);}catch(e){}}
+    if(k==='th')setTimeout(function(){var p=D.querySelector('.zx-ths-panel');if(!p||!p.offsetParent){var b=D.getElementById('wxThoughtTopBtn');if(b)b.click();}},500);
+    else{var ths=D.querySelector('.zx-ths');if(ths&&ths.offsetParent)try{ths.click();}catch(e){}}
+  },350);
+}
+function draw(){
+  el.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===cur);});
+  var ta=el.querySelector('.zlc-ta');ta.value=txt(cur);
+  el.classList.toggle('top',cur==='th'?!el._bot:!!el._top);
+  st(dirty()?'未保存':'');
+}
+var onBack=null;
+function open(k,opt){
+  onBack=opt&&opt.back||null;
+  saved=ld(KEY,saved);draft=ld(DKEY,{});cur=k||cur;
+  if(!el){
+    el=D.createElement('div');el.id='zlc';
+    el.innerHTML='<div class="zlc-hd"><div class="zlc-seg">'+TAB.map(function(t){return '<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>'+
+      '<button type="button" class="zlc-ic" data-a="pos" title="上下">⇅</button><button type="button" class="zlc-ic" data-a="min" title="收起">▾</button><button type="button" class="zlc-ic" data-a="x" title="关闭">✕</button></div>'+
+      '<textarea class="zlc-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div class="zlc-st"></div>'+
+      '<div class="zlc-ft"><button type="button" data-a="cp">复制</button><button type="button" data-a="ps">粘贴</button><button type="button" data-a="rs">重置框架</button><button type="button" class="pri" data-a="save">保存</button></div>';
+    D.body.appendChild(el);
+    var ta=el.querySelector('.zlc-ta');
+    ta.addEventListener('input',function(){draft[cur]=ta.value;clearTimeout(tm);tm=setTimeout(function(){sv(DKEY,draft);live();st(dirty()?'未保存':'');},150);});
+    ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}});
+    el.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){cur=b.dataset.t;draw();go(cur);};});
+    el.querySelector('[data-a="pos"]').onclick=function(){var t=!el.classList.contains('top');if(cur==='th')el._bot=!t;else el._top=t;el.classList.toggle('top',t);};
+    el.querySelector('[data-a="min"]').onclick=function(e){var m=el.classList.toggle('min');e.currentTarget.textContent=m?'▴':'▾';};
+    el.querySelector('[data-a="x"]').onclick=close;
+    el.querySelector('[data-a="cp"]').onclick=function(){var v=ta.value;var ok=false;try{if(W.LLJ&&LLJ.copy){LLJ.copy(v);ok=true;}}catch(e){}if(!ok)try{navigator.clipboard.writeText(v);}catch(e){}T('已复制');};
+    el.querySelector('[data-a="ps"]').onclick=function(){
+      var put=function(t){if(!t){T('剪贴板是空的');return;}var m=String(t).match(/```(?:css)?\s*([\s\S]*?)```/i);ta.value=m?m[1].trim():String(t);ta.dispatchEvent(new Event('input'));T('已粘贴');};
+      try{if(W.LLJ&&LLJ.paste){var r=LLJ.paste();if(r&&r.then)r.then(put);else put(r);return;}}catch(e){}
+      try{navigator.clipboard.readText().then(put,function(){var t=prompt('把内容粘到这里');if(t)put(t);});}catch(e){var t=prompt('把内容粘到这里');if(t)put(t);}
+    };
+    el.querySelector('[data-a="rs"]').onclick=function(){if(!confirm('把「'+TAB.filter(function(t){return t[0]===cur;})[0][1]+'」换回空框架？已写的会清掉'))return;draft[cur]=FW[cur];ta.value=FW[cur];sv(DKEY,draft);live();st('未保存');};
+    el.querySelector('[data-a="save"]').onclick=function(){saveAll();live();st('');T('美化已保存');};
+  }
+  el.style.display='';el.classList.remove('min');var mb=el.querySelector('[data-a="min"]');if(mb)mb.textContent='▾';
+  styleEl('zlcSaved').disabled=true;live();draw();go(cur);
+}
+function close(){
+  if(!el)return;
+  if(dirty())T('没保存的改动先留着，下次打开还在');
+  el.style.display='none';var l=D.getElementById('zlcLive');if(l)l.textContent='';applySaved();
+  var b=onBack;onBack=null;if(b)setTimeout(function(){try{b();}catch(e){}},50);
+}
+function saveAll(){saved=ld(KEY,saved);var dr=ld(DKEY,{});if(draft)for(var k in draft)dr[k]=draft[k];draft=dr;KS.forEach(function(k){saved[k]=txt(k);});sv(KEY,saved);draft={};sv(DKEY,draft);applySaved();}
+function getText(k){saved=ld(KEY,saved);var d=ld(DKEY,{});return (d[k]!=null&&d[k]!=='')?d[k]:(saved[k]||FW[k]);}
+function setDraft(k,v){var d=ld(DKEY,{});d[k]=v;sv(DKEY,d);if(draft)draft[k]=v;if(el&&el.style.display!=='none'&&cur===k){el.querySelector('.zlc-ta').value=v;live();}}
+function isDirty(k){saved=ld(KEY,saved);var d=ld(DKEY,{});return d[k]!=null&&d[k]!==''&&d[k]!==(saved[k]||FW[k]);}
+function setSaved(o){saved=Object.assign({chat:'',list:'',th:'',desk:''},o||{});sv(KEY,saved);sv(DKEY,{});draft={};applySaved();}
+W.zLiveCss={open:open,close:close,boost:boost,FW:FW,TAB:TAB,text:getText,setDraft:setDraft,save:function(){draft=ld(DKEY,{});saveAll();},dirty:isDirty,saved:function(){return ld(KEY,saved);},setSaved:setSaved,go:go,isOpen:function(){return !!(el&&el.style.display!=='none');}};
+/* 返回键：先关编辑框 */
+function hookBack(){var b=W.LLJ_back;if(b&&b._zlc)return;var w=function(){try{if(W.zLiveCss.isOpen()){close();return true;}}catch(e){}return typeof b==='function'?b.apply(this,arguments):false;};w._zlc=1;try{Object.keys(b||{}).forEach(function(k){if(k!=='_zlc')w[k]=b[k];});}catch(e){}W.LLJ_back=w;}
+hookBack();var bn=0,bt=setInterval(function(){hookBack();if(++bn>30)clearInterval(bt);},1000);
+/* 入口：美化 → 自己写 CSS 顶部；基础框架三条换成新框架 */
+function inject(){
+  var p=D.querySelector('#zmh .mh-zp[data-p="css"]');if(!p||p.querySelector('.zlc-entry'))return;
+  var k=p.querySelector('.mh-zk');if(!k)return;
+  var b=D.createElement('button');b.type='button';b.className='mh-zr zlc-entry';
+  b.innerHTML='<div class="mh-t"><b>边写边看</b></div><span class="mh-r"></span>';
+  var sib=k.querySelector('.mh-zr .mh-r');if(sib)b.querySelector('.mh-r').innerHTML=sib.innerHTML;
+  b.onclick=function(){open('chat');};k.insertBefore(b,k.firstChild);
+  p.querySelectorAll('[data-fw]').forEach(function(x){var m={chat:'chat',list:'list',thought:'th'}[x.dataset.fw];if(!m||x._zlc)return;x._zlc=1;
+    var s=x.querySelector('.mh-r');if(s)s.textContent='边写边看';var sm=x.querySelector('small');if(sm)sm.remove();
+    x.onclick=function(e){e.stopPropagation();open(m);};});
+}
+setInterval(function(){if(D.getElementById('zmh'))inject();},400);
+/* 聊天美化页里的「CSS 美化」行旁边也给一个入口 */
+function inject2(){
+  var box=D.getElementById('wxRoomSet');if(!box||!box.classList.contains('on'))return;
+  var t=box.querySelector('.wx-top .wx-title');if(!t||t.textContent.trim()!=='聊天美化')return;
+  var sc=box.querySelector('.set-scroll');if(!sc||sc.querySelector('.zlc-e2'))return;
+  var b=D.createElement('button');b.type='button';b.className='zsk-row zlc-e2';
+  b.innerHTML='定制<span>›</span>';
+  b.onclick=function(){box.classList.remove('on');if(W.zCmh)zCmh.open('chat');else open('chat');};
+  sc.insertBefore(b,sc.firstChild);
+}
+setInterval(inject2,500);
+})();
+
+</script>
+<script id="zCmh1226b">
+/* 1226b 搓美化：聊天 / 列表 / 心声 / 桌面 四页，模板 + 类名 + 边写边看 + 点选 + 导出给 AI + 桌面装修 + 我的方案 */
+(function(){
+'use strict';
+if(window.__zCmh1226)return;window.__zCmh1226=1;
+var D=document,W=window,NAME='定制';
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var T=function(m){try{(W.toast||W.showWxToast||function(){})(m);}catch(e){}};
+var LC=function(){return W.zLiveCss;};
+var TABS=[['chat','聊天'],['list','列表'],['th','心声'],['desk','桌面']];
+var PK='zx_cmh_plans_v1';
+var S={tab:'chat',q:'',g:'',root:null};
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function copy(t){var ok=false;try{if(W.LLJ&&LLJ.copy){LLJ.copy(t);ok=true;}}catch(e){}if(!ok){try{navigator.clipboard.writeText(t);ok=true;}catch(e){}}if(!ok){try{var a=D.createElement('textarea');a.value=t;D.body.appendChild(a);a.select();D.execCommand('copy');a.remove();}catch(e){}}}
+function paste(cb){
+  try{if(W.LLJ&&LLJ.paste){var r=LLJ.paste();if(r&&r.then){r.then(cb);return;}if(r){cb(r);return;}}}catch(e){}
+  try{navigator.clipboard.readText().then(function(t){if(t)cb(t);else{var x=prompt('把内容粘到这里');if(x)cb(x);}},function(){var x=prompt('把内容粘到这里');if(x)cb(x);});}catch(e){var x=prompt('把内容粘到这里');if(x)cb(x);}
+}
+/* ---------- 类名：从框架里拆 + 原类名表补充 ---------- */
+function parseFw(k){
+  var fw=(LC()&&LC().FW[k])||'';var out=[],g='常用';
+  fw.split('\n').forEach(function(l){
+    var h=l.match(/^\/\*\s*-+\s*(.+?)\s*-+\s*\*\/\s*$/);if(h){g=h[1];return;}
+    var m=l.match(/^(.+?)\s*\{\s*\}\s*\/\*\s*(.+?)\s*\*\/\s*$/);if(m)out.push({g:g,full:m[1].trim(),sel:short(m[1].trim()),name:m[2]});
+  });
+  return out;
+}
+function short(s){return s.replace(/^body\s+/,'').replace(/^#wxRoom\s+/,'').replace(/^#wxApp\s+/,'');}
+function extra(k){
+  var W2=(W.ZX&&ZX.WXC)||[];var out=[];
+  W2.forEach(function(x){var g=x[0],sel=x[1],n=x[2];
+    if(k==='chat'&&(g==='聊天列表'||g==='朋友圈 / 我'))return;
+    if(k==='chat'){out.push({g:g,sel:sel.replace(/^\.wx-room\s*/,'').trim()||'#wxRoom',full:/^\.wx-room\b/.test(sel)?sel.replace(/^\.wx-room/,'body #wxRoom'):'body #wxRoom '+sel,name:n});}
+    else if(k==='list'&&(g==='聊天列表'||g==='朋友圈 / 我')){out.push({g:g,sel:sel,full:'body '+sel,name:n});}
+  });
+  return out;
+}
+function list(k){
+  var a=parseFw(k),seen={};a.forEach(function(x){seen[x.sel]=1;});
+  extra(k).forEach(function(x){if(!seen[x.sel]){seen[x.sel]=1;a.push(x);}});
+  return a;
+}
+function docSearch(q){
+  var CD=W.ZX&&ZX.classdoc;if(!CD||typeof CD.html!=='function'||!q)return [];
+  var o={q:CD.q,g:CD.g};CD.q=q;CD.g='';var h='';try{h=CD.html();}catch(e){}CD.q=o.q;CD.g=o.g;
+  var d=D.createElement('div');d.innerHTML=h;
+  return [].slice.call(d.querySelectorAll('.zx-cd-row:not(.hook)')).slice(0,40).map(function(b){var c=b.dataset.cd||'';var sp=b.querySelector('span');return {g:'类名大全',sel:'.'+c,full:'body .'+c,name:sp?sp.textContent:''};});
+}
+/* ---------- 样式 ---------- */
+var css=D.createElement('style');css.id='cmhCss';css.textContent=
+'.zx-cuomh{position:relative;height:100%;overflow:hidden;background:#f2f2f2;color:#111;font:14px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}'+
+'.cmh-hd{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}'+
+'.cmh-hd .bk{width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;color:#111;padding:0}'+
+'.cmh-hd b{flex:1;text-align:center;font-size:17px;margin-right:46px}'+
+'.cmh-seg{display:flex;margin:4px 14px 8px;background:#e4e4e4;border-radius:10px;padding:3px}'+
+'.cmh-seg button{flex:1;height:32px;border:0;background:transparent;border-radius:8px;font-size:13.5px;color:#666;padding:0}.cmh-seg button.on{background:#fff;color:#111;font-weight:600}'+
+'.cmh-bd{position:absolute;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px}'+
+'.cmh-lab{font-size:12px;color:#888;padding:10px 18px 6px;display:flex;justify-content:space-between}'+
+'.cmh-card{margin:0 14px 4px;background:#fff;border-radius:14px;overflow:hidden}'+
+'.cmh-row{display:flex;align-items:center;min-height:50px;padding:0 16px;border:0;border-bottom:1px solid #f1f1f1;background:#fff;width:100%;text-align:left;color:#111;font-size:14px}.cmh-row:last-child{border-bottom:0}'+
+'.cmh-row b{flex:1;font-weight:500}.cmh-row small{color:#999;font-size:12px;margin-right:6px}.cmh-row i{font-style:normal;color:#bbb;font-size:16px}'+
+'.cmh-big{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:0;background:#fff;text-align:left;color:#111}.cmh-big .ic{width:40px;height:40px;border-radius:11px;background:#111;color:#fff;display:grid;place-items:center;font:700 14px ui-monospace,Menlo,monospace;flex:none}'+
+'.cmh-big b{display:block;font-size:15px}.cmh-big span{font-size:12px;color:#888}'+
+'.cmh-ta{display:block;width:calc(100% - 28px);margin:0 14px;height:250px;border:0;border-radius:14px;background:#fff;padding:10px 12px;font:11.5px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#222;resize:vertical;outline:0;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text}'+
+'.cmh-bt{display:flex;gap:6px;margin:8px 14px 0}.cmh-bt button{flex:1;height:36px;border-radius:9px;border:1px solid #ddd;background:#fff;font-size:13px;color:#111;padding:0}.cmh-bt button.p{background:#111;color:#fff;border-color:#111}'+
+'.cmh-bt.s button{height:32px;font-size:12.5px;color:#555}'+
+'.cmh-q{margin:10px 14px 6px;height:36px;border-radius:10px;background:#f2f2f2;display:flex;align-items:center;padding:0 12px;gap:6px;color:#aaa}.cmh-q input{flex:1;border:0;outline:0;background:transparent;font-size:13.5px;color:#111;min-width:0}'+
+'.cmh-chips{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}.cmh-chips::-webkit-scrollbar{display:none}.cmh-chips button{flex:none;padding:5px 11px;border-radius:14px;border:0;background:#f2f2f2;font-size:12px;color:#555}.cmh-chips button.on{background:#111;color:#fff}'+
+'.cmh-cl{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 16px;border:0;border-top:1px solid #f4f4f4;background:#fff;text-align:left}.cmh-cl code{flex:1;font:12.5px ui-monospace,Menlo,monospace;color:#334;word-break:break-all}.cmh-cl span{color:#888;font-size:12px;text-align:right;max-width:46%}'+
+'.cmh-none{padding:16px;color:#aaa;font-size:13px;text-align:center}'+
+'.cmh-pl{display:flex;align-items:center;gap:6px;padding:10px 16px;border-top:1px solid #f1f1f1}.cmh-pl b{flex:1;font-weight:500;font-size:14px}.cmh-pl small{color:#aaa;font-size:11.5px;margin-right:4px}.cmh-pl button{height:28px;padding:0 10px;border-radius:7px;border:1px solid #ddd;background:#fff;font-size:12px;color:#111}'+
+'#cmhPk{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:12px;background:#111;color:#fff;font:13px -apple-system,"PingFang SC",sans-serif}#cmhPk span{flex:1}#cmhPk button{height:30px;padding:0 12px;border-radius:8px;border:0;background:#fff;color:#111;font-size:13px}'+
+'#cmhPc{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483001;background:#fff;border-radius:14px;border:1px solid #e3e3e3;overflow:hidden;font:13px -apple-system,"PingFang SC",sans-serif;color:#111}#cmhPc .h{padding:9px 14px;font-size:12px;color:#888}'+
+'.cmh-hl{outline:2px dashed #ff4d7d!important;outline-offset:1px!important}';
+D.head.appendChild(css);
+/* ---------- 画页面 ---------- */
+var IC={back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',q:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
+function open(tab){
+  if(!LC()){T('还没加载好');return;}
+  if(tab&&TABS.some(function(t){return t[0]===tab;}))S.tab=tab;
+  try{if(W.zMh&&zMh.isOpen&&zMh.isOpen())zMh.close();}catch(e){}
+  var r=W.ZX.openInSheet(NAME,'cuomh','');S.root=r;
+  r.innerHTML='<div class="cmh-hd"><button type="button" class="bk" data-x>'+IC.back+'</button><b>'+NAME+'</b></div><div class="cmh-seg">'+TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div><div class="cmh-bd"></div>';
+  r.querySelector('[data-x]').onclick=function(){try{W.ZX.closeSheet();}catch(e){}};
+  r.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;S.q='';S.g='';draw(true);};});
+  draw(true);
+}
+function pos(){var r=S.root;if(!r)return;var bd=r.querySelector('.cmh-bd'),sg=r.querySelector('.cmh-seg');bd.style.top=(sg.offsetTop+sg.offsetHeight+4)+'px';}
+function tabName(k){return (TABS.filter(function(t){return t[0]===k;})[0]||['',''])[1];}
+function draw(top){
+  var r=S.root;if(!r||!r.isConnected)return;var k=S.tab;
+  r.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===k);});
+  var bd=r.querySelector('.cmh-bd');var y=bd.scrollTop;
+  var h='';
+  if(k==='desk'){
+    h+='<div class="cmh-lab"><span>桌面装修</span></div><div class="cmh-card">'+
+      '<button type="button" class="cmh-row" data-a="deco"><b>桌面装修</b><i>›</i></button>'+
+      '<button type="button" class="cmh-row" data-a="wg"><b>桌面组件</b><i>›</i></button></div>';
+  }
+  h+='<div class="cmh-lab"></div><div class="cmh-card"><button type="button" class="cmh-big" data-a="live"><div class="ic">{ }</div><div><b>边写边看</b></div></button></div>'+
+    '<div class="cmh-lab"><span>模板</span><span class="cmh-st"></span></div>'+
+    '<textarea class="cmh-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>'+
+    '<div class="cmh-bt"><button type="button" data-a="cls">类名</button><button type="button" data-a="cp">复制</button><button type="button" data-a="ps">粘贴</button><button type="button" class="p" data-a="save">保存</button></div>'+
+    '<div class="cmh-bt s"><button type="button" data-a="ai">导出给 AI</button><button type="button" data-a="pick">在页面里点选</button><button type="button" data-a="rs">重置框架</button></div>'+
+    '<div class="cmh-lab" id="cmhClsLab"><span>类名</span></div>'+
+    '<div class="cmh-card"><div class="cmh-q">'+IC.q+'<input id="cmhQ" placeholder="搜索" value="'+E(S.q)+'"></div><div class="cmh-chips"></div><div class="cmh-cls"></div></div>'+
+    '<div class="cmh-lab"><span>我的方案</span></div><div class="cmh-card"><button type="button" class="cmh-row" data-a="plan"><b>存成方案</b><i>›</i></button><button type="button" class="cmh-row" data-a="pimp"><b>导入方案文件</b><i>›</i></button><div class="cmh-pls"></div></div>';
+  bd.innerHTML=h;pos();
+  var ta=bd.querySelector('.cmh-ta');ta.value=LC().text(k);st();
+  var tm=0;ta.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){LC().setDraft(k,ta.value);st();},200);});
+  bd.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b);};});
+  var qi=bd.querySelector('#cmhQ');var qt=0;qi.oninput=function(){clearTimeout(qt);qt=setTimeout(function(){S.q=qi.value;drawCls();},200);};
+  drawCls();drawPlans();
+  bd.scrollTop=top?0:y;
+}
+function st(){var e=S.root&&S.root.querySelector('.cmh-st');if(e)e.textContent=LC().dirty(S.tab)?'未保存':'';}
+function drawCls(){
+  var r=S.root;if(!r)return;var k=S.tab;var all=list(k);
+  var gs=[];all.forEach(function(x){if(gs.indexOf(x.g)<0)gs.push(x.g);});
+  if(S.g&&gs.indexOf(S.g)<0)S.g='';
+  var ch=r.querySelector('.cmh-chips');ch.innerHTML='<button type="button" data-g=""'+(S.g?'':' class="on"')+'>全部</button>'+gs.map(function(g){return '<button type="button" data-g="'+E(g)+'"'+(S.g===g?' class="on"':'')+'>'+E(g)+'</button>';}).join('');
+  ch.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){S.g=b.dataset.g;drawCls();};});
+  var q=S.q.trim().toLowerCase();
+  var rows=all.filter(function(x){return (!S.g||x.g===S.g)&&(!q||x.sel.toLowerCase().indexOf(q)>=0||x.name.indexOf(q)>=0||x.g.indexOf(q)>=0);});
+  if(q&&rows.length<8){var seen={};rows.forEach(function(x){seen[x.sel]=1;});docSearch(q).forEach(function(x){if(!seen[x.sel]){seen[x.sel]=1;rows.push(x);}});}
+  var box=r.querySelector('.cmh-cls');
+  box.innerHTML=rows.length?rows.slice(0,120).map(function(x,i){return '<button type="button" class="cmh-cl" data-i="'+i+'"><code>'+E(x.sel)+'</code><span>'+E(x.name)+'</span></button>';}).join(''):'<div class="cmh-none">没有匹配的类名</div>';
+  box.querySelectorAll('[data-i]').forEach(function(b){var x=rows[+b.dataset.i];var t=null,long=false;
+    b.addEventListener('pointerdown',function(){long=false;t=setTimeout(function(){t=null;long=true;copy(x.sel);T('已复制 '+x.sel);},520);});
+    var c=function(){if(t){clearTimeout(t);t=null;}};b.addEventListener('pointerup',c);b.addEventListener('pointercancel',c);b.addEventListener('pointerleave',c);
+    b.addEventListener('contextmenu',function(e){e.preventDefault();});
+    b.onclick=function(){if(long){long=false;return;}insert(x);};});
+}
+function insert(x){
+  var r=S.root;var ta=r.querySelector('.cmh-ta');var v=ta.value;
+  var re=new RegExp('^'+x.full.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\{','m');var m=v.match(re);var at;
+  if(m){at=v.indexOf('{',m.index)+1;}
+  else{var line=x.full+' {  }  /* '+x.name+' */';if(v&&!/\n$/.test(v))v+='\n';v+=line+'\n';ta.value=v;LC().setDraft(S.tab,v);st();at=v.length-line.length-1+x.full.length+3;}
+  var bd=r.querySelector('.cmh-bd');bd.scrollTo({top:ta.offsetTop-80,behavior:'smooth'});
+  setTimeout(function(){try{ta.focus({preventScroll:true});ta.setSelectionRange(at,at);var before=ta.value.slice(0,at).split('\n').length;ta.scrollTop=Math.max(0,(before-4)*18.4);}catch(e){}},260);
+  T(m?'已跳到 '+x.sel:'已加进模板');
+}
+function act(a,b){
+  var k=S.tab,r=S.root,ta=r&&r.querySelector('.cmh-ta');
+  if(a==='live'){LC().open(k,{back:function(){open(k);}});return;}
+  if(a==='cls'){var l=r.querySelector('#cmhClsLab');r.querySelector('.cmh-bd').scrollTo({top:l.offsetTop-6,behavior:'smooth'});return;}
+  if(a==='cp'){copy(ta.value);T('已复制');return;}
+  if(a==='ps'){paste(function(t){var m=String(t).match(/```(?:css)?\s*([\s\S]*?)```/i);ta.value=m?m[1].trim()+'\n':String(t);LC().setDraft(k,ta.value);st();T('已粘贴，保存后生效');});return;}
+  if(a==='save'){LC().setDraft(k,ta.value);LC().save();st();T('已保存，马上生效');return;}
+  if(a==='rs'){if(!confirm('把「'+tabName(k)+'」换回空框架？已写的会清掉'))return;ta.value=LC().FW[k];LC().setDraft(k,ta.value);st();return;}
+  if(a==='ai'){exportAi(k,ta.value);return;}
+  if(a==='pick'){pick(k);return;}
+  if(a==='deco'){deco();return;}
+  if(a==='wg'){try{W.ZX.closeSheet();}catch(e){}setTimeout(function(){try{openWidgetPicker();}catch(e){T('组件还没加载好');}},120);return;}
+  if(a==='plan'){savePlan();return;}
+  if(a==='pimp'){impPlan();return;}
+}
+/* ---------- 导出给 AI（纯文字，哪个 AI 都行） ---------- */
+function exportAi(k,code){
+  var names=list(k).slice(0,90).map(function(x){return x.full+'  —  '+x.name;}).join('\n');
+  var want=prompt('想改成什么样','')||'';
+  var txt='我在给一个手机模拟器网页写 CSS，改的是「'+tabName(k)+'」页面。\n'+
+    '请只回复一段 CSS，放在 ```css 代码块里，不要解释。\n'+
+    '要求：\n1. 只用下面列出的选择器，选择器原样照抄。\n2. 不用加 !important，系统会自动加。\n3. 不引用任何外部资源（字体链接、网络图片都不要）。\n4. 颜色写具体值。\n\n'+
+    '我想要：'+(want||'（在这里写你想要的样子）')+'\n\n'+
+    '可用的选择器（后面是它是什么）：\n'+names+'\n\n'+
+    '我现在的代码（在它基础上改）：\n```css\n'+code+'\n```\n';
+  copy(txt);T('已复制，发给任意 AI，回复粘回来点「粘贴」');
+}
+/* ---------- 在页面里点选 ---------- */
+var pk=null;
+function nameMap(){var m={};TABS.forEach(function(t){list(t[0]).forEach(function(x){m[x.sel]=x.name;});});return m;}
+function selOf(el){
+  if(el.id&&!/^(app|zx_|z\d)/.test(el.id))return '#'+el.id;
+  var cs=[].slice.call(el.classList).filter(function(c){return !/^(on|cur|show|active|hover|cmh-hl|zmc-old|zk-has|zmc-ask)$/.test(c);});
+  if(!cs.length)return el.tagName.toLowerCase();
+  return '.'+cs.slice(0,2).join('.');
+}
+function pick(k){
+  try{W.ZX.closeSheet();}catch(e){}
+  LC().go(k);
+  setTimeout(function(){
+    var bar=D.createElement('div');bar.id='cmhPk';bar.innerHTML='<span>点选</span><button type="button">完成</button>';D.body.appendChild(bar);
+    var card=null,hl=null,map=nameMap();
+    var end=function(){W.removeEventListener('pointerup',on,true);W.removeEventListener('click',stop,true);W.removeEventListener('pointerdown',stop,true);W.removeEventListener('touchstart',stop,true);if(hl)hl.classList.remove('cmh-hl');bar.remove();if(card)card.remove();pk=null;open(k);};
+    var stop=function(e){if(e.target.closest&&e.target.closest('#cmhPk,#cmhPc'))return;e.stopPropagation();if(e.type==='click')e.preventDefault();};
+    var on=function(e){
+      if(e.target.closest&&e.target.closest('#cmhPk,#cmhPc'))return;
+      e.preventDefault();e.stopPropagation();
+      var el=D.elementFromPoint(e.clientX,e.clientY);if(!el)return;
+      if(hl)hl.classList.remove('cmh-hl');hl=el;el.classList.add('cmh-hl');
+      var chain=[],n=el;while(n&&n!==D.body&&chain.length<4){if(n.id==='wxRoom'||n.id==='wxApp'||n.id==='sheet'){chain.push(n);break;}chain.push(n);n=n.parentElement;}
+      var rows=chain.map(function(x){var s=selOf(x);if(s.charAt(0)==='#'&&!map[s]){var cl=[].slice.call(x.classList).map(function(c){return '.'+c;}).filter(function(c){return map[c];})[0];if(cl)s=cl;}var nm=map[s]||'';if(!nm){for(var key in map){if(key.indexOf(s)>=0||s.indexOf(key.replace(/^.*\s/,''))>=0&&key.replace(/^.*\s/,'').length>3){nm=map[key];break;}}}return {s:s,n:nm};});
+      if(!card){card=D.createElement('div');card.id='cmhPc';D.body.appendChild(card);}
+      if(e.clientY>innerHeight*0.55){card.style.top=(bar.getBoundingClientRect().bottom+8)+'px';card.style.bottom='auto';}else{card.style.top='auto';card.style.bottom='';}
+      card.innerHTML=rows.map(function(x,i){return '<button type="button" class="cmh-cl" data-i="'+i+'"><code>'+E(x.s)+'</code><span>'+E(x.n||'')+'</span></button>';}).join('');
+      card.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var x=rows[+b.dataset.i];
+        var pre=k==='chat'?'body #wxRoom ':k==='list'?'body #wxApp ':'body ';var full=(x.s==='#wxRoom'||x.s==='#wxApp')?'body '+x.s:pre+x.s;
+        var v=LC().text(k);if(v&&!/\n$/.test(v))v+='\n';v+=full+' {  }  /* '+(x.n||'点选的')+' */\n';LC().setDraft(k,v);copy(x.s);T('已加进模板，已复制 '+x.s);};});
+    };
+    W.addEventListener('pointerdown',stop,true);W.addEventListener('touchstart',stop,true);W.addEventListener('click',stop,true);W.addEventListener('pointerup',on,true);
+    bar.querySelector('button').onclick=function(e){e.stopPropagation();end();};
+    pk={end:end};
+  },800);
+}
+/* ---------- 桌面装修：原页面整页搬进来 ---------- */
+function deco(){
+  if(typeof W.__zs2Open!=='function'){T('桌面装修还没加载好');return;}
+  var r=S.root;var before=[].slice.call(r.children);
+  W.__zs2Host=r;try{W.__zs2Open('桌面装修');}catch(e){console.warn(e);}W.__zs2Host=null;
+  var el=[].slice.call(r.children).filter(function(x){return before.indexOf(x)<0&&x.classList.contains('zs2-pg');})[0];
+  if(!el){T('桌面装修打不开');return;}
+  el.style.zIndex='30';W.__zs2HostPg=el;
+  try{W.zDeskPresetCard&&zDeskPresetCard(el);}catch(e){console.warn(e);}
+}
+/* ---------- 我的方案 ---------- */
+function plans(){var p=ld(PK,[]);return Array.isArray(p)?p:[];}
+function cur4(){var o={};TABS.forEach(function(t){o[t[0]]=LC().text(t[0]);});return o;}
+function drawPlans(){
+  var r=S.root;if(!r)return;var box=r.querySelector('.cmh-pls');var ps=plans();
+  box.innerHTML=ps.map(function(p,i){var d=new Date(p.t||0);return '<div class="cmh-pl"><b>'+E(p.name)+'</b><small>'+(d.getMonth()+1)+'月'+d.getDate()+'日</small><button type="button" data-u="'+i+'">用</button><button type="button" data-e="'+i+'">导出</button><button type="button" data-d="'+i+'">删</button></div>';}).join('');
+  box.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var p=plans()[+b.dataset.u];if(!p)return;if(!confirm('用「'+p.name+'」替换现在四页的美化？'))return;LC().setSaved(p.css);draw();T('已换成「'+p.name+'」');};});
+  box.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){var p=plans()[+b.dataset.e];if(p)dl(p);};});
+  box.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var ps2=plans();var p=ps2[+b.dataset.d];if(!p||!confirm('删掉「'+p.name+'」？'))return;ps2.splice(+b.dataset.d,1);sv(PK,ps2);drawPlans();};});
+}
+function savePlan(){
+  var n=prompt('方案名字','我的美化 '+(plans().length+1));if(!n)return;
+  var ps=plans();ps.unshift({name:n.slice(0,30),t:Date.now(),css:cur4()});sv(PK,ps);drawPlans();T('已存成方案');
+}
+function dl(p){
+  var txt=JSON.stringify({app:'Liloo',type:'cmh-plan',v:1,name:p.name,t:p.t,css:p.css},null,1);var fn='美化方案-'+p.name+'.json';
+  try{if(W.LLJ&&LLJ.saveFile){LLJ.saveFile(fn,txt);T('已导出');return;}}catch(e){}
+  try{var a=D.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;D.body.appendChild(a);a.click();setTimeout(function(){a.remove();},1000);T('已导出');}catch(e){copy(txt);T('已复制方案内容');}
+}
+function impPlan(){
+  var i=D.createElement('input');i.type='file';i.accept='.json,.txt,application/json,text/plain';i.style.display='none';D.body.appendChild(i);
+  i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result);var css=o.css||o;if(!css||typeof css!=='object'||!['chat','list','th','desk'].some(function(k){return typeof css[k]==='string';}))throw 0;
+      var ps=plans();ps.unshift({name:String(o.name||f.name.replace(/\.\w+$/,'')).slice(0,30),t:Date.now(),css:{chat:css.chat||'',list:css.list||'',th:css.th||'',desk:css.desk||''}});sv(PK,ps);drawPlans();T('已导入，点「用」生效');}catch(e){T('这个文件不是美化方案');}};fr.readAsText(f);setTimeout(function(){i.remove();},1000);};
+  i.click();
+}
+/* ---------- 返回键 ---------- */
+function isMine(){var sh=D.getElementById('sheet');return sh&&sh.classList.contains('on')&&sh.dataset.zxName===NAME;}
+function hookBack(){var b=W.LLJ_back;if(b&&b._cmh)return;var w=function(){try{
+    if(pk){pk.end();return true;}
+    if(isMine()&&S.root){var zp=[].slice.call(S.root.querySelectorAll('.zs2-pg.on')).pop();if(zp){var mk=D.querySelector('.zs2-mask');if(mk&&zp.contains(mk))mk.remove();else{var bb=zp.querySelector('[data-back]');bb&&bb.click();}return true;}}
+  }catch(e){}return typeof b==='function'?b.apply(this,arguments):false;};
+  w._cmh=1;try{Object.keys(b||{}).forEach(function(k){if(k!=='_cmh')w[k]=b[k];});}catch(e){}W.LLJ_back=w;}
+hookBack();var bn=0,bt=setInterval(function(){hookBack();if(++bn>30)clearInterval(bt);},1000);
+/* ---------- 原「美化」只留点选的：色卡、明暗、卡片、聊天/心声美化、预设 ---------- */
+function slim(){
+  var p=D.querySelector('#zmh .mh-zp[data-p="main"]');if(!p||p.querySelector('.cmh-in'))return;
+  var go=function(k){return p.querySelector('[data-go="'+k+'"]');};
+  ['desk','widgets','css'].forEach(function(k){var x=go(k);if(x)x.style.display='none';});
+  p.querySelectorAll('.mh-zl').forEach(function(l){if(l.textContent.trim()==='进阶'){l.style.display='none';var n=l.nextElementSibling;if(n)n.style.display='none';}});
+  var ref=go('thought')||go('chat');if(!ref)return;
+  var b=D.createElement('button');b.type='button';b.className='mh-zr cmh-in';
+  b.innerHTML='<div class="mh-t"><b>定制</b></div><span class="mh-r"></span>';
+  var sib=ref.querySelector('.mh-r');if(sib)b.querySelector('.mh-r').innerHTML=sib.innerHTML;
+  b.onclick=function(){open();};ref.parentNode.insertBefore(b,ref.nextSibling);
+}
+setInterval(function(){if(D.getElementById('zmh'))slim();},400);
+/* ---------- 桌面图标 ---------- */
+var ICON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5c-1.8 0-2.5.9-2.5 2.6v2.3c0 1.2-.6 2-1.8 2.6 1.2.6 1.8 1.4 1.8 2.6v2.3c0 1.7.7 2.6 2.5 2.6"/><path d="M16 4.5c1.8 0 2.5.9 2.5 2.6v2.3c0 1.2.6 2 1.8 2.6-1.2.6-1.8 1.4-1.8 2.6v2.3c0 1.7-.7 2.6-2.5 2.6"/><path d="M12 8.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor"/></svg>';
+function boot(){var ZX=W.ZX;if(!ZX||typeof ZX.registerApp!=='function'){setTimeout(boot,200);return;}
+try{ZX.registerApp(NAME,ICON);if(ZX.SLUG)ZX.SLUG[NAME]='cuomh';}catch(e){}
+function routes(){var ZX=W.ZX;ZX.routes=ZX.routes||{};ZX.routes[NAME]=function(){open();};}
+(ZX.lateInstall=ZX.lateInstall||[]).push(routes);routes();
+if(D.documentElement.classList.contains('zx-ready')){try{if(ZX.installApps)ZX.installApps();}catch(e){}}
+else{var n=0;(function w(){n++;if(D.documentElement.classList.contains('zx-ready')){routes();try{if(ZX.installApps&&!(state.pages||[]).some(function(pg){return Array.isArray(pg)&&pg.indexOf(NAME)>=0;}))ZX.installApps();}catch(e){}return;}if(n<100)setTimeout(w,200);})();}
+}
+boot();
+W.zCmh={open:open};
+})();
+
+</script>
+<script id="zGrid1226c">
+/* 1226c 桌面格子制：去掉自由摆放（自动排回格子），编辑时显示空格子，编辑面板上移 */
+(function(){
+'use strict';
+if(window.__zGrid1226c)return;window.__zGrid1226c=1;
+var D=document,W=window;
+var css=D.createElement('style');css.id='zGrid1226cCss';css.textContent=
+/* 编辑面板放到最上面，不挡组件 */
+'html body.w-editing #wAddPill,html body.w-editing.zfr-seg #wAddPill{top:calc(env(safe-area-inset-top,0px) + 8px)!important;left:50%!important;right:auto!important;transform:translateX(-104%)!important;padding:8px 16px!important}'+
+'html body.w-editing #wDonePill,html body.w-editing.zfr-seg #wDonePill{top:calc(env(safe-area-inset-top,0px) + 8px)!important;left:50%!important;transform:translateX(4%)!important;padding:8px 20px!important}'+
+'html body.w-editing #zfrSeg{display:none!important}'+
+'html body.w-editing #dynamicIsland{opacity:0!important;pointer-events:none!important}'+
+/* 编辑时才显示格子 */
+'body.w-editing #pagesTrack .grid>.slot:empty{border:1.5px dashed rgba(128,128,128,.45);border-radius:16px;box-sizing:border-box;background:rgba(255,255,255,.08)}'+
+'body.w-editing.is-dragging #pagesTrack .grid>.slot.drop-target:empty{border-color:rgba(17,17,17,.7);background:rgba(17,17,17,.06)}';
+(D.head||D.documentElement).appendChild(css);
+/* 自由摆放下线：已经是自由摆放的，就近排回格子 */
+var done=false;
+function toGrid(){
+  if(done)return;var F=W.zFreeDesk;var Z=W.__zidb;
+  if(!F||(Z&&!Z.ready&&!Z.failed)||!D.getElementById('pagesTrack')){setTimeout(toGrid,500);return;}
+  done=true;
+  try{if(F.isFree())F.toGrid();}catch(e){console.warn('zg',e);}
+  try{localStorage.setItem('zfr1224b_mode','grid');}catch(e){}
+}
+setTimeout(toGrid,800);
+/* 桌面装修里「摆放方式」「对齐线」「允许叠在一起」这些自由摆放才用的项藏掉 */
+function tidy(){
+  [].forEach.call(D.querySelectorAll('.zfr-card'),function(c){if(c.style.display==='none')return;c.style.display='none';var l=c.previousElementSibling;if(l&&/摆放方式/.test(l.textContent))l.style.display='none';});
+  [].forEach.call(D.querySelectorAll('.zs2-pg .zs2-row, .zs2-pg .zs2-sw'),function(r){if(r.style.display==='none')return;var t=(r.textContent||'').trim();if(/^(对齐线|允许叠在一起)/.test(t)){r.style.display='none';var card=r.parentElement;if(card&&[].every.call(card.children,function(x){return x.style.display==='none';}))card.style.display='none';}});
+}
+setInterval(tidy,500);
 })();
 
 </script>
