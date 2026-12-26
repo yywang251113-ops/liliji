@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script id="zDlg1225">/* __zDlg1225 弹窗换成应用内样式：系统 confirm/prompt/alert 在安卓里会显示「网址为 https://appassets…」。
+<head><script>window.__zMini=(function(a){try{var c=setState.customIcons&&setState.customIcons[a];if(c&&c.img)return '<img src="'+c.img+'" alt="">';if(c&&c.text)return escHtml(c.text);}catch(e){}try{var v=window.zDeskDefault&&zDeskDefault.icon&&zDeskDefault.icon(a);if(v)return v;}catch(e){}try{var n=window.ZX&&ZX.NEW_APPS&&ZX.NEW_APPS[a];var g=getAppGlyph(a);if(n&&!/</.test(String(g)))return n;return g;}catch(e){return '';}});</script><script id="zDlg1225">/* __zDlg1225 弹窗换成应用内样式：系统 confirm/prompt/alert 在安卓里会显示「网址为 https://appassets…」。
    做法：点击触发的 confirm/prompt 先弹自己的框，点确定后把同一次点击再触发一遍，这次直接返回结果。 */
 (function(){'use strict';if(window.__zDlg)return;window.__zDlg=1;
 var W=window,D=document,nc=W.confirm.bind(W),np=W.prompt.bind(W);
@@ -4592,7 +4592,7 @@ function makeItemEl(id){
     const f=state.folders[id];
     if(!f){b.style.display='none';b.dataset.kind='gone';return b;}
     b.dataset.kind='folder';
-    const minis=f.items.slice(0,4).map(a=>'<div class="mini-ic">'+getAppGlyph(a)+'</div>').join('');
+    const minis=f.items.slice(0,4).map(a=>'<div class="mini-ic">'+window.__zMini(a)+'</div>').join('');
     b.innerHTML='<div class="folder-ic">'+minis+'</div><span class="lb">'+f.name+'</span>';
   }
   setupDrag(b);
@@ -61144,7 +61144,7 @@ function mini(a){
   try{var c=setState.customIcons&&setState.customIcons[a];
     if(c&&c.img)return '<img src="'+c.img+'" alt="">';
     if(c&&c.text)return escHtml(c.text);}catch(e){}
-  try{return getAppGlyph(a)}catch(e){return ''}
+  try{return window.__zMini(a)}catch(e){return ''}
 }
 function hook(){
   if(typeof makeItemEl!=='function'||makeItemEl._fd)return;
@@ -93807,7 +93807,7 @@ function apply(opt){
   var go=function(){location.reload();};
   try{var Z=window.__zidb,p=Z&&Z.flush?Z.flush():null;if(p&&p.then){var done=false;p.then(function(){done=true;setTimeout(go,150);},function(){done=true;setTimeout(go,150);});setTimeout(function(){if(!done)go();},4000);}else setTimeout(go,700);}catch(e){setTimeout(go,700);}
 }
-window.zDeskDefault={apply:apply,layout:layout,theme:applyTheme,themeOn:themeOn,setTheme:function(on){LSS('zdk_theme',on?'1':'0');applyTheme();try{renderAll();}catch(e){}}};
+window.zDeskDefault={icon:function(id){try{return (themeOn()&&!custom(id)&&ICN[id])||null;}catch(e){return null;}},apply:apply,layout:layout,theme:applyTheme,themeOn:themeOn,setTheme:function(on){LSS('zdk_theme',on?'1':'0');applyTheme();try{renderAll();}catch(e){}}};
 
 /* ---------- 新装的手机：第一次开机就用这一套 ---------- */
 var FRESH=false;try{FRESH=!LS('zdk_v1')&&!LS('zx_layout_lock_v1')&&localStorage.length<30;}catch(e){}
@@ -98866,7 +98866,7 @@ function cssq(s){try{return CSS.escape(s);}catch(e){return String(s).replace(/["
 function ci(id){try{var c=setState.customIcons&&setState.customIcons[id];return c||null;}catch(e){return null;}}
 function glyphOf(id){try{return String(getAppGlyph(id)||'');}catch(e){return E(String(id).slice(0,1));}}
 function iconInner(id){var c=ci(id);if(c&&c.img)return '<img src="'+c.img+'" alt="'+E(id)+'">';if(c&&c.text)return E(c.text);return null;}
-function miniInner(id){var c=ci(id);if(c&&c.img)return '<img src="'+c.img+'" alt="">';if(c&&c.text)return E(c.text);return glyphOf(id);}
+function miniInner(id){return window.__zMini(id);}
 function refreshIcons(){
   var n=0;
   try{D.querySelectorAll('#pagesTrack .app[data-id], #dock .app[data-id], #folderCard .app[data-id]').forEach(function(b){
@@ -102483,7 +102483,7 @@ setInterval(tidy,500);
 
 </script>
 <script id="zDesk1226d">
-/* 1226d 桌面：文件夹里显示真图标、和图标一样大；拖组件不留框；桌面图片长按不弹保存菜单 */
+/* 1226e 桌面：文件夹和图标一样大；拖组件不留框；桌面图片长按不弹保存菜单 */
 (function(){
 'use strict';
 if(window.__zDesk1226d)return;window.__zDesk1226d=1;
@@ -102494,39 +102494,26 @@ var css=D.createElement('style');css.id='zDesk1226dCss';css.textContent=
 'html body.is-dragging #pagesTrack .grid>.slot:empty{border-color:rgba(128,128,128,.3)!important}'+
 '#pagesTrack img,#dock img,.drag-ghost img,.w-drag-ghost img,#folderCard img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}'+
 '#pagesTrack,#dock{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'+
+'#pagesTrack img,#dock img,.w-drag-ghost img,.drag-ghost img{pointer-events:none!important}'+
 /* 文件夹：和图标同大，里面四格放真图标 */
-'#pagesTrack .app[data-kind="folder"] .folder-ic,#dock .app[data-kind="folder"] .folder-ic{width:var(--zg-ic,60px)!important;height:var(--zg-ic,60px)!important;min-width:0!important;min-height:0!important;padding:calc(var(--zg-ic,60px)*.12)!important;gap:calc(var(--zg-ic,60px)*.07)!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;box-sizing:border-box!important;align-content:stretch!important;margin:0 auto!important}'+
-'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:0!important;overflow:hidden!important;border-radius:22%!important}'+
-'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi>*{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}'+
-'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi.zg-t{font-size:calc(var(--zg-ic,60px)*.2)!important;font-weight:600;background:rgba(255,255,255,.7)!important}';
+'html body #pagesTrack .app[data-kind="folder"] .folder-ic,html body #dock .app[data-kind="folder"] .folder-ic{width:var(--zg-ic,60px)!important;height:var(--zg-ic,60px)!important;min-width:0!important;min-height:0!important;padding:calc(var(--zg-ic,60px)*.1)!important;gap:calc(var(--zg-ic,60px)*.06)!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;box-sizing:border-box!important;margin:0 auto!important}'+
+'html body .app[data-kind="folder"] .folder-ic .mini-ic>img{object-fit:contain!important}'+
 (D.head||D.documentElement).appendChild(css);
 /* 桌面上的图片长按不弹系统菜单 */
 W.addEventListener('contextmenu',function(e){try{if(e.target.closest&&e.target.closest('#pagesTrack,#dock,#folderCard,.drag-ghost,.w-drag-ghost'))e.preventDefault();}catch(_){}},true);
-/* 取一个 App 在桌面上显示的那个图标 */
-var cache={};
-function iconHtml(id){
-  try{
-    var on=D.querySelector('#pagesTrack .app[data-id="'+CSS.escape(id)+'"] .ic, #dock .app[data-id="'+CSS.escape(id)+'"] .ic');
-    if(on&&on.innerHTML.trim())return on.innerHTML;
-    var mk=W.makeItemEl;if(typeof mk==='function'){var b=mk(id);var ic=b&&b.querySelector('.ic');if(ic&&ic.innerHTML.trim())return ic.innerHTML;}
-  }catch(e){}
-  try{return getAppGlyph(id);}catch(e){return '';}
-}
+/* 文件夹和图标一样大：量桌面上图标真正显示的图片 */
 function size(){
-  var ic=null;[].some.call(D.querySelectorAll('#pagesTrack .grid .app[data-kind="app"] .ic'),function(x){var r=x.getBoundingClientRect();if(r.width>10){ic=r;return true;}return false;});
-  if(ic){var v=Math.round(ic.width)+'px';if(D.documentElement.style.getPropertyValue('--zg-ic')!==v)D.documentElement.style.setProperty('--zg-ic',v);}
+  var w=0;[].some.call(D.querySelectorAll('#pagesTrack .grid .app[data-kind="app"] .ic'),function(ic){var x=ic.querySelector(':scope>img,:scope>svg')||ic;var r=x.getBoundingClientRect();if(r.width>10){w=r.width;return true;}return false;});
+  if(w){var v=Math.round(w)+'px';if(D.documentElement.style.getPropertyValue('--zg-ic')!==v)D.documentElement.style.setProperty('--zg-ic',v);}
 }
-function fix(){
-  var st;try{st=state;}catch(e){return;}if(!st||!st.folders)return;
-  size();
-  [].forEach.call(D.querySelectorAll('.app[data-kind="folder"]'),function(b){
-    var f=st.folders[b.dataset.id];if(!f)return;var fi=b.querySelector('.folder-ic');if(!fi)return;
-    var items=(f.items||[]).slice(0,4),key=items.join('|');
-    if(fi.dataset.zg===key)return;fi.dataset.zg=key;
-    fi.innerHTML=items.map(function(a){var h=iconHtml(a);var txt=!/[<]/.test(h);return '<div class="mini-ic zg-mi'+(txt?' zg-t':'')+'">'+h+'</div>';}).join('');
-    [].forEach.call(fi.querySelectorAll('[id]'),function(x){x.removeAttribute('id');});
-  });
+/* 拖动的影子：跟原组件一模一样，不多一层底 */
+function ghostFix(g){
+  var o=D.querySelector('#pagesTrack .w-card.w-dragging');if(!o||!g)return;var cs=getComputedStyle(o);
+  ['background-color','background-image','border-top','border-right','border-bottom','border-left','box-shadow','border-radius','padding','backdrop-filter','-webkit-backdrop-filter','outline'].forEach(function(k){try{g.style.setProperty(k,cs.getPropertyValue(k),'important');}catch(e){}});
+  g.style.setProperty('box-shadow','none','important');
 }
+function fix(){size();}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('w-drag-ghost'))setTimeout(function(){ghostFix(n);},0);});});}).observe(D.body||D.documentElement,{childList:true});
 var t=0;
 function watch(){
   var tr=D.getElementById('pagesTrack');if(!tr){setTimeout(watch,500);return;}
