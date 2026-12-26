@@ -5364,17 +5364,21 @@ function setupDrag(el){
           const r=icEl.getBoundingClientRect();
           const onIcon=cx>=r.left-8&&cx<=r.right+8&&cy>=r.top-8&&cy<=r.bottom+8;
 
+          /*__zSwap1226d 停在图标上 0.6 秒才合成文件夹；直接松手 = 互换位置 */
           if(kind==='app'&&onIcon){
-            mergeReady=true;
-            occupant.classList.add('merge-target');
-            if(occKind==='folder'){
-              dropAction={type:'into-folder',fid:occId};
-            }else{
-              dropAction={type:'create-folder',withId:occId,loc:{type:'slot',index:slotIdx}};
+            if(hoverTargetId!==occId){clearTimeout(hoverTimer);hoverTargetId=occId;mergeReady=false;
+              hoverTimer=setTimeout(()=>{if(finished||hoverTargetId!==occId)return;mergeReady=true;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}try{evaluateTarget(lastX,lastY);}catch(_){}},600);}
+            if(mergeReady){
+              occupant.classList.add('merge-target');
+              if(occKind==='folder'){
+                dropAction={type:'into-folder',fid:occId};
+              }else{
+                dropAction={type:'create-folder',withId:occId,loc:{type:'slot',index:slotIdx}};
+              }
+              return;
             }
-            return;
-          }
-        }
+          }else if(hoverTargetId){clearTimeout(hoverTimer);hoverTargetId=null;mergeReady=false;}
+        }else if(hoverTargetId){clearTimeout(hoverTimer);hoverTargetId=null;mergeReady=false;}
 
         mergeReady=false;
         targetSlot.classList.add('drop-target');
@@ -5559,7 +5563,7 @@ function setupDrag(el){
       finished=true;
       clearTimeout(holdTimer);
       clearTimeout(edgeTimer);edgeTimer=null;
-      resetHover();
+      const __zmr=mergeReady;resetHover();mergeReady=__zmr;
       document.removeEventListener('pointermove',onMove,true);
       document.removeEventListener('pointerup',onUp,true);
       document.removeEventListener('pointercancel',onCancel,true);
@@ -61035,7 +61039,7 @@ function pack(gEl,force){
   slots.forEach(function(s,i){var q=place[i],id=pg[i];if(!q||!id)return;var k=q.r*C+q.c;if(np[k]){ok=false;return;}np[k]=id;});
   if(ok){var rest=over.slice();for(var k2=0;k2<np.length&&rest.length;k2++)if(!np[k2])np[k2]=rest.shift();
     var diff=false;for(var k3=0;k3<np.length;k3++)if((np[k3]||null)!==(pg[k3]||null)){diff=true;break;}
-    if(diff&&!rest.length){for(var k4=0;k4<np.length;k4++)pg[k4]=np[k4];window.__zgNorm=true;}}
+    if(diff&&!rest.length&&!document.body.classList.contains('is-dragging')){for(var k4=0;k4<np.length;k4++)pg[k4]=np[k4];window.__zgNorm=true;}}
   /* 空格：自己那格空着就占那格，没空就藏起来 */
   slots.forEach(function(s,i){if(isW(s)||pg0[i]||place[i])return;if(i<N&&!occ[i]){take(Math.floor(i/C),i%C,1,1);place[i]={r:Math.floor(i/C),c:i%C,w:1,h:1};}});
   setP(gEl,'grid-template-rows','repeat('+R+',var(--lv-rh,84px))');setP(gEl,'grid-template-columns','repeat('+C+',minmax(0,1fr))');
@@ -71232,14 +71236,15 @@ async function makeCard(t,force){
   D.card[t]={text:String(o.text).slice(0,120),yi:String(o.yi||'').slice(0,14),ji:String(o.ji||'').slice(0,14),cid:c?c.id:'',n:n,img:cur&&cur.img?1:0};save();
   return D.card[t];
 }
-async function genImg(t,force){
+var genErr='';
+async function genImg(t,force){genErr='';
   try{
-    var G=ZX.img;if(!G||!G.ready||!G.ready()||!G.enabled||!G.enabled('daily'))return;
+    var G=ZX.img;if(!G||!G.ready||!G.ready()){genErr='没配生图 API';return;}if(!G.enabled||!G.enabled('daily')){genErr='日签的生图开关是关的';return;}
     var cd=D.card[t];if(!cd||(IMG[t]&&!force)||genBusy['img'+t])return;genBusy['img'+t]=1;
     var p='清新的日签配图，生活感摄影，无文字，'+curTerm(t)+'时节，'+(weather()||'')+'，氛围：'+cd.text.slice(0,40);
     var u=await G.gen('daily',p,null,{nocache:!!force});
     if(u){try{if(ZX.album&&ZX.album._toData)u=await ZX.album._toData(u);}catch(e){}IMG[t]=u;iset('img:'+t,u);cd.img=1;save();var el=document.querySelector('.zds-sg .pic');if(el)el.style.backgroundImage='url("'+bu('img'+t,u)+'")';}
-  }catch(e){}finally{genBusy['img'+t]=0;}
+  if(!u&&!genErr)genErr='接口没返回图片';}catch(e){genErr=(e&&e.message)||String(e);}finally{genBusy['img'+t]=0;}
 }
 function cardHtml(t,cd){
   var l=lunar(t),d=pd(t),c=cd&&cd.cid?charById(cd.cid):writer(t),st=D.cfg.style||'min';
@@ -71264,7 +71269,7 @@ async function showCard(){
     box.querySelector('[data-zx]').onclick=close;
     box.querySelector('[data-zre]').onclick=async function(){this.disabled=true;D.card[t]=Object.assign({},D.card[t]||{},{text:''});draw();await makeCard(t,true);draw();};
     box.querySelector('[data-zsave]').onclick=function(){saveImg(t);};
-    var zi=box.querySelector('[data-zimg]');if(zi)zi.onclick=function(){if(genBusy['img'+t])return;zi.textContent='配图生成中…';genImg(t).then(function(){if(ovEl&&!IMG[t]){T('配图没生成出来');draw();}});};
+    var zi=box.querySelector('[data-zimg]');if(zi)zi.onclick=function(){if(genBusy['img'+t])return;zi.textContent='配图生成中…';genImg(t).then(function(){if(ovEl&&!IMG[t]){T('配图没生成出来：'+(genErr||'没开日签生图或没配生图 API').slice(0,60));draw();}});};
     box.querySelector('[data-zfav]').onclick=function(){var cd2=D.card[t];if(!cd2||!cd2.text)return;var i=D.fav.sign.findIndex(function(x){return x.d===t&&x.text===cd2.text;});if(i>=0){D.fav.sign.splice(i,1);T('已取消收藏');}else{D.fav.sign.unshift({d:t,text:cd2.text,yi:cd2.yi,ji:cd2.ji,cid:cd2.cid});T('已收藏');}save();draw();};
     box.querySelector('[data-zsend]').onclick=function(){var cd2=D.card[t];if(!cd2||!cd2.text)return;var c=charById(cd2.cid)||writer(t);sendTo(c,'[日签] '+(pd(t).getMonth()+1)+'月'+pd(t).getDate()+'日 宜'+(cd2.yi||'')+'，忌'+(cd2.ji||'')+'。你写的那句我看到了：「'+cd2.text+'」');};
   }
@@ -102474,6 +102479,62 @@ function tidy(){
   [].forEach.call(D.querySelectorAll('.zs2-pg .zs2-row, .zs2-pg .zs2-sw'),function(r){if(r.style.display==='none')return;var t=(r.textContent||'').trim();if(/^(对齐线|允许叠在一起)/.test(t)){r.style.display='none';var card=r.parentElement;if(card&&[].every.call(card.children,function(x){return x.style.display==='none';}))card.style.display='none';}});
 }
 setInterval(tidy,500);
+})();
+
+</script>
+<script id="zDesk1226d">
+/* 1226d 桌面：文件夹里显示真图标、和图标一样大；拖组件不留框；桌面图片长按不弹保存菜单 */
+(function(){
+'use strict';
+if(window.__zDesk1226d)return;window.__zDesk1226d=1;
+var D=document,W=window;
+var css=D.createElement('style');css.id='zDesk1226dCss';css.textContent=
+'html body .w-card.w-dragging{opacity:0!important;transform:none!important}'+
+'html body .w-drag-ghost{box-shadow:none!important}'+
+'html body.is-dragging #pagesTrack .grid>.slot:empty{border-color:rgba(128,128,128,.3)!important}'+
+'#pagesTrack img,#dock img,.drag-ghost img,.w-drag-ghost img,#folderCard img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}'+
+'#pagesTrack,#dock{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'+
+/* 文件夹：和图标同大，里面四格放真图标 */
+'#pagesTrack .app[data-kind="folder"] .folder-ic,#dock .app[data-kind="folder"] .folder-ic{width:var(--zg-ic,60px)!important;height:var(--zg-ic,60px)!important;min-width:0!important;min-height:0!important;padding:calc(var(--zg-ic,60px)*.12)!important;gap:calc(var(--zg-ic,60px)*.07)!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;box-sizing:border-box!important;align-content:stretch!important;margin:0 auto!important}'+
+'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:0!important;overflow:hidden!important;border-radius:22%!important}'+
+'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi>*{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}'+
+'.app[data-kind="folder"] .folder-ic .mini-ic.zg-mi.zg-t{font-size:calc(var(--zg-ic,60px)*.2)!important;font-weight:600;background:rgba(255,255,255,.7)!important}';
+(D.head||D.documentElement).appendChild(css);
+/* 桌面上的图片长按不弹系统菜单 */
+W.addEventListener('contextmenu',function(e){try{if(e.target.closest&&e.target.closest('#pagesTrack,#dock,#folderCard,.drag-ghost,.w-drag-ghost'))e.preventDefault();}catch(_){}},true);
+/* 取一个 App 在桌面上显示的那个图标 */
+var cache={};
+function iconHtml(id){
+  try{
+    var on=D.querySelector('#pagesTrack .app[data-id="'+CSS.escape(id)+'"] .ic, #dock .app[data-id="'+CSS.escape(id)+'"] .ic');
+    if(on&&on.innerHTML.trim())return on.innerHTML;
+    var mk=W.makeItemEl;if(typeof mk==='function'){var b=mk(id);var ic=b&&b.querySelector('.ic');if(ic&&ic.innerHTML.trim())return ic.innerHTML;}
+  }catch(e){}
+  try{return getAppGlyph(id);}catch(e){return '';}
+}
+function size(){
+  var ic=null;[].some.call(D.querySelectorAll('#pagesTrack .grid .app[data-kind="app"] .ic'),function(x){var r=x.getBoundingClientRect();if(r.width>10){ic=r;return true;}return false;});
+  if(ic){var v=Math.round(ic.width)+'px';if(D.documentElement.style.getPropertyValue('--zg-ic')!==v)D.documentElement.style.setProperty('--zg-ic',v);}
+}
+function fix(){
+  var st;try{st=state;}catch(e){return;}if(!st||!st.folders)return;
+  size();
+  [].forEach.call(D.querySelectorAll('.app[data-kind="folder"]'),function(b){
+    var f=st.folders[b.dataset.id];if(!f)return;var fi=b.querySelector('.folder-ic');if(!fi)return;
+    var items=(f.items||[]).slice(0,4),key=items.join('|');
+    if(fi.dataset.zg===key)return;fi.dataset.zg=key;
+    fi.innerHTML=items.map(function(a){var h=iconHtml(a);var txt=!/[<]/.test(h);return '<div class="mini-ic zg-mi'+(txt?' zg-t':'')+'">'+h+'</div>';}).join('');
+    [].forEach.call(fi.querySelectorAll('[id]'),function(x){x.removeAttribute('id');});
+  });
+}
+var t=0;
+function watch(){
+  var tr=D.getElementById('pagesTrack');if(!tr){setTimeout(watch,500);return;}
+  var mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,60);});
+  mo.observe(tr,{childList:true,subtree:true});var dk=D.getElementById('dock');if(dk)mo.observe(dk,{childList:true,subtree:true});
+  fix();
+}
+watch();setInterval(fix,1500);
 })();
 
 </script>
