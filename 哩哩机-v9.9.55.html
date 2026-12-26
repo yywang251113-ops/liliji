@@ -61039,7 +61039,7 @@ function pack(gEl,force){
   slots.forEach(function(s,i){var q=place[i],id=pg[i];if(!q||!id)return;var k=q.r*C+q.c;if(np[k]){ok=false;return;}np[k]=id;});
   if(ok){var rest=over.slice();for(var k2=0;k2<np.length&&rest.length;k2++)if(!np[k2])np[k2]=rest.shift();
     var diff=false;for(var k3=0;k3<np.length;k3++)if((np[k3]||null)!==(pg[k3]||null)){diff=true;break;}
-    if(diff&&!rest.length&&!document.body.classList.contains('is-dragging')){for(var k4=0;k4<np.length;k4++)pg[k4]=np[k4];window.__zgNorm=true;}}
+    if(diff&&!rest.length&&window.__zgAllowNorm&&!document.body.classList.contains('is-dragging')){for(var k4=0;k4<np.length;k4++)pg[k4]=np[k4];window.__zgNorm=true;}}
   /* 空格：自己那格空着就占那格，没空就藏起来 */
   slots.forEach(function(s,i){if(isW(s)||pg0[i]||place[i])return;if(i<N&&!occ[i]){take(Math.floor(i/C),i%C,1,1);place[i]={r:Math.floor(i/C),c:i%C,w:1,h:1};}});
   setP(gEl,'grid-template-rows','repeat('+R+',var(--lv-rh,84px))');setP(gEl,'grid-template-columns','repeat('+C+',minmax(0,1fr))');
@@ -61075,7 +61075,7 @@ function hookRender(){
     var r=_r.apply(this,arguments);
     if(busy)return r;busy=true;
     try{
-      for(var n=0;n<8;n++){window.__zgNorm=false;var o=packAll();if(!o.length&&!window.__zgNorm)break;if(o.length)spill(o);try{saveLayout()}catch(e){}_r.apply(this,arguments);}
+      for(var n=0;n<8;n++){window.__zgNorm=false;window.__zgAllowNorm=true;var o;try{o=packAll();}finally{window.__zgAllowNorm=false;}if(!o.length&&!window.__zgNorm)break;if(o.length)spill(o);try{saveLayout()}catch(e){}_r.apply(this,arguments);}
     }catch(e){console.warn('fr',e)}
     busy=false;
     requestAnimationFrame(function(){try{packAll()}catch(e){}});
@@ -102497,13 +102497,16 @@ var css=D.createElement('style');css.id='zDesk1226dCss';css.textContent=
 '#pagesTrack img,#dock img,.w-drag-ghost img,.drag-ghost img{pointer-events:none!important}'+
 /* 文件夹：和图标同大，里面四格放真图标 */
 'html body #pagesTrack .app[data-kind="folder"] .folder-ic,html body #dock .app[data-kind="folder"] .folder-ic{width:var(--zg-ic,60px)!important;height:var(--zg-ic,60px)!important;min-width:0!important;min-height:0!important;padding:calc(var(--zg-ic,60px)*.1)!important;gap:calc(var(--zg-ic,60px)*.06)!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;box-sizing:border-box!important;margin:0 auto!important}'+
-'html body .app[data-kind="folder"] .folder-ic .mini-ic>img{object-fit:contain!important}'+
+'html body .app[data-kind="folder"] .folder-ic .mini-ic{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;padding:0!important}'+
+'html body .app[data-kind="folder"] .folder-ic .mini-ic>img{object-fit:contain!important;border-radius:0!important}'+
+'html body .app[data-kind="folder"] .folder-ic .mini-ic>svg{width:90%!important;height:90%!important}'+
 (D.head||D.documentElement).appendChild(css);
 /* 桌面上的图片长按不弹系统菜单 */
 W.addEventListener('contextmenu',function(e){try{if(e.target.closest&&e.target.closest('#pagesTrack,#dock,#folderCard,.drag-ghost,.w-drag-ghost'))e.preventDefault();}catch(_){}},true);
 /* 文件夹和图标一样大：量桌面上图标真正显示的图片 */
 function size(){
-  var w=0;[].some.call(D.querySelectorAll('#pagesTrack .grid .app[data-kind="app"] .ic'),function(ic){var x=ic.querySelector(':scope>img,:scope>svg')||ic;var r=x.getBoundingClientRect();if(r.width>10){w=r.width;return true;}return false;});
+  var ws=[];[].forEach.call(D.querySelectorAll('#pagesTrack .grid .app[data-kind="app"] .ic'),function(ic){if(ws.length>=12)return;var x=ic.querySelector('img,svg');if(!x)return;var r=x.getBoundingClientRect();if(r.width>10)ws.push(r.width);});
+  ws.sort(function(a,b){return a-b;});var w=ws.length?ws[Math.floor(ws.length/2)]:0;
   if(w){var v=Math.round(w)+'px';if(D.documentElement.style.getPropertyValue('--zg-ic')!==v)D.documentElement.style.setProperty('--zg-ic',v);}
 }
 /* 拖动的影子：跟原组件一模一样，不多一层底 */
@@ -102522,6 +102525,22 @@ function watch(){
   fix();
 }
 watch();setInterval(fix,1500);
+})();
+/* 1226g 补回：桌面上找不到的自带 App 放回桌面（文件夹、Dock 里有的不算缺） */
+(function(){
+var D=document,W=window,B=["微信","备忘录","查手机","日历","设置","美化","线下","世界书","音乐","名册","剧场","游戏","日记","天气","抖音","社区","记忆","商店","外卖","银行","情侣空间"];
+function run(){
+  var st;try{st=state;}catch(e){st=null;}
+  if(!st||!D.documentElement.classList.contains('zx-ready')||(W.__zidb&&!W.__zidb.ready&&!W.__zidb.failed)){setTimeout(run,1000);return;}
+  var have={};st.pages.forEach(function(p){p.forEach(function(x){if(x)have[x]=1;});});(st.dock||[]).forEach(function(x){have[x]=1;});
+  Object.keys(st.folders||{}).forEach(function(k){(st.folders[k].items||[]).forEach(function(x){have[x]=1;});});
+  var names=B.slice();try{Object.keys((W.ZX&&ZX.NEW_APPS)||{}).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});}catch(e){}
+  var miss=names.filter(function(n){return !have[n]&&(n in APP_MAP||(W.ZX&&ZX.NEW_APPS&&ZX.NEW_APPS[n]));});
+  if(!miss.length)return;
+  miss.forEach(function(n){try{var t=findOrCreatePageFor(n);st.pages[t.pageIdx][t.slotIdx]=n;}catch(e){}});
+  try{saveLayout();}catch(e){}try{renderAll();}catch(e){}
+}
+setTimeout(run,8000);
 })();
 
 </script>
