@@ -93799,13 +93799,16 @@ function apply(opt){
   }catch(e){console.warn('zdk widgets',e);}
   try{setState.wallpaper='';setState.wpPreset='none';setState.wpBlur=0;setState.showLabels=true;setState.customIcons={};saveSet();}catch(e){console.warn('zdk set',e);}
   try{localStorage.removeItem('zs2_shape');}catch(e){}
+  ['zx_iconpos_v1','zhili_tw_iconpos_v1','zfr1224b_pos','zfr1224b_mode'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  try{if(window.ZX&&ZX.idb&&ZX.idb.del){ZX.idb.del('zx_iconpos_v1');}}catch(e){}
   LSS('zdk_theme','1');LSS('zdk_v1','1');
+  if(!opt.again)LSS('zdk_reset_pending',String(Date.now()));
   if(opt.reload===false){try{state=L;PAGE_SLOTS=24;window.ZL_COLS=4;currentPage=0;applyGlobalAppearance();}catch(e){}applyTheme();try{renderAll();}catch(e){}return;}
   window.__zPresetApplying=Date.now();
   try{var sh=D.getElementById('sheet');if(sh)sh.classList.remove('on');D.body.classList.remove('w-editing');localStorage.removeItem('zresume_v1');}catch(e){}
   try{toast('已恢复默认桌面');}catch(e){}
   var go=function(){location.reload();};
-  try{var Z=window.__zidb,p=Z&&Z.flush?Z.flush():null;if(p&&p.then){var done=false;p.then(function(){done=true;setTimeout(go,150);},function(){done=true;setTimeout(go,150);});setTimeout(function(){if(!done)go();},4000);}else setTimeout(go,700);}catch(e){setTimeout(go,700);}
+  try{var Z=window.__zidb,p=Z&&Z.flush?Z.flush():null;if(p&&p.then){var done=false;p.then(function(){done=true;setTimeout(go,150);},function(){done=true;setTimeout(go,150);});setTimeout(function(){if(!done)go();},4000);}else setTimeout(go,window.LLJ?1800:900);}catch(e){setTimeout(go,1500);}
 }
 window.zDeskDefault={icon:function(id){try{return (themeOn()&&!custom(id)&&ICN[id])||null;}catch(e){return null;}},apply:apply,layout:layout,theme:applyTheme,themeOn:themeOn,setTheme:function(on){LSS('zdk_theme',on?'1':'0');applyTheme();try{renderAll();}catch(e){}}};
 
@@ -93816,6 +93819,8 @@ function boot(){
   if(LS('zdk_r1219h')!=='1'){LSS('zdk_r1219h','1');apply();return;}
   if(!LS('zdk_v1')){if(FRESH){apply();return;}LSS('zdk_v1','old');}
   watch();applyTheme();live();
+  var pend=LS('zdk_reset_pending');
+  if(pend){var t0=+pend||0;if(Date.now()-t0<10*60*1000){setTimeout(function(){try{apply({reload:false,again:true});var j=0;(function re(){try{setState.customIcons={};saveSettings();applyTheme();if(window.__zIcRefresh)__zIcRefresh();}catch(e){}if(++j<3)setTimeout(re,1500);})();}catch(e){console.warn('zdk again',e);}try{localStorage.removeItem('zdk_reset_pending');}catch(e){}},9500);}else{try{localStorage.removeItem('zdk_reset_pending');}catch(e){}}}
 }
 applyTheme();boot();
 var k=0;(function tk(){try{watch();setRh();paint();}catch(e){}if(++k<30)setTimeout(tk,500);})();
